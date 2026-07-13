@@ -7,10 +7,10 @@ intent out of an artifact — the one direction this corpus forbids.
 
 ## Ruling
 
-The corpus is authoritative. Documents under `docs/` are declared intent;
-code and configuration reconcile toward them. When docs and code disagree,
-the code has the bug or the corpus needs an authored amendment — never a
-silent doc edit to match the drift.
+The corpus is authoritative. The documents under `docs/` render declared
+intent; code and configuration reconcile toward them. When docs and code
+disagree, the code has the bug or the corpus needs an authored amendment —
+never a silent doc edit to match the drift.
 
 ## Consequences
 

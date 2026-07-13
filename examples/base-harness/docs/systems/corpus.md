@@ -1,16 +1,17 @@
 The documentation corpus is this repository's declared intent: the systems,
-flows, decisions, and terms under `docs/` are authored members of declared
-kinds, and the code and configuration of the repository reconcile toward
-them. A document here is never a description trailing the implementation; it
-is the specification the implementation answers to.
+flows, decisions, and terms under `docs/` are typed members of declared
+kinds, authored in the harness program and rendered here by `emit`. A
+document is never a description trailing the implementation; it is the
+specification the implementation answers to, and — the glossary excepted —
+never the authored home: edit the owning module under `.temper/docs/`.
 
 ## Purpose
 
-Hold the repository's intent in typed, addressable, gated form. Each
-document is read under its kind's declared layout, so its sections are
-model structure: an invariant is a member a contract can bind, a
-participant list is a set of edges the gate resolves, and a claim of
-requirement coverage is a `satisfies` entry, not a sentence.
+Hold the repository's intent in typed, addressable, gated form. A flow's
+participants and a superseded ruling's successor are typed fields resolved
+as edges; a claim of requirement coverage is the member's own `satisfies`
+declaration; the rendered markdown is a projection whose hand-edit is
+drift.
 
 ## Invariants
 
@@ -22,16 +23,12 @@ transcribe backwards.
 
 ### Declared never mined
 
-Structure exists because an author declared it on a typed surface: a
-heading the layout admits, an address in an edge section, a member in a
-collection. No tool derives model structure by pattern-matching prose.
+Structure exists because an author declared it on a typed surface: a field
+on a member, an entry in an edge section, a member in a collection. No
+tool derives model structure by pattern-matching prose.
 
 ### Return paths are declarations
 
 Evidence against the corpus (field reports, implementation pain) enters
 through an authored surface — a proposed decision, an open question —
 never by editing downstream artifacts first.
-
-## Satisfies
-
-- documented-spine
