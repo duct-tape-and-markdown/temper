@@ -1,6 +1,6 @@
 # Install leaves the tap log and the workspace's node_modules trackable
 
-Probed 2026-11-28 with temper 0.0.27. `temper install --yes` on a fresh git repo writes no ignore entry for `.temper/node_modules/` or for `.temper/tap.jsonl`, the log `src/tap.rs` (`LOG_FILENAME`) appends to on every hooked event. This repo ignores the log by hand (`.gitignore`, `/.temper/tap.jsonl`). agent-posture, set up with install the same day, now tracks `.temper/tap.jsonl` in git (`git ls-files .temper`, commit 8cd605b). Its root `.gitignore` covers `node_modules/`, so only the log slipped through. An adopter without one would commit both.
+Probed 2026-11-28 with temper 0.0.27. `temper install --yes` on a fresh git repo writes no ignore entry for `.temper/node_modules/` or for `.temper/tap.jsonl`, the log `src/tap.rs` (`LOG_FILENAME`) appends to on every hooked event. On the fresh probe, `git status --untracked-files=all` lists 388 files under `.temper/node_modules/`, and `git check-ignore` matches none of them. This repo ignores the log by hand (`.gitignore`, `/.temper/tap.jsonl`). agent-posture's adopter wrote both ignore lines by hand before its first commit. Install supplied neither.
 
 The tap log is per-session runtime output. A committed copy churns on every session and puts one person's hook events in the shared history.
 
