@@ -3,7 +3,6 @@
   "gate": {
     "kind": "blockedBy",
     "tags": [
-      "EXPLAIN-KIND-COUNSEL-AND-CLAUSES",
       "EXPLAIN-MEMBER-SOURCE-PATH",
       "EXPLAIN-OVERVIEW"
     ]
