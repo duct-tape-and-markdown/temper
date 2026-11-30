@@ -117,3 +117,12 @@ committed tree, so an uncommitted member is a check-side input, never a
 projection source. The rule's substance (committed bytes are
 layer-invariant) stands, now as a corollary of the codomain rather than
 a bound beside it.
+
+## Amended — 2026-11-30 (0127)
+
+The claude-code face's single stack held for settings and is reversed for
+skills: personal over project (code.claude.com/docs/en/skills, "Resolve
+skills that share a name", retrieved 2026-11-30). Composition is now cited
+per kind. The user slot is no longer ungoverned: a user-level program's lock
+joins as a layer through `--layer`, under this decision's uncommitted-layer
+rules.

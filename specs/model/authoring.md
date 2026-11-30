@@ -81,11 +81,15 @@ manager on every add, update bots) stays free.
 
 The harness value composes from an ordered stack of layers under the same
 merge the SDK already speaks — later layers win by array surgery, one
-algebra for every layer. Which slots exist and their order is the provider's
-documented fact, carried as cited data on the provider face; the claude-code
-face emulates the product's own precedence, with the user slot named and
-reserved, ungoverned. Temper adopts the provider's ordering, not its
-override semantics: the bounds here are this gate's own rules.
+algebra for every layer. Which slots exist, and how each kind composes across
+them, is the provider's documented fact, carried as cited data on the provider
+face per kind, never one stack for all. In the claude-code face, the user
+slot and the project co-reside in one session (0127). Memory, rules, hooks
+and list-valued settings are additive: both load, and nothing reconciles a
+conflict. Same-name skills resolve personal over project, same-name
+subagents project over personal, and scalar settings project over user.
+Temper adopts the provider's composition, not its override semantics: the
+bounds here are this gate's own rules.
 
 A layer is a locus fact, never a mechanism: a member of a kind whose locus is
 local, or a lock the invocation joins. Two rules attach to anything
@@ -109,3 +113,16 @@ the stack; org authority is the org's pipeline definition. A joined lock that
 fails admissibility fails the check, fail-closed. `check` announces every
 active local member, every dialed clause, every joined lock, and the
 harness root it resolved where that differs from the path it was given.
+
+The user level joins the same way and no other (0127). A user-level harness
+is a temper program with its own lock, and naming that lock with `--layer`
+joins its declaration rows, members and requirements included, as a layer
+over this corpus. It is never joined by default, since a verdict that depends
+on the machine is announced, never ambient. From the join, `check` reports
+what the provider's composition makes decidable: a requirement declared in
+both scopes, and a same-name skill or subagent with the side that wins under
+its kind's cited precedence. Whether two differently named domains overlap
+is review, so `explain` narrates both scopes' requirements, patterns and
+context members side by side, each marked by scope. Temper reads the user
+level and never writes it: delivering into `~/.claude` stays with source
+control (0034).
