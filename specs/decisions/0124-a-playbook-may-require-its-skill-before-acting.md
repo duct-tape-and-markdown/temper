@@ -91,12 +91,26 @@ A blind review against code.claude.com/docs/en/hooks, /skills and
 - **Gating on more than presence in context** (tests ran, the edit followed
   the topic). That is outcome, which the verifier keeps.
 
-## Open, to probe before the entry ships
+## Probed (2.1.332, 2026-11-30, headless)
 
-- whether `/clear` and a resumed session mint a new `session_id`;
-- whether a parallel batch's Skill call is recorded before its sibling's
-  `PreToolUse` runs. If not, one retry is the accepted cost;
-- how a fork shows in a hook payload, as distinct from a fresh subagent;
-- skill-frontmatter hooks as an alternative evidence source. They register
-  on invocation and clear on `/clear`, but they run in parallel with the
-  guard.
+- **A resumed session keeps its `session_id`.** `--continue` reran
+  `SessionStart` with `source: "resume"` under the same id, and the transcript
+  comes back with it, so evidence from before the resume still holds.
+- **`/clear` starts a new session** (sessions docs, "`/clear`": "start fresh
+  with an empty context", the previous session saved). `SessionStart` reports
+  `source: "clear"` (hooks docs, SessionStart input). Not probed: headless has
+  no `/clear`. A new id resets evidence, and the docs imply one.
+- **Within a parallel batch, the Skill call's record landed first.** One
+  assistant message carried a Skill call and a Write call. Claude Code ran the
+  Skill call, awaited a 2 s tap, then ran the Write call's `PreToolUse`, which
+  saw the record. That's one trial. If an order ever inverts, one retry is the
+  accepted cost.
+- **A fork is `agent_type: "fork"`**, with its own `agent_id`, in both its tool
+  calls' payloads and `SubagentStart`. So the guard tells a fork from a fresh
+  subagent by payload alone. A fork inherits the evidence of the context it
+  was forked from. Which `agent_id` that is, when a subagent forks, isn't in
+  the payload. Inheriting from the main agent covers the probed case, since
+  the docs (sub-agents, depth limit) have a fork's own Agent tool error out.
+- **Not probed:** a skill's frontmatter hooks as an evidence source. Those
+  hooks run in parallel with the guard (hooks, "hook handler fields"), so a
+  marker they write races the gate. The tap stays the source.
