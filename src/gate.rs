@@ -1061,6 +1061,10 @@ pub fn gate_in(
         &declarations,
         &by_kind,
     ));
+    diagnostics.extend(admissibility::precondition_admissibility(
+        &declarations.areas,
+        &by_kind,
+    ));
 
     // Every opt-in-capable member's features (every built-in kind *and* each custom
     // kind's members) — the stream coverage ranges over below.

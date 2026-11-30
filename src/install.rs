@@ -200,7 +200,7 @@ const GATE_RULE: &str = "install.gate-installed";
 /// The guard binds *this provider's* writes only (Write, Edit, MultiEdit); other
 /// consumers of a shared file and direct Bash/PowerShell writes are not instrumented by it.
 /// (`code.claude.com/docs/en/hooks`, retrieved 2026-07-24).
-const GUARD_MATCHER: &str = "Write|Edit|MultiEdit";
+pub(crate) const GUARD_MATCHER: &str = "Write|Edit|MultiEdit";
 
 /// The exec-form command **both** guard hook rows run: the `temper` binary's own
 /// `guard` subcommand, reading the payload from stdin and deciding at the harness's

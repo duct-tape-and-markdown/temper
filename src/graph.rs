@@ -871,7 +871,7 @@ fn member_at<'f>(node: &Node, by_kind: &BTreeMap<&str, &'f [Features]>) -> Optio
 /// glob, representative paths are tested against the gate glob set, and the scope glob is
 /// contained when every representative matches some gate glob. A sample is not a proof, so
 /// a clause naming the predicate ships at advisory severity.
-fn uncontained(scope: &[String], gate: &[String]) -> Option<String> {
+pub(crate) fn uncontained(scope: &[String], gate: &[String]) -> Option<String> {
     for scope_glob in scope {
         if !is_scope_contained_in_gate(scope_glob, gate) {
             return Some(scope_glob.clone());

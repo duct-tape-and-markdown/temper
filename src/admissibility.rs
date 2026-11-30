@@ -1090,6 +1090,167 @@ pub fn root_predicate_admissibility(
     diagnostics
 }
 
+/// The diagnostic `rule` id a precondition the agent could never satisfy reports under.
+const PRECONDITION_ADMISSIBILITY_RULE: &str = "precondition.admissibility";
+
+/// The diagnostic `rule` id a precondition whose skill's path gate misses its area
+/// reports under — advisory, since containment is decided by representative witness.
+const PRECONDITION_REACH_RULE: &str = "precondition.reach";
+
+/// The tool a precondition's evidence arrives through.
+const SKILL_TOOL: &str = "Skill";
+
+/// Judge each playbook area's precondition against the members that must satisfy it:
+/// refused where its skill sets `disable-model-invocation`, or where an agent that can
+/// call a guarded file tool cannot call `Skill` (its `tools` omit it, or its
+/// `disallowedTools` include it); advised where the skill's own `paths` gate does not
+/// contain the area, so the skill is unlisted where the area refuses.
+///
+/// A precondition naming no composed skill is silent here: the area row's address
+/// resolves nowhere, which is no satisfiability question.
+pub fn precondition_admissibility(
+    areas: &[drift::AreaRow],
+    by_kind: &BTreeMap<&str, &[extract::Features]>,
+) -> Vec<check::Diagnostic> {
+    let skills = by_kind.get("skill").copied().unwrap_or_default();
+    let agents = by_kind.get("agent").copied().unwrap_or_default();
+    let mut diagnostics = Vec::new();
+    for area in areas {
+        let Some(address) = &area.precondition else {
+            continue;
+        };
+        let Some(skill) = skills
+            .iter()
+            .find(|skill| member_address::address_of("skill", &skill.id) == *address)
+        else {
+            continue;
+        };
+        if skill
+            .fields
+            .get("disable-model-invocation")
+            .is_some_and(is_true)
+        {
+            diagnostics.push(check::Diagnostic::error(
+                PRECONDITION_ADMISSIBILITY_RULE,
+                &area.rule,
+                format!(
+                    "the precondition on `{}` requires `{address}` in context, but that skill \
+                     sets `disable-model-invocation: true`, so the agent can never invoke it \
+                     and every file tool on the area refuses for good — let the model invoke \
+                     the skill, or drop the precondition",
+                    area.rule
+                ),
+            ));
+        }
+        for agent in agents {
+            if let Some(reason) = skill_unreachable_for(agent, &skill.id) {
+                diagnostics.push(check::Diagnostic::error(
+                    PRECONDITION_ADMISSIBILITY_RULE,
+                    member_address::address_of("agent", &agent.id),
+                    format!(
+                        "agent `{}` can call the file tools the precondition on `{}` gates, \
+                         but {reason}, so it can never put `{address}` in its context and \
+                         every such call on the area refuses — let the agent call `Skill`, \
+                         or take the file tools away from it",
+                        agent.id, area.rule
+                    ),
+                ));
+            }
+        }
+        let gate = crate::graph::declared_globs(skill, "paths");
+        if gate.is_empty() {
+            continue;
+        }
+        if let Some(uncovered) = crate::graph::uncontained(&area.paths, &gate) {
+            diagnostics.push(check::Diagnostic::warn(
+                PRECONDITION_REACH_RULE,
+                &area.rule,
+                format!(
+                    "the precondition on `{}` requires `{address}`, but the area glob \
+                     `{uncovered}` is not in that skill's `paths` gate ({}), so the skill can \
+                     be unlisted where the area refuses — widen the skill's `paths` to the \
+                     area, or narrow the area",
+                    area.rule,
+                    gate.iter()
+                        .map(|glob| format!("`{glob}`"))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                ),
+            ));
+        }
+    }
+    diagnostics
+}
+
+/// Why `agent` can reach a guarded file tool yet never call `Skill` for the skill named
+/// `skill`, or `None` when it can call it or never reaches a guarded tool at all.
+fn skill_unreachable_for(agent: &extract::Features, skill: &str) -> Option<String> {
+    let tools = agent.fields.get("tools").map(tool_entries);
+    let disallowed = agent
+        .fields
+        .get("disallowedTools")
+        .map(tool_entries)
+        .unwrap_or_default();
+    let allows = |name: &str| {
+        tools
+            .as_ref()
+            .is_none_or(|tools| tools.iter().any(|entry| entry_names(entry, name, None)))
+            && !disallowed
+                .iter()
+                .any(|entry| entry.split_once('(').is_none() && entry == name)
+    };
+    let gated = crate::install::GUARD_MATCHER.split('|').any(allows);
+    if !gated {
+        return None;
+    }
+    if disallowed
+        .iter()
+        .any(|entry| entry_names(entry, SKILL_TOOL, Some(skill)))
+    {
+        return Some(format!("its `disallowedTools` include `{SKILL_TOOL}`"));
+    }
+    if tools.as_ref().is_some_and(|tools| {
+        !tools
+            .iter()
+            .any(|entry| entry_names(entry, SKILL_TOOL, Some(skill)))
+    }) {
+        return Some(format!("its `tools` omit `{SKILL_TOOL}`"));
+    }
+    None
+}
+
+/// Whether a tool-list `entry` names the tool `name`: bare, or with a parenthesized
+/// argument — any argument when `argument` is `None`, else that one.
+fn entry_names(entry: &str, name: &str, argument: Option<&str>) -> bool {
+    match entry.split_once('(') {
+        None => entry == name,
+        Some((tool, rest)) => {
+            tool.trim() == name
+                && argument.is_none_or(|argument| rest.trim_end_matches(')').trim() == argument)
+        }
+    }
+}
+
+/// The entries of an agent's tool-list field: a comma-separated string or a list of
+/// strings, each trimmed, blanks dropped.
+fn tool_entries(value: &serde_json::Value) -> Vec<String> {
+    let raw: Vec<&str> = match value {
+        serde_json::Value::String(text) => text.split(',').collect(),
+        serde_json::Value::Array(items) => items.iter().filter_map(|item| item.as_str()).collect(),
+        _ => Vec::new(),
+    };
+    raw.into_iter()
+        .map(str::trim)
+        .filter(|entry| !entry.is_empty())
+        .map(String::from)
+        .collect()
+}
+
+/// Whether a frontmatter value reads as YAML `true` — the boolean, or its string spelling.
+fn is_true(value: &serde_json::Value) -> bool {
+    value.as_bool() == Some(true) || value.as_str() == Some("true")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
