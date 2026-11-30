@@ -383,7 +383,9 @@ fn resolve<'a>(
 /// `tap_records` and `tap_older_version` are the per-machine tap log's readout — the
 /// evidence `field` narrates for a member target. They join to members through the
 /// same `by_kind` corpus above, never a private read, so a green `check` and a field
-/// strand cannot disagree.
+/// strand cannot disagree. `load_moments` is each member's declared load moment, the
+/// moment the field strand judges its loads against; a member absent from it is not
+/// judged.
 #[must_use]
 #[allow(clippy::too_many_arguments)]
 pub fn explain(
@@ -403,6 +405,7 @@ pub fn explain(
     tap_older_version: usize,
     target: &str,
     path_to_id: &BTreeMap<String, String>,
+    load_moments: &crate::engine::LoadMoments,
 ) -> String {
     match resolve(by_kind, roster, contracts, target) {
         Species::Member(name) => {
@@ -453,6 +456,7 @@ pub fn explain(
                 name,
                 has_declared_telemetry,
                 path_to_id,
+                load_moments.get(name).copied(),
             );
             if !field_strand.is_empty() {
                 out.push('\n');
@@ -2489,6 +2493,37 @@ fn listings_by_kind<'a>(
         .collect()
 }
 
+/// Each member's declared load moment, by id — [`gate::member_load_moment`] over its
+/// kind's channels at its placement, the derivation the `loads` guard reads. A member
+/// several kinds carry takes the latest of its moments; one no channel loads is absent.
+fn member_load_moments(
+    by_kind: &BTreeMap<&str, &[Features]>,
+    registrations: &BTreeMap<&str, Vec<Registration>>,
+    gates: &BTreeMap<graph::Node, AbsenceGateState>,
+    homes: &BTreeMap<graph::Node, String>,
+    selections: &gate::Selections,
+) -> crate::engine::LoadMoments {
+    let mut moments = crate::engine::LoadMoments::new();
+    for (&kind, members) in by_kind {
+        let Some(channels) = registrations.get(kind) else {
+            continue;
+        };
+        for member in *members {
+            let node = (kind.to_string(), member.id.clone());
+            let placement = gate::Placement {
+                gate: gates.get(&node),
+                home: homes.get(&node).map(String::as_str),
+                selected_by: selections.get(&node).map_or(&[][..], Vec::as_slice),
+            };
+            if let Some(moment) = gate::member_load_moment(channels, member, placement) {
+                let latest = moments.entry(member.id.clone()).or_insert(moment);
+                *latest = (*latest).max(moment);
+            }
+        }
+    }
+    moments
+}
+
 /// `explain`'s **load** strand — what loads `name`, when, and roughly what it costs:
 /// each channel its kind registers, judged live or dead by the reach judge's own
 /// [`graph::dead_registration`]; its absence gate's state where its template carries
@@ -3131,6 +3166,11 @@ pub fn explain_target(harness_root: &Path, target: &str) -> miette::Result<Strin
     // all — the exact moment such a narration exists for.
     let kind_facts = drift::kind_facts_over_floor(&declarations.kinds);
 
+    let selections =
+        crate::gate::selections(registrations.values().flatten(), &assembly_edges, &by_kind);
+    let load_moments =
+        member_load_moments(&by_kind, &registrations, &gate_states, &homes, &selections);
+
     let mut narration = explain(
         &custom_members,
         &roster,
@@ -3148,6 +3188,7 @@ pub fn explain_target(harness_root: &Path, target: &str) -> miette::Result<Strin
         readout.older_version,
         target,
         &path_to_id,
+        &load_moments,
     );
     // The prose strand joins here rather than inside `explain`: a captured prose region
     // is a row keyed by the host's address, not a decidable feature of the member corpus
@@ -3181,7 +3222,7 @@ pub fn explain_target(harness_root: &Path, target: &str) -> miette::Result<Strin
             &listings,
             &gate_states,
             &homes,
-            &crate::gate::selections(registrations.values().flatten(), &assembly_edges, &by_kind),
+            &selections,
             &repo_files,
         );
         if !load.is_empty() {

@@ -1331,6 +1331,27 @@ pub fn tap_record(version: u32, event: TapEvent, identity: &str) -> TapRecord {
     }
 }
 
+/// A current-version `InstructionsLoaded` record of `identity` in `session`, loaded for
+/// `reason` and, for a lazy load, matched by `trigger_path` — the load columns the field
+/// strand's conformance judgment reads, over the [`tap_record`] base.
+pub fn load_record(
+    session: &str,
+    identity: &str,
+    reason: &str,
+    trigger_path: Option<&str>,
+) -> TapRecord {
+    TapRecord {
+        session: session.to_string(),
+        reason: Some(reason.to_string()),
+        trigger_path: trigger_path.map(str::to_string),
+        ..tap_record(
+            temper::tap::TAP_RECORD_VERSION,
+            TapEvent::InstructionsLoaded,
+            identity,
+        )
+    }
+}
+
 /// Snapshot every file under `dir` as a sorted map of relative path -> bytes,
 /// via the sanctioned `walkdir` crate.
 pub fn tree_bytes(dir: &Path) -> BTreeMap<PathBuf, Vec<u8>> {

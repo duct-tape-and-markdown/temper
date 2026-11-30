@@ -10,6 +10,7 @@
 use std::collections::BTreeMap;
 
 use temper::compose::Requirement;
+use temper::contract::LoadMoment;
 use temper::coverage;
 use temper::drift::{self, CollectionAddressRow, LayoutRegionRow, LayoutRow, TemplateRow};
 use temper::extract::{EmbeddedMember, Features};
@@ -91,6 +92,7 @@ fn explain_over_log(
         tap_records,
         tap_older_version,
         target,
+        &BTreeMap::new(),
         &BTreeMap::new(),
     )
 }
@@ -997,6 +999,7 @@ fn explain_narrates_kind_guidance_in_governing_contract() {
         0,
         "myspec",
         &BTreeMap::new(),
+        &Default::default(),
     );
     assert!(
         out.contains("A spec documents the harness's shape."),
@@ -1070,6 +1073,7 @@ fn explain_lists_a_when_bodys_address_under_its_host_clauses() {
         0,
         "myspec",
         &BTreeMap::new(),
+        &Default::default(),
     );
 
     assert!(
@@ -1128,6 +1132,7 @@ fn explain_omits_governing_contract_guidance_when_absent() {
         0,
         "myspec",
         &BTreeMap::new(),
+        &Default::default(),
     );
     // Guidance narration marker (‣) should not appear.
     assert!(
@@ -1182,6 +1187,7 @@ fn explain_narrates_a_bare_kinds_guidance_with_no_member_of_it_in_the_corpus() {
         0,
         "decision",
         &BTreeMap::new(),
+        &Default::default(),
     );
     assert!(
         out.contains("State the decision's rationale, not just its verdict."),
@@ -1234,6 +1240,7 @@ fn explain_kind(
         &[],
         0,
         target,
+        &BTreeMap::new(),
         &BTreeMap::new(),
     )
 }
@@ -1661,6 +1668,7 @@ fn explain_narrates_a_kind_absent_guidance_cleanly() {
         0,
         "decision",
         &BTreeMap::new(),
+        &Default::default(),
     );
     assert!(
         out.contains("No authoring guidance is declared"),
@@ -2183,6 +2191,7 @@ fn a_nested_instructions_loaded_record_joins_to_its_placement_folded_member_id()
         readout.older_version,
         "subdir:CLAUDE",
         &path_to_id,
+        &Default::default(),
     );
     assert!(
         out.contains("its local telemetry"),
@@ -2230,6 +2239,7 @@ fn an_unmapped_instructions_loaded_record_joins_to_its_flat_member_by_bare_stem(
         readout.older_version,
         "rust",
         &path_to_id,
+        &Default::default(),
     );
     assert!(
         out.contains("its local telemetry"),
@@ -3337,6 +3347,7 @@ fn claude_field_strand_beside_a_user_scope_load() -> String {
         readout.older_version,
         "CLAUDE",
         &path_to_id,
+        &BTreeMap::new(),
     )
 }
 
@@ -3363,5 +3374,232 @@ fn the_field_strand_counts_loads_outside_the_project_root_in_one_line() {
              project root — a scope temper does not read, joined to no member."
         ],
         "the off-root load is counted in one line: {out}"
+    );
+}
+
+/// The field strand for `member`, declared to load at `moment`, over `records` written
+/// through the real tap writer — the project `CLAUDE.md` memory and the `rust` rule
+/// joined by the lock's path-to-id map, as a represented harness's lock carries them.
+fn judged_field_strand(member: &str, moment: LoadMoment, records: &[TapRecord]) -> String {
+    let memories = [feature("CLAUDE", &[])];
+    let rules = [feature("rust", &[])];
+    let by_kind: BTreeMap<&str, &[Features]> =
+        BTreeMap::from([("memory", &memories[..]), ("rule", &rules[..])]);
+    let readout = tap_readout(records);
+    let path_to_id = BTreeMap::from([
+        ("CLAUDE.md".to_string(), "CLAUDE".to_string()),
+        (".claude/rules/rust.md".to_string(), "rust".to_string()),
+    ]);
+    let load_moments = BTreeMap::from([(member.to_string(), moment)]);
+    read::explain(
+        &[],
+        &BTreeMap::new(),
+        &BTreeMap::new(),
+        &[],
+        &by_kind,
+        &[],
+        &[],
+        &BTreeMap::new(),
+        &[],
+        &Default::default(),
+        &[],
+        &[],
+        &readout.records,
+        readout.older_version,
+        member,
+        &path_to_id,
+        &load_moments,
+    )
+}
+
+#[test]
+fn a_launch_member_missing_from_a_session_whose_record_opens_with_a_launch_load_is_a_load_finding()
+{
+    let out = judged_field_strand(
+        "CLAUDE",
+        LoadMoment::Launch,
+        &[
+            common::load_record("s1", "CLAUDE.md", "session_start", None),
+            common::load_record("s2", ".claude/rules/rust.md", "session_start", None),
+        ],
+    );
+    assert!(
+        out.contains(
+            "judged in the 2 sessions whose record opens with a launch load — loaded in 1 of 2"
+        ),
+        "both live sessions are judged: {out}"
+    );
+    assert!(
+        out.contains("• finding — session `s2` opened with a launch load but never loaded it."),
+        "the live session missing the launch load is a finding: {out}"
+    );
+    assert!(
+        !out.contains("session `s1`"),
+        "the loading session conforms: {out}"
+    );
+}
+
+#[test]
+fn a_launch_member_loaded_in_every_session_whose_record_opens_with_a_launch_load_conforms() {
+    let out = judged_field_strand(
+        "CLAUDE",
+        LoadMoment::Launch,
+        &[
+            common::load_record("s1", "CLAUDE.md", "session_start", None),
+            common::load_record("s2", ".claude/rules/rust.md", "session_start", None),
+            common::load_record("s2", "CLAUDE.md", "session_start", None),
+        ],
+    );
+    assert!(
+        out.contains("• conforms — every live session loaded it."),
+        "{out}"
+    );
+    assert!(
+        !out.contains("finding"),
+        "no session misses the load: {out}"
+    );
+}
+
+#[test]
+fn a_session_whose_record_opens_with_no_launch_load_judges_no_launch_member() {
+    // `s2` opens on a skill invocation, so the record cannot prove the tap was live for
+    // its launch: its never loading `CLAUDE` is no finding.
+    let out = judged_field_strand(
+        "CLAUDE",
+        LoadMoment::Launch,
+        &[
+            common::load_record("s1", "CLAUDE.md", "session_start", None),
+            TapRecord {
+                session: "s2".to_string(),
+                ..common::tap_record(TAP_RECORD_VERSION, TapEvent::SkillInvoked, "deploy")
+            },
+            common::load_record("s2", ".claude/rules/rust.md", "session_start", None),
+        ],
+    );
+    assert!(
+        out.contains(
+            "judged in the 1 session whose record opens with a launch load — loaded in 1 of 1"
+        ),
+        "only the live session is judged: {out}"
+    );
+    assert!(!out.contains("finding"), "{out}");
+
+    let unjudged = judged_field_strand(
+        "CLAUDE",
+        LoadMoment::Launch,
+        &[common::load_record(
+            "s1",
+            ".claude/rules/rust.md",
+            "path_glob_match",
+            Some("src/lib.rs"),
+        )],
+    );
+    assert!(
+        unjudged.contains("no session's record opens with a launch load")
+            && unjudged.contains("launch load is unjudged"),
+        "with no live session, the launch member is unjudged: {unjudged}"
+    );
+    assert!(!unjudged.contains("finding"), "{unjudged}");
+}
+
+#[test]
+fn an_on_demand_member_whose_record_shows_no_trigger_reads_as_unexercised_never_failing() {
+    let out = judged_field_strand(
+        "rust",
+        LoadMoment::OnDemand,
+        &[common::load_record(
+            "s1",
+            "CLAUDE.md",
+            "session_start",
+            None,
+        )],
+    );
+    assert!(
+        out.contains("declared to load on demand; no record shows its trigger, so it is unexercised — never a failure."),
+        "{out}"
+    );
+    assert!(
+        !out.contains("finding"),
+        "an unexercised member never fails: {out}"
+    );
+}
+
+#[test]
+fn an_on_demand_members_load_reports_its_trigger_path_as_coverage() {
+    let out = judged_field_strand(
+        "rust",
+        LoadMoment::OnDemand,
+        &[
+            common::load_record("s1", "CLAUDE.md", "session_start", None),
+            common::load_record(
+                "s1",
+                ".claude/rules/rust.md",
+                "path_glob_match",
+                Some("src/lib.rs"),
+            ),
+            common::load_record(
+                "s2",
+                ".claude/rules/rust.md",
+                "path_glob_match",
+                Some("src/lib.rs"),
+            ),
+            common::load_record(
+                "s2",
+                ".claude/rules/rust.md",
+                "path_glob_match",
+                Some("src/main.rs"),
+            ),
+        ],
+    );
+    assert!(out.contains("coverage:"), "{out}");
+    assert!(
+        out.contains("• triggered by a read of `src/lib.rs` — 2 loads"),
+        "each trigger path is reported with its loads: {out}"
+    );
+    assert!(
+        out.contains("• triggered by a read of `src/main.rs` — 1 load"),
+        "{out}"
+    );
+    assert!(!out.contains("finding"), "{out}");
+}
+
+#[test]
+fn a_tap_log_naming_a_missing_launch_load_leaves_the_check_verdict_unchanged() {
+    let root = common::tmpdir("field-strand-check-hermetic");
+    std::fs::write(root.join("CLAUDE.md"), "# Project\n\nBuild with cargo.\n").unwrap();
+    common::write_lock(&root, drift::Declarations::default());
+    let before = common::check_harness_in(&root, None);
+
+    // A live session that never loads the project memory: `explain` judges the miss.
+    let workspace = root.join(temper::WORKSPACE_DIR);
+    for record in [
+        common::load_record(
+            "s1",
+            "/home/someone/.claude/CLAUDE.md",
+            "session_start",
+            None,
+        ),
+        common::tap_record(TAP_RECORD_VERSION, TapEvent::ToolUse, "Bash"),
+    ] {
+        tap::append(
+            &workspace,
+            &TapRecord {
+                session: "s1".to_string(),
+                ..record
+            },
+        )
+        .unwrap();
+    }
+    let narration = common::explain_in(&root, "CLAUDE");
+    assert!(
+        narration.contains("finding — session `s1` opened with a launch load but never loaded it."),
+        "the log does name a missing launch load: {narration}"
+    );
+
+    let after = common::check_harness_in(&root, None);
+    assert_eq!(
+        (after.ok, &after.output),
+        (before.ok, &before.output),
+        "check's verdict ignores the tap log"
     );
 }
