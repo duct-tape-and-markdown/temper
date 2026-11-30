@@ -27,7 +27,7 @@ pub const TAP_RECORD_VERSION: u32 = 2;
 
 /// Filename of the per-machine event log under the workspace — uncommitted,
 /// machine-written, never an emit input or target.
-const LOG_FILENAME: &str = "tap.jsonl";
+pub(crate) const LOG_FILENAME: &str = "tap.jsonl";
 
 /// The lifecycle event a record names — its minimal discriminant, one of the
 /// hook events the tap recognizes. The payload's prose (file content, tool

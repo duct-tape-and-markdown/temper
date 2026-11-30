@@ -1106,6 +1106,7 @@ fn run_represented(
     let mut missing_dependencies = Vec::new();
     if !dry_run {
         missing_dependencies = ensure_package_json(root, &temper_dir)?;
+        ensure_workspace_gitignore(&temper_dir)?;
         let manager = crate::tool::declared_manager(&temper_dir)?;
         if !dependency_resolves(&temper_dir) {
             spawn_manager_install(&temper_dir, manager)?;
@@ -4656,6 +4657,43 @@ fn ensure_package_json(
         }
         Err(source) => Err(InstallError::Read { path, source }),
     }
+}
+
+/// The per-machine files under the workspace a commit must never carry, one
+/// `.temper/.gitignore` line each.
+fn workspace_ignore_lines() -> [String; 2] {
+    [
+        "node_modules/".to_owned(),
+        format!("/{}", crate::tap::LOG_FILENAME),
+    ]
+}
+
+/// Ensure `temper_dir/.gitignore` names every [`workspace_ignore_lines`] entry: written
+/// whole when absent, otherwise appended only the lines it lacks, so an author's own
+/// lines survive and a converged file is left byte-identical.
+fn ensure_workspace_gitignore(temper_dir: &Path) -> Result<(), InstallError> {
+    let path = temper_dir.join(".gitignore");
+    let existing = match crate::bytes::open_to_string(&path) {
+        Ok(text) => text,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => String::new(),
+        Err(source) => return Err(InstallError::Read { path, source }),
+    };
+    let missing: Vec<String> = workspace_ignore_lines()
+        .into_iter()
+        .filter(|line| !existing.lines().any(|have| have.trim() == line))
+        .collect();
+    if missing.is_empty() {
+        return Ok(());
+    }
+    let mut desired = existing;
+    if !desired.is_empty() && !desired.ends_with('\n') {
+        desired.push('\n');
+    }
+    for line in missing {
+        desired.push_str(&line);
+        desired.push('\n');
+    }
+    write_scaffold_file(&path, &desired)
 }
 
 /// The relative `$schema` reference a modeline in `source` points at: the

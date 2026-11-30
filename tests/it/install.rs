@@ -6577,3 +6577,53 @@ fn guard_places_no_memory_local_member_inside_an_ignored_directory_a_wildcard_ne
         "no placement in the ignored `build/`, got: {output}"
     );
 }
+
+// ---------------------------------------------------------------------------
+// the workspace's own ignore file
+// ---------------------------------------------------------------------------
+
+#[test]
+fn a_represented_install_writes_a_workspace_gitignore_naming_node_modules_and_the_tap_log() {
+    let root = represent_for_real("workspace-gitignore");
+    let ignore = fs::read_to_string(root.join(".temper/.gitignore")).unwrap();
+    let lines: Vec<&str> = ignore.lines().collect();
+    assert!(lines.contains(&"node_modules/"), "{ignore}");
+    assert!(lines.contains(&"/tap.jsonl"), "{ignore}");
+}
+
+#[test]
+fn re_running_a_represented_install_leaves_the_workspace_gitignore_byte_identical() {
+    let root = represent_for_real("workspace-gitignore-rerun");
+    let path = root.join(".temper/.gitignore");
+    let before = fs::read(&path).unwrap();
+    let status = Command::new(BIN)
+        .arg("install")
+        .arg(&root)
+        .arg("--yes")
+        .status()
+        .unwrap();
+    assert!(status.success());
+    assert_eq!(before, fs::read(&path).unwrap());
+}
+
+#[test]
+fn a_represented_install_never_touches_the_consumers_root_gitignore() {
+    let root = write_harness("workspace-gitignore-root", false);
+    let root_ignore = "# the consumer's own\n/build\n";
+    fs::write(root.join(".gitignore"), root_ignore).unwrap();
+    let temper_dir = root.join(".temper");
+    fs::create_dir_all(&temper_dir).unwrap();
+    common::vendor_install_workspace(&temper_dir);
+    let status = Command::new(BIN)
+        .arg("install")
+        .arg(&root)
+        .arg("--yes")
+        .status()
+        .unwrap();
+    assert!(status.success());
+    assert!(temper_dir.join(".gitignore").is_file());
+    assert_eq!(
+        fs::read_to_string(root.join(".gitignore")).unwrap(),
+        root_ignore
+    );
+}
