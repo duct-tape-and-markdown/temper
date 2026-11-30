@@ -20,10 +20,15 @@ The brief is the reviewer's only context, so it carries the whole setup:
 3. **The unit, never your answer.** Give the one thing under review: the base
    pattern, the bare names, the proposal. Withhold your variations, your
    ranking and your preferred names. They are what you are testing.
-4. **Questions that can disagree with you.** Ask whether the unit is right,
+4. **The neighbors.** Name the existing surfaces that might already do the
+   unit's job (verbs, kinds, patterns, hooks), one line each on what they
+   do. Ask whether the unit duplicates any of them. A reviewer who can't
+   read the repo can't see a duplicate you didn't name, and a new surface
+   beside an existing one is the defect a blind read most often misses.
+5. **Questions that can disagree with you.** Ask whether the unit is right,
    what varies, what to prioritize, what to call it, and where it breaks.
    Avoid any question whose only good answer is yes.
-5. **Evidence rules.** Ask for a doc URL on every runtime claim, and for
+6. **Evidence rules.** Ask for a doc URL on every runtime claim, and for
    UNVERIFIED on anything the docs do not settle. Set a length cap.
 
 ## Read the result

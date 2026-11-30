@@ -140,6 +140,11 @@ hard.
 - Session open: read `.flume/plan/questions/` (open rulings wait there);
   prune `.flume/prior-attempts/` for re-scoped or shipped entries and
   `.flume/sessions/` when it swells.
+- After a ship that touches emit or a renderer (`sdk/src/**`, `src/emit*`, `src/read.rs`), re-emit the dogfood with the checkout's engine (`cargo run -- emit .temper`), read the diff against the entry's acceptance, and file an inbox record when they differ. Green fixtures are not acceptance: three entries shipped on 11-30 with the dogfood's output short of what they promised. The afterMerge dry-run emit catches only a program that no longer compiles.
+- After a loop run, confirm the run's tick sessions reached the tap (`.temper/tap.jsonl` gains worktree records). Ticks went untapped from 09-23 to 11-30 because their worktrees lacked `.temper/node_modules`, and nothing reads the log unless someone looks.
+- The dogfood's hooks run the released engine, so a feature is unfelt here until a cut. When a cluster lands that the dogfood should feel (a gate, a tap change, a precondition), propose the cut. Don't let mechanism pile up unexercised.
+- Landing a ruling from a design conversation: list what the conversation settled, and check each point is in the spec text before committing. A point the amendment omits never ships: 0093's method was agreed on 11-25 and dropped by the 11-30 amendment.
+- Relaunch with `CARGO_BUILD_JOBS=4` in the environment, per the line above. The 11-30 launches ran without it.
 - Hand-landing a build commit: run the chain's full afterMerge list
   (`cargo fmt --check`, `clippy -D warnings`, `cargo test
   --no-fail-fast`, `cargo doc`, `pnpm --dir sdk test`), never a subset;

@@ -1,4 +1,4 @@
-engine = "0.0.27+unreleased.8fb8afc96612"
+engine = "0.0.27+unreleased.9f67fc89302f"
 
 [[memory]]
 name = "AGENTS"
@@ -75,8 +75,8 @@ emit_hash = "2002751e62b3459c9701fb918a5a9633e781adff0a9e4ea88be471823d94b26e"
 [[skill]]
 name = "blind-review"
 source_path = ".claude/skills/blind-review/SKILL.md"
-source_hash = "c88bb50fcd00c3fcfd96ec34a79daceb44fd1dc4bd0f08638493a46c24639915"
-emit_hash = "c88bb50fcd00c3fcfd96ec34a79daceb44fd1dc4bd0f08638493a46c24639915"
+source_hash = "7c190a4b0042239fc7a9446faf0aedf64265dd6e89fc714a9b53ac20396e9a5e"
+emit_hash = "7c190a4b0042239fc7a9446faf0aedf64265dd6e89fc714a9b53ac20396e9a5e"
 
 [[skill]]
 name = "capture-friction"
