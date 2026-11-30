@@ -67,3 +67,20 @@ test("words out of order or missing do not carry a line", () => {
   assert.ok(!carries("the_pre_edge_names_a_document", "the pre edge names an undeclared document"));
   assert.ok(!carries("anything", ""));
 });
+
+test("a TAP stream yields passing titles and keeps skips apart", async () => {
+  const { readTap } = await import("./runner.mjs");
+  const tap = ["TAP version 13", "ok 1 - a relocated built-in keeps its base counsel", "not ok 2 - a failing case", "  ok 3 - a nested \\# case", "ok 4 - a lane case # SKIP not on this host"].join("\n");
+  assert.deepEqual(readTap(tap), { passed: ["a relocated built-in keeps its base counsel", "a nested # case"], skipped: ["a lane case"] });
+});
+
+test("an SDK line passes with the test file that declares its title", async () => {
+  const { sdkFileOf, sdkVerdicts } = await import("./runner.mjs");
+  const files = { "emit.test.ts": 'test("a harness emits its lock", () => {});', "kind.test.ts": 'test("an exclude-only relocation fences the fixture tree", () => {});' };
+  const fileOf = (title) => sdkFileOf(title, ".", () => Object.keys(files), (f) => files[f.split("/").at(-1)]);
+  assert.equal(fileOf("an exclude-only relocation fences the fixture tree"), "sdk/test/kind.test.ts");
+  assert.deepEqual(sdkVerdicts(["an exclude only relocation fences the fixture tree", "a line nobody carries"], ["an exclude-only relocation fences the fixture tree"], fileOf), [
+    "flume\tpass\tsdk/test/kind.test.ts\tan exclude only relocation fences the fixture tree",
+    "flume\tfail\t\ta line nobody carries",
+  ]);
+});

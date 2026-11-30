@@ -16,10 +16,15 @@
  *
  * Runs nextest filtered to the tests that could carry a requested line — a
  * pre-filter the answer never depends on: a test the filter misses answers
- * `fail`, which the judge reports loud, never a false `pass`.
+ * `fail`, which the judge reports loud, never a false `pass`. A line no cargo
+ * test carries falls to the SDK suite: the runner builds `sdk/` and runs its
+ * `node --test` files, and a passing test whose title carries the line answers
+ * it, with the `sdk/test/` file that declares the title. temper's tests are
+ * the two suites together, so the judge proves an SDK line red on base the way
+ * it proves a cargo one.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -96,6 +101,54 @@ export const readEvents = (stdout) => {
   return { passed, ignored };
 };
 
+/** One `node --test` TAP stream → the titles of passing and skipped tests. */
+export const readTap = (stdout) => {
+  const passed = [];
+  const skipped = [];
+  for (const line of stdout.split("\n")) {
+    const m = /^\s*ok \d+ - (.*)$/.exec(line);
+    if (!m) continue;
+    const directive = / # (SKIP|TODO)\b.*$/i.exec(m[1]);
+    const title = m[1].replace(/ # (SKIP|TODO)\b.*$/i, "").replace(/\\#/g, "#");
+    (directive ? skipped : passed).push(title);
+  }
+  return { passed, skipped };
+};
+
+/** The `sdk/test/` source file whose text declares a test title, or the suite's dir when none does. */
+export const sdkFileOf = (title, root = ".", list = (d) => readdirSync(d), read = (f) => readFileSync(f, "utf8")) => {
+  const dir = join(root, "sdk/test");
+  for (const name of list(dir).filter((f) => f.endsWith(".ts")).sort()) {
+    if (read(join(dir, name)).includes(title)) return `sdk/test/${name}`;
+  }
+  return "sdk/test";
+};
+
+/** Answer each line from the SDK suite's passing titles; a line none carries fails. */
+export const sdkVerdicts = (lines, passed, fileOfTitle) =>
+  lines.map((line) => {
+    const carrier = passed.find((title) => carries(title, line));
+    return carrier ? `flume\tpass\t${fileOfTitle(carrier)}\t${line}` : `flume\tfail\t\t${line}`;
+  });
+
+/** Build the SDK and run its suite filtered to the lines; the passing titles, or none when the build fails. */
+const runSdk = (lines) => {
+  if (!existsSync("sdk/package.json")) return [];
+  const build = spawnSync("npm", ["--prefix", "sdk", "run", "build", "--silent"], { encoding: "utf8", stdio: ["ignore", "ignore", "inherit"] });
+  if (build.status !== 0) {
+    process.stderr.write("runner: the SDK build failed, so no SDK line passes\n");
+    return [];
+  }
+  const pattern = lines.map(lineRegex).join("|");
+  const run = spawnSync("node", ["--test", "--test-reporter=tap", `--test-name-pattern=${pattern}`, "dist/test/**/*.test.js"], {
+    cwd: "sdk",
+    encoding: "utf8",
+    maxBuffer: 256 * 1024 * 1024,
+    stdio: ["ignore", "pipe", "inherit"],
+  });
+  return readTap(run.stdout ?? "").passed;
+};
+
 /** Answer each requested line from the passing test names. */
 export const verdicts = (lines, passed, exists = existsSync) =>
   lines.map((line) => {
@@ -123,7 +176,11 @@ const main = (lines) => {
     return 1;
   }
   const { passed } = readEvents(run.stdout ?? "");
-  process.stdout.write(`${verdicts(lines, passed).join("\n")}\n`);
+  const cargo = verdicts(lines, passed);
+  const missed = lines.filter((_, i) => cargo[i].startsWith("flume\tfail"));
+  const sdk = missed.length === 0 ? [] : sdkVerdicts(missed, runSdk(missed), (title) => sdkFileOf(title));
+  const answer = lines.map((line, i) => (cargo[i].startsWith("flume\tfail") ? sdk[missed.indexOf(line)] : cargo[i]));
+  process.stdout.write(`${answer.join("\n")}\n`);
   return 0;
 };
 

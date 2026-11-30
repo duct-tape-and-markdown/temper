@@ -51,7 +51,8 @@ The discipline file holds what every entry carries. This project adds:
 
 ## Tests
 
-A `tests[]` or `pins[]` line names a Rust test by its words. Build names the
+A `tests[]` or `pins[]` line names a test by its words: a Rust test, or an SDK
+test (`sdk/test/`) by its title. Build names a Rust
 test from the line in snake_case: `a layout reads its frontmatter` is `fn
 a_layout_reads_its_frontmatter`. Punctuation drops, or is spelled out where
 it carries meaning (`` a `.`-rooted locus `` as `a_dot_rooted_locus`): the
@@ -68,14 +69,10 @@ and the test must fail there. Before filing a line, answer three questions:
 1. **Is the behavior new?** Behavior the entry keeps ("X still draws Y",
    "with Z unset it runs as before") already passes at the base, so it is a
    `pins[]` line. A fold has only pins.
-2. **Is it a cargo test?** The judge runs cargo alone. Behavior whose only
-   test is an SDK one (`sdk/test/`) names no line, and the SDK gate holds
-   it. The check is mechanical, and it runs per line: name the file under
-   `src/` or `tests/` that will hold the line's test. If there is none (the
-   behavior shows only in what the SDK emits or renders, such as a
-   settings key or a skill's text), the line goes. An entry whose `files`
-   reach both `sdk/` and `src/` passes the entry-level check, so check
-   each of its lines.
+2. **Can the judge run it?** The judge runs cargo nextest, then the SDK's
+   `node --test` suite for any line no cargo test carries
+   (`.flume/runner.mjs`). An SDK line's test is titled with the line's words
+   in order. A behavior with neither kind of test names no line.
 3. **Does it live apart from the fix?** The test goes under `tests/it/`,
    never in the `src/` module it fixes: overlaying that module would carry
    the fix to the base, and the line would pass by construction. A unit
