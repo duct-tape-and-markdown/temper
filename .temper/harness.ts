@@ -92,7 +92,7 @@ const program = harness({
     ...playbook_engineering.members,
     skill_captureFriction,
     skill_blindReview,
-    reference(),
+    ...reference().members,
     hook_sessionStart,
     hook_guard,
     hook_postToolUseBash,

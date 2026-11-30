@@ -14,4 +14,6 @@ Each member is a file nested in a host's unit, at:
 
 ## Clauses
 
-The program binds no clauses over it — any default contract the kind ships is what holds it.
+The program binds no clauses over it, so the default contract temper ships for it holds its members:
+
+- `degree` (advisory, built-in)

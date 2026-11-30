@@ -12,7 +12,24 @@ Each member is its own document, at:
 
 ## Clauses
 
-The program binds no clauses over it — any default contract the kind ships is what holds it.
+The program binds no clauses over it, so the default contract temper ships for it holds its members:
+
+- `required` on `name` (required, built-in)
+- `min-len` on `name` (required, built-in)
+- `allowed-chars` on `name` (required, built-in)
+- `max-len` on `name` (required, built-in)
+- `shape` on `name` (required, built-in)
+- `deny` on `name` (required, built-in)
+- `name-matches-dir` (required, built-in)
+- `required` on `description` (required, built-in)
+- `min-len` on `description` (required, built-in)
+- `max-len` on `description` (required, built-in)
+- `shape` on `description` (required, built-in)
+- `max-len` on `compatibility` (required, built-in)
+- `extent` (advisory, built-in)
+- `forbidden-keys` (required, built-in)
+- `glob-valid` on `paths` (required, built-in)
+- `mention-reachable` on `paths` (advisory, built-in)
 
 ## Requirements
 

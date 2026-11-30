@@ -19,4 +19,8 @@ Each member is its own document, at:
 
 ## Clauses
 
-The program binds no clauses over it — any default contract the kind ships is what holds it.
+The program binds no clauses over it, so the default contract temper ships for it holds its members:
+
+- `type` on `permissions` (required, built-in)
+- `type` on `env` (required, built-in)
+- `type` on `attribution` (required, built-in)

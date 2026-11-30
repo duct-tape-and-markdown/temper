@@ -25,6 +25,12 @@ source_hash = "823275d39bab777afb2d7a00ca4842f11f7593ad4554f1fae39ca852ec5739d7"
 emit_hash = "823275d39bab777afb2d7a00ca4842f11f7593ad4554f1fae39ca852ec5739d7"
 
 [[rule]]
+name = "harness-map"
+source_path = ".claude/rules/harness-map.md"
+source_hash = "9ed3341faad2ace5731ec366104eee0dc898d88ddbc52a2f2df613be68926018"
+emit_hash = "9ed3341faad2ace5731ec366104eee0dc898d88ddbc52a2f2df613be68926018"
+
+[[rule]]
 name = "public-prose"
 source_path = ".claude/rules/public-prose.md"
 source_hash = "a9ff49b47ff62d221ccda83a21406bc7ce2ec97c74cd8f97c46048ee4114148a"
@@ -87,8 +93,8 @@ emit_hash = "00284f7a23a4f04a810936a66d2f6c7071c50bb68e20eae700b5aa8a1999efa4"
 [[skill]]
 name = "harness-map"
 source_path = ".claude/skills/harness-map/SKILL.md"
-source_hash = "550d45d720e5654f30afbc6e9c5d8d070d9e645418b304f28cd01e52dcbc0cec"
-emit_hash = "550d45d720e5654f30afbc6e9c5d8d070d9e645418b304f28cd01e52dcbc0cec"
+source_hash = "9b8f0f33665a85a5b716c2b01037f2f4645038186aa37ade78a83d2f2d111522"
+emit_hash = "9b8f0f33665a85a5b716c2b01037f2f4645038186aa37ade78a83d2f2d111522"
 
 [[supporting-doc]]
 name = "cost-scale"
@@ -143,57 +149,64 @@ emit_hash = "88cb0b7b235c156349a04d6da2ea9c3a7f81ab9a33308a6ef7d0abab331afdee"
 name = "kind-handler"
 host = "skill:harness-map"
 source_path = ".claude/skills/harness-map/kind-handler.md"
-source_hash = "6874cc271a524808fc69b901c364c6f6c9f627f3116ea3aaf2ba3d39a605ce02"
-emit_hash = "6874cc271a524808fc69b901c364c6f6c9f627f3116ea3aaf2ba3d39a605ce02"
+source_hash = "8bd3dcead62b305cd8e81be7b7c8afe74064b5a80ea507fa9677e84b5f4ed2ef"
+emit_hash = "8bd3dcead62b305cd8e81be7b7c8afe74064b5a80ea507fa9677e84b5f4ed2ef"
 
 [[supporting-doc]]
 name = "kind-hook"
 host = "skill:harness-map"
 source_path = ".claude/skills/harness-map/kind-hook.md"
-source_hash = "ec31d85f4f114ab64ebd3034af607581455914b0f7e64c019edd6fa964a9b959"
-emit_hash = "ec31d85f4f114ab64ebd3034af607581455914b0f7e64c019edd6fa964a9b959"
+source_hash = "94285815d130b2e740f591d56d8416e31d42c19ef8d8f1a0c383bcac58030620"
+emit_hash = "94285815d130b2e740f591d56d8416e31d42c19ef8d8f1a0c383bcac58030620"
 
 [[supporting-doc]]
 name = "kind-memory"
 host = "skill:harness-map"
 source_path = ".claude/skills/harness-map/kind-memory.md"
-source_hash = "06de6535764765670264cd5d13dd143e605a3802e535aa68452e87bb73ff1b76"
-emit_hash = "06de6535764765670264cd5d13dd143e605a3802e535aa68452e87bb73ff1b76"
+source_hash = "3bb543121a31e98e5370b2bb2997f0634157160d6136a2ba3b758da7c727f571"
+emit_hash = "3bb543121a31e98e5370b2bb2997f0634157160d6136a2ba3b758da7c727f571"
 
 [[supporting-doc]]
 name = "kind-rule"
 host = "skill:harness-map"
 source_path = ".claude/skills/harness-map/kind-rule.md"
-source_hash = "1ee1cb6af64c0d0a6fb155667d02ba4924a312a087805306d2a59fcb3d4eef68"
-emit_hash = "1ee1cb6af64c0d0a6fb155667d02ba4924a312a087805306d2a59fcb3d4eef68"
+source_hash = "6189ea7f14b9a709dd4bc18e6b45e9c4e53f27658e3cc123bceb6b78f02831ef"
+emit_hash = "6189ea7f14b9a709dd4bc18e6b45e9c4e53f27658e3cc123bceb6b78f02831ef"
 
 [[supporting-doc]]
 name = "kind-settings"
 host = "skill:harness-map"
 source_path = ".claude/skills/harness-map/kind-settings.md"
-source_hash = "93bd569bc8c078f7cb7f52b48c30c30dbb18c43bc0bc1e42a79f1aa0a006916c"
-emit_hash = "93bd569bc8c078f7cb7f52b48c30c30dbb18c43bc0bc1e42a79f1aa0a006916c"
+source_hash = "6a0ffcbdfcb5f4f5b050df7efef424088eb40b324a47aa326a00609048a1a33c"
+emit_hash = "6a0ffcbdfcb5f4f5b050df7efef424088eb40b324a47aa326a00609048a1a33c"
 
 [[supporting-doc]]
 name = "kind-skill"
 host = "skill:harness-map"
 source_path = ".claude/skills/harness-map/kind-skill.md"
-source_hash = "f4bb23b0c9d9c87baa05ca3da77f3e8c59c0db87ae5c4d56d18bd6332cdd0860"
-emit_hash = "f4bb23b0c9d9c87baa05ca3da77f3e8c59c0db87ae5c4d56d18bd6332cdd0860"
+source_hash = "df6a065bce885588e74788ceb4a7ac1e5e7c13bd276370cc33ccd4e47ce93fb8"
+emit_hash = "df6a065bce885588e74788ceb4a7ac1e5e7c13bd276370cc33ccd4e47ce93fb8"
 
 [[supporting-doc]]
 name = "kind-supporting-doc"
 host = "skill:harness-map"
 source_path = ".claude/skills/harness-map/kind-supporting-doc.md"
-source_hash = "6d13dba328421aec3b5a565a00f99a491141a6ef44bab3d6480dd861b9ec6671"
-emit_hash = "6d13dba328421aec3b5a565a00f99a491141a6ef44bab3d6480dd861b9ec6671"
+source_hash = "61ffa0a009dd2a3664af32db0eba226771a93c51a4676f630c43eb61022511aa"
+emit_hash = "61ffa0a009dd2a3664af32db0eba226771a93c51a4676f630c43eb61022511aa"
 
 [[supporting-doc]]
 name = "kind-tool"
 host = "skill:harness-map"
 source_path = ".claude/skills/harness-map/kind-tool.md"
-source_hash = "43770996dd9c0c1f610b4c7a4e4092a94d3f776e0ed72cd12a76f99b65c291e3"
-emit_hash = "43770996dd9c0c1f610b4c7a4e4092a94d3f776e0ed72cd12a76f99b65c291e3"
+source_hash = "a8f13d5c3b817e6631efed26a8dacaf409ca8ee670ecfd381af8fabc0f91b2ef"
+emit_hash = "a8f13d5c3b817e6631efed26a8dacaf409ca8ee670ecfd381af8fabc0f91b2ef"
+
+[[supporting-doc]]
+name = "kinds"
+host = "skill:harness-map"
+source_path = ".claude/skills/harness-map/kinds.md"
+source_hash = "30b18ef9d25f238c38ef6b204ac1e06a12489b2241b46593bd19b4a5670ac08c"
+emit_hash = "30b18ef9d25f238c38ef6b204ac1e06a12489b2241b46593bd19b4a5670ac08c"
 
 [[supporting-doc]]
 name = "libraries-first"
@@ -222,6 +235,13 @@ host = "skill:engineering"
 source_path = ".claude/skills/engineering/one-job-one-home.md"
 source_hash = "6d3880431332e1087122acdbabd495cd04830c05591df93091eb7107c2999859"
 emit_hash = "6d3880431332e1087122acdbabd495cd04830c05591df93091eb7107c2999859"
+
+[[supporting-doc]]
+name = "pattern-playbook-engineering"
+host = "skill:harness-map"
+source_path = ".claude/skills/harness-map/pattern-playbook-engineering.md"
+source_hash = "0d950d874a123616fb5862d2e2434338143a696fcec305af4623885a914798ab"
+emit_hash = "0d950d874a123616fb5862d2e2434338143a696fcec305af4623885a914798ab"
 
 [[supporting-doc]]
 name = "provider-face"
@@ -448,6 +468,10 @@ member = "rule:engineering"
 target = "skill:engineering"
 
 [[declaration.mention]]
+member = "rule:harness-map"
+target = "skill:harness-map"
+
+[[declaration.mention]]
 member = "skill:engineering"
 target = "skill:engineering/supporting-doc/cost-scale"
 
@@ -509,35 +533,11 @@ target = "skill:engineering/supporting-doc/shared-concept"
 
 [[declaration.mention]]
 member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-handler"
+target = "skill:harness-map/supporting-doc/kinds"
 
 [[declaration.mention]]
 member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-hook"
-
-[[declaration.mention]]
-member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-memory"
-
-[[declaration.mention]]
-member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-rule"
-
-[[declaration.mention]]
-member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-settings"
-
-[[declaration.mention]]
-member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-skill"
-
-[[declaration.mention]]
-member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-supporting-doc"
-
-[[declaration.mention]]
-member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-tool"
+target = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
 
 [[declaration.mention]]
 member = "skill:harness-map"
@@ -550,6 +550,106 @@ target = "skill:harness-map/supporting-doc/requirement-friction-capture-procedur
 [[declaration.mention]]
 member = "skill:harness-map/supporting-doc/kind-skill"
 target = "skill:harness-map/supporting-doc/requirement-friction-capture-procedure"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-handler"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-hook"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-memory"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-rule"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-settings"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-skill"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-tool"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
+target = "skill:harness-map/supporting-doc/kind-rule"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
+target = "skill:harness-map/supporting-doc/kind-skill"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
 
 [[declaration.runs]]
 member = "root"
@@ -619,7 +719,7 @@ import_hash = "3513a2dd05c72537a95430096150cb3880a14abcfae52295ebdc64ce3306cc37"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/harness.ts"
-import_hash = "0a3a4ce4a06e95a4665d94fc5995179bb994dce0f097b5f0d0921b49fb011c92"
+import_hash = "5e5657bf0bcc6579361aeafeb52d978f5e24a12eb621d12a897accd653579924"
 
 [[declaration.module]]
 member = "root"

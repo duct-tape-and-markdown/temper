@@ -71,18 +71,15 @@ which is wrong, surface it rather than guessing which way to bend.
 
 Read the topic file for what you are about to change before changing it: it carries what this harness declares there and why.
 
-### Kinds
+### Patterns
 
-- When you add or change a `handler` member, read [kind-handler.md](kind-handler.md).
-- When you add or change a `hook` member, read [kind-hook.md](kind-hook.md).
-- When you add or change a `memory` member, read [kind-memory.md](kind-memory.md).
-- When you add or change a `rule` member, read [kind-rule.md](kind-rule.md).
-- When you add or change a `settings` member, read [kind-settings.md](kind-settings.md).
-- When you add or change a `skill` member, read [kind-skill.md](kind-skill.md).
-- When you add or change a `supporting-doc` member, read [kind-supporting-doc.md](kind-supporting-doc.md).
-- When you add or change a `tool` member, read [kind-tool.md](kind-tool.md).
+- When you change the `engineering` playbook, read [pattern-playbook-engineering.md](pattern-playbook-engineering.md).
 
 ### Requirements
 
 - When you fill, change, or move the `context-arrives` requirement, read [requirement-context-arrives.md](requirement-context-arrives.md).
 - When you fill, change, or move the `friction-capture-procedure` requirement, read [requirement-friction-capture-procedure.md](requirement-friction-capture-procedure.md).
+
+### Kinds
+
+For the contract in force over a kind — its counsel, locus, fields, edges and clauses — read [kinds.md](kinds.md).

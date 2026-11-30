@@ -28,4 +28,6 @@ Each member is embedded in the harness root and owns no file.
 
 ## Clauses
 
-The program binds no clauses over it — any default contract the kind ships is what holds it.
+The program binds no clauses over it, so the default contract temper ships for it holds its members:
+
+- `degree` (advisory, built-in)
