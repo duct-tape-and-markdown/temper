@@ -1,0 +1,22 @@
+{
+  "tag": "LAYER-JOIN-REPORTS-REQUIREMENT-IN-BOTH-SCOPES",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/compose.rs", "description": "the layer read (JoinedLayers) carries each joined lock's requirement rows beside its clauses, marked by layer" },
+      { "path": "src/gate.rs", "description": "report a requirement name declared by the host and a joined layer" },
+      { "path": "src/main.rs", "description": "--layer help: a layer's requirements and members join too, not only clauses" },
+      { "path": "tests/it/layer_join.rs", "description": "the both-scopes requirement case" }
+    ]
+  },
+  "summary": "Joining a lock with --layer reads its requirement rows, and check reports a requirement declared in both the host and the joined layer",
+  "per": { "path": "specs/model/authoring.md", "section": "Layers" },
+  "acceptance": "check --layer over a host and a lock both declaring requirement X reports X once, naming the joined layer",
+  "tests": [
+    "a requirement declared in both the host and a joined layer is reported"
+  ],
+  "pins": [
+    "a joined layer sharing no requirement with the host adds no requirement finding"
+  ],
+  "notes": "0127 paragraph of Layers. A joined layer only adds findings (0030); advisory like requirement.count's sibling review findings unless the corpus says otherwise. Scope bound (0127): if this needs a new predicate, park rather than add one."
+}
