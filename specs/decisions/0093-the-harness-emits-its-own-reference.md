@@ -1,6 +1,6 @@
 # 0093 — the harness emits its own reference
 
-- **Date:** 2026-11-25 · **Status:** accepted
+- **Date:** 2026-11-25 · **Status:** accepted; its committed representation is superseded by 0125
 
 ## Context
 

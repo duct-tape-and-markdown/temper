@@ -116,6 +116,7 @@ hard.
 - Parked from plan's questions (2026-11-30). By the corpus's own test neither was open: intent ranked the answers (wait for evidence), and nothing rested on them.
   - Cross-source edge correlation (GH #59): no correlation predicate. Reopen when a driver authors the narrow sibling form in its own contract and has to delete it (John, 2026-09-29). The 0115 permission-vs-command report doesn't meet that bar, and its shape may differ: a pattern matched against a rendered command, not two edges' sources compared.
   - Layer-slot order (0105): stays intent with no slot data. Reopen when a layered harness defines the behavior order drives, such as two layers dialing one label. The user-level layer (agent-posture, phase 2) is the likeliest driver.
+- Parked (0125, 2026-11-30): `temper mcp`, a thin MCP adapter over the CLI's verbs. Every job it would do already has a home (routing rule, allow rule, Bash tap), and it would make temper a resident process in every session. Reopen when agents are seen not running `temper explain` when they should, or when the multi-harness work needs one integration that reaches every agent. Probe first whether server instructions load in full at session start.
 - Docs-language candidates: the determinism ladder; the harness pin
   ("name the invariants, let the loop settle").
 - On John: Apple notarizing at release; USPTO screen.

@@ -85,41 +85,25 @@ program, riding the lock or embedded in the engine — none can drift.
    read a finding, when to challenge the contract versus fix the member, and
    the kernel nouns, because an agent cannot operate a verdict spoken in
    words it does not hold. It never teaches taste: opinions live in default
-   contracts, per the spine rule. It is an SDK value, not a fixed text: a
-   harness that declares it emits it as its own member, its body the
-   mechanics plus a **representation of that harness** (its requirements and
-   their intent, their owners, each relationship's intent, each kind's
-   counsel), and its description names the contracted domains. The bundle
-   embeds the same value, less the managed note, since a plugin install has
-   no program to re-emit. The harness's reference is a projection of the
-   harness: committed, reviewed in the diff that changes a contract, and
-   held true by drift. Its one design reader is the agent about to change
-   the harness. It is named `harness-map`, since an infrequently invoked
-   skill loses its description first when the listing overflows and keeps
-   only its name (code.claude.com/docs/en/skills, "Skill descriptions are
-   cut short", retrieved 2026-11-30). It ships as a playbook: a path-bound
+   contracts, per the spine rule. It is product text, the same in every
+   harness (0125), and the bundle carries the same text. The CLI is the
+   representation of a harness: `explain` answers what is contracted, live,
+   from the current program, and the skill teaches the agent to ask it.
+   Its `SKILL.md` carries the method: find what is contracted near the
+   change (`temper explain`, then the kind, requirement, pattern or member
+   it names); then satisfy an existing requirement, extend its owner, amend
+   its intent, and only then add one, its prose written first; declare
+   intent before structure; read a finding as feedback on the contract, so
+   a softened clause is a contract change the diff says out loud. It names
+   the anti-patterns (editing a projection, a silent second owner, an edge
+   read as a foreign key, one fact spelled twice), and says guidance is
+   advisory and new members are expected. Its one design reader is the
+   agent about to change the harness. It ships as a playbook: a path-bound
    rule over the harness's sources and projections, which a file tool fires
-   where a description match may not, routes to it. Its map renders the
-   contract in force, built-in and authored and marked which, with
-   patterns and requirements as its units and clauses as pointers by name
-   and severity, never their reasons, which findings and `explain` own.
-   `SKILL.md` stands alone within the 5,000 tokens a compaction re-attaches
-   (same page, "Skill content lifecycle"), and growth goes to topic files.
-   A relocated built-in reads in the map as the kind it relocates: its base
-   counsel renders, marked built-in, unless the relocation declares its own.
-   A relocation moves or narrows where a kind lives, and that never changes
-   what the agent is told about it. 0091 still holds for the guidance rule,
-   which carries only what the relocation declares. Every finding points to
-   it. Its `SKILL.md` carries the method, product
-   text the same in every harness: find what is contracted near the change;
-   then satisfy an existing requirement, extend its owner, amend its intent,
-   and only then add one, its prose written first; declare intent before
-   structure; read a finding as feedback on the contract, so a softened
-   clause is a contract change the diff says out loud. It names the
-   anti-patterns (editing a projection, a silent second owner, an edge read
-   as a foreign key, one fact spelled twice), says the map's guidance is
-   advisory and new members are expected, and says the source wins until
-   `emit` refreshes the map.
+   where a description match may not (code.claude.com/docs/en/skills, "Skill
+   descriptions are cut short", retrieved 2026-11-30), routes to it, and
+   every finding points to it. A harness that declares it also allows
+   `temper explain` as a read-only command, so a query never prompts.
 
 **The stranger gate:** a bare `temper check` — the binary alone, judging
 against its built-in lock — gates any harness with no Node, no SDK, no

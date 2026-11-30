@@ -74,7 +74,7 @@ A blind review against code.claude.com/docs/en/hooks, /skills and
   at a terminal is never refused.
 - **There is one precondition per area.** Chained preconditions turn the
   remedy into a puzzle.
-- **First instance:** the `harness-map` playbook on the harness's sources
+- **First instance:** the `temper` skill's playbook (0125) on the harness's sources
   and projections.
 
 ## Rejected

@@ -165,8 +165,14 @@ If anyone could ever want to dial a check's severity, it is a clause.
 
 ## Read verbs
 
-`explain` is the one read verb: it narrates a member, requirement, kind, or
-leaf; its impact strand reports the deterministic set of members that break
+`explain` is the one read verb, and the harness's representation for the
+agent about to change it (`distribution.md`, "What ships", 3): with no
+target it lists the harness's kinds, requirements and patterns, each one
+line naming what to ask next; it narrates a member (with the source path
+that declares it), a requirement, a kind (its counsel and the clauses in
+force over it, each marked built-in or authored, a relocated built-in
+keeping its base counsel unless the relocation declares its own), a pattern
+(the area and the members it produces), or a leaf; its impact strand reports the deterministic set of members that break
 if one is removed, and its field strand reads the local telemetry record
 joined to members through the same lock declarations the gate reads. The
 field strand judges **load conformance**: the harness's half of a load
