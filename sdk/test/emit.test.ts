@@ -817,6 +817,40 @@ test("an ask need derives the settings permissions.ask list beside allow, dedupe
   assert.deepEqual(emit(fenced).permissions, { allow: ["Bash(git diff)"], ask: ["Edit(/docs/**)", "Edit(/src/**)"] });
 });
 
+test("a settings permissions allow that is not an array refuses the derived permission join", () => {
+  // `permissions` is an open record, so a string `allow` type-checks; joining into it
+  // would replace the author's value with the derived list and no finding naming it.
+  const h = harness({
+    members: [
+      rule({ name: "a", needs: [bash("git diff")], prose: text`# A` }),
+      settings({ name: "settings", permissions: { allow: "Bash(git status)", deny: ["Read(.env)"] } }),
+    ],
+  });
+  assert.throws(() => emit(h), /settings `settings`: `permissions\.allow` is authored as a string, not an array/);
+
+  // A well-formed authored list still joins: its entries and order kept, the derived
+  // entry it lacks appended, every other key as authored.
+  const joins = harness({
+    members: [
+      rule({ name: "a", needs: [bash("git diff")], prose: text`# A` }),
+      settings({ name: "settings", permissions: { allow: ["Bash(git status)"], deny: ["Read(.env)"] } }),
+    ],
+  });
+  assert.deepEqual(emit(joins).members.find((m) => m.kind === "settings")?.fields, [
+    ["permissions", { allow: ["Bash(git status)", "Bash(git diff)"], deny: ["Read(.env)"] }],
+  ]);
+});
+
+test("a settings permissions value that is not an object refuses the derived permission join", () => {
+  const h = harness({
+    members: [
+      rule({ name: "a", needs: [capability("Edit(/src/**)", { list: "ask" })], prose: text`# A` }),
+      settings({ name: "settings", permissions: ["Bash(git status)"] as unknown as Record<string, unknown> }),
+    ],
+  });
+  assert.throws(() => emit(h), /settings `settings`: `permissions` is authored as an array, not an object/);
+});
+
 // ---------------------------------------------------------------------------
 // Kinds in play — an embedded kind takes a locus-optional kind-fact row only when it
 // declares something of its own for one to carry: `guidance`/`cite` (decision 0045) or a
