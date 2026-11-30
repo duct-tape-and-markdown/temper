@@ -1,4 +1,4 @@
-import { harness, input, requirement, telemetry, tool } from "@dtmd/temper";
+import { harness, input, reference, requirement, telemetry, tool } from "@dtmd/temper";
 import { settings } from "@dtmd/temper/claude-code";
 import { memory_AGENTS } from "./memory/AGENTS.ts";
 import { memory_CLAUDE } from "./memory/CLAUDE.ts";
@@ -92,6 +92,7 @@ const program = harness({
     ...playbook_engineering.members,
     skill_captureFriction,
     skill_blindReview,
+    reference(),
     hook_sessionStart,
     hook_guard,
     hook_postToolUseBash,
