@@ -505,3 +505,93 @@ fn the_bundled_plugin_skill_carries_no_managed_projection_note() {
     let topic = fs::read_to_string(skill_dir.join("kind-agent.md")).unwrap();
     assert!(topic.starts_with("# The `agent` kind\n"), "got:\n{topic}");
 }
+
+/// The bundled `kind-skill.md` topic, as the embedded reference carries it.
+fn bundled_skill_topic() -> &'static str {
+    bundle::BUNDLED_REFERENCE
+        .iter()
+        .find(|(name, _)| *name == "kind-skill.md")
+        .map(|(_, bytes)| *bytes)
+        .expect("the bundled reference carries a skill kind topic")
+}
+
+/// The list lines under a topic's `## Clauses` heading.
+fn clause_lines(topic: &str) -> Vec<&str> {
+    let (_, rest) = topic
+        .split_once("## Clauses\n\n")
+        .expect("a kind topic carries a Clauses section");
+    rest.split("\n\n")
+        .next()
+        .unwrap_or_default()
+        .lines()
+        .filter(|line| line.starts_with("- "))
+        .collect()
+}
+
+#[test]
+fn a_bundled_kind_topic_lists_the_built_in_clauses_in_force() {
+    // The memberless program binds the skill kind's default contract, so the stranger's map
+    // names those clauses — the contract the bare gate actually holds a skill to.
+    let lines = clause_lines(bundled_skill_topic());
+    for expected in [
+        "- `required` on `name` (required, built-in)",
+        "- `name-matches-dir` (required, built-in)",
+        "- `extent` (advisory, built-in)",
+        "- `mention-reachable` on `paths` (advisory, built-in)",
+    ] {
+        assert!(
+            lines.contains(&expected),
+            "missing `{expected}` among {lines:#?}"
+        );
+    }
+}
+
+#[test]
+fn a_bundled_kind_topic_marks_each_clause_built_in_or_authored() {
+    for (name, bytes) in bundle::BUNDLED_REFERENCE
+        .iter()
+        .filter(|(name, _)| name.starts_with("kind-"))
+    {
+        for line in clause_lines(bytes) {
+            assert!(
+                line.ends_with(", built-in)") || line.ends_with(", authored)"),
+                "{name}: a clause line names no provenance: {line}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_bundled_kind_topic_names_a_clause_by_name_and_severity_without_its_guidance() {
+    let topic = bundled_skill_topic();
+    let lines = clause_lines(topic);
+    assert!(!lines.is_empty(), "the skill topic lists its clauses");
+    for line in &lines {
+        assert!(
+            line.ends_with(')') && !line.contains("): "),
+            "a clause line is a pointer, never its reason: {line}"
+        );
+    }
+    // Guidance a skill default clause carries never reaches the map.
+    for reason in [
+        "the slug the harness binds to",
+        "Cursor `.mdc` keys",
+        "Progressive disclosure",
+    ] {
+        assert!(
+            !topic.contains(reason),
+            "clause guidance `{reason}` leaked into the map"
+        );
+    }
+}
+
+#[test]
+fn a_bundled_kind_topic_carries_the_kinds_built_in_counsel() {
+    let topic = bundled_skill_topic();
+    assert!(
+        topic.contains(
+            "Counsel (built-in):\n\na skill reaches context in two steps: its `description` is listed from session start"
+        ),
+        "the skill topic carries the kind's shipped counsel, marked built-in:\n{topic}"
+    );
+}

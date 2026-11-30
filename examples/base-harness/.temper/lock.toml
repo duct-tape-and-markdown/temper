@@ -101,15 +101,15 @@ emit_hash = "03ed80ae80aed3af2374997ada260b6cd98d2ab90de1a8c3cabfac101fdf7e01"
 name = "kind-decision"
 host = "skill:harness-map"
 source_path = ".claude/skills/harness-map/kind-decision.md"
-source_hash = "5639054b217fb292a9b77119f80f2dc8be5d0ab038c6c13f7e7cddb299ced7a1"
-emit_hash = "5639054b217fb292a9b77119f80f2dc8be5d0ab038c6c13f7e7cddb299ced7a1"
+source_hash = "b60cba556438e30924c6fd7ff710abd872e74d82c403485de7f1edf5e251d351"
+emit_hash = "b60cba556438e30924c6fd7ff710abd872e74d82c403485de7f1edf5e251d351"
 
 [[supporting-doc]]
 name = "kind-flow"
 host = "skill:harness-map"
 source_path = ".claude/skills/harness-map/kind-flow.md"
-source_hash = "d8645e8197f88cd0d02de98096bfa8c203a445f818f8419420921d2acc92a2ba"
-emit_hash = "d8645e8197f88cd0d02de98096bfa8c203a445f818f8419420921d2acc92a2ba"
+source_hash = "948a989841978ebffa7cb99c06e2b5441e328846b19edf48576bbd9304cc7162"
+emit_hash = "948a989841978ebffa7cb99c06e2b5441e328846b19edf48576bbd9304cc7162"
 
 [[supporting-doc]]
 name = "kind-glossary"
@@ -129,8 +129,8 @@ emit_hash = "6874cc271a524808fc69b901c364c6f6c9f627f3116ea3aaf2ba3d39a605ce02"
 name = "kind-hook"
 host = "skill:harness-map"
 source_path = ".claude/skills/harness-map/kind-hook.md"
-source_hash = "f51244df3b66cf50ee7c533de031f43ff53db11eb08f7361b4a4f3e32b1affe3"
-emit_hash = "f51244df3b66cf50ee7c533de031f43ff53db11eb08f7361b4a4f3e32b1affe3"
+source_hash = "ec31d85f4f114ab64ebd3034af607581455914b0f7e64c019edd6fa964a9b959"
+emit_hash = "ec31d85f4f114ab64ebd3034af607581455914b0f7e64c019edd6fa964a9b959"
 
 [[supporting-doc]]
 name = "kind-invariant"
@@ -143,15 +143,15 @@ emit_hash = "c5f388b888317bbfa62a95e701182b377a8d01ef4f9bad4ddb5b6de56e542df8"
 name = "kind-memory"
 host = "skill:harness-map"
 source_path = ".claude/skills/harness-map/kind-memory.md"
-source_hash = "be7b128bfe382feb5df65921ee19ed5605ab9b205b81f66dde8fc1018f6a6b21"
-emit_hash = "be7b128bfe382feb5df65921ee19ed5605ab9b205b81f66dde8fc1018f6a6b21"
+source_hash = "f75f617c90451c263df91210e8ebd5669278de8248975827bbf6c2aa5a0605b2"
+emit_hash = "f75f617c90451c263df91210e8ebd5669278de8248975827bbf6c2aa5a0605b2"
 
 [[supporting-doc]]
 name = "kind-rule"
 host = "skill:harness-map"
 source_path = ".claude/skills/harness-map/kind-rule.md"
-source_hash = "7e4431253457e9903e779ad11d64f321fc8a45b1a5f224b3ca18fff0f319edf0"
-emit_hash = "7e4431253457e9903e779ad11d64f321fc8a45b1a5f224b3ca18fff0f319edf0"
+source_hash = "d9f8df444d64dbf0c6f5e9837ce957e6018577e44c274b6113d0503d30754294"
+emit_hash = "d9f8df444d64dbf0c6f5e9837ce957e6018577e44c274b6113d0503d30754294"
 
 [[supporting-doc]]
 name = "kind-settings"
@@ -164,8 +164,8 @@ emit_hash = "93bd569bc8c078f7cb7f52b48c30c30dbb18c43bc0bc1e42a79f1aa0a006916c"
 name = "kind-skill"
 host = "skill:harness-map"
 source_path = ".claude/skills/harness-map/kind-skill.md"
-source_hash = "21e153dce7d772752e43f25ff69fa7aa9be99a529a2ecec6926b9525e6fa0b6d"
-emit_hash = "21e153dce7d772752e43f25ff69fa7aa9be99a529a2ecec6926b9525e6fa0b6d"
+source_hash = "f2fbf01f3e5d0c23eec8332e06ed671006d10bad58110ebc976acf7719452b62"
+emit_hash = "f2fbf01f3e5d0c23eec8332e06ed671006d10bad58110ebc976acf7719452b62"
 
 [[supporting-doc]]
 name = "kind-step"
@@ -185,15 +185,15 @@ emit_hash = "e024283e5644f77a03483241785ade243678bda74b74f053079cf559ccc42530"
 name = "kind-supporting-doc"
 host = "skill:harness-map"
 source_path = ".claude/skills/harness-map/kind-supporting-doc.md"
-source_hash = "d96b90bb1009a026fd82f93e54d8a7c9e1872868ef48321b3e0ccfa451e25374"
-emit_hash = "d96b90bb1009a026fd82f93e54d8a7c9e1872868ef48321b3e0ccfa451e25374"
+source_hash = "6d13dba328421aec3b5a565a00f99a491141a6ef44bab3d6480dd861b9ec6671"
+emit_hash = "6d13dba328421aec3b5a565a00f99a491141a6ef44bab3d6480dd861b9ec6671"
 
 [[supporting-doc]]
 name = "kind-system"
 host = "skill:harness-map"
 source_path = ".claude/skills/harness-map/kind-system.md"
-source_hash = "90b009363d79ed5ca13db032e2c3c3a0f5ccc660db2b40007816bd9fa0888020"
-emit_hash = "90b009363d79ed5ca13db032e2c3c3a0f5ccc660db2b40007816bd9fa0888020"
+source_hash = "fb4ebe08652f3cc343129a5179fd35fa61a7d94687aa58b3ce5a52fb054ee881"
+emit_hash = "fb4ebe08652f3cc343129a5179fd35fa61a7d94687aa58b3ce5a52fb054ee881"
 
 [[supporting-doc]]
 name = "kind-tool"

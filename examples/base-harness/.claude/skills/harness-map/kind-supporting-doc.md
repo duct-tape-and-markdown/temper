@@ -2,6 +2,8 @@
 
 # The `supporting-doc` kind
 
+Counsel (built-in):
+
 a supporting doc never loads on its own: it reaches context only when its skill's body sends Claude to it, after the skill is invoked — so the body names the file and says when to open it, and a doc the body never mentions is never read. Keep each doc to one concern, so following one pointer loads only what that step needs.
 
 ## Locus

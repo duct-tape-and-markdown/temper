@@ -32,7 +32,7 @@ import type { Clause, Predicate, Requirement, Verifier } from "./contract.js";
 import type { Include, MentionScope } from "./prose.js";
 import { isTextSpan, resolveEmbeddedLeaves, span } from "./prose.js";
 import * as shippedBuiltins from "./builtins.js";
-import { dial } from "./dial.js";
+import { dial, dialDefaultContract } from "./dial.js";
 import { COUNSEL_RULE_NAME, GUIDANCE_RULE_PREFIX, SDK_COUNSEL } from "./counsel.js";
 import {
   GATE_TOOL_KEY,
@@ -711,6 +711,31 @@ const SHIPPED_KINDS: ReadonlySet<KindFacts> = new Set(
   ),
 );
 
+/** Whether temper ships this kind — its counsel is built in, not the program's own. */
+export function isShippedKind(facts: KindFacts): boolean {
+  return SHIPPED_KINDS.has(facts);
+}
+
+/**
+ * Every clause temper ships, by identity — each default contract's clauses and each
+ * exported lone clause, read off the same exports as {@link SHIPPED_KINDS}. A clause a
+ * program spreads in from a default contract keeps its identity; one it composes or
+ * re-severities is a new value, and so its own.
+ */
+const SHIPPED_CLAUSES: ReadonlySet<Clause> = new Set(
+  [...Object.values(shippedBuiltins), dialDefaultContract].flatMap((value: unknown) =>
+    (Array.isArray(value) ? value : [value]).filter(
+      (item: unknown): item is Clause =>
+        typeof item === "object" && item !== null && "predicate" in item && "severity" in item,
+    ),
+  ),
+);
+
+/** Whether temper ships this clause value — built in, not authored by the program. */
+export function isShippedClause(clause: Clause): boolean {
+  return SHIPPED_CLAUSES.has(clause);
+}
+
 const COUNSEL_RULE_PATHS = ".temper/**";
 
 /** The synthesized guidance rules, so a harness already carrying them is not re-synthesized. */
@@ -802,7 +827,7 @@ export function kindEdges(
     field: edge.field,
     to: edgeTargetNames(edge),
     intent: fieldCounsel(source, edge.field),
-    shipped: SHIPPED_KINDS.has(source),
+    shipped: isShippedKind(source),
   });
   return {
     outbound: (facts.edgeFields ?? []).map((edge) => of(facts, edge)),
@@ -875,7 +900,7 @@ function guidanceBody(
   kinds: readonly KindFacts[],
   requirements: readonly ContractedRequirement[],
 ): string | undefined {
-  const shipped = SHIPPED_KINDS.has(facts);
+  const shipped = isShippedKind(facts);
   const edges = kindEdges(facts, kinds);
   const ownEdges = new Set(edges.outbound.map((edge) => edge.field));
   const own = shipped ? "" : (facts.guidance?.trim() ?? "");

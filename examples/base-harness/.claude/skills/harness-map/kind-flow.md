@@ -12,4 +12,4 @@ Each member is its own document, at:
 
 ## Clauses
 
-- `unique-name` (required)
+- `unique-name` (required, authored)

@@ -12,8 +12,8 @@ Each member is its own document, at:
 
 ## Clauses
 
-- `unique-name` (required)
-- `extent` (advisory): a system doc is navigational, not exhaustive — past ~120 rendered lines, promote a section to a flow or split the system. Measured render-side, off the projected artifact rather than the source body.
+- `unique-name` (required, authored)
+- `extent` (advisory, authored)
 
 ## Requirements
 

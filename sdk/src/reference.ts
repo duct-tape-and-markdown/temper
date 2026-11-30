@@ -6,7 +6,9 @@
  * description naming those requirements so every session starts knowing which are taken.
  * Each kind and requirement the index names gets its topic flat beside `SKILL.md`, a
  * `supporting-doc`: `kind-<k>.md` carries the kind's counsel, locus, fields, edges in and
- * out with their intent, the clauses bound over it and its requirements; `requirement-<r>.md` the
+ * out with their intent, the contract in force over it — counsel and clauses each marked
+ * built-in or authored, a clause by name and severity alone, since its reason is the
+ * finding's and `explain`'s to give — and its requirements; `requirement-<r>.md` the
  * requirement's prose, what holds it, and its owners. A kind topic names no member but
  * the `tool` topic's commands, so it grows with declarations, never with documents.
  *
@@ -24,6 +26,8 @@ import {
   clauseField,
   compareStrings,
   contractedRequirements,
+  isShippedClause,
+  isShippedKind,
   kindEdges,
   kindLocusGlobs,
   kindsInPlay,
@@ -254,11 +258,19 @@ function fieldLines(facts: KindFacts): string[] {
   return names.filter((name) => !edges.has(name)).map((name) => listItem(`\`${name}\``, counsel[name]));
 }
 
-/** One clause bound over a kind, as its topic states it: the predicate, its field, its severity, its guidance. */
+/** Where a piece of the contract in force comes from: temper ships it, or the program authors it. */
+function provenance(builtIn: boolean): string {
+  return builtIn ? "built-in" : "authored";
+}
+
+/**
+ * One clause bound over a kind, as its topic points at it: the predicate, its field, its
+ * severity and its provenance. Never its guidance — the reason is the finding's to give.
+ */
 function clauseLine(clause: Clause): string {
   const field = clauseField(clause.predicate);
   const on = field === undefined ? "" : ` on \`${field}\``;
-  return listItem(`\`${clause.predicate.key}\`${on} (${clause.severity})`, clause.guidance);
+  return `- \`${clause.predicate.key}\`${on} (${clause.severity}, ${provenance(isShippedClause(clause))})`;
 }
 
 /**
@@ -335,7 +347,9 @@ function kindTopic(
   });
   return joined([
     `# The \`${facts.name}\` kind`,
-    counsel === undefined || counsel === "" ? "The kind declares no counsel." : counsel,
+    counsel === undefined || counsel === ""
+      ? "The kind declares no counsel."
+      : `Counsel (${provenance(isShippedKind(facts))}):\n\n${counsel}`,
     `## Locus\n\n${locusSection(facts, kindLocusGlobs(facts, view))}`,
     ...(fields.length === 0 ? [] : [`## Fields\n\n${fields.join("\n")}`]),
     ...(edges.length === 0 ? [] : [`## Edges\n\n${edges.join("\n\n")}`]),

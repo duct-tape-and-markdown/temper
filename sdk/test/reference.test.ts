@@ -8,7 +8,7 @@ import { test } from "node:test";
 
 import { clause, dial, harness, kind, reference, required, requirement, review, text } from "../src/index.js";
 import { emit } from "../src/emit.js";
-import { rule, settingsLocal, skill } from "../src/claude-code.js";
+import { rule, settingsLocal, skill, skillDefaultContract } from "../src/claude-code.js";
 
 function declared(...extra: Parameters<typeof harness>[0]["members"]) {
   return harness({
@@ -214,6 +214,8 @@ test("declared reference renders one kind topic per kind: counsel, locus, fields
     [
       "# The `standard` kind",
       "",
+      "Counsel (authored):",
+      "",
       "A standard states one rule an agent can follow.",
       "",
       "## Locus",
@@ -234,7 +236,7 @@ test("declared reference renders one kind topic per kind: counsel, locus, fields
       "",
       "## Clauses",
       "",
-      "- `required` on `title` (required): Every standard is titled.",
+      "- `required` on `title` (required, authored)",
       "",
       "## Requirements",
       "",
@@ -276,6 +278,27 @@ test("a kind topic states an unbound kind and an uncounselled edge plainly", () 
   assert.match(kindTopicOf(result, "page"), /### In\n\n- `linked`\.`next` → here: no intent declared\./);
   assert.match(body, /## Clauses\n\nThe program binds no clauses over it/);
   assert.doesNotMatch(body, /## Requirements/);
+});
+
+test("a kind topic renders the contract in force, built-in and authored marked which, clauses as pointers", () => {
+  const [kept] = skillDefaultContract;
+  assert.ok(kept !== undefined && kept.guidance !== undefined, "the skill default contract opens with a guided clause");
+  const retuned = { ...kept, severity: "advisory" as const };
+  const program = harness({
+    members: [reference()],
+    expect: [{ kind: skill, clauses: [...skillDefaultContract, retuned] }],
+  });
+  const body = kindTopicOf(emit(program), "skill");
+  assert.ok(body.includes(`Counsel (built-in):\n\n${skill.facts.guidance?.trim()}`), body);
+  const clauses = body.slice(body.indexOf("## Clauses\n\n") + "## Clauses\n\n".length).split("\n\n")[0];
+  const lines = (clauses ?? "").split("\n").filter((line) => line !== "");
+  assert.equal(lines.length, skillDefaultContract.length + 1);
+  assert.equal(lines[0], "- `required` on `name` (required, built-in)");
+  assert.equal(lines.at(-1), "- `required` on `name` (advisory, authored)");
+  // A clause is a pointer: no clause's guidance reaches the topic.
+  for (const bound of skillDefaultContract) {
+    if (bound.guidance !== undefined) assert.ok(!body.includes(bound.guidance), `guidance leaked: ${bound.guidance}`);
+  }
 });
 
 test("the reference's kind topics are only its committed kinds", () => {

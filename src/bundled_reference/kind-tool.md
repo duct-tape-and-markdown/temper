@@ -24,4 +24,4 @@ Each member is embedded in the harness root and owns no file.
 
 ## Clauses
 
-- `degree` (advisory): Nothing runs this tool: no gate hook, tap, typecheck or script verifier reaches it by an edge. A tool is the one home of a command the harness runs, so one nothing points at is a declaration that governs nothing — a reader takes it for a live dependency, and its package, file or system claim is checked for no runner. Point the runner that executes this command at the tool, or delete the tool. Advisory because a tool declared ahead of its runner is ordinary work in progress; dial this label to `required` once every declared tool should be run.
+- `degree` (advisory, built-in)
