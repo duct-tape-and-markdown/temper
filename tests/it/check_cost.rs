@@ -2032,7 +2032,7 @@ fn explain_parses_the_lock_once() {
     );
 
     let before = drift::lock_parse_count();
-    let narration = temper::read::explain_target(&harness, "kind:skill").unwrap();
+    let narration = temper::read::explain_target(&harness, Some("kind:skill")).unwrap();
     let parses = drift::lock_parse_count() - before;
 
     assert!(
@@ -2063,7 +2063,7 @@ fn explain_builds_one_tree_index_per_run() {
     .unwrap();
 
     let before = import::index_pass_count();
-    let narration = temper::read::explain_target(&harness, "skill:coordinate").unwrap();
+    let narration = temper::read::explain_target(&harness, Some("skill:coordinate")).unwrap();
     let passes = import::index_pass_count() - before;
 
     assert!(
@@ -2341,7 +2341,7 @@ fn explain_opens_each_file_at_most_once_per_run() {
 
     let harness = represented_projection_harness("explain-member-bytes");
     let before = bytes::paths_opened();
-    let narration = temper::read::explain_target(&harness, "skill:coordinate").unwrap();
+    let narration = temper::read::explain_target(&harness, Some("skill:coordinate")).unwrap();
     let opened = bytes::opened_since(&before);
 
     assert!(narration.contains("coordinate"), "got: {narration}");

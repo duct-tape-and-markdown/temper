@@ -460,6 +460,27 @@ fn schema_without_kind_maps_every_modeled_kind() {
 }
 
 #[test]
+fn a_bare_temper_explain_exits_zero() {
+    let cwd = common::tmpdir("explain-bare");
+    common::write_skill(&cwd, "coordinate", CLEAN_SKILL);
+    let output = Command::new(BIN)
+        .current_dir(&cwd)
+        .arg("explain")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "a bare `temper explain` must exit zero: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        stdout.contains("ask `temper explain kind:skill`"),
+        "a bare `temper explain` prints the overview: {stdout}"
+    );
+}
+
+#[test]
 fn schema_kind_command_emits_an_object_schema() {
     let cwd = common::tmpdir("schema-command");
     let output = Command::new(BIN)

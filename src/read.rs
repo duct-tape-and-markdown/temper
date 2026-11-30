@@ -512,6 +512,63 @@ pub fn explain(
     }
 }
 
+/// `explain`'s no-target answer: the harness's kinds, requirements and patterns, one line
+/// each, every line naming the qualified target that narrates it. A kind is every one
+/// `contracts` carries — the same set `kind:` resolves against, so a line never names a
+/// target that answers `NotFound`; its member count reads off `by_kind`, and a
+/// requirement's coverage reads through the same join `check` counts.
+#[must_use]
+pub fn overview(
+    contracts: &BTreeMap<String, Contract>,
+    roster: &BTreeMap<String, Requirement>,
+    patterns: &[drift::PatternRow],
+    by_kind: &BTreeMap<&str, &[Features]>,
+) -> String {
+    fn plural(count: usize, noun: &str) -> String {
+        format!("{count} {noun}{}", if count == 1 { "" } else { "s" })
+    }
+    let mut out = String::from(
+        "The harness's surface. Each line names the `temper explain` target that narrates it.\n",
+    );
+    let _ = writeln!(out, "\nKinds ({}):", contracts.len());
+    for kind in contracts.keys() {
+        let count = by_kind
+            .get(kind.as_str())
+            .map_or(0, |members| members.len());
+        let _ = writeln!(
+            out,
+            "  • `{kind}` — {}; ask `temper explain kind:{kind}`",
+            plural(count, "member")
+        );
+    }
+    let _ = writeln!(out, "\nRequirements ({}):", roster.len());
+    if roster.is_empty() {
+        out.push_str("  (none declared)\n");
+    }
+    for (name, requirement) in roster {
+        let state = coverage_state(requirement.required, count_satisfiers(by_kind, name));
+        let _ = writeln!(
+            out,
+            "  • `{name}` — {state}; ask `temper explain requirement:{name}`"
+        );
+    }
+    let _ = writeln!(out, "\nPatterns ({}):", patterns.len());
+    if patterns.is_empty() {
+        out.push_str("  (none declared)\n");
+    }
+    for pattern in patterns {
+        let _ = writeln!(
+            out,
+            "  • `{}` — {}, producing {}; ask `temper explain pattern:{}`",
+            pattern.id,
+            pattern.title,
+            plural(pattern.members.len(), "member"),
+            pattern.id
+        );
+    }
+    out
+}
+
 /// Narrate a declared pattern as a unit: what it is, the area it declares, and each member
 /// it produces with the surface that member fills.
 fn narrate_pattern(pattern: &drift::PatternRow) -> String {
@@ -3190,13 +3247,14 @@ fn narrate_gate(state: &AbsenceGateState) -> String {
 
 /// Assemble the corpus for the explain verb over the harness at `harness_root` and
 /// dispatch to [`explain`] with the target: read the workspace, discover all features, build contracts, rosters, and edge sets
-/// exactly as `gate` does, so a read cannot disagree with the gate.
+/// exactly as `gate` does, so a read cannot disagree with the gate. With no target it
+/// answers the [`overview`] instead, before the edge and reachability reads it never uses.
 /// A read, never a gate — the caller prints the result and exits zero on every input.
 ///
 /// # Errors
 ///
 /// Propagates filesystem and corpus-assembly errors.
-pub fn explain_target(harness_root: &Path, target: &str) -> miette::Result<String> {
+pub fn explain_target(harness_root: &Path, target: Option<&str>) -> miette::Result<String> {
     let workspace = harness_root.join(crate::WORKSPACE_DIR);
     // The read's one tree index owner, shared by every kind and nested host it discovers
     // ([`crate::import::Discovery`]).
@@ -3320,6 +3378,14 @@ pub fn explain_target(harness_root: &Path, target: &str) -> miette::Result<Strin
         .iter()
         .map(|row| Ok((row.name.clone(), drift::requirement_from_row(row)?)))
         .collect::<Result<_, compose::ClauseRowError>>()?;
+    let Some(target) = target else {
+        return Ok(overview(
+            &contracts,
+            &roster,
+            &declarations.patterns,
+            &by_kind,
+        ));
+    };
     let assembly_edges =
         drift::edges_from_declarations(drift::edge_declarations(&declarations, &workspace))?;
     // Authored mentions (route-resolved at check) and layout prose imports (path-resolved

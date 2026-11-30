@@ -217,7 +217,8 @@ enum Command {
         #[arg(long, default_value = "./plugin")]
         out: PathBuf,
     },
-    /// The one read verb: resolve
+    /// The one read verb. With no target, list the harness's kinds,
+    /// requirements and patterns, each with the target to ask next; otherwise resolve
     /// `<target>` across the member / requirement / kind / leaf-address
     /// namespaces and narrate whichever the graph `check` already computes answers it —
     /// a member's forward walk, blast radius, and neighborhood; a requirement's
@@ -233,8 +234,9 @@ enum Command {
         /// A member id, a requirement name, a kind name, a leaf address
         /// (`<member>/<kind>/<key>/<child-path>`), or one qualified as
         /// `member:<name>` / `requirement:<name>` / `kind:<name>` /
-        /// `pattern:<id>` / `address:<leaf-address>`.
-        target: String,
+        /// `pattern:<id>` / `address:<leaf-address>`. Omitted, `explain` lists
+        /// the harness's surface instead.
+        target: Option<String>,
     },
 }
 
@@ -545,7 +547,10 @@ fn main() -> miette::Result<ExitCode> {
             Ok(ExitCode::SUCCESS)
         }
         Command::Explain { target } => {
-            print!("{}", read::explain_target(Path::new("."), &target)?);
+            print!(
+                "{}",
+                read::explain_target(Path::new("."), target.as_deref())?
+            );
             Ok(ExitCode::SUCCESS)
         }
     }

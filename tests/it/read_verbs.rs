@@ -4175,3 +4175,70 @@ fn explain_on_a_member_names_the_source_path_that_declares_it() {
         );
     }
 }
+
+/// The overview's inputs: a `spec` kind with one member and an empty `decision` kind, one
+/// required requirement `spec` fills, one advisory requirement nothing fills, and the
+/// deploy pattern.
+fn overview_fixture() -> String {
+    use temper::contract::Contract;
+    let contract = |name: &str| Contract {
+        name: name.to_string(),
+        clauses: Vec::new(),
+        guidance: None,
+    };
+    let contracts: BTreeMap<String, Contract> = ["spec", "decision"]
+        .into_iter()
+        .map(|name| (name.to_string(), contract(name)))
+        .collect();
+    let roster: BTreeMap<String, Requirement> = BTreeMap::from([
+        ("covered".to_string(), req("covered", true)),
+        ("aspirational".to_string(), req("aspirational", false)),
+    ]);
+    let members = [feature("solo", &["covered"])];
+    let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::from([("spec", &members[..])]);
+    read::overview(&contracts, &roster, &[deploy_pattern()], &by_kind)
+}
+
+#[test]
+fn explain_with_no_target_lists_the_harness_kinds_requirements_and_patterns() {
+    let out = overview_fixture();
+    for line in [
+        "Kinds (2):",
+        "  • `decision` — 0 members;",
+        "  • `spec` — 1 member;",
+        "Requirements (2):",
+        "  • `aspirational` — advisory, and unfilled — never a gate;",
+        "  • `covered` — required, filled by 1 member(s);",
+        "Patterns (1):",
+        "  • `playbook-deploy` — the `deploy` playbook, producing 3 members;",
+    ] {
+        assert!(out.contains(line), "the overview carries {line:?}: {out}");
+    }
+}
+
+#[test]
+fn each_overview_line_names_the_explain_target_to_ask_next() {
+    let out = overview_fixture();
+    let entries: Vec<&str> = out
+        .lines()
+        .filter(|line| line.starts_with("  • "))
+        .collect();
+    assert_eq!(
+        entries.len(),
+        5,
+        "one line per kind, requirement and pattern: {out}"
+    );
+    for target in [
+        "kind:decision",
+        "kind:spec",
+        "requirement:aspirational",
+        "requirement:covered",
+        "pattern:playbook-deploy",
+    ] {
+        let ask = format!("ask `temper explain {target}`");
+        assert!(
+            entries.iter().any(|line| line.ends_with(&ask)),
+            "a line names {target} as the target to ask next: {out}"
+        );
+    }
+}
