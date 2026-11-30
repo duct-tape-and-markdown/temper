@@ -83,7 +83,8 @@ function describe(value: unknown): string {
  * `harness` with its derived permission lists projected into the committed `settings`
  * member's `permissions` field — the manifest's derived aggregate beside its authored keys.
  * An authored `allow` or `ask` keeps its entries and order, and gains each derived entry it
- * lacks; every other `permissions` key stays as authored. An authored `permissions` that is
+ * lacks; every other `permissions` key stays as authored. A `permissions` carried as
+ * undefined is absent, as an undefined `allow`/`ask` is. A present `permissions` that is
  * not an object, or an `allow`/`ask` that is not an array, is refused rather than replaced:
  * the author's value would otherwise vanish with no finding. A harness whose members need
  * nothing, or that declares no `settings` member, comes back as is: with no member there is
@@ -95,7 +96,7 @@ export function withDerivedPermissions<H extends { readonly members: readonly Me
   const project = (member: Member): Member => {
     const carried = member.fields.some(([key]) => key === "permissions");
     const authored = member.fields.find(([key]) => key === "permissions")?.[1];
-    if (carried && (authored === null || typeof authored !== "object" || Array.isArray(authored))) {
+    if (authored !== undefined && (authored === null || typeof authored !== "object" || Array.isArray(authored))) {
       throw new Error(
         `settings \`${member.name}\`: \`permissions\` is authored as ${describe(authored)}, not an object, so the derived permission lists cannot join it — author it as an object of rule arrays.`,
       );

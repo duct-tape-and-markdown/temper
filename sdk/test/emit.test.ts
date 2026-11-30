@@ -851,6 +851,16 @@ test("a settings permissions value that is not an object refuses the derived per
   assert.throws(() => emit(h), /settings `settings`: `permissions` is authored as an array, not an object/);
 });
 
+test("a settings permissions authored as undefined joins the derived permission lists as absent", () => {
+  const h = harness({
+    members: [
+      rule({ name: "a", needs: [bash("git diff")], prose: text`# A` }),
+      settings({ name: "settings", permissions: undefined }),
+    ],
+  });
+  assert.deepEqual(emit(h).members.find((m) => m.kind === "settings")?.fields, [["permissions", { allow: ["Bash(git diff)"] }]]);
+});
+
 // ---------------------------------------------------------------------------
 // Kinds in play — an embedded kind takes a locus-optional kind-fact row only when it
 // declares something of its own for one to carry: `guidance`/`cite` (decision 0045) or a
