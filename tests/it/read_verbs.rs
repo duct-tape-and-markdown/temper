@@ -3514,6 +3514,83 @@ fn a_session_whose_record_opens_with_no_launch_load_judges_no_launch_member() {
     assert!(!unjudged.contains("finding"), "{unjudged}");
 }
 
+/// A launch member's field strand over a log mixing two sessions whose launch loads all
+/// lie at user scope with one in-project session that loads it.
+fn launch_strand_beside_off_tree_only_sessions() -> String {
+    judged_field_strand(
+        "CLAUDE",
+        LoadMoment::Launch,
+        &[
+            common::load_record(
+                "s1",
+                "/home/someone/.claude/CLAUDE.md",
+                "session_start",
+                None,
+            ),
+            common::load_record("s1", "CLAUDE.md", "session_start", None),
+            common::load_record(
+                "s2",
+                "/home/someone/.claude/CLAUDE.md",
+                "session_start",
+                None,
+            ),
+            common::load_record("s3", "../elsewhere/CLAUDE.md", "session_start", None),
+        ],
+    )
+}
+
+#[test]
+fn a_session_whose_launch_loads_all_lie_outside_the_project_root_leaves_the_launch_denominator() {
+    let out = launch_strand_beside_off_tree_only_sessions();
+    assert!(
+        out.contains(
+            "judged in the 1 session whose record opens with a launch load — loaded in 1 of 1"
+        ),
+        "only the in-project session is judged: {out}"
+    );
+    assert!(!out.contains("finding"), "{out}");
+}
+
+#[test]
+fn launch_conformance_counts_the_sessions_whose_launch_loads_lie_outside_the_project_root_in_one_line()
+ {
+    let out = launch_strand_beside_off_tree_only_sessions();
+    let lines: Vec<&str> = out
+        .lines()
+        .filter(|line| line.contains("session") && line.contains("outside the project root"))
+        .collect();
+    assert_eq!(
+        lines,
+        [
+            "  Outside the project: 2 sessions whose launch loads all lie outside the project \
+             root — no proof the tap was live in this project, so left out of the judgment."
+        ],
+        "the off-tree-only sessions are counted once: {out}"
+    );
+}
+
+#[test]
+fn a_session_with_an_in_project_launch_load_that_never_loads_the_launch_member_is_a_finding() {
+    let out = judged_field_strand(
+        "CLAUDE",
+        LoadMoment::Launch,
+        &[
+            common::load_record(
+                "s1",
+                "/home/someone/.claude/CLAUDE.md",
+                "session_start",
+                None,
+            ),
+            common::load_record("s1", ".claude/rules/rust.md", "session_start", None),
+        ],
+    );
+    assert!(
+        out.contains("• finding — session `s1` opened with a launch load but never loaded it."),
+        "an in-project launch load proves the session live: {out}"
+    );
+    assert!(!out.contains("whose launch loads all lie"), "{out}");
+}
+
 #[test]
 fn an_on_demand_member_whose_record_shows_no_trigger_reads_as_unexercised_never_failing() {
     let out = judged_field_strand(
@@ -3591,6 +3668,7 @@ fn a_tap_log_naming_a_missing_launch_load_leaves_the_check_verdict_unchanged() {
             "session_start",
             None,
         ),
+        common::load_record("s1", ".claude/rules/style.md", "session_start", None),
         common::tap_record(TAP_RECORD_VERSION, TapEvent::ToolUse, "Bash"),
     ] {
         tap::append(

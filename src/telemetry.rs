@@ -192,7 +192,8 @@ pub fn field(
 
 /// A member's load conformance: the harness's half of its load condition, judged given
 /// the trigger the record shows. A **launch** member is judged in each live session —
-/// one whose first record is a `session_start` load, the one proof the tap was live from
+/// one whose first record is a `session_start` load and that carries a `session_start`
+/// load inside the project root, the one proof the tap was live for this project from
 /// the session's opening — and a live session that never loads it is a finding. An
 /// **on-demand** member reports each trigger the record shows (a load's trigger path, an
 /// invocation) as coverage; one with no trigger shown is unexercised, never failing.
@@ -208,49 +209,69 @@ fn conformance(
     let mut out = String::new();
     match moment {
         LoadMoment::Launch => {
-            // Per session, in log order: whether it opened live, and whether it loaded the member.
-            let mut sessions: BTreeMap<&str, (bool, bool)> = BTreeMap::new();
-            for record in records {
-                let opens_live = record.event == TapEvent::InstructionsLoaded
+            let is_launch_load = |record: &TapRecord| {
+                record.event == TapEvent::InstructionsLoaded
                     && record.reason.as_deref()
-                        == Some(crate::builtin_kind::SESSION_START_LOAD_REASON);
-                let (live, loaded) = sessions
+                        == Some(crate::builtin_kind::SESSION_START_LOAD_REASON)
+            };
+            // Per session: whether its record opens with a launch load, whether any launch
+            // load lies inside the project, and whether it loaded the member. A session
+            // whose launch loads all lie off-tree proves nothing about the project's tap.
+            let mut sessions: BTreeMap<&str, (bool, bool, bool)> = BTreeMap::new();
+            for record in records {
+                let (opens, in_project, loaded) = sessions
                     .entry(record.session.as_str())
-                    .or_insert((opens_live, false));
-                *loaded |=
-                    *live && record.event == TapEvent::InstructionsLoaded && names_member(record);
+                    .or_insert((is_launch_load(record), false, false));
+                if !*opens || record.event != TapEvent::InstructionsLoaded {
+                    continue;
+                }
+                *in_project |= is_launch_load(record) && !is_off_root(&record.identity);
+                *loaded |= names_member(record);
             }
+            let off_tree = sessions
+                .values()
+                .filter(|(opens, in_project, _)| *opens && !*in_project)
+                .count();
             let live: Vec<(&str, bool)> = sessions
                 .into_iter()
-                .filter(|(_, (live, _))| *live)
-                .map(|(session, (_, loaded))| (session, loaded))
+                .filter(|(_, (opens, in_project, _))| *opens && *in_project)
+                .map(|(session, (_, _, loaded))| (session, loaded))
                 .collect();
             if live.is_empty() {
                 let _ = writeln!(
                     out,
                     "Load conformance: declared to load at launch, but no session's record \
-                     opens with a launch load, so no session proves the tap was live and its \
-                     launch load is unjudged."
+                     opens with a launch load in the project, so no session proves the tap was \
+                     live and its launch load is unjudged."
                 );
-                return out;
-            }
-            let loaded = live.iter().filter(|(_, loaded)| *loaded).count();
-            let _ = writeln!(
-                out,
-                "Load conformance: declared to load at launch, judged in the {} session{} \
-                 whose record opens with a launch load — loaded in {loaded} of {}:",
-                live.len(),
-                crate::display::plural(live.len()),
-                live.len()
-            );
-            if loaded == live.len() {
-                let _ = writeln!(out, "  • conforms — every live session loaded it.");
-            }
-            for (session, _) in live.iter().filter(|(_, loaded)| !*loaded) {
+            } else {
+                let loaded = live.iter().filter(|(_, loaded)| *loaded).count();
                 let _ = writeln!(
                     out,
-                    "  • finding — session `{session}` opened with a launch load but never \
-                     loaded it."
+                    "Load conformance: declared to load at launch, judged in the {} session{} \
+                     whose record opens with a launch load — loaded in {loaded} of {}:",
+                    live.len(),
+                    crate::display::plural(live.len()),
+                    live.len()
+                );
+                if loaded == live.len() {
+                    let _ = writeln!(out, "  • conforms — every live session loaded it.");
+                }
+                for (session, _) in live.iter().filter(|(_, loaded)| !*loaded) {
+                    let _ = writeln!(
+                        out,
+                        "  • finding — session `{session}` opened with a launch load but \
+                         never loaded it."
+                    );
+                }
+            }
+            if off_tree > 0 {
+                let _ = writeln!(
+                    out,
+                    "  Outside the project: {off_tree} session{} whose launch loads all lie \
+                     outside the project root — no proof the tap was live in this project, \
+                     so left out of the judgment.",
+                    crate::display::plural(off_tree)
                 );
             }
         }
