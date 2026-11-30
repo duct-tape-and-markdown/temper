@@ -7,7 +7,8 @@
   "scripts": {
     "flume": "flume",
     "changelog": "node scripts/build-changelog.mjs",
-    "typecheck:chain": "tsc -p tsconfig.json"
+    "typecheck:chain": "tsc -p tsconfig.json",
+    "loop": "CARGO_BUILD_JOBS=4 flume loop"
   },
   "devDependencies": {
     "@dtmd/flume": "^0.24.0",

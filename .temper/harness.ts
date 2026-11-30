@@ -7,6 +7,7 @@ import { rule_publicProse } from "./rules/public-prose.ts";
 import { rule_release } from "./rules/release.ts";
 import { rule_rust } from "./rules/rust.ts";
 import { rule_sdk } from "./rules/sdk.ts";
+import { playbook_design } from "./playbooks/design.ts";
 import { playbook_engineering } from "./playbooks/engineering.ts";
 import { skill_blindReview } from "./skills/blind-review.ts";
 import { skill_captureFriction } from "./skills/capture-friction.ts";
@@ -90,6 +91,7 @@ const program = harness({
     rule_rust,
     rule_sdk,
     ...playbook_engineering.members,
+    ...playbook_design.members,
     skill_captureFriction,
     skill_blindReview,
     ...reference().members,

@@ -73,6 +73,7 @@ Read the topic file for what you are about to change before changing it: it carr
 
 ### Patterns
 
+- When you change the `design` playbook, read [pattern-playbook-design.md](pattern-playbook-design.md).
 - When you change the `engineering` playbook, read [pattern-playbook-engineering.md](pattern-playbook-engineering.md).
 
 ### Requirements

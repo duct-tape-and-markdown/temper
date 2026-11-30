@@ -143,9 +143,7 @@ hard.
 - After a ship that touches emit or a renderer (`sdk/src/**`, `src/emit*`, `src/read.rs`), re-emit the dogfood with the checkout's engine (`cargo run -- emit .temper`), read the diff against the entry's acceptance, and file an inbox record when they differ. Green fixtures are not acceptance: three entries shipped on 11-30 with the dogfood's output short of what they promised. The afterMerge dry-run emit catches only a program that no longer compiles.
 - After a loop run, confirm the run's tick sessions reached the tap (`.temper/tap.jsonl` gains worktree records). Ticks went untapped from 09-23 to 11-30 because their worktrees lacked `.temper/node_modules`, and nothing reads the log unless someone looks.
 - The dogfood's hooks run the released engine, so a feature is unfelt here until a cut. When a cluster lands that the dogfood should feel (a gate, a tap change, a precondition), propose the cut. Don't let mechanism pile up unexercised.
-- Design runs depth-first, so keep a return stack. When a design pass opens a deeper layer, park the paused thread here, naming what it still owes, and pick it up from that entry on the way back. The reference (0093, 11-25) exposed what temper couldn't see in custom kinds; extend, playbooks and the formal SDK followed. It resumed on 11-30 with nothing recording that its method was still owed.
-- Landing a ruling from a design conversation: list what the conversation settled, and check each point is in the spec text before committing.
-- Relaunch with `CARGO_BUILD_JOBS=4` in the environment, per the line above. The 11-30 launches ran without it.
+- Launch the loop with `pnpm loop` (it carries `CARGO_BUILD_JOBS=4`). Design disciplines (neighbors, return stack, landing a ruling) live in the `design` playbook, which loads on reading `specs/**`.
 - Hand-landing a build commit: run the chain's full afterMerge list
   (`cargo fmt --check`, `clippy -D warnings`, `cargo test
   --no-fail-fast`, `cargo doc`, `pnpm --dir sdk test`), never a subset;

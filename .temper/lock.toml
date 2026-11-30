@@ -19,6 +19,12 @@ source_hash = "5d24a47a49da7ffb03ec10782f580b0b95568c9b2b8d2b885a3e254eb927055b"
 emit_hash = "5d24a47a49da7ffb03ec10782f580b0b95568c9b2b8d2b885a3e254eb927055b"
 
 [[rule]]
+name = "design"
+source_path = ".claude/rules/design.md"
+source_hash = "75315bf15998820f5e0c148767fb16934d3ee59d57e0a5e0b2d0056d34744c80"
+emit_hash = "75315bf15998820f5e0c148767fb16934d3ee59d57e0a5e0b2d0056d34744c80"
+
+[[rule]]
 name = "engineering"
 source_path = ".claude/rules/engineering.md"
 source_hash = "823275d39bab777afb2d7a00ca4842f11f7593ad4554f1fae39ca852ec5739d7"
@@ -85,6 +91,12 @@ source_hash = "54e6642e8046385eab299029ac3baa7ff8d1eb419842ae352f11cb77283c2993"
 emit_hash = "54e6642e8046385eab299029ac3baa7ff8d1eb419842ae352f11cb77283c2993"
 
 [[skill]]
+name = "design"
+source_path = ".claude/skills/design/SKILL.md"
+source_hash = "db63fb6409104de4320880efeb247ceea6057f2fcd07fd7b62776b222f86f0a3"
+emit_hash = "db63fb6409104de4320880efeb247ceea6057f2fcd07fd7b62776b222f86f0a3"
+
+[[skill]]
 name = "engineering"
 source_path = ".claude/skills/engineering/SKILL.md"
 source_hash = "00284f7a23a4f04a810936a66d2f6c7071c50bb68e20eae700b5aa8a1999efa4"
@@ -93,8 +105,15 @@ emit_hash = "00284f7a23a4f04a810936a66d2f6c7071c50bb68e20eae700b5aa8a1999efa4"
 [[skill]]
 name = "harness-map"
 source_path = ".claude/skills/harness-map/SKILL.md"
-source_hash = "9b8f0f33665a85a5b716c2b01037f2f4645038186aa37ade78a83d2f2d111522"
-emit_hash = "9b8f0f33665a85a5b716c2b01037f2f4645038186aa37ade78a83d2f2d111522"
+source_hash = "eec02675d95b3ff2a1ed71a91880e7bff9a574a8c408eb784d617388d0a5b8f1"
+emit_hash = "eec02675d95b3ff2a1ed71a91880e7bff9a574a8c408eb784d617388d0a5b8f1"
+
+[[supporting-doc]]
+name = "check-the-neighbors"
+host = "skill:design"
+source_path = ".claude/skills/design/check-the-neighbors.md"
+source_hash = "c25d12d0b50fb63a67ec6dcf0508d33147fa393ff7f744072f87b5550518266b"
+emit_hash = "c25d12d0b50fb63a67ec6dcf0508d33147fa393ff7f744072f87b5550518266b"
 
 [[supporting-doc]]
 name = "cost-scale"
@@ -209,6 +228,13 @@ source_hash = "30b18ef9d25f238c38ef6b204ac1e06a12489b2241b46593bd19b4a5670ac08c"
 emit_hash = "30b18ef9d25f238c38ef6b204ac1e06a12489b2241b46593bd19b4a5670ac08c"
 
 [[supporting-doc]]
+name = "land-a-ruling"
+host = "skill:design"
+source_path = ".claude/skills/design/land-a-ruling.md"
+source_hash = "01225e35c11e50a6f392ee9d3c65629c8ad34c1061b86fc757fae3e5c291a5ba"
+emit_hash = "01225e35c11e50a6f392ee9d3c65629c8ad34c1061b86fc757fae3e5c291a5ba"
+
+[[supporting-doc]]
 name = "libraries-first"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/libraries-first.md"
@@ -235,6 +261,20 @@ host = "skill:engineering"
 source_path = ".claude/skills/engineering/one-job-one-home.md"
 source_hash = "6d3880431332e1087122acdbabd495cd04830c05591df93091eb7107c2999859"
 emit_hash = "6d3880431332e1087122acdbabd495cd04830c05591df93091eb7107c2999859"
+
+[[supporting-doc]]
+name = "park-a-thread"
+host = "skill:design"
+source_path = ".claude/skills/design/park-a-thread.md"
+source_hash = "04893100b566cd2fe89f68b033efe6b84943ea6d4198a3052a36277da2c61260"
+emit_hash = "04893100b566cd2fe89f68b033efe6b84943ea6d4198a3052a36277da2c61260"
+
+[[supporting-doc]]
+name = "pattern-playbook-design"
+host = "skill:harness-map"
+source_path = ".claude/skills/harness-map/pattern-playbook-design.md"
+source_hash = "5845066b90b2be2fba00bf145aac15bf19f2769a2ff80f3298e143b2a52cc7a2"
+emit_hash = "5845066b90b2be2fba00bf145aac15bf19f2769a2ff80f3298e143b2a52cc7a2"
 
 [[supporting-doc]]
 name = "pattern-playbook-engineering"
@@ -464,12 +504,28 @@ member = "skill:capture-friction"
 requirement = "friction-capture-procedure"
 
 [[declaration.mention]]
+member = "rule:design"
+target = "skill:design"
+
+[[declaration.mention]]
 member = "rule:engineering"
 target = "skill:engineering"
 
 [[declaration.mention]]
 member = "rule:harness-map"
 target = "skill:harness-map"
+
+[[declaration.mention]]
+member = "skill:design"
+target = "skill:design/supporting-doc/check-the-neighbors"
+
+[[declaration.mention]]
+member = "skill:design"
+target = "skill:design/supporting-doc/land-a-ruling"
+
+[[declaration.mention]]
+member = "skill:design"
+target = "skill:design/supporting-doc/park-a-thread"
 
 [[declaration.mention]]
 member = "skill:engineering"
@@ -537,6 +593,10 @@ target = "skill:harness-map/supporting-doc/kinds"
 
 [[declaration.mention]]
 member = "skill:harness-map"
+target = "skill:harness-map/supporting-doc/pattern-playbook-design"
+
+[[declaration.mention]]
+member = "skill:harness-map"
 target = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
 
 [[declaration.mention]]
@@ -582,6 +642,26 @@ target = "skill:harness-map/supporting-doc/kind-supporting-doc"
 [[declaration.mention]]
 member = "skill:harness-map/supporting-doc/kinds"
 target = "skill:harness-map/supporting-doc/kind-tool"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-design"
+target = "skill:harness-map/supporting-doc/kind-rule"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-design"
+target = "skill:harness-map/supporting-doc/kind-skill"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-design"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-design"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-design"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
 
 [[declaration.mention]]
 member = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
@@ -719,7 +799,7 @@ import_hash = "3513a2dd05c72537a95430096150cb3880a14abcfae52295ebdc64ce3306cc37"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/harness.ts"
-import_hash = "5e5657bf0bcc6579361aeafeb52d978f5e24a12eb621d12a897accd653579924"
+import_hash = "659cb52c0249c03a99316eda7b1d38224cf6be4909166bc1c99ca08c091cafaa"
 
 [[declaration.module]]
 member = "root"
@@ -740,6 +820,11 @@ import_hash = "53759f9b644dbd50ed9c7c3dd3a6d7fa8ada36ef1dcae69bd1aa8fde8b91c67c"
 member = "root"
 source_path = ".temper/memory/CLAUDE.ts"
 import_hash = "038edfa3535d7fbb0a3994189a9c08544b194da8b6d1db10a78a0aa77cc95623"
+
+[[declaration.module]]
+member = "root"
+source_path = ".temper/playbooks/design.ts"
+import_hash = "e6cdf35eda9160d4426000a9dfb4929367c3ec7631e3256cd080d7c36f5f5123"
 
 [[declaration.module]]
 member = "root"

@@ -1,0 +1,16 @@
+<!-- temper: managed projection — a direct edit here is drift; edit the owning .temper/ module or document and re-run temper emit, never this generated file. -->
+
+# Park a thread
+
+Design here runs depth-first: a closer look at one surface often exposes a
+missing layer under it, and following that layer is the right move. Keep the
+way back.
+
+1. Before following the new layer, add an entry under "Parked" in
+   `docs/ledger.md`: the paused thread's decision or spec section, what it
+   still owes (named points, not "finish it"), and the condition that resumes
+   it.
+2. Follow the new layer.
+3. On the way back, start from that entry: re-read the conversation or decision
+   it names, and carry every owed point into the ruling (`land-a-ruling.md`).
+   Delete the entry when the thread lands.
