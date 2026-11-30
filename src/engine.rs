@@ -3207,7 +3207,7 @@ mod tests {
             let key = predicate.key();
             // Two of these three are among the four predicates whose emitted `field`
             // column the SDK synthesizes from the row's arguments instead of reading
-            // the predicate's own target (`clauseField`, sdk/src/declarations.ts:188):
+            // the predicate's own target (`clauseField` in `sdk/src/declarations.ts`):
             // `section-contains` stamps `<heading>.<marker>`, `require-sections` the
             // `+`-joined section list. `target()` reproduces neither, so the label
             // stays fieldless here rather than spell a third address — the shipped

@@ -380,7 +380,7 @@ const SESSION_START: &str = "session_start";
 /// `explain`'s **field** strand for a requirement — narrate the aggregated telemetry
 /// for a requirement's satisfiers: per declared event, counts of records, distinct
 /// members among the satisfiers, distinct sessions, and the satisfiers with zero
-/// records. Evidence narrated, never judged.
+/// records.
 ///
 /// If the log is empty and no declared events are provided, returns an empty string.
 /// If no records match any satisfier, reports zero-hit satisfiers and the absence.
@@ -444,10 +444,7 @@ pub fn requirement_field(
     }
 
     let mut out = String::new();
-    let _ = writeln!(
-        out,
-        "Requirement — its local telemetry (evidence narrated, never judged):\n"
-    );
+    let _ = writeln!(out, "Requirement — its local telemetry:\n");
 
     // For unfilled requirements, narrate the absence of satisfiers
     if use_member_index {

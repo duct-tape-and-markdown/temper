@@ -3386,9 +3386,11 @@ fn fresh_settings(path: &Path) -> Result<SettingsProjection, InstallError> {
 }
 
 /// Splice the `SessionStart` group into an existing, non-empty `.claude/settings.json`
-/// document without re-serializing it. An already-present, already-correct hook is left
-/// untouched (so a no-op merge returns `text` byte-identical), and a human's own
-/// `SessionStart` groups are never modified — temper only ever adds its own.
+/// document without re-serializing it. Duplicate or retired gate handlers are first
+/// folded to one current handler ([`fold_session_start_gates`]); otherwise an
+/// already-present, already-correct hook is left untouched (so a no-op merge returns
+/// `text` byte-identical), and the group is added when absent. Only gate handlers are
+/// rewritten or dropped — a human's own handlers survive byte for byte.
 fn merge_settings(path: &Path, text: &str) -> Result<SettingsProjection, InstallError> {
     let root: JsonValue = serde_json::from_str(text).map_err(|source| InstallError::Settings {
         path: path.to_path_buf(),
@@ -3580,8 +3582,10 @@ pub(crate) fn session_start_group() -> JsonValue {
 }
 
 /// Whether some group registered under `event` satisfies `test` — the one walk over a
-/// lifecycle event's matcher groups, and so the one home for the `hooks.<Event>` shape
-/// (`code.claude.com/docs/en/hooks`, retrieved 2026-07-24).
+/// lifecycle event's matcher groups in a parsed document, and so the parsed home for the
+/// `hooks.<Event>` shape (`code.claude.com/docs/en/hooks`, retrieved 2026-07-24).
+/// [`fold_session_start_gates`] walks the same shape over the raw text, because its
+/// edits are byte-span splices a parsed value cannot locate.
 ///
 /// Two questions ride it, and the gate needs both:
 ///
