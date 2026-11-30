@@ -1556,6 +1556,7 @@ pub fn kind_facts(name: &str, locus_root: &str, locus_glob: &str) -> KindFactRow
         collection_address: None,
         guidance: None,
         cite: None,
+        field_guidance: BTreeMap::new(),
         ceded: Vec::new(),
     }
 }

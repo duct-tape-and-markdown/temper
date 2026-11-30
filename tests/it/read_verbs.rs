@@ -3952,3 +3952,182 @@ fn a_pattern_qualified_target_resolves_to_the_pattern() {
         "a pattern the lock does not declare is not found: {missing}"
     );
 }
+
+/// Emit `program` through the real SDK into a fresh harness and narrate `target` off the
+/// lock it wrote, returning the harness root beside the narration.
+fn explain_after_emit(label: &str, program: &str, target: &str) -> (std::path::PathBuf, String) {
+    common::ensure_sdk_built();
+    let (harness, into) = common::wire_sdk_harness(label, program);
+    temper::drift::emit_program(&into, temper::drift::EmitOptions::default())
+        .expect("the SDK program emits a lock");
+    let out = common::explain_in(&harness, target);
+    (harness, out)
+}
+
+/// The narration line naming the clause at `label`, when one does.
+fn clause_line<'a>(out: &'a str, label: &str) -> Option<&'a str> {
+    out.lines()
+        .find(|line| line.trim_start().starts_with(&format!("• `{label}`")))
+}
+
+/// The opening words of the shipped `rule` kind's guidance.
+const SHIPPED_RULE_COUNSEL: &str = "a rule reaches context on one of two schedules";
+
+#[test]
+fn explain_on_a_kind_marks_each_clause_in_force_built_in_or_authored() {
+    // A shipped clause spread from the default keeps its identity, and so its mark; a
+    // clause the program writes is its own even where it names a shipped predicate.
+    let (_, out) = explain_after_emit(
+        "explain-kind-clause-provenance",
+        r#"
+import { clause, harness, required } from "@dtmd/temper";
+import { rule, ruleDefaultContract } from "@dtmd/temper/claude-code";
+
+export default harness({
+  members: [],
+  expect: [
+    {
+      kind: rule,
+      clauses: [...ruleDefaultContract, clause(required("paths"), { severity: "advisory" })],
+    },
+  ],
+});
+"#,
+        "kind:rule",
+    );
+    assert!(
+        out.contains("The clauses in force over it"),
+        "the kind narrates its clauses in force: {out}"
+    );
+    let authored = clause_line(&out, "rule.required.paths")
+        .unwrap_or_else(|| panic!("the authored clause is listed by its address: {out}"));
+    assert!(
+        authored.contains("(advisory, authored)"),
+        "the program's own clause reads authored, with its severity: {authored}"
+    );
+    let shipped = clause_line(&out, "rule.glob-valid.paths")
+        .unwrap_or_else(|| panic!("the spread shipped clause is listed by its address: {out}"));
+    assert!(
+        shipped.contains("(required, built-in)"),
+        "the spread shipped clause reads built-in, with its severity: {shipped}"
+    );
+}
+
+#[test]
+fn explain_on_a_kind_narrates_its_field_counsel() {
+    let (_, out) = explain_after_emit(
+        "explain-kind-field-counsel",
+        r#"
+import { harness, kind, text } from "@dtmd/temper";
+import { memory } from "@dtmd/temper/claude-code";
+
+const decision = kind<{ status?: string }>({
+  name: "decision",
+  locus: { kind: "embedded" },
+  unitShape: "file",
+  registration: [{ via: "always" }],
+  guidance: "State the decision's rationale, not just its verdict.",
+  fieldGuidance: { status: "One of proposed, accepted or superseded." },
+});
+
+export default harness({
+  members: [memory({ name: "CLAUDE", prose: text`# Notes` })],
+  admit: [{ host: memory, admits: [decision] }],
+});
+"#,
+        "kind:decision",
+    );
+    assert!(
+        out.contains("Its counsel (authored):"),
+        "a custom kind's counsel reads authored: {out}"
+    );
+    assert!(
+        out.contains("• `status`: One of proposed, accepted or superseded."),
+        "the kind's field counsel narrates beside its own: {out}"
+    );
+}
+
+/// A program relocating the built-in `rule` to `docs/rules/`, with `delta` spliced into
+/// the relocation, and one member at the new locus.
+fn relocated_rule_program(delta: &str) -> String {
+    format!(
+        r#"
+import {{ harness, relocate, text }} from "@dtmd/temper";
+import {{ rule }} from "@dtmd/temper/claude-code";
+
+const local = relocate(rule, {{ locus: {{ root: "docs/rules", glob: "*.md" }}{delta} }});
+
+export default harness({{
+  members: [local({{ name: "style", prose: text`Use two-space indentation.` }})],
+}});
+"#
+    )
+}
+
+#[test]
+fn explain_on_a_relocated_built_in_declaring_no_counsel_narrates_its_base_counsel_marked_built_in()
+{
+    let (_, out) = explain_after_emit(
+        "explain-relocated-base-counsel",
+        &relocated_rule_program(""),
+        "kind:rule",
+    );
+    assert!(
+        out.contains("Its counsel (built-in):") && out.contains(SHIPPED_RULE_COUNSEL),
+        "the relocation keeps its base counsel, marked built-in: {out}"
+    );
+    assert!(
+        out.contains("`docs/rules/*.md`"),
+        "and the narration is of the relocated kind, not the floor's: {out}"
+    );
+}
+
+#[test]
+fn explain_on_a_relocated_built_in_declaring_its_own_counsel_narrates_that_counsel_marked_authored()
+{
+    let (_, out) = explain_after_emit(
+        "explain-relocated-own-counsel",
+        &relocated_rule_program(r#", guidance: "Our rules are style facts only.""#),
+        "kind:rule",
+    );
+    assert!(
+        out.contains("Its counsel (authored):") && out.contains("Our rules are style facts only."),
+        "the relocation's own counsel narrates, marked authored: {out}"
+    );
+    assert!(
+        !out.contains(SHIPPED_RULE_COUNSEL),
+        "and the base counsel it replaced never shows through: {out}"
+    );
+}
+
+#[test]
+fn a_relocated_built_in_declaring_no_counsel_still_projects_no_guidance_rule() {
+    // Explain reading the base counsel is a read, never a projection: the relocation's
+    // guidance rule carries what it declares, which is nothing.
+    let (harness, _) = explain_after_emit(
+        "relocated-no-counsel-projects-no-rule",
+        &relocated_rule_program(""),
+        "kind:rule",
+    );
+    let projected: Vec<String> = walkdir::WalkDir::new(&harness)
+        .into_iter()
+        .filter_map(Result::ok)
+        .filter(|entry| {
+            !entry
+                .path()
+                .components()
+                .any(|c| c.as_os_str() == "node_modules")
+        })
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .collect();
+    assert!(
+        projected.iter().any(|name| name == "temper-sdk.md"),
+        "the vacuity pin: the program's rules do project — the SDK counsel rule landed: {projected:?}"
+    );
+    assert!(
+        !projected
+            .iter()
+            .any(|name| name.starts_with("temper-guidance-")),
+        "no guidance rule projects for a relocation declaring no counsel: {projected:?}"
+    );
+}

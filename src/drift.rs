@@ -6235,6 +6235,11 @@ pub struct KindFactRow {
     /// External-fact source backing the guidance — a doc URL plus retrieved date.
     #[serde(default)]
     pub cite: Option<String>,
+    /// Advisory counsel per field, keyed by field name — the kind's fields' counsel beside
+    /// its own [`guidance`](KindFactRow::guidance). Empty for a kind counselling no field.
+    #[serde(default)]
+    #[ts(as = "Option<BTreeMap<String, String>>", optional)]
+    pub field_guidance: BTreeMap<String, String>,
     /// The **claim resolutions** this kind's locus cedes — each overlap where a more
     /// specific claim holds the document: a subkind's locus, a directory host's unit
     /// subtree its any-depth reach enters. Engine-derived at emit from the whole kind set
@@ -7467,6 +7472,13 @@ impl KindFactRow {
         if let Some(cite) = &self.cite {
             table.insert("cite", value(cite.clone()));
         }
+        if !self.field_guidance.is_empty() {
+            let mut counsel = InlineTable::new();
+            for (field, guidance) in &self.field_guidance {
+                counsel.insert(field, Value::from(guidance.clone()));
+            }
+            table.insert("field_guidance", value(counsel));
+        }
         if !self.ceded.is_empty() {
             table.insert("ceded", value(cede_array(&self.ceded)));
         }
@@ -7506,6 +7518,7 @@ impl KindFactRow {
             },
             guidance: opt_str(table, "guidance")?,
             cite: opt_str(table, "cite")?,
+            field_guidance: field_guidance_from_table(table)?,
             ceded: cedes_from_table(table)?,
         })
     }
@@ -7603,6 +7616,26 @@ fn cedes_from_table(table: &dyn TableLike) -> Result<Vec<CedeRow>, RowError> {
                 to: req_str(inline, "to")?,
                 pattern: req_str(inline, "pattern")?,
             })
+        })
+        .collect()
+}
+
+/// Read a `field_guidance` column back off its table — an absent column counsels no
+/// field; a present non-table or a non-string counsel is a [`RowError`].
+fn field_guidance_from_table(table: &dyn TableLike) -> Result<BTreeMap<String, String>, RowError> {
+    let Some(item) = table.get("field_guidance") else {
+        return Ok(BTreeMap::new());
+    };
+    let counsel = item
+        .as_table_like()
+        .ok_or_else(|| RowError::wrong("field_guidance", "table"))?;
+    counsel
+        .iter()
+        .map(|(field, guidance)| {
+            guidance
+                .as_str()
+                .map(|text| (field.to_string(), text.to_string()))
+                .ok_or_else(|| RowError::wrong("field_guidance", "table of strings"))
         })
         .collect()
 }

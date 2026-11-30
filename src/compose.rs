@@ -2280,6 +2280,9 @@ fn retire_stale_builtin_rows(
             .unwrap_or_default();
         row.guidance = builtin.and_then(|builtin| builtin.guidance.clone());
         row.cite = builtin.and_then(|builtin| builtin.cite.clone());
+        row.field_guidance = builtin
+            .map(|builtin| builtin.field_guidance.clone())
+            .unwrap_or_default();
     }
     Ok(stale.into_iter().collect())
 }

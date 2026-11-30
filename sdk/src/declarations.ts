@@ -495,7 +495,17 @@ function kindFactRow(facts: KindFacts, admissions: AdmissionsByHost): KindFactRo
     collection_address: collectionAddressRow(facts),
     guidance: facts.guidance,
     cite: facts.cite,
+    field_guidance: fieldGuidanceRow(facts),
   };
+}
+
+/** A kind's counselled fields for its row, blank counsel dropped; `undefined` when none is counselled. */
+function fieldGuidanceRow(facts: KindFacts): Record<string, string> | undefined {
+  const entries = Object.keys(facts.fieldGuidance ?? {}).flatMap((field) => {
+    const counsel = fieldCounsel(facts, field);
+    return counsel === undefined ? [] : [[field, counsel] as const];
+  });
+  return entries.length === 0 ? undefined : Object.fromEntries(entries);
 }
 
 /**

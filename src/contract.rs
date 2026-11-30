@@ -197,6 +197,17 @@ pub enum Severity {
     Advisory,
 }
 
+impl Severity {
+    /// The severity's wire label — `required` or `advisory`, the spelling a clause row carries.
+    #[must_use]
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Required => "required",
+            Self::Advisory => "advisory",
+        }
+    }
+}
+
 /// A single decidable predicate from the closed vocabulary. Given the surface,
 /// every variant is unambiguously true or false — so a violation is always a
 /// true positive, which is what earns the hard gate.

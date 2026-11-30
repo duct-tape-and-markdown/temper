@@ -134,6 +134,11 @@ guidance?: string,
  */
 cite?: string, 
 /**
+ * Advisory counsel per field, keyed by field name — the kind's fields' counsel beside
+ * its own [`guidance`](KindFactRow::guidance). Empty for a kind counselling no field.
+ */
+field_guidance?: { [key in string]: string }, 
+/**
  * The **claim resolutions** this kind's locus cedes — each overlap where a more
  * specific claim holds the document: a subkind's locus, a directory host's unit
  * subtree its any-depth reach enters. Engine-derived at emit from the whole kind set

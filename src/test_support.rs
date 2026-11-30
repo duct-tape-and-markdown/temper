@@ -135,6 +135,7 @@ pub(crate) fn kind_fact_row(name: &str) -> crate::drift::KindFactRow {
         collection_address: None,
         guidance: None,
         cite: None,
+        field_guidance: std::collections::BTreeMap::new(),
         ceded: Vec::new(),
     }
 }

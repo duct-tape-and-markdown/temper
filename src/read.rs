@@ -638,11 +638,12 @@ fn narrate_governing_contract(
 /// time (`(clause)`, decision 0045) rather than at a member's own moment of failure,
 /// and readable with no member of `name` in the corpus yet.
 ///
-/// Six strands, each present only when the kind declares it:
+/// Its strands, each present only when the kind declares it:
 ///
-/// * **guidance and cite** — off `contracts` (the same map [`why`]'s governing-contract
-///   narration reads) and off the kind's own fact row, which carries the `cite`
-///   `Contract` has no column for.
+/// * **counsel** — the kind's guidance, its fields' counsel and their cite, marked
+///   built-in or authored ([`kind_counsel`]).
+/// * **clauses in force** — every clause of the kind's contract with its severity, marked
+///   built-in or authored ([`narrate_clauses_in_force`]).
 /// * **locus** — where a member of the kind lands ([`narrate_locus`]). Not either/or:
 ///   a registration kind carries a collection address *and* a locus pair, and the
 ///   two say different things — the address is where the member keys, the `governs`
@@ -664,13 +665,13 @@ fn narrate_governing_contract(
 ///   **file** child (a `templates` entry carrying a `path`) owns its own unit and is
 ///   narrated with that path.
 ///
-/// Every strand but the last renders off the declarations alone, so the whole of it
+/// Every strand but hosted kinds renders off the declarations alone, so the whole of it
 /// reaches an adopter carrying **no member of the kind at all** — the moment the
 /// narration exists for. That promise rests on the caller's `kind_facts`: a built-in
 /// kind's row must be there even when the harness declares none, which is why
 /// [`explain_target`] lays the embedded built-in lock underneath the committed one.
 ///
-/// A kind declaring none of the six narrates a clean "nothing declared" line rather
+/// A kind declaring none of them narrates a clean "nothing declared" line rather
 /// than silence, so an empty result still confirms the kind resolved and was read, not
 /// skipped.
 fn narrate_kind(
@@ -680,11 +681,17 @@ fn narrate_kind(
     by_kind: &BTreeMap<&str, &[Features]>,
 ) -> String {
     let mut out = format!("Kind `{name}`:\n\n");
-    let guidance = contracts
-        .get(name)
-        .and_then(|contract| contract.guidance.as_deref());
+    let contract = contracts.get(name);
     let facts = kind_facts.iter().find(|row| row.name == name);
-    let cite = facts.and_then(|row| row.cite.as_deref());
+    let counsel = kind_counsel(
+        facts,
+        contract.and_then(|contract| contract.guidance.as_deref()),
+        crate::builtin_lock::declarations()
+            .kinds
+            .iter()
+            .find(|row| row.name == name),
+    );
+    let clauses = contract.map_or(&[][..], |contract| contract.clauses.as_slice());
     let layout = facts.and_then(|row| row.content.as_ref());
     let embedded = facts
         .map(admissibility::admitted_embedded_kinds)
@@ -697,8 +704,8 @@ fn narrate_kind(
     let locus = facts.filter(|row| declares_a_locus(row));
     let hosts = hosting_kinds(name, kind_facts);
 
-    if guidance.is_none()
-        && cite.is_none()
+    if counsel.is_none()
+        && clauses.is_empty()
         && layout.is_none()
         && embedded.is_empty()
         && file_children.is_empty()
@@ -714,15 +721,10 @@ fn narrate_kind(
         );
         return out;
     }
-    if let Some(guidance) = guidance {
-        let _ = writeln!(out, "  ‣ {guidance}");
+    if let Some(counsel) = &counsel {
+        narrate_counsel(&mut out, counsel);
     }
-    if let Some(cite) = cite {
-        let _ = writeln!(out, "  [source: {cite}]");
-    }
-    if guidance.is_some() || cite.is_some() {
-        out.push('\n');
-    }
+    narrate_clauses_in_force(&mut out, name, clauses, kind_facts);
     if let Some(row) = locus {
         narrate_locus(&mut out, name, row);
     }
@@ -747,6 +749,143 @@ fn narrate_kind(
         by_kind,
     );
     out
+}
+
+/// A kind's counsel as `explain` narrates it — the kind's own guidance, its fields', the
+/// cite backing them — and whether temper ships it or the program authored it.
+struct KindCounsel<'a> {
+    guidance: Option<&'a str>,
+    fields: &'a BTreeMap<String, String>,
+    cite: Option<&'a str>,
+    built_in: bool,
+}
+
+/// The counsel in force over a kind: the row's own when it declares any, else the shipped
+/// row's for a built-in name. A relocation carries only the counsel it declares, so one
+/// declaring none still reads its base's here, marked built-in, while its guidance rule
+/// projects nothing. Own counsel equal to the shipped row's is the built-in's, imported.
+fn kind_counsel<'a>(
+    row: Option<&'a drift::KindFactRow>,
+    contract_guidance: Option<&'a str>,
+    shipped: Option<&'a drift::KindFactRow>,
+) -> Option<KindCounsel<'a>> {
+    static NO_FIELDS: BTreeMap<String, String> = BTreeMap::new();
+    let guidance = row
+        .and_then(|row| row.guidance.as_deref())
+        .or(contract_guidance);
+    let fields = row.map_or(&NO_FIELDS, |row| &row.field_guidance);
+    let cite = row.and_then(|row| row.cite.as_deref());
+    if guidance.is_some() || !fields.is_empty() {
+        let built_in = shipped.is_some_and(|shipped| {
+            shipped.guidance.as_deref() == guidance && shipped.field_guidance == *fields
+        });
+        return Some(KindCounsel {
+            guidance,
+            fields,
+            cite,
+            built_in,
+        });
+    }
+    if let Some(shipped) =
+        shipped.filter(|shipped| shipped.guidance.is_some() || !shipped.field_guidance.is_empty())
+    {
+        return Some(KindCounsel {
+            guidance: shipped.guidance.as_deref(),
+            fields: &shipped.field_guidance,
+            cite: shipped.cite.as_deref(),
+            built_in: true,
+        });
+    }
+    cite.map(|cite| KindCounsel {
+        guidance: None,
+        fields,
+        cite: Some(cite),
+        built_in: false,
+    })
+}
+
+/// `built-in` for what temper ships, `authored` for what the program declares.
+fn provenance(built_in: bool) -> &'static str {
+    if built_in { "built-in" } else { "authored" }
+}
+
+/// Narrate a kind's counsel under its provenance mark: its own guidance, each counselled
+/// field, then the cite backing them.
+fn narrate_counsel(out: &mut String, counsel: &KindCounsel<'_>) {
+    let _ = writeln!(out, "Its counsel ({}):", provenance(counsel.built_in));
+    if let Some(guidance) = counsel.guidance {
+        let _ = writeln!(out, "  ‣ {guidance}");
+    }
+    if !counsel.fields.is_empty() {
+        let _ = writeln!(out, "  Its fields' counsel:");
+        for (field, guidance) in counsel.fields {
+            let _ = writeln!(out, "    • `{field}`: {guidance}");
+        }
+    }
+    if let Some(cite) = counsel.cite {
+        let _ = writeln!(out, "  [source: {cite}]");
+    }
+    out.push('\n');
+}
+
+/// Narrate every clause in force over a kind by the address its findings report under,
+/// with its severity and whether temper ships it: a clause structurally equal to one in
+/// the shipped default contract of the kind or a base it inherits from is built-in, and
+/// any other — composed, re-severitied, or the program's own — is authored.
+fn narrate_clauses_in_force(
+    out: &mut String,
+    name: &str,
+    clauses: &[crate::contract::Clause],
+    kind_facts: &[drift::KindFactRow],
+) {
+    if clauses.is_empty() {
+        let _ = writeln!(out, "No clause is in force over `{name}`.\n");
+        return;
+    }
+    let mut shipped: Vec<crate::contract::Clause> = Vec::new();
+    let mut at = Some(name);
+    // A base chain cycles only in a malformed lock; the bound fences it.
+    for _ in 0..=kind_facts.len() {
+        let Some(kind) = at else { break };
+        if let Some(contract) = crate::builtin::contract(kind) {
+            for clause in contract.clauses {
+                if let Predicate::When { body, .. } = &clause.predicate {
+                    shipped.extend(body.iter().cloned());
+                }
+                shipped.push(clause);
+            }
+        }
+        at = kind_facts
+            .iter()
+            .find(|row| row.name == kind)
+            .and_then(|row| row.base.as_deref());
+    }
+    let mark = |clause: &crate::contract::Clause| {
+        let built_in = shipped.iter().any(|candidate| {
+            candidate.label == clause.label
+                && candidate.severity == clause.severity
+                && candidate.predicate == clause.predicate
+        });
+        format!(
+            "`{}` ({}, {})",
+            clause.label,
+            clause.severity.label(),
+            provenance(built_in)
+        )
+    };
+    let _ = writeln!(
+        out,
+        "The clauses in force over it, each by the address its findings report under:"
+    );
+    for clause in clauses {
+        let _ = writeln!(out, "  • {}", mark(clause));
+        if let Predicate::When { body, .. } = &clause.predicate {
+            for body_clause in body {
+                let _ = writeln!(out, "    ◦ {}", mark(body_clause));
+            }
+        }
+    }
+    out.push('\n');
 }
 
 /// Whether the row declares anything about **where a member of the kind lands** — the
