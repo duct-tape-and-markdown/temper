@@ -36,8 +36,13 @@ program, riding the lock or embedded in the engine — none can drift.
    clause; a guard hook that points an edit on the area's paths at its rule,
    or refuses it naming the rule, running temper's own `guard`, which reads
    the edit's path against the area the lock records; a fence of `ask`
-   permissions over paths that need an owner present; or an allowlisted task
-   script whose allow rule is derived from the command as it is invoked.
+   permissions over paths that need an owner present; an allowlisted task
+   script whose allow rule is derived from the command as it is invoked; or a
+   **precondition** (0124), one per area, opt-in: the area's file tools refuse
+   until the playbook's skill is in this context (invoked, typed, or preloaded,
+   in this session and agent since the last compaction), through a guard that
+   fails closed. It is a context gate, never a security boundary, and `check`
+   refuses one the agent could never satisfy.
    Execution and preloading are declared but not yet offered: the types name
    them, and setting one refuses at emit, naming the axis and where to
    request it, so an author sees what the shape could do before it does. The
