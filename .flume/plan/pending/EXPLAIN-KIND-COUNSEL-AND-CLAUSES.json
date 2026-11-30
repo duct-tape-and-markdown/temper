@@ -1,0 +1,31 @@
+{
+  "tag": "EXPLAIN-KIND-COUNSEL-AND-CLAUSES",
+  "gate": { "kind": "open" },
+  "kind": "work",
+  "files": {
+    "new": [],
+    "edit": [
+      { "path": "src/read.rs", "description": "narrate_kind: counsel (kind and field) and the clauses in force, each marked built-in or authored; a relocated built-in keeps its base counsel unless it declares its own, per Read verbs" },
+      { "path": "src/drift.rs", "description": "KindFactRow carries the kind's field counsel" },
+      { "path": "sdk/src/declarations.ts", "description": "kind row builder writes field counsel; seam shared with the other explain entries" },
+      { "path": "sdk/src/generated/KindFactRow.ts", "description": "re-blessed seam binding" },
+      { "path": "src/builtin_lock.toml", "description": "re-derived built-in rows with field counsel" },
+      { "path": "tests/it/read_verbs.rs", "description": "kind narration cases" }
+    ],
+    "retire": []
+  },
+  "summary": "explain on a kind narrates its counsel (kind and field) and the clauses in force, each marked built-in or authored; a relocated built-in keeps its base counsel unless it declares its own",
+  "per": { "path": "specs/model/contract.md", "section": "Read verbs" },
+  "acceptance": "`temper explain kind:<k>` shows counsel and every clause in force, marked built-in or authored, a relocated built-in reading its base counsel",
+  "tests": [
+    "explain on a kind marks each clause in force built in or authored",
+    "explain on a kind narrates its field counsel",
+    "explain on a relocated built in declaring no counsel narrates its base counsel marked built in",
+    "explain on a relocated built in declaring its own counsel narrates that counsel marked authored"
+  ],
+  "pins": [
+    "a relocated built in declaring no counsel still projects no guidance rule"
+  ],
+  "laneTests": [],
+  "notes": "Field counsel ('a corpus kind's counsel, its fields' with it', contract.md) never reaches the lock today, so the kind row widens (sdk rule: two-sided seam). Replaces the retired MAP-RELOCATED-KEEPS-BASE-COUNSEL: the relocation overlay drops guidance, so explain falls back to the embedded built-in row. Clause grain: name and severity, as the map gave."
+}

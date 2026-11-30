@@ -1,0 +1,60 @@
+{
+  "tag": "SKILL-IS-PRODUCT-TEXT",
+  "gate": { "kind": "blockedBy", "tags": ["EXPLAIN-KIND-COUNSEL-AND-CLAUSES", "EXPLAIN-MEMBER-SOURCE-PATH", "EXPLAIN-PATTERNS", "EXPLAIN-OVERVIEW"] },
+  "kind": "work",
+  "files": {
+    "new": [],
+    "edit": [
+      { "path": "sdk/src/reference.ts", "description": "skill named `temper`, static product text (method, anti-patterns, asking explain); retire the topic/index/description renderer; routing rule kept; needs bash `temper explain`, per §3" },
+      { "path": "sdk/src/emit.ts", "description": "drop withReference's render step if nothing is left to render" },
+      { "path": "sdk/src/index.ts", "description": "reference exports match what survives" },
+      { "path": "sdk/test/reference.test.ts", "description": "static-skill cases; map-render cases retire" },
+      { "path": "src/bundle.rs", "description": "REFERENCE_SKILL_NAME is `temper`; embeds SKILL.md alone" },
+      { "path": "src/bundled_reference/SKILL.md", "description": "re-copied from the SDK's emit" },
+      { "path": "src/check.rs", "description": "the declared-skill pointer names the `temper` skill" },
+      { "path": "src/reporter.rs", "description": "pointer title follows the rename" },
+      { "path": "src/install.rs", "description": "reference projection path follows the rename" },
+      { "path": "tests/it/bundle.rs", "description": "skill name and single-file tree" },
+      { "path": "tests/it/tool_kind.rs", "description": "drop the kind-tool topic reads; explain keeps the locked version" },
+      { "path": "tests/it/nested_member.rs", "description": "the shipped skill carries no topic children" },
+      { "path": "tests/it/install.rs", "description": "skill-name collision case follows the rename" },
+      { "path": "tests/it/reporters.rs", "description": "pointer cases follow the rename" },
+      { "path": "tests/it/common/mod.rs", "description": "map-pointer helper follows the rename" }
+    ],
+    "retire": [
+      "src/bundled_reference/kinds.md",
+      "src/bundled_reference/kind-agent.md",
+      "src/bundled_reference/kind-command.md",
+      "src/bundled_reference/kind-handler.md",
+      "src/bundled_reference/kind-hook.md",
+      "src/bundled_reference/kind-installed-plugin.md",
+      "src/bundled_reference/kind-known-marketplace.md",
+      "src/bundled_reference/kind-marketplace.md",
+      "src/bundled_reference/kind-mcp-server.md",
+      "src/bundled_reference/kind-mcp.md",
+      "src/bundled_reference/kind-memory.md",
+      "src/bundled_reference/kind-output-style.md",
+      "src/bundled_reference/kind-plugin-manifest.md",
+      "src/bundled_reference/kind-requirement.md",
+      "src/bundled_reference/kind-rule.md",
+      "src/bundled_reference/kind-settings.md",
+      "src/bundled_reference/kind-skill.md",
+      "src/bundled_reference/kind-supporting-doc.md",
+      "src/bundled_reference/kind-tool.md"
+    ]
+  },
+  "summary": "The reference skill becomes static product text named `temper` teaching the method and how to ask explain; the generated map retires; a declaring harness allows `temper explain`",
+  "per": { "path": "specs/distribution.md", "section": "What ships — three channels" },
+  "acceptance": "emit and bundle both ship one `temper` SKILL.md of product text with no generated topics, findings point to it, and a declaring harness's settings allow `temper explain`",
+  "tests": [
+    "the bundled reference skill is named temper",
+    "the bundled reference ships its skill md alone",
+    "a harness declaring the reference allows temper explain",
+    "a findings skill pointer names the temper skill"
+  ],
+  "pins": [
+    "the bundled reference byte equals the sdks memberless emit"
+  ],
+  "laneTests": [],
+  "notes": "Blocked on the explain entries so the map retires only once explain carries what it rendered. pattern-origin.ts stays (EXPLAIN-PATTERNS reads it). The playbook's 0124 precondition stays on this skill. The dogfood's .claude/skills/harness-map re-emits by a human chore(harness) after ship."
+}
