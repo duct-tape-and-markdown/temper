@@ -1,0 +1,21 @@
+{
+  "tag": "NARRATION-DRIFT-FOLDS-THIRD",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/reference.ts", "description": "withReference doc names every topic family the reference brings, not only kind and requirement" },
+      { "path": "src/tap.rs", "description": "skill_evidence doc drops 'never admits a call the context lacks the skill for' (a fork reads later main-agent records)" },
+      { "path": "src/gate.rs", "description": "locus comment near undeclared_locus call: emit-owned paths, not 'no provenance row'; caller of the renamed judge" },
+      { "path": "src/drift.rs", "description": "undeclared_locus_members_from_doc takes a path set, no doc: rename after what it reads" },
+      { "path": "src/install.rs", "description": "caller and doc links of the renamed judge" },
+      { "path": "src/contract.rs", "description": "doc link to the renamed judge" },
+      { "path": "sdk/src/assembly.ts", "description": "locus-declared guidance drops the registrations-write-into-it case, now declared" },
+      { "path": "src/builtin_lock.toml", "description": "re-emitted guidance" },
+      { "path": "tests/it/snapshots/it__gauntlet__projection_tree.snap", "description": "guidance snapshot follows" }
+    ]
+  },
+  "summary": "Fold the narration-drift family a third time: doc claims, one guidance text and one fn name that the code has since falsified",
+  "per": { "path": ".claude/skills/engineering/narration.md", "section": "Narration is the ladder's bottom rung" },
+  "acceptance": "each named claim is cut or states what the code does; the locus judge's name no longer says it reads a doc",
+  "notes": "3rd noting since NARRATION-DRIFT-FOLDS-AGAIN (1a2d0657, 13bc7c02, this tick). Verified: reference.ts:673, tap.rs:574, gate.rs:1452, drift.rs:5238 (signature now &BTreeSet), assembly.ts:289 + builtin_lock.toml:1649 (manifests are emit-owned, drift.rs emit_owned_targets_from_doc). Claims no new property."
+}
