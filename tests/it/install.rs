@@ -609,6 +609,134 @@ fn assert_reported_stale(label: &str, retire: fn(&str) -> String) {
     assert_eq!(fs::read_to_string(&settings_path).unwrap(), held);
 }
 
+/// A represented harness, installed, whose projected guard rows are rewritten to the bytes
+/// an engine wrote before the guard failed closed: today's command, no `onFailure`. Each
+/// registration's lock fingerprint is carried to the held group, as that older engine's
+/// emit would have left it. Returns the root and the held settings text.
+fn represented_with_guard_rows_missing_on_failure(label: &str) -> (PathBuf, String) {
+    common::ensure_sdk_built();
+    let root = write_harness(label, false);
+    let temper_dir = root.join(".temper");
+    fs::create_dir_all(&temper_dir).unwrap();
+    common::vendor_install_workspace(&temper_dir);
+    let discovery = install::discover(&root).unwrap();
+    install::run(&root, &discovery, Represent::Yes, false).unwrap();
+    assert!(gate_installed(&root).is_empty());
+
+    let settings_path = root.join(".claude").join("settings.json");
+    let projected = fs::read_to_string(&settings_path).unwrap();
+    let held: String = projected
+        .split_inclusive('\n')
+        .filter(|line| line.trim() != "\"onFailure\": \"block\",")
+        .collect();
+    let (projected, held_json): (serde_json::Value, serde_json::Value) = (
+        serde_json::from_str(&projected).unwrap(),
+        serde_json::from_str(&held).unwrap(),
+    );
+    for event in ["PreToolUse", "PostToolUse"] {
+        assert_eq!(
+            projected["hooks"][event][0]["hooks"][0]["onFailure"], "block",
+            "{event}'s guard row fails closed once emitted"
+        );
+        assert!(
+            held_json["hooks"][event][0]["hooks"][0]
+                .get("onFailure")
+                .is_none()
+        );
+    }
+    assert_eq!(
+        held_json["hooks"]["SessionStart"], projected["hooks"]["SessionStart"],
+        "the reporter row is untouched"
+    );
+    fs::write(&settings_path, &held).unwrap();
+
+    let lock_path = temper_dir.join("lock.toml");
+    let mut lock = fs::read_to_string(&lock_path).unwrap();
+    let entry_hash = |group: &serde_json::Value| {
+        use sha2::Digest;
+        format!("{:x}", sha2::Sha256::digest(group.to_string().as_bytes()))
+    };
+    for (event, groups) in projected["hooks"].as_object().unwrap() {
+        for (index, group) in groups.as_array().unwrap().iter().enumerate() {
+            let (from, to) = (
+                entry_hash(group),
+                entry_hash(&held_json["hooks"][event][index]),
+            );
+            assert!(lock.contains(&from), "{event} is fingerprinted");
+            lock = lock.replace(&from, &to);
+        }
+    }
+    fs::write(&lock_path, lock).unwrap();
+    (root, held)
+}
+
+#[test]
+fn check_reports_a_guard_hook_row_missing_onfailure_as_stale_with_emit_as_the_remedy() {
+    let (root, held) = represented_with_guard_rows_missing_on_failure("guard-no-on-failure-report");
+
+    let findings = gate_installed(&root);
+    let message = one_gate_finding(&findings);
+    for needle in [
+        "guard hook stale",
+        "post-tool-use hook stale",
+        "retired rendering",
+        "run `temper emit`",
+    ] {
+        assert!(
+            message.contains(needle),
+            "a guard row that fails open must name `{needle}`, got: {message}"
+        );
+    }
+    for absent in [
+        "session-start hook",
+        "missing",
+        "gateHook(",
+        "is not a gate hook",
+    ] {
+        assert!(
+            !message.contains(absent),
+            "a guard row missing only its failure policy is no foreign member, got: {message}"
+        );
+    }
+    // The report writes nothing.
+    assert_eq!(
+        fs::read_to_string(root.join(".claude").join("settings.json")).unwrap(),
+        held
+    );
+}
+
+#[test]
+fn install_re_run_converges_a_guard_hook_row_missing_onfailure() {
+    let (root, _) = represented_with_guard_rows_missing_on_failure("guard-no-on-failure-converge");
+
+    let discovery = install::discover(&root).unwrap();
+    let outcome = install::run(&root, &discovery, Represent::Yes, false).unwrap();
+    for placement in [
+        temper::install::Placement::GuardHook,
+        temper::install::Placement::PostToolUseHook,
+    ] {
+        assert_eq!(outcome_of(&outcome, placement), ApplyOutcome::Applied);
+    }
+    let json: serde_json::Value = serde_json::from_str(
+        &fs::read_to_string(root.join(".claude").join("settings.json")).unwrap(),
+    )
+    .unwrap();
+    for event in ["PreToolUse", "PostToolUse"] {
+        let handler = &json["hooks"][event][0]["hooks"][0];
+        assert_eq!(handler["onFailure"], "block", "{event}: {handler}");
+        assert_eq!(
+            handler["command"].as_str(),
+            Some(represented_gate_command(event).as_str())
+        );
+    }
+    assert!(
+        json["hooks"]["SessionStart"][0]["hooks"][0]
+            .get("onFailure")
+            .is_none()
+    );
+    assert!(gate_installed(&root).is_empty());
+}
+
 #[test]
 fn install_never_rewrites_a_hook_that_runs_a_command_other_than_a_temper_gate_rendering() {
     // Near misses of either rendering, and plain sibling hooks: none is temper's gate, so

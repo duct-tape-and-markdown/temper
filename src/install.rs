@@ -250,7 +250,30 @@ impl GateVerb {
             Self::Tap => "tap .",
         }
     }
+
+    /// The `onFailure` value a handler firing this verb carries, where it carries one.
+    ///
+    /// The guard fails closed: a `command` hook that times out, cannot start or prints
+    /// invalid JSON is a non-blocking error that lets the action through, unless its
+    /// handler sets `onFailure: "block"`, which then does what exit 2 does on that event
+    /// — deny on `PreToolUse`, surface stderr in-band on `PostToolUse`, the guard's own
+    /// post-edge block. Exit 2 cannot reach those paths, so this is the fail-loud
+    /// invariant's other half beside [`render_gate_command`]'s probe. The field needs
+    /// Claude Code v2.1.295 or later; the page does not say what an older runtime does
+    /// with the key (`code.claude.com/docs/en/hooks`, "Timeouts", retrieved 2026-11-30).
+    ///
+    /// The session-start reporter is advisory by contract and never blocks, and the tap
+    /// records rather than gates, so neither carries the field.
+    fn on_failure(self) -> Option<&'static str> {
+        match self {
+            Self::Guard => Some("block"),
+            Self::SessionStart | Self::Tap => None,
+        }
+    }
 }
+
+/// The handler key a gate handler's failure policy rides ([`GateVerb::on_failure`]).
+const ON_FAILURE_KEY: &str = "onFailure";
 
 /// `word` as one POSIX shell word: bare when every byte is one no shell treats specially
 /// (so `temper` and `./node_modules/.bin/temper` render as written), single-quoted
@@ -343,6 +366,30 @@ pub fn gate_hook_command(event: &str, binary: &str) -> Option<String> {
         .iter()
         .find(|hook| hook.event == event)
         .map(|hook| render_gate_command(hook.verb, binary))
+}
+
+/// Render the gate handler of the hook temper's gate keys under `event` into `handler`:
+/// its command at `binary` ([`gate_hook_command`]) and, on a guard row, its fail-closed
+/// `onFailure` ([`GateVerb::on_failure`]). `emit`'s one home for a gate handler's bytes,
+/// so the stale reading ([`gate_hooks_state`]) and the render cannot disagree. `None` —
+/// with `handler` untouched — when the gate rides no hook at `event`.
+pub fn render_gate_handler(
+    event: &str,
+    binary: &str,
+    handler: &mut serde_json::Map<String, JsonValue>,
+) -> Option<()> {
+    let hook = GATE_HOOKS.iter().find(|hook| hook.event == event)?;
+    handler.insert(
+        "command".to_string(),
+        JsonValue::String(render_gate_command(hook.verb, binary)),
+    );
+    if let Some(on_failure) = hook.verb.on_failure() {
+        handler.insert(
+            ON_FAILURE_KEY.to_string(),
+            JsonValue::String(on_failure.to_string()),
+        );
+    }
+    Some(())
 }
 
 /// The command a telemetry declaration's tap hook runs with `binary` as temper — the same
@@ -1412,7 +1459,7 @@ fn gate_hook_clause(hook: &GateHook, outcome: ApplyOutcome, represented: bool) -
     }
     if outcome == ApplyOutcome::Retired {
         return format!(
-            "{label} stale: the projection holds a retired rendering of the gate command, so run `temper emit` to re-render it"
+            "{label} stale: the projection holds a retired rendering of the gate hook, so run `temper emit` to re-render it"
         );
     }
     let module = gate_hook_module(hook);
@@ -3632,18 +3679,36 @@ fn group_runs_gate(group: &JsonValue, verb: GateVerb) -> bool {
 
 /// Whether a hook group carries, on one of its handlers, a gate command firing `verb` at
 /// `rendering` ([`gate_rendering`]).
+///
+/// A handler running today's command but not carrying the verb's failure policy
+/// ([`GateVerb::on_failure`]) — a guard row an engine wrote before it failed closed — is
+/// the retired rendering: the command alone is not the whole of a gate handler's bytes.
 fn group_runs_rendering(group: &JsonValue, verb: GateVerb, rendering: GateRendering) -> bool {
     group
         .get(HOOK_HANDLER_KEY)
         .and_then(JsonValue::as_array)
         .is_some_and(|hooks| {
-            hooks.iter().any(|hook| {
-                hook.get("command")
-                    .and_then(JsonValue::as_str)
-                    .and_then(|found| gate_rendering(verb, found))
-                    .is_some_and(|(_, found)| found == rendering)
-            })
+            hooks
+                .iter()
+                .any(|hook| handler_rendering(hook, verb) == Some(rendering))
         })
+}
+
+/// Which engine rendering a hook handler is, when it runs a gate command firing `verb`:
+/// its command's rendering ([`gate_rendering`]), demoted to retired where the verb owes
+/// an `onFailure` the handler does not carry. A verb owing none reads its command alone.
+fn handler_rendering(handler: &JsonValue, verb: GateVerb) -> Option<GateRendering> {
+    let (_, rendering) = handler
+        .get("command")
+        .and_then(JsonValue::as_str)
+        .and_then(|found| gate_rendering(verb, found))?;
+    let wanted = verb.on_failure();
+    let held = handler.get(ON_FAILURE_KEY).and_then(JsonValue::as_str);
+    Some(if wanted.is_some() && held != wanted {
+        GateRendering::Retired
+    } else {
+        rendering
+    })
 }
 
 // ---------------------------------------------------------------------------

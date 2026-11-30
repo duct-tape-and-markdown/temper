@@ -1438,8 +1438,8 @@ fn tap_rendered_handlers(
 
 /// `registration`'s fields as its manifest entry folds them, every tap handler's command
 /// rendered first ([`tap_rendered_handlers`]). A gate hook's row — one carrying
-/// [`GATE_TOOL_KEY`] — drops that key and has its first handler's `command` rendered from
-/// the declared tool: the gate handler `gateHook(...)` builds, ahead of any tap handler the
+/// [`GATE_TOOL_KEY`] — drops that key and has its first handler rendered from
+/// the declared tool (its `command`, and a guard row's `onFailure`): the gate handler `gateHook(...)` builds, ahead of any tap handler the
 /// SDK joined after it. Every other row folds its own fields as-is.
 ///
 /// Refuses a gate hook whose tool does not render, whose event temper's gate does not
@@ -1484,14 +1484,14 @@ fn gate_rendered_fields<'r>(
         help: gate_hook_help(),
     };
     let program = tools.program(declared).map_err(refuse)?;
-    let Some(command) = crate::install::gate_hook_command(&registration.key, &program) else {
-        return Err(refuse(format!(
+    let not_ridden = || {
+        refuse(format!(
             "`{}` is not an event temper's gate rides ({})",
             registration.key,
             crate::install::gate_hook_events()
                 .map(|event| format!("`{event}`"))
                 .join(", ")
-        )));
+        ))
     };
     let gate_handler = fields
         .iter_mut()
@@ -1504,7 +1504,12 @@ fn gate_rendered_fields<'r>(
             "its registration carries no handler to render the command into".to_string(),
         ));
     };
-    gate_handler.insert("command".to_string(), JsonValue::String(command));
+    // The command and, on a guard row, `onFailure: "block"` — the guard fails closed on a
+    // timeout, a start failure or unparseable output, which exit 2 cannot reach
+    // (`code.claude.com/docs/en/hooks`, "Timeouts", retrieved 2026-11-30; Claude Code
+    // v2.1.295+). Install owns which rows carry it ([`crate::install::render_gate_handler`]).
+    crate::install::render_gate_handler(&registration.key, &program, gate_handler)
+        .ok_or_else(not_ridden)?;
     // A tap joined behind the gate handler renders as any tap does.
     tap_rendered_handlers(&registration.key, &mut fields, tools)?;
     Ok(std::borrow::Cow::Owned(fields))

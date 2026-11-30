@@ -1464,6 +1464,54 @@ fn a_gate_hook_on_an_event_temper_does_not_ride_refuses_at_emit() {
     );
 }
 
+/// The gate handler `event`'s group carries in a gate hook payload's projection.
+fn projected_gate_handler(event: &str) -> serde_json::Value {
+    let (harness, into) = tool_workspace(&format!("gate-hook-on-failure-{event}"));
+    drift::emit(
+        &gate_hook_payload(serde_json::Value::Null),
+        &into,
+        EmitOptions::default(),
+    )
+    .unwrap();
+    let (manifest, _) = projected_gate_commands(&harness);
+    manifest["hooks"][event][0]["hooks"][0].clone()
+}
+
+#[test]
+fn emit_renders_onfailure_block_on_the_pretooluse_guard_hook_handler() {
+    let handler = projected_gate_handler("PreToolUse");
+    assert_eq!(handler["onFailure"], "block", "{handler}");
+}
+
+#[test]
+fn emit_renders_onfailure_block_on_the_posttooluse_guard_hook_handler() {
+    let handler = projected_gate_handler("PostToolUse");
+    assert_eq!(handler["onFailure"], "block", "{handler}");
+}
+
+#[test]
+fn emit_renders_no_onfailure_on_the_sessionstart_reporter_or_the_tap_handler() {
+    // The reporter is advisory by contract and never blocks.
+    let handler = projected_gate_handler("SessionStart");
+    assert!(handler.get("onFailure").is_none(), "{handler}");
+
+    // The tap records; it never gates.
+    let (harness, into) = tool_workspace("tap-hook-no-on-failure");
+    drift::emit(
+        &tap_hook_payload(serde_json::Value::Null),
+        &into,
+        EmitOptions::default(),
+    )
+    .unwrap();
+    let manifest: serde_json::Value = serde_json::from_str(
+        &fs::read_to_string(harness.join(".claude").join("settings.json")).unwrap(),
+    )
+    .unwrap();
+    let tap = &manifest["hooks"]["PostToolUse"][0]["hooks"][0];
+    assert!(tap.get("command").is_some(), "{manifest}");
+    assert!(tap.get("onFailure").is_none(), "{manifest}");
+}
+
 #[test]
 fn harness_settings_residue_folds_into_settings_json_beside_the_hooks_segment() {
     let (harness, into) = workspace("settings-residue");
