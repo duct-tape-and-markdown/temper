@@ -1,10 +1,7 @@
 {
   "tag": "SKILL-IS-PRODUCT-TEXT",
   "gate": {
-    "kind": "blockedBy",
-    "tags": [
-      "EXPLAIN-OVERVIEW"
-    ]
+    "kind": "open"
   },
   "dependsOnForks": [],
   "kind": "work",
