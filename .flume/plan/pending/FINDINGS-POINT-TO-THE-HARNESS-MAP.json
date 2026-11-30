@@ -1,15 +1,33 @@
 {
   "tag": "FINDINGS-POINT-TO-THE-HARNESS-MAP",
-  "gate": {"kind": "blockedBy", "tags": ["HARNESS-MAP-NAMES-THE-REFERENCE"]},
+  "gate": {
+    "kind": "open"
+  },
+  "dependsOnForks": [],
+  "kind": "work",
   "files": {
+    "new": [],
     "edit": [
-      {"path": "src/reporter.rs", "description": "a finding's rendering points to the harness-map skill"},
-      {"path": "src/check.rs", "description": "resolve whether the harness carries the map"},
-      {"path": "tests/it/reporters.rs", "description": "pointer present with the map, absent without"}
-    ]
+      {
+        "path": "src/reporter.rs",
+        "description": "a finding's rendering points to the harness-map skill"
+      },
+      {
+        "path": "src/check.rs",
+        "description": "resolve whether the harness carries the map"
+      },
+      {
+        "path": "tests/it/reporters.rs",
+        "description": "pointer present with the map, absent without"
+      }
+    ],
+    "retire": []
   },
   "summary": "Every check finding points to the harness-map skill where the harness carries it",
-  "per": {"path":"specs/distribution.md","section":"What ships — three channels"},
+  "per": {
+    "path": "specs/distribution.md",
+    "section": "What ships — three channels"
+  },
   "acceptance": "temper check over a harness whose lock declares skill:harness-map renders a pointer to it with its findings",
   "tests": [
     "a check finding points to the harness map where the harness declares it"
@@ -17,5 +35,6 @@
   "pins": [
     "a check finding names no harness map where none is declared"
   ],
+  "laneTests": [],
   "notes": "Per 0103 a pointer names a skill its reader has. Per finding or once per report is build's call; mind snapshot fanout under tests/it/snapshots."
 }
