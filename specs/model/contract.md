@@ -167,10 +167,21 @@ If anyone could ever want to dial a check's severity, it is a clause.
 
 `explain` is the one read verb: it narrates a member, requirement, kind, or
 leaf; its impact strand reports the deterministic set of members that break
-if one is removed, and its field strand narrates the local telemetry record —
-counts and denominators joined to members through the same lock declarations
-the gate reads: evidence narrated, never judged. Every reading is a
-projection over the same resolved edges the gate uses; it never gates.
+if one is removed, and its field strand reads the local telemetry record
+joined to members through the same lock declarations the gate reads. The
+field strand judges **load conformance**: the harness's half of a load
+condition, never the agent's. A load condition is an implication, its
+trigger the agent's doing and its load the harness's, so the strand
+judges the load given the trigger and reports the trigger as coverage. A
+member whose trigger the record never shows is unexercised, never failing.
+A launch member is judged in every session whose record opens with a launch
+load, the one session the record proves the tap was live for. A record
+whose load the declared condition does not admit is the provider face's
+load model disagreeing with the runtime, a finding about the face with the
+fact it cites, never the author's. Whether an agent chose to invoke a
+member (a skill's description) is the agent's behavior and stays with a
+verifier. Every reading is a projection over the same resolved edges the
+gate uses; it never gates, and its judgment never enters `check`.
 
 **A finding is true for its reader.** A finding or a managed note states only
 what holds in the mode it is read in (a represented harness, an

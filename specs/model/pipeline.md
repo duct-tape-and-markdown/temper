@@ -144,7 +144,8 @@ bodies; the bound is the tap's contract, not its configuration.
 Interpretation happens at read
 time alone: the reader joins raw events to members through the lock's own
 declarations, so the tap stays dumb and the record stays honest — a fact
-about what fired, read for narration, never mined for model structure.
+about what fired, read for narration and load conformance (`contract.md`,
+"Read verbs"), never mined for model structure.
 
 ## Read verbs
 
