@@ -1,0 +1,29 @@
+{
+  "tag": "NARRATION-DRIFT-FOLDS-AGAIN",
+  "gate": {
+    "kind": "open"
+  },
+  "files": {
+    "edit": [
+      {
+        "path": "src/telemetry.rs",
+        "description": "requirement_field doc and header drop the retired 'evidence narrated, never judged'"
+      },
+      {
+        "path": "src/install.rs",
+        "description": "merge_settings and event_has_group docs state what the gate-fold does"
+      },
+      {
+        "path": "src/engine.rs",
+        "description": "drop the stale declarations.ts line cite near clauseField"
+      }
+    ]
+  },
+  "summary": "Fold the narration-drift family again: doc claims and one header the model or a fold has since falsified",
+  "per": {
+    "path": ".claude/skills/engineering/narration.md",
+    "section": "Narration is the ladder's bottom rung"
+  },
+  "acceptance": "each named claim is cut or states what the code does; the requirement field header matches the member header's shape",
+  "notes": "3rd noting since TEST-NARRATION-CUTS (e45dfde7, ada318b8, this tick). Verified: telemetry.rs:383 and :449 'evidence narrated, never judged' (contract.md Read verbs retired it); install.rs:3391 'never modified' vs fold_session_start_gates; install.rs:3582 'the one walk' beside that fold's own walk; engine.rs:3210 cites declarations.ts:188, now :240. Claims no new property."
+}
