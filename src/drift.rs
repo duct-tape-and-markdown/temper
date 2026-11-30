@@ -5068,7 +5068,7 @@ fn declared_member_addresses(doc: &DocumentMut) -> Option<BTreeSet<String>> {
 /// author's declared severity, the `label` the finding reports under, and the guidance
 /// the gate teaches through. A layout host's locus is governed the same way a file
 /// kind's is, so both halves report under the one label
-/// [`undeclared_locus_members_from_doc`] reads.
+/// [`undeclared_locus_members`] reads.
 ///
 /// What is asked is that record's *presence*, never what the document lowered into: a
 /// declared member of a field-regions-only layout, or one whose collection emptied, yields
@@ -5123,8 +5123,8 @@ pub struct LocusMemberSite {
     /// The governing kind's bare name, as the finding reports it.
     pub kind: String,
     /// The document's path, harness-relative, as the finding reports it — the key
-    /// [`undeclared_locus_members_from_doc`] joins against the lock's provenance
-    /// column, in the one form that column is spelled.
+    /// [`undeclared_locus_members`] looks up among the lock's emit-owned paths, in the
+    /// one form those paths are spelled.
     pub source_path: HarnessRelativePath,
     /// Whether the governing kind is a lock-declared *custom* kind. A built-in's
     /// commitment cannot be respelled — no lock row relocates it off its embedded
@@ -5155,7 +5155,7 @@ pub struct UndeclaredLocusMembers {
 }
 
 /// The loader claim a finding about an undeclared document at a governed locus makes —
-/// the one spelling `check`'s [`undeclared_locus_members_from_doc`] and `temper guard`'s
+/// the one spelling `check`'s [`undeclared_locus_members`] and `temper guard`'s
 /// pending-write message share. A built-in kind's ungated locus is Claude Code's own, so
 /// the document loads; a custom kind's locus is the author's, and who reads it is not
 /// temper's to assert. A gated document says which gate it sits behind and whether it is
@@ -5235,7 +5235,7 @@ pub fn locus_alternative_remedy(kind: &str, custom: bool) -> String {
 /// The caller gates this on the lock's *presence*: on an unrepresented harness every
 /// discovered member is undeclared, and naming them all would be noise, not a finding.
 #[must_use]
-pub fn undeclared_locus_members_from_doc(
+pub fn undeclared_locus_members(
     declared: &BTreeSet<HarnessRelativePath>,
     sites: &[LocusMemberSite],
     clause: &contract::Clause,

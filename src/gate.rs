@@ -1449,11 +1449,11 @@ pub fn gate_in(
         engine::root_clause(&selections, &contract::Predicate::LocusDeclared);
 
     // The file-locus half of the disk-vs-lock fact: a document at a represented kind's
-    // governed locus that no provenance row names. Unlike the guard, a `.`-rooted locus
+    // governed locus the lock does not own as an emit target. Unlike the guard, a `.`-rooted locus
     // is kept: discovery already prunes by the repo's ignore rules, so the walk judged is
     // the walk made.
     let undeclared_locus = match locus_declared_clause.filter(|_| represented) {
-        Some(clause) => drift::undeclared_locus_members_from_doc(
+        Some(clause) => drift::undeclared_locus_members(
             &drift::emit_owned_paths_from_doc(&lock_doc),
             &sites.file,
             clause,

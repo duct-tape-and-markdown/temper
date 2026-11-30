@@ -607,7 +607,7 @@ pub enum Predicate {
     /// alternative).
     ///
     /// Judged by the two [`crate::drift`] undeclared-member judges —
-    /// [`crate::drift::undeclared_locus_members_from_doc`] and
+    /// [`crate::drift::undeclared_locus_members`] and
     /// [`crate::drift::undeclared_layout_members_from_doc`] — not the per-member table:
     /// the verdict needs the committed lock and the discovery walk, and the document in
     /// question is by definition no member at all. Bound to the **root member's**

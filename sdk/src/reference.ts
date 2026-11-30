@@ -670,7 +670,8 @@ function harnessPaths(harness: Harness): string[] {
 /**
  * `harness` with every declared reference rendered from it — the one view emit compiles,
  * so the projection and the declaration rows agree. Each rendered reference brings its
- * kind and requirement topics as `supporting-doc` members hosted by it, and each declared
+ * topics — one per declared pattern and contracted requirement, the `kinds` topic, and
+ * the overflow `index` — as `supporting-doc` members hosted by it, and each declared
  * routing rule takes its paths from it. A harness carrying none comes back as is.
  */
 export function withReference(harness: Harness): Harness {

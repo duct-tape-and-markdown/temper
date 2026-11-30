@@ -570,8 +570,8 @@ pub enum SkillEvidence {
 /// definition preloads the skill), which a compaction resets like any other.
 ///
 /// A fork reads the main agent's records as its own, so a main-agent compaction after the
-/// fork resets its evidence too — a stricter reading than the fork's own context, which
-/// costs a retry and never admits a call the context lacks the skill for.
+/// fork resets its evidence too — a stricter reading than the fork's own context. A
+/// main-agent record written after the fork reads as the fork's evidence as well.
 #[must_use]
 pub fn skill_evidence(
     records: &[TapRecord],

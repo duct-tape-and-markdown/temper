@@ -543,7 +543,7 @@ fn guard_message() -> &'static str {
 /// The message `temper guard` prints when a pending write lands inside a represented
 /// committed kind's governed locus and names no member the lock declares there. It is
 /// the boundary half of `check`'s root `locus-declared` clause
-/// ([`drift::undeclared_locus_members_from_doc`]) and names the same remedy in the same
+/// ([`drift::undeclared_locus_members`]) and names the same remedy in the same
 /// words — one fact must not be spoken two ways at two placements. Unlike
 /// [`guard_message`], the file is not a projection the author edited: it is a document
 /// the program declares nothing about, so the finding names the governing kind rather
@@ -644,7 +644,7 @@ const GUARD_SHELL_EDGE_SOURCE_MESSAGE: &str = "temper source dependency: a file 
 /// Like its drift sibling it states the tree's condition and never the call's authorship.
 /// It also carries no loader claim: it heads a set of strays from any number of kinds, and
 /// whether Claude Code loads one turns on whose kind governs its locus — a per-kind fact
-/// each finding under it already speaks ([`drift::undeclared_locus_members_from_doc`]).
+/// each finding under it already speaks ([`drift::undeclared_locus_members`]).
 const GUARD_SHELL_EDGE_LOCUS_MESSAGE: &str = "temper-governed locus: a document sits at a represented kind's governed locus that the lock declares no member for — `emit` will never maintain it and `check` reports it undeclared; declare the member in the program and re-emit, or remove the file. A shell tool's writes name no path in the hook payload, so this edge enumerates the loci the lock's kinds govern rather than one file, and cannot say which call left it.";
 
 /// The header `temper guard` prints at the **pending-write** edge over the layout half of
@@ -2060,7 +2060,7 @@ fn manifest_path(kind: &CustomKind) -> Option<HarnessRelativePath> {
 ///   ([`drift::source_dependency_stale_members_from_doc`], the door `check` takes), re-hashing each
 ///   fingerprinted layout import, prose include and declared input;
 /// - the **locus** half of its `locus-declared` clause
-///   ([`drift::undeclared_locus_members_from_doc`]), asking the lock's emit-owned paths
+///   ([`drift::undeclared_locus_members`]), asking the lock's emit-owned paths
 ///   about every document sitting at a governed locus `loci` names;
 /// - the **layout** half of the same clause ([`drift::undeclared_layout_members_from_doc`]),
 ///   asking the lock's `layout_source` rows about every document at a committed layout
@@ -2149,7 +2149,7 @@ pub fn shell_edge_findings(
         for chunk in sites.chunk_by(|a, b| a.kind == b.kind) {
             let mode = modes.for_kind(&chunk[0].kind);
             findings.extend(
-                drift::undeclared_locus_members_from_doc(&declared, chunk, clause)
+                drift::undeclared_locus_members(&declared, chunk, clause)
                     .findings
                     .into_iter()
                     .map(|finding| {
