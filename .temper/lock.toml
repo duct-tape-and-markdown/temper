@@ -105,8 +105,8 @@ emit_hash = "00284f7a23a4f04a810936a66d2f6c7071c50bb68e20eae700b5aa8a1999efa4"
 [[skill]]
 name = "harness-map"
 source_path = ".claude/skills/harness-map/SKILL.md"
-source_hash = "eec02675d95b3ff2a1ed71a91880e7bff9a574a8c408eb784d617388d0a5b8f1"
-emit_hash = "eec02675d95b3ff2a1ed71a91880e7bff9a574a8c408eb784d617388d0a5b8f1"
+source_hash = "56236ac22898839e4e9819e0b5f466cc444232b0c5b9ca7c0b3e47abb9deebfd"
+emit_hash = "56236ac22898839e4e9819e0b5f466cc444232b0c5b9ca7c0b3e47abb9deebfd"
 
 [[supporting-doc]]
 name = "check-the-neighbors"
@@ -411,7 +411,7 @@ cite = "https://github.com/duct-tape-and-markdown/temper/blob/main/specs/model/p
 id = "root.locus-declared"
 predicate = "locus-declared"
 severity = "advisory"
-guidance = "A document sits at a governed locus that your program declares no member for. temper maintains nothing about it: `emit` never reaps it, and where your registrations write into it, `emit` renders their entries and refuses to delete any key it does not own; `guard` never bound it, and every address under it resolves to nothing — so it reads as governed configuration while being governed by no one. Where the locus is one the harness itself loads — a built-in kind's — it is live context on top of that; where the kind is your own, who reads it is yours to know and not temper's to claim. Declare the member in the program and re-emit; for a directory whose documents are authored in place rather than projected, declare its kind `local` so `check` derives the rows at read time instead. Advisory because a tree mid-adoption legitimately carries documents the program has not reached yet; dial this label to `required` — or re-declare the clause — once every document at a governed locus should be one you declared."
+guidance = "A document sits at a governed locus that your program declares no member for. temper maintains nothing about it: `emit` never reaps it; `guard` never bound it, and every address under it resolves to nothing — so it reads as governed configuration while being governed by no one. Where the locus is one the harness itself loads — a built-in kind's — it is live context on top of that; where the kind is your own, who reads it is yours to know and not temper's to claim. Declare the member in the program and re-emit; for a directory whose documents are authored in place rather than projected, declare its kind `local` so `check` derives the rows at read time instead. Advisory because a tree mid-adoption legitimately carries documents the program has not reached yet; dial this label to `required` — or re-declare the clause — once every document at a governed locus should be one you declared."
 cite = "https://github.com/duct-tape-and-markdown/temper/blob/main/specs/decisions/0054-the-root-member-carries-a-contract.md (retrieved 2026-11-26)"
 
 [[declaration.clause]]
@@ -786,6 +786,312 @@ kind = "hook"
 key = "PostToolUse"
 manifest = "settings.json"
 key_path = "hooks.<Event>"
+
+[[declaration.pattern]]
+id = "playbook-design"
+title = "the `design` playbook"
+area = ["Its rule loads on a read of `specs/**`; its skill is listed always.", "Both the model and the user may invoke its skill."]
+
+[[declaration.pattern.members]]
+member = "rule:design"
+surface = "the rule — the area's standing facts"
+
+[[declaration.pattern.members]]
+member = "skill:design"
+surface = "the skill — the router to its procedures"
+
+[[declaration.pattern.members]]
+member = "skill:design/supporting-doc/check-the-neighbors"
+surface = "the procedure for when starting a design that may add a verb, kind, pattern, hook or skill"
+
+[[declaration.pattern.members]]
+member = "skill:design/supporting-doc/park-a-thread"
+surface = "the procedure for when a design pass opens a deeper layer you are about to follow"
+
+[[declaration.pattern.members]]
+member = "skill:design/supporting-doc/land-a-ruling"
+surface = "the procedure for when writing a ruling or decision into specs/, or deleting a question file"
+
+[[declaration.pattern]]
+id = "playbook-engineering"
+title = "the `engineering` playbook"
+area = ["Its rule loads on a read of `src/**`, `tests/**`, `benches/**`, `sdk/**`, `build.rs`; its skill is listed always.", "Both the model and the user may invoke its skill."]
+
+[[declaration.pattern.members]]
+member = "rule:engineering"
+surface = "the rule — the area's standing facts"
+
+[[declaration.pattern.members]]
+member = "skill:engineering"
+surface = "the skill — the router to its procedures"
+
+[[declaration.pattern.members]]
+member = "skill:engineering/supporting-doc/one-job-one-home"
+surface = "the procedure for when adding a function, module, helper or test fixture"
+
+[[declaration.pattern.members]]
+member = "skill:engineering/supporting-doc/libraries-first"
+surface = "the procedure for when about to hand-roll a glob, walk, parse or diff"
+
+[[declaration.pattern.members]]
+member = "skill:engineering/supporting-doc/shared-concept"
+surface = "the procedure for when widening a shared enumeration or adding a parallel struct"
+
+[[declaration.pattern.members]]
+member = "skill:engineering/supporting-doc/derived-state"
+surface = "the procedure for when storing a value another value already determines"
+
+[[declaration.pattern.members]]
+member = "skill:engineering/supporting-doc/fix-at-the-mechanism"
+surface = "the procedure for when fixing a defect one kind or one path exposed"
+
+[[declaration.pattern.members]]
+member = "skill:engineering/supporting-doc/gauntlet"
+surface = "the procedure for when shipping a surface that composes with existing ones"
+
+[[declaration.pattern.members]]
+member = "skill:engineering/supporting-doc/cost-scale"
+surface = "the procedure for when adding a walk, a file read, a parse or a glob compile"
+
+[[declaration.pattern.members]]
+member = "skill:engineering/supporting-doc/non-vacuous"
+surface = "the procedure for when writing a test that asserts a verdict"
+
+[[declaration.pattern.members]]
+member = "skill:engineering/supporting-doc/reader-reports"
+surface = "the procedure for when adding a reader that consumes a key"
+
+[[declaration.pattern.members]]
+member = "skill:engineering/supporting-doc/fix-ships-its-test"
+surface = "the procedure for when fixing a bug"
+
+[[declaration.pattern.members]]
+member = "skill:engineering/supporting-doc/seam-gate"
+surface = "the procedure for when testing agreement across the SDK and engine seam"
+
+[[declaration.pattern.members]]
+member = "skill:engineering/supporting-doc/export-earns-consumer"
+surface = "the procedure for when adding a pub item or an SDK export"
+
+[[declaration.pattern.members]]
+member = "skill:engineering/supporting-doc/narration"
+surface = "the procedure for when writing a comment, a doc header or other prose"
+
+[[declaration.pattern.members]]
+member = "skill:engineering/supporting-doc/flat-tree"
+surface = "the procedure for when adding a module or a directory under src/"
+
+[[declaration.pattern.members]]
+member = "skill:engineering/supporting-doc/provider-face"
+surface = "the procedure for when naming a Claude Code fact outside the provider face"
+
+[[declaration.member_source]]
+member = "hook:PostToolUse:Bash"
+source_path = ".temper/hooks.ts"
+
+[[declaration.member_source]]
+member = "hook:PostToolUse:Edit|Write"
+source_path = ".temper/hooks.ts"
+
+[[declaration.member_source]]
+member = "hook:PreToolUse:Write|Edit|MultiEdit"
+source_path = ".temper/hooks.ts"
+
+[[declaration.member_source]]
+member = "hook:SessionStart"
+source_path = ".temper/hooks.ts"
+
+[[declaration.member_source]]
+member = "memory:AGENTS"
+source_path = ".temper/memory/AGENTS.ts"
+
+[[declaration.member_source]]
+member = "memory:CLAUDE"
+source_path = ".temper/memory/CLAUDE.ts"
+
+[[declaration.member_source]]
+member = "root/tool/tsc"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "rule:collaboration"
+source_path = ".temper/rules/collaboration.ts"
+
+[[declaration.member_source]]
+member = "rule:design"
+source_path = ".temper/playbooks/design.ts"
+
+[[declaration.member_source]]
+member = "rule:engineering"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
+member = "rule:harness-map"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "rule:public-prose"
+source_path = ".temper/rules/public-prose.ts"
+
+[[declaration.member_source]]
+member = "rule:release"
+source_path = ".temper/rules/release.ts"
+
+[[declaration.member_source]]
+member = "rule:rust"
+source_path = ".temper/rules/rust.ts"
+
+[[declaration.member_source]]
+member = "rule:sdk"
+source_path = ".temper/rules/sdk.ts"
+
+[[declaration.member_source]]
+member = "settings:settings"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "skill:blind-review"
+source_path = ".temper/skills/blind-review.ts"
+
+[[declaration.member_source]]
+member = "skill:capture-friction"
+source_path = ".temper/skills/capture-friction.ts"
+
+[[declaration.member_source]]
+member = "skill:design"
+source_path = ".temper/playbooks/design.ts"
+
+[[declaration.member_source]]
+member = "skill:design/supporting-doc/check-the-neighbors"
+source_path = ".temper/playbooks/design.ts"
+
+[[declaration.member_source]]
+member = "skill:design/supporting-doc/land-a-ruling"
+source_path = ".temper/playbooks/design.ts"
+
+[[declaration.member_source]]
+member = "skill:design/supporting-doc/park-a-thread"
+source_path = ".temper/playbooks/design.ts"
+
+[[declaration.member_source]]
+member = "skill:engineering"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
+member = "skill:engineering/supporting-doc/cost-scale"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
+member = "skill:engineering/supporting-doc/derived-state"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
+member = "skill:engineering/supporting-doc/export-earns-consumer"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
+member = "skill:engineering/supporting-doc/fix-at-the-mechanism"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
+member = "skill:engineering/supporting-doc/fix-ships-its-test"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
+member = "skill:engineering/supporting-doc/flat-tree"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
+member = "skill:engineering/supporting-doc/gauntlet"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
+member = "skill:engineering/supporting-doc/libraries-first"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
+member = "skill:engineering/supporting-doc/narration"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
+member = "skill:engineering/supporting-doc/non-vacuous"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
+member = "skill:engineering/supporting-doc/one-job-one-home"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
+member = "skill:engineering/supporting-doc/provider-face"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
+member = "skill:engineering/supporting-doc/reader-reports"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
+member = "skill:engineering/supporting-doc/seam-gate"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
+member = "skill:engineering/supporting-doc/shared-concept"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
+member = "skill:harness-map"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-handler"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-hook"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-memory"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-rule"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-settings"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-skill"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-supporting-doc"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-tool"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kinds"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-design"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-engineering"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/requirement-context-arrives"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/requirement-friction-capture-procedure"
+source_path = ".temper/[eval1]"
 
 [declaration.typecheck]
 tool = "root/tool/tsc"
