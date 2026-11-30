@@ -105,7 +105,12 @@ program, riding the lock or embedded in the engine — none can drift.
    and severity, never their reasons, which findings and `explain` own.
    `SKILL.md` stands alone within the 5,000 tokens a compaction re-attaches
    (same page, "Skill content lifecycle"), and growth goes to topic files.
-   Every finding points to it. Its `SKILL.md` carries the method, product
+   A relocated built-in reads in the map as the kind it relocates: its base
+   counsel renders, marked built-in, unless the relocation declares its own.
+   A relocation moves or narrows where a kind lives, and that never changes
+   what the agent is told about it. 0091 still holds for the guidance rule,
+   which carries only what the relocation declares. Every finding points to
+   it. Its `SKILL.md` carries the method, product
    text the same in every harness: find what is contracted near the change;
    then satisfy an existing requirement, extend its owner, amend its intent,
    and only then add one, its prose written first; declare intent before
