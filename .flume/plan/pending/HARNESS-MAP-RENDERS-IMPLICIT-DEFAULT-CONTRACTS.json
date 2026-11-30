@@ -1,0 +1,22 @@
+{
+  "tag": "HARNESS-MAP-RENDERS-IMPLICIT-DEFAULT-CONTRACTS",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/reference.ts", "description": "an unbound built-in kind's topic lists its shipped default clauses, marked built-in, in place of the 'binds no clauses' line" },
+      { "path": "sdk/src/declarations.ts", "description": "kind -> shipped default contract lookup beside SHIPPED_KINDS/isShippedClause, if reference.ts needs one" },
+      { "path": "sdk/test/reference.test.ts", "description": "unbound built-in renders its defaults; an override renders authored; a dropped clause is never listed" },
+      { "path": "examples/base-harness/.claude/skills/harness-map/kind-rule.md", "description": "re-emit" },
+      { "path": "examples/base-harness/.claude/skills/harness-map/kind-memory.md", "description": "re-emit" },
+      { "path": "examples/base-harness/.claude/skills/harness-map/kind-skill.md", "description": "re-emit" },
+      { "path": "examples/base-harness/.claude/skills/harness-map/kind-settings.md", "description": "re-emit" },
+      { "path": "examples/base-harness/.claude/skills/harness-map/kind-supporting-doc.md", "description": "re-emit" },
+      { "path": "examples/base-harness/.temper/lock.toml", "description": "re-emit fingerprints" }
+    ]
+  },
+  "summary": "The harness map lists the shipped default contract the engine applies to a built-in kind the program binds no expect over",
+  "per": { "path": "specs/distribution.md", "section": "What ships — three channels" },
+  "acceptance": "Item 3, 'renders the contract in force, built-in and authored and marked which': a built-in kind with no binding renders each default clause as a pointer (key, field, severity, built-in), no guidance; the set equals compose::builtin_contract's fallback (src/gate.rs, the embedded default when the lock names no clauses); an override renders authored and a dropped clause is absent. SDK gate holds it.",
+  "tests": [],
+  "notes": "From inbox 2026-11-30-harness-map-misses-implicit-default-contracts and the HARNESS-MAP-RENDERS-THE-CONTRACT-IN-FORCE note's open question, which the engine settles: gate.rs falls back to the embedded default for an unbound built-in. Counsel provenance already ships on the tree (examples kind-rule.md reads 'Counsel (built-in):'); the dogfood lags on the published SDK."
+}
