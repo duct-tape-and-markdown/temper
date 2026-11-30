@@ -105,7 +105,16 @@ program, riding the lock or embedded in the engine — none can drift.
    and severity, never their reasons, which findings and `explain` own.
    `SKILL.md` stands alone within the 5,000 tokens a compaction re-attaches
    (same page, "Skill content lifecycle"), and growth goes to topic files.
-   Every finding points to it.
+   Every finding points to it. Its `SKILL.md` carries the method, product
+   text the same in every harness: find what is contracted near the change;
+   then satisfy an existing requirement, extend its owner, amend its intent,
+   and only then add one, its prose written first; declare intent before
+   structure; read a finding as feedback on the contract, so a softened
+   clause is a contract change the diff says out loud. It names the
+   anti-patterns (editing a projection, a silent second owner, an edge read
+   as a foreign key, one fact spelled twice), says the map's guidance is
+   advisory and new members are expected, and says the source wins until
+   `emit` refreshes the map.
 
 **The stranger gate:** a bare `temper check` — the binary alone, judging
 against its built-in lock — gates any harness with no Node, no SDK, no
