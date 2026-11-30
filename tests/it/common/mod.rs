@@ -1409,9 +1409,14 @@ pub fn tree_bytes(dir: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
 /// checkout. Same `walkdir` shape as [`tree_bytes`], under the same `is_file()`
 /// filter, and here that filter is load-bearing: `walkdir` does not follow links
 /// and a link's file type is not `file`, so a vendored
-/// `node_modules/@dtmd/temper` is neither copied nor descended.
+/// `node_modules/@dtmd/temper` is neither copied nor descended. A `node_modules`
+/// directory is pruned whole: an install a human ran in the checkout is that
+/// checkout's, and the copy vendors its own ([`vendor_program_workspace`]).
 pub fn copy_tree(from: &Path, to: &Path) {
-    for entry in walkdir::WalkDir::new(from) {
+    let walk = walkdir::WalkDir::new(from)
+        .into_iter()
+        .filter_entry(|entry| entry.file_name() != "node_modules");
+    for entry in walk {
         let entry = entry.unwrap();
         if !entry.file_type().is_file() {
             continue;
@@ -1420,6 +1425,17 @@ pub fn copy_tree(from: &Path, to: &Path) {
         fs::create_dir_all(dest.parent().unwrap()).unwrap();
         fs::copy(entry.path(), &dest).unwrap();
     }
+}
+
+/// Ready a copied in-tree program's `.temper/` workspace `temper_dir` the way a real
+/// `npm install` leaves it: the SDK vendored, and the `typescript` devDependency its
+/// typecheck runs linked beside it. The scope every run over an in-tree program (the
+/// shipped example, this repo's dogfood) drives, so none depends on an install the
+/// checkout may lack and none writes into the checkout's.
+pub fn vendor_program_workspace(temper_dir: &Path) {
+    vendor_sdk(&temper_dir.join("node_modules").join("@dtmd"));
+    #[cfg(unix)]
+    link_typescript_bin(temper_dir);
 }
 
 /// Lift an imported [`Member`] straight into the raw [`Unit`] the composed

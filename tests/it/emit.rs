@@ -3743,17 +3743,13 @@ fn emit_program_runs_the_shipped_example_harness() {
     );
 }
 
-/// A temp copy of the committed example harness with the SDK vendored where a real
-/// `npm install` would put it — the scope every run over the example drives, so no
-/// run writes into the checkout.
+/// A temp copy of the committed example harness with its workspace vendored where a
+/// real `npm install` would put it — the scope every run over the example drives, so
+/// no run writes into the checkout.
 fn shipped_example_copy(committed: &Path) -> PathBuf {
     let harness = common::tmpdir("shipped-example");
     common::copy_tree(committed, &harness);
-    common::vendor_sdk(&harness.join(".temper").join("node_modules").join("@dtmd"));
-    // The example declares its typecheck over its own `typescript` devDependency, which
-    // a real `npm install` lays out beside the SDK.
-    #[cfg(unix)]
-    common::link_typescript_bin(&harness.join(".temper"));
+    common::vendor_program_workspace(&harness.join(".temper"));
     harness
 }
 

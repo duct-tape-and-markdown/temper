@@ -29,6 +29,7 @@ mod declared_input;
 mod dial_kind;
 mod directive_classing;
 mod display_rule;
+mod dogfood;
 mod emit;
 mod extent;
 mod extract_equivalence;
