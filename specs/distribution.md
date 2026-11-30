@@ -102,8 +102,13 @@ program, riding the lock or embedded in the engine — none can drift.
    rule over the harness's sources and projections, which a file tool fires
    where a description match may not (code.claude.com/docs/en/skills, "Skill
    descriptions are cut short", retrieved 2026-11-30), routes to it, and
-   every finding points to it. A harness that declares it also allows
-   `temper explain` as a read-only command, so a query never prompts.
+   every finding points to it. The skill says to run temper the way the
+   routing rule names it. The rule, already rendered per harness, names the
+   harness's own temper command, the tool member its gate hooks run (0126).
+   A harness that declares a settings member also allows that command's
+   `explain` as a read-only command, so a query never prompts. Emit refuses
+   when the gate hooks run different tool members. A harness without a
+   settings member gets no allow, and a query prompts.
 
 **The stranger gate:** a bare `temper check` — the binary alone, judging
 against its built-in lock — gates any harness with no Node, no SDK, no

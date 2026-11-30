@@ -167,9 +167,12 @@ If anyone could ever want to dial a check's severity, it is a clause.
 
 `explain` is the one read verb, and the harness's representation for the
 agent about to change it (`distribution.md`, "What ships", 3): with no
-target it lists the harness's kinds, requirements and patterns, each one
-line naming what to ask next; it narrates a member (with the source path
-that declares it), a requirement, a kind (its counsel and the clauses in
+target it lists the harness's requirements, patterns and kinds, each one
+line naming what to ask next, kinds with members first and the memberless
+ones sharing one line that names each `kind:<k>` target, and it ends with
+each tap population's last-record age (pipeline.md, "Telemetry"); it
+narrates a member opening with the source path that declares it, since what
+to edit comes before why it holds, a requirement, a kind (its counsel and the clauses in
 force over it, each marked built-in or authored, a relocated built-in
 keeping its base counsel unless the relocation declares its own), a pattern
 (the area and the members it produces), or a leaf; its impact strand reports the deterministic set of members that break
