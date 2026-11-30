@@ -86,7 +86,10 @@ export const declaration = {
   supervisor: { maxParallel: 2 },
 
   // The SDK carries its own lockfile; the engine's tests build and run it.
-  setup: { directories: [".", "sdk"] },
+  // `.temper` holds the engine every temper hook in .claude/settings.json runs
+  // (`./.temper/node_modules/.bin/temper`); without it each tick's tap, guard and
+  // reporter fail at `command -v`.
+  setup: { directories: [".", "sdk", ".temper"] },
 
   slices: {
     enabled: ["plan-inbox", "plan-derive", "plan-sweep"],
