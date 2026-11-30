@@ -185,6 +185,110 @@ fn an_instructions_loaded_identity_relativizes_against_the_checkout_root() {
     );
 }
 
+/// Drive `temper tap .` from `root` as the emitted hook does (`cd
+/// $CLAUDE_PROJECT_DIR && temper tap .`), returning the log's readout.
+fn tap_relative(root: &std::path::Path, payload: &str) -> LogReadout {
+    let mut child = Command::new(BIN)
+        .arg("tap")
+        .arg(".")
+        .current_dir(root)
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(payload.as_bytes())
+        .unwrap();
+    assert!(child.wait_with_output().unwrap().status.success());
+    tap::read_log(&temper::bytes::Bytes::new(), &root.join(".temper")).unwrap()
+}
+
+#[test]
+fn a_tap_given_a_relative_root_records_an_instructions_loaded_identity_relative_to_the_project_root()
+ {
+    // The payload's path is absolute, as Claude Code sends it; the root arrives as
+    // `.`. The run root resolves canonically, so the absolute path strips.
+    let root = std::fs::canonicalize(common::tmpdir("tap-relative-root")).unwrap();
+    std::fs::create_dir_all(root.join(".temper")).unwrap();
+    let rule = root.join(".claude").join("rules").join("rust.md");
+    let outside = root.parent().unwrap().join("elsewhere").join("CLAUDE.md");
+    for file in [&rule, &outside] {
+        let payload = serde_json::json!({
+            "session_id": "s",
+            "hook_event_name": "InstructionsLoaded",
+            "file_path": file,
+            "load_reason": "session_start",
+        })
+        .to_string();
+        tap_relative(&root, &payload);
+    }
+    let readout = tap::read_log(&temper::bytes::Bytes::new(), &root.join(".temper")).unwrap();
+    assert_eq!(
+        std::path::Path::new(&readout.records[0].identity),
+        std::path::Path::new(".claude/rules/rust.md"),
+        "identity is relative to the project root, not absolute"
+    );
+    assert_eq!(
+        std::path::Path::new(&readout.records[1].identity),
+        outside.as_path(),
+        "a path outside the root stays absolute"
+    );
+}
+
+#[test]
+fn a_tap_given_a_relative_root_relativizes_the_trigger_path_and_the_parent_path() {
+    let root = std::fs::canonicalize(common::tmpdir("tap-relative-trigger")).unwrap();
+    std::fs::create_dir_all(root.join(".temper")).unwrap();
+    let rule = root.join(".claude").join("rules").join("rust.md");
+    let trigger = root.join("src").join("tap.rs");
+    let memory = root.join("CLAUDE.md");
+    let parent = root.join("docs").join("ledger.md");
+    tap_relative(
+        &root,
+        &serde_json::json!({
+            "session_id": "s",
+            "hook_event_name": "InstructionsLoaded",
+            "file_path": rule,
+            "load_reason": "path_glob_match",
+            "trigger_file_path": trigger,
+        })
+        .to_string(),
+    );
+    let readout = tap_relative(
+        &root,
+        &serde_json::json!({
+            "session_id": "s",
+            "hook_event_name": "InstructionsLoaded",
+            "file_path": memory,
+            "load_reason": "include",
+            "parent_file_path": parent,
+        })
+        .to_string(),
+    );
+    assert_eq!(
+        readout.records[0]
+            .trigger_path
+            .as_deref()
+            .map(std::path::Path::new),
+        Some(std::path::Path::new("src/tap.rs")),
+    );
+    assert_eq!(
+        std::path::Path::new(&readout.records[1].identity),
+        std::path::Path::new("CLAUDE.md"),
+    );
+    assert_eq!(
+        readout.records[1]
+            .parent_path
+            .as_deref()
+            .map(std::path::Path::new),
+        Some(std::path::Path::new("docs/ledger.md")),
+    );
+}
+
 #[test]
 fn a_lazy_load_records_its_trigger_path_and_an_included_load_its_parent() {
     // 0062: a lazy load names the path whose match pulled the rule in, an `include`

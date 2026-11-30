@@ -2403,7 +2403,7 @@ fn module_recorder_preload() -> String {
 /// `\\?\C:\...` or UNC `\\?\UNC\server\share\...`), which Node's
 /// `resolveMainPath` rejects outright. Elsewhere `canonicalize` never
 /// produces this prefix, so this is a no-op.
-fn strip_verbatim_prefix(path: &Path) -> PathBuf {
+pub(crate) fn strip_verbatim_prefix(path: &Path) -> PathBuf {
     let Some(raw) = path.to_str() else {
         return path.to_path_buf();
     };

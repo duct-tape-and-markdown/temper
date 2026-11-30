@@ -272,15 +272,14 @@ pub fn append(workspace_dir: &Path, record: &TapRecord) -> Result<(), TapError> 
     // primary checkout, and a file loaded inside the worktree is under neither the
     // primary root nor any prefix of it, so stripping that root leaves the path
     // absolute and one rule reads as N members, one per worktree.
-    if record.event == TapEvent::InstructionsLoaded
-        && let Some(run_root) = workspace_dir.parent()
-    {
-        if let Some(rel) = relativize(&finalized.identity, run_root) {
+    if record.event == TapEvent::InstructionsLoaded {
+        let roots = run_roots(workspace_dir);
+        if let Some(rel) = relativize(&finalized.identity, &roots) {
             finalized.identity = rel;
         }
         for path in [&mut finalized.trigger_path, &mut finalized.parent_path] {
             if let Some(absolute) = path
-                && let Some(rel) = relativize(absolute, run_root)
+                && let Some(rel) = relativize(absolute, &roots)
             {
                 *absolute = rel;
             }
@@ -303,15 +302,47 @@ pub fn append(workspace_dir: &Path, record: &TapRecord) -> Result<(), TapError> 
     Ok(())
 }
 
-/// `path` rewritten relative to `root`, or [`None`] when it does not lie under
-/// `root` (already relative, or a file outside the running checkout) — the caller
-/// keeps what it had.
-fn relativize(path: &str, root: &Path) -> Option<String> {
-    Path::new(path)
-        .strip_prefix(root)
-        .ok()?
-        .to_str()
-        .map(str::to_string)
+/// The roots the tap ran from — the parent of the `.temper/` workspace it was
+/// given — that a recorded path relativizes against, resolved once, canonically,
+/// as `drift.rs` resolves the SDK entry: the emitted hook runs `temper tap .`, so
+/// the workspace arrives as `./.temper` and its literal parent `.` strips nothing
+/// off an absolute payload path. An absolute parent as given stays a candidate
+/// ahead of its canonical form, so a payload spelled through a symlinked root (a
+/// macOS `/var` temp dir) still strips; a root that cannot be canonicalized
+/// contributes only what was given.
+fn run_roots(workspace_dir: &Path) -> Vec<PathBuf> {
+    let Some(parent) = workspace_dir.parent() else {
+        return Vec::new();
+    };
+    let parent = if parent.as_os_str().is_empty() {
+        Path::new(".")
+    } else {
+        parent
+    };
+    let mut roots = Vec::new();
+    if parent.is_absolute() {
+        roots.push(parent.to_path_buf());
+    }
+    if let Ok(canonical) = fs::canonicalize(parent) {
+        let canonical = crate::drift::strip_verbatim_prefix(&canonical);
+        if !roots.contains(&canonical) {
+            roots.push(canonical);
+        }
+    }
+    roots
+}
+
+/// `path` rewritten relative to the first of `roots` it lies under, or [`None`]
+/// when it lies under none (already relative, or a file outside the running
+/// checkout) — the caller keeps what it had.
+fn relativize(path: &str, roots: &[PathBuf]) -> Option<String> {
+    roots.iter().find_map(|root| {
+        Path::new(path)
+            .strip_prefix(root)
+            .ok()?
+            .to_str()
+            .map(str::to_string)
+    })
 }
 
 /// Generate an ISO-8601 UTC timestamp for the current system time.
