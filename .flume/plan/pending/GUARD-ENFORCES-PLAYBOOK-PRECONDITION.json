@@ -1,10 +1,7 @@
 {
   "tag": "GUARD-ENFORCES-PLAYBOOK-PRECONDITION",
   "gate": {
-    "kind": "blockedBy",
-    "tags": [
-      "TAP-RECORDS-AGENT-ID-AND-COMPACTION"
-    ]
+    "kind": "open"
   },
   "dependsOnForks": [],
   "kind": "work",
