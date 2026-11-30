@@ -327,29 +327,29 @@ pub struct Announcement {
     /// Every lock this invocation joined, as it was spelled at `--layer`. One entry per
     /// lock, whatever number of clauses it carried: the lock is what was joined.
     pub joined_locks: Vec<String>,
-    /// The harness's own `harness-map` skill, by the harness-relative path its `SKILL.md`
-    /// projects to, when the committed lock declares one ([`declared_harness_map`]).
+    /// The harness's own `temper` skill, by the harness-relative path its `SKILL.md`
+    /// projects to, when the committed lock declares one ([`declared_temper_skill`]).
     ///
     /// Not an announced input — it judged nothing, so [`Announcement::is_empty`] and
     /// [`Announcement::entries`] never count it. It rides here because this is the one
     /// run-level fact every reporter already renders beside the findings: each one points
-    /// its findings at the map ([`Announcement::map_pointer`]), the skill that teaches
+    /// its findings at the skill ([`Announcement::skill_pointer`]), the skill that teaches
     /// how to read a finding and when to challenge the contract instead of fixing the
     /// member. `None` names nothing, since a pointer is only true for a reader who has the
     /// skill it names (decision 0103).
-    pub harness_map: Option<String>,
+    pub temper_skill: Option<String>,
 }
 
-/// The harness-map skill a committed lock declares, as the harness-relative path of its
+/// The `temper` skill a committed lock declares, as the harness-relative path of its
 /// `SKILL.md` projection, or `None` when the lock carries no `skill` row named
 /// [`crate::bundle::REFERENCE_SKILL_NAME`].
 ///
 /// Read off the lock's emit-owned rows rather than off disk: a row there is the program
 /// declaring the member and `emit` having projected it, which is what makes the skill one
-/// this harness's agent loads. A hand-written `harness-map` directory no program declared
-/// is not the map, and an unrepresented harness's lock declares nothing.
+/// this harness's agent loads. A hand-written `temper` directory no program declared
+/// is not the reference, and an unrepresented harness's lock declares nothing.
 #[must_use]
-pub fn declared_harness_map(lock: &toml_edit::DocumentMut) -> Option<String> {
+pub fn declared_temper_skill(lock: &toml_edit::DocumentMut) -> Option<String> {
     crate::drift::emit_owned_targets_from_doc(lock)
         .into_iter()
         .find(|entry| entry.kind == "skill" && entry.name == crate::bundle::REFERENCE_SKILL_NAME)
@@ -404,14 +404,14 @@ impl Announcement {
             .collect()
     }
 
-    /// The sentence that points a run's findings at the harness's map, or `None` when the
-    /// harness declares none ([`Announcement::harness_map`]) or `diagnostics` holds no
+    /// The sentence that points a run's findings at the harness's `temper` skill, or `None` when the
+    /// harness declares none ([`Announcement::temper_skill`]) or `diagnostics` holds no
     /// finding to point — a disclosure note is what the gate checked, not a finding to
     /// read. One sentence per report, never per finding: every reporter renders it once,
     /// beside the findings it is about, in its own format's shape.
     #[must_use]
-    pub fn map_pointer(&self, diagnostics: &[Diagnostic]) -> Option<String> {
-        let path = self.harness_map.as_deref()?;
+    pub fn skill_pointer(&self, diagnostics: &[Diagnostic]) -> Option<String> {
+        let path = self.temper_skill.as_deref()?;
         diagnostics
             .iter()
             .any(|diagnostic| diagnostic.severity != Severity::Note)
@@ -461,8 +461,8 @@ pub fn render(diagnostics: &[Diagnostic], announcement: &Announcement) -> String
         out.push('\n');
     }
     // Last, after the findings it points: the terminal is read top to bottom, and the
-    // map is where the reader goes once they have read what failed.
-    if let Some(pointer) = announcement.map_pointer(diagnostics) {
+    // skill is where the reader goes once they have read what failed.
+    if let Some(pointer) = announcement.skill_pointer(diagnostics) {
         out.push_str(&format!("temper: {pointer}\n"));
     }
     out
@@ -535,7 +535,7 @@ mod tests {
             local_members: vec!["dial:workstation".to_string()],
             dialed_clauses: vec!["skill.extent".to_string()],
             joined_locks: vec!["/org/lock.toml".to_string()],
-            harness_map: None,
+            temper_skill: None,
         };
         let rendered = render(&[], &announcement);
 

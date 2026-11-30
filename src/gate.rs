@@ -585,7 +585,7 @@ pub fn verdict_in(
                     lock_engine.as_deref(),
                 )],
                 check::Announcement {
-                    harness_map: lock_doc.as_ref().and_then(check::declared_harness_map),
+                    temper_skill: lock_doc.as_ref().and_then(check::declared_temper_skill),
                     ..check::Announcement::default()
                 },
             )
@@ -1190,7 +1190,7 @@ pub fn gate_in(
         local_members,
         dialed_clauses: dialed.into_iter().collect(),
         joined_locks,
-        harness_map: check::declared_harness_map(&lock_doc),
+        temper_skill: check::declared_temper_skill(&lock_doc),
     };
 
     // The selection grain: `count` / `unique` / `membership` whole, `kind` each.

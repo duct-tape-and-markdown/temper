@@ -20,8 +20,8 @@ The program is `@dtmd/temper/patterns` hydrated, then grown.
 `defaultPatterns()` supplies the mechanics of using temper well, which no project should
 re-author: the typecheck `emit` runs before the program, the three gate
 hooks (the session-start report and the guard's two edges), and the
-harness reference at `.claude/skills/harness-map/`, whose topic files derive
-from what the program declares. Its one required argument is the
+harness reference at `.claude/skills/temper/`, which teaches the method and
+how to ask `temper explain` what the program declares. Its one required argument is the
 project file the typecheck reads, because that path is this project's.
 `.temper/harness.ts` spreads the result into `harness()` and adds its own
 members beside the patterns':
@@ -37,8 +37,9 @@ const program = harness({ ...base, require: { … }, members: [...base.members, 
 
 Two shapes carry a worked customization. The reference's description is
 hydrated with this project's own trigger, and it names the domain it
-fills. Its body and topics are still derived, so declaring a kind or a
-domain grows the reference without anyone writing to it.
+fills. Its body is temper's own text, the same in every harness;
+`temper explain` answers what this program declares, read live from the
+program.
 
 The second is a playbook, the central pattern: one area of guidance
 emitted across the surfaces Claude Code loads for it.

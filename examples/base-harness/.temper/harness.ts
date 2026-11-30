@@ -15,12 +15,12 @@ import { decision_perChangeDocDuty } from "./docs/decisions/per-change-doc-duty.
 // The default patterns supply the mechanics of using temper well: the typecheck emit
 // runs before the program (the workspace's own `typescript` over the project
 // that checks every module here), the three gate hooks, and the emitted harness
-// reference at `.claude/skills/harness-map/`. The project file is the one required
+// reference at `.claude/skills/temper/`. The project file is the one required
 // argument, since the path is ours; everything else is a defaulted option.
 //
 // The worked customization, two shapes hydrated. The reference's description
 // carries this project's own trigger, and the reference declares the domain it
-// fills; its body and topics still derive from what this program declares. The
+// fills; its body is temper's own text, the same in every harness. The
 // `corpus` playbook (`./playbooks/corpus.ts`) is this project's one area of
 // guidance: its facts, description and procedures are ours, and the shape
 // emits them as a path rule, a routing skill and one topic file per procedure.

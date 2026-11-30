@@ -226,7 +226,7 @@ fn context(diagnostics: &[Diagnostic], announcement: &Announcement) -> Option<St
     }
     // Before the findings, not after: a cut eats the list's tail, and the pointer is what
     // tells the agent how to read whatever of the list survives.
-    if let Some(pointer) = announcement.map_pointer(diagnostics) {
+    if let Some(pointer) = announcement.skill_pointer(diagnostics) {
         out.push_str(&format!("temper: {pointer}.\n\n"));
     }
     if !blocking.is_empty() {
@@ -288,10 +288,10 @@ const SARIF_VERSION: &str = "2.1.0";
 /// family, so a workflow filtering the announcement out of its log spells one name.
 const ANNOUNCE_TITLE: &str = "temper.announce";
 
-/// The `title=` the harness-map pointer's `::notice` line carries
-/// ([`Announcement::map_pointer`]) — neither a finding's rule nor [`ANNOUNCE_TITLE`], since
+/// The `title=` the `temper` skill pointer's `::notice` line carries
+/// ([`Announcement::skill_pointer`]) — neither a finding's rule nor [`ANNOUNCE_TITLE`], since
 /// the pointer is neither.
-pub const MAP_TITLE: &str = "temper.harness-map";
+pub const SKILL_TITLE: &str = "temper.skill";
 
 /// Render the diagnostic set as GitHub Actions workflow-command lines — one
 /// `::error` / `::warning` / `::notice::` annotation per finding, so findings surface
@@ -332,10 +332,10 @@ pub fn github(diagnostics: &[Diagnostic], announcement: &Announcement) -> String
     }
     // One `::notice` after the findings, under its own title so a workflow tells it from a
     // finding and from an announcement.
-    if let Some(pointer) = announcement.map_pointer(diagnostics) {
+    if let Some(pointer) = announcement.skill_pointer(diagnostics) {
         out.push_str(&format!(
             "::notice title={}::{}\n",
-            escape_property(MAP_TITLE),
+            escape_property(SKILL_TITLE),
             escape_data(&pointer),
         ));
     }
@@ -404,14 +404,14 @@ pub fn sarif(diagnostics: &[Diagnostic], announcement: &Announcement) -> String 
     }
     // The pointer is a fact about the run, not a result, so it rides the run's property bag
     // under its own key — present only where there is a finding for it to point.
-    if let Some(pointer) = announcement.map_pointer(diagnostics) {
+    if let Some(pointer) = announcement.skill_pointer(diagnostics) {
         let map = json!({
-            "path": announcement.harness_map,
+            "path": announcement.temper_skill,
             "text": pointer,
         });
         match run.get_mut("properties") {
-            Some(properties) => properties["harnessMap"] = map,
-            None => run["properties"] = json!({ "harnessMap": map }),
+            Some(properties) => properties["temperSkill"] = map,
+            None => run["properties"] = json!({ "temperSkill": map }),
         }
     }
 
@@ -603,7 +603,7 @@ mod tests {
             local_members: vec!["dial:workstation".to_string()],
             dialed_clauses: vec!["skill.extent".to_string()],
             joined_locks: vec!["/org/lock.toml".to_string()],
-            harness_map: None,
+            temper_skill: None,
         };
         let json = announced(&[], &announcement);
         let context = json["hookSpecificOutput"]["additionalContext"]

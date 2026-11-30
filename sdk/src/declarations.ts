@@ -32,7 +32,7 @@ import type { Clause, Predicate, Requirement, Verifier } from "./contract.js";
 import type { Include, MentionScope } from "./prose.js";
 import { isTextSpan, resolveEmbeddedLeaves, span } from "./prose.js";
 import * as shippedBuiltins from "./builtins.js";
-import { dial, dialDefaultContract } from "./dial.js";
+import { dial } from "./dial.js";
 import { COUNSEL_RULE_NAME, GUIDANCE_RULE_PREFIX, SDK_COUNSEL } from "./counsel.js";
 import {
   GATE_TOOL_KEY,
@@ -727,55 +727,6 @@ const SHIPPED_KINDS: ReadonlySet<KindFacts> = new Set(
 /** Whether temper ships this kind — its counsel is built in, not the program's own. */
 export function isShippedKind(facts: KindFacts): boolean {
   return SHIPPED_KINDS.has(facts);
-}
-
-/**
- * Every clause temper ships, by identity — each default contract's clauses and each
- * exported lone clause, read off the same exports as {@link SHIPPED_KINDS}. A clause a
- * program spreads in from a default contract keeps its identity; one it composes or
- * re-severities is a new value, and so its own.
- */
-const SHIPPED_CLAUSES: ReadonlySet<Clause> = new Set(
-  [...Object.values(shippedBuiltins), dialDefaultContract].flatMap((value: unknown) =>
-    (Array.isArray(value) ? value : [value]).filter(
-      (item: unknown): item is Clause =>
-        typeof item === "object" && item !== null && "predicate" in item && "severity" in item,
-    ),
-  ),
-);
-
-/**
- * Every shipped kind's default contract, by kind name — the `<kind>DefaultContract` export
- * beside each `<kind>` export, read off the same exports as {@link SHIPPED_KINDS}. These are
- * the clauses the embedded built-in lock carries per kind, so they are what the engine
- * holds a built-in to when the program binds no `expect` over it (`src/compose.rs`,
- * `builtin_contract`). Keyed by name, since that fallback is: a relocation keeps its
- * base's name, and with it the base's default.
- */
-const SHIPPED_DEFAULT_CONTRACTS: ReadonlyMap<string, readonly Clause[]> = new Map(
-  ((exports: readonly (readonly [string, unknown])[]) =>
-    exports.flatMap(([exportName, value]): [string, readonly Clause[]][] => {
-      if (typeof value !== "function" || !("facts" in value)) return [];
-      const contract = exports.find(([name]) => name === `${exportName}DefaultContract`)?.[1];
-      return Array.isArray(contract) ? [[(value as { readonly facts: KindFacts }).facts.name, contract]] : [];
-    }))([
-    ...Object.entries(shippedBuiltins),
-    ["dial", dial],
-    ["dialDefaultContract", dialDefaultContract],
-  ]),
-);
-
-/**
- * The default contract temper ships for the kind of this name — what holds its members
- * when the program binds it no clauses — or `undefined` for a kind temper does not ship.
- */
-export function shippedDefaultContract(name: string): readonly Clause[] | undefined {
-  return SHIPPED_DEFAULT_CONTRACTS.get(name);
-}
-
-/** Whether temper ships this clause value — built in, not authored by the program. */
-export function isShippedClause(clause: Clause): boolean {
-  return SHIPPED_CLAUSES.has(clause);
 }
 
 const COUNSEL_RULE_PATHS = ".temper/**";

@@ -12,7 +12,7 @@
 //!   the real gate reads the published tree back;
 //! - **determinism** — a second run reproduces an identical tree, byte for byte
 //!   (an `insta` snapshot pins the shape, and the two manifests' bytes are pinned whole);
-//! - **the reference is the SDK's value** — the bundled skill and its topics byte-equal
+//! - **the reference is the SDK's value** — the bundled skill byte-equals
 //!   a fresh emit of the SDK's `reference()` over the memberless built-in program;
 //! - **CLI** — the real `temper bundle` binary composes the plugin across the process
 //!   boundary (where `main`'s dispatch and the default `--out` are observable).
@@ -44,12 +44,12 @@ fn bundle_emits_the_plugin_tree_and_marketplace() {
 
     let report = bundle::run(&surface, &out).unwrap();
 
-    // 1. The operate-the-gate skill — under skills/harness-map/, with frontmatter.
-    let skill = out.join("skills").join("harness-map").join("SKILL.md");
+    // 1. The operate-the-gate skill — under skills/temper/, with frontmatter.
+    let skill = out.join("skills").join("temper").join("SKILL.md");
     assert!(skill.is_file(), "the bundled skill must be written");
     let skill_md = fs::read_to_string(&skill).unwrap();
     assert!(
-        skill_md.starts_with("---\n") && skill_md.contains("\nname: \"harness-map\"\n"),
+        skill_md.starts_with("---\n") && skill_md.contains("\nname: \"temper\"\n"),
         "the skill carries its frontmatter, got:\n{skill_md}"
     );
     // Mechanics, not taste: it teaches operating the gate and challenging the
@@ -91,52 +91,35 @@ fn bundle_emits_the_plugin_tree_and_marketplace() {
     // hook events it wires — never the composed-over surface's member count (the
     // surface here carries one skill and one rule, and the report says nothing
     // about either).
-    assert_eq!(report.skill_name, "harness-map");
+    assert_eq!(report.skill_name, "temper");
     assert_eq!(report.hook_events, vec!["SessionStart"]);
 }
 
 #[test]
-fn the_bundled_reference_skill_is_named_harness_map() {
-    // An infrequently invoked skill keeps only its name when the skill listing overflows,
-    // so the reference is named for what it is. Only the skill renames: the plugin that
-    // carries it is still `temper`.
-    let out = common::tmpdir("harness-map-name-out");
-    let report = bundle::run(&common::tmpdir("harness-map-name-surface"), &out).unwrap();
+fn the_bundled_reference_skill_is_named_temper() {
+    // The skill is product text, the same in every harness, so it carries the product's name.
+    let out = common::tmpdir("temper-name-out");
+    let report = bundle::run(&common::tmpdir("temper-name-surface"), &out).unwrap();
 
-    assert_eq!(report.skill_name, "harness-map");
-    let (first, skill_md) = bundle::BUNDLED_REFERENCE[0];
-    assert_eq!(first, "SKILL.md");
+    assert_eq!(report.skill_name, "temper");
     assert!(
-        skill_md.contains("\nname: \"harness-map\"\n"),
-        "the embedded reference names itself harness-map, got:\n{skill_md}"
+        bundle::BUNDLED_REFERENCE.contains("\nname: \"temper\"\n"),
+        "the embedded reference names itself temper, got:\n{}",
+        bundle::BUNDLED_REFERENCE
+    );
+    assert!(out.join("skills/temper/SKILL.md").is_file());
+    assert!(
+        report
+            .files
+            .iter()
+            .any(|f| f.to_string_lossy() == "skills/temper/SKILL.md"),
+        "the report records skills/temper/SKILL.md"
     );
     let plugin_json: serde_json::Value = serde_json::from_str(
         &fs::read_to_string(out.join(".claude-plugin").join("plugin.json")).unwrap(),
     )
     .unwrap();
-    assert_eq!(plugin_json["name"], "temper", "the plugin keeps its name");
-}
-
-#[test]
-fn the_bundled_reference_lands_under_skills_harness_map() {
-    let out = common::tmpdir("harness-map-dir-out");
-    let report = bundle::run(&common::tmpdir("harness-map-dir-surface"), &out).unwrap();
-
-    for (name, _) in bundle::BUNDLED_REFERENCE {
-        let relative = format!("skills/harness-map/{name}");
-        assert!(
-            out.join(&relative).is_file(),
-            "the bundle writes {relative}"
-        );
-        assert!(
-            report.files.iter().any(|f| f.to_string_lossy() == relative),
-            "the report records {relative}"
-        );
-    }
-    assert!(
-        !out.join("skills").join("temper").exists(),
-        "no reference file lands under the plugin's own name"
-    );
+    assert_eq!(plugin_json["name"], "temper");
 }
 
 #[test]
@@ -150,8 +133,7 @@ fn the_skill_teaches_custom_kind_layout_authoring_as_mechanics() {
 
     bundle::run(&surface, &out).unwrap();
 
-    let skill_md =
-        fs::read_to_string(out.join("skills").join("harness-map").join("SKILL.md")).unwrap();
+    let skill_md = fs::read_to_string(out.join("skills").join("temper").join("SKILL.md")).unwrap();
     assert!(
         skill_md.contains("declare a **layout**"),
         "the skill must teach declaring a layout when a host mixes prose and members, got:\n{skill_md}"
@@ -175,8 +157,7 @@ fn shipped_strings_teach_install_not_the_retired_import_verb() {
     let plugin_json = fs::read_to_string(out.join(".claude-plugin").join("plugin.json")).unwrap();
     let market_json =
         fs::read_to_string(out.join(".claude-plugin").join("marketplace.json")).unwrap();
-    let skill_md =
-        fs::read_to_string(out.join("skills").join("harness-map").join("SKILL.md")).unwrap();
+    let skill_md = fs::read_to_string(out.join("skills").join("temper").join("SKILL.md")).unwrap();
 
     for (label, text) in [
         ("plugin.json", &plugin_json),
@@ -209,12 +190,12 @@ fn bundle_report_names_shipped_artifacts_over_an_empty_surface() {
     let out = common::tmpdir("empty-out");
 
     let report = bundle::run(&surface, &out).unwrap();
-    assert_eq!(report.skill_name, "harness-map");
+    assert_eq!(report.skill_name, "temper");
     assert_eq!(report.hook_events, vec!["SessionStart"]);
 
     let rendered = bundle::render(&report);
     assert!(
-        rendered.contains("ships: skill `harness-map`, SessionStart hook"),
+        rendered.contains("ships: skill `temper`, SessionStart hook"),
         "got:\n{rendered}"
     );
     assert!(
@@ -375,7 +356,7 @@ fn the_cli_bundle_verb_composes_the_plugin() {
         "the run must report the composed plugin, got:\n{stdout}"
     );
     assert!(
-        stdout.contains("ships: skill `harness-map`, SessionStart hook"),
+        stdout.contains("ships: skill `temper`, SessionStart hook"),
         "the report must name the shipped artifacts, got:\n{stdout}"
     );
 
@@ -387,10 +368,7 @@ fn the_cli_bundle_verb_composes_the_plugin() {
         "the CLI bundle must write the marketplace"
     );
     assert!(
-        out.join("skills")
-            .join("harness-map")
-            .join("SKILL.md")
-            .is_file(),
+        out.join("skills").join("temper").join("SKILL.md").is_file(),
         "the CLI bundle must write the operate-the-gate skill"
     );
 }
@@ -427,171 +405,71 @@ fn the_bundled_reference_byte_equals_the_sdks_memberless_emit() {
          module — the frozen discipline fails loud here rather than skipping the compare",
     );
 
-    let skill_dir = harness.join(".claude/skills/harness-map");
-    let derived: BTreeMap<String, String> = fs::read_dir(&skill_dir)
-        .expect("emit projects the reference under .claude/skills/harness-map/")
-        .map(|entry| {
-            let path = entry.unwrap().path();
-            let name = path.file_name().unwrap().to_string_lossy().into_owned();
-            // The fixture typecheck's tool is the one command the splice composes; the
-            // std-lib the bundle embeds composes none, so its line is held out.
-            let fixture_commands = format!(
-                "## Commands\n\n- `{}`: the committed file `{}`.\n\n",
-                common::FIXTURE_TSC_ADDRESS,
-                common::FIXTURE_TSC
-            );
-            let text = fs::read_to_string(&path).unwrap();
-            (name, text.replacen(&fixture_commands, "", 1))
-        })
+    let skill_dir = harness.join(".claude/skills/temper");
+    let derived: Vec<String> = fs::read_dir(&skill_dir)
+        .expect("emit projects the reference under .claude/skills/temper/")
+        .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
         .collect();
-    let embedded: BTreeMap<String, String> = bundle::BUNDLED_REFERENCE
-        .iter()
-        .map(|(name, bytes)| ((*name).to_string(), (*bytes).to_string()))
-        .collect();
-
     assert_eq!(
-        derived.keys().collect::<Vec<_>>(),
-        embedded.keys().collect::<Vec<_>>(),
-        "src/bundled_reference/ carries exactly the files the SDK's reference emits"
+        derived,
+        ["SKILL.md"],
+        "the SDK's reference emits its SKILL.md alone"
     );
-    for (name, bytes) in &derived {
-        assert_eq!(
-            bytes, &embedded[name],
-            "src/bundled_reference/{name} has drifted from the SDK's emit of the reference \
-             over the memberless built-in program — regenerate it by re-running that emit \
-             and copying .claude/skills/harness-map/ verbatim, never by hand-editing"
-        );
-    }
+    assert_eq!(
+        fs::read_to_string(skill_dir.join("SKILL.md")).unwrap(),
+        bundle::BUNDLED_REFERENCE,
+        "src/bundled_reference/SKILL.md has drifted from the SDK's emit of the reference over \
+         the memberless built-in program — regenerate it by re-running that emit and copying \
+         .claude/skills/temper/SKILL.md verbatim, never by hand-editing"
+    );
 
-    // And the plugin writes that embedded tree under skills/harness-map/, note-stripped only.
+    // And the plugin writes that embedded file under skills/temper/, note-stripped only.
     let out = common::tmpdir("bundled-reference-out");
     bundle::run(&common::tmpdir("bundled-reference-surface"), &out).unwrap();
-    for (name, bytes) in &embedded {
-        assert_eq!(
-            fs::read_to_string(out.join("skills/harness-map").join(name)).unwrap(),
-            bundle::strip_managed_note(bytes),
-            "bundle writes skills/harness-map/{name} as the embedded bytes less the managed note"
-        );
-    }
+    assert_eq!(
+        fs::read_to_string(out.join("skills/temper/SKILL.md")).unwrap(),
+        bundle::strip_managed_note(bundle::BUNDLED_REFERENCE),
+        "bundle writes skills/temper/SKILL.md as the embedded bytes less the managed note"
+    );
 }
 
 #[test]
 fn the_bundled_plugin_skill_carries_no_managed_projection_note() {
     // The note's remedy — edit the owning .temper/ source and re-run emit — cannot work in
-    // an installed plugin, so no file the plugin's skill directory carries states it.
+    // an installed plugin, so the plugin's skill does not state it.
     let out = common::tmpdir("no-note-out");
     bundle::run(&common::tmpdir("no-note-surface"), &out).unwrap();
-    let skill_dir = out.join("skills/harness-map");
-    let mut seen = 0;
-    for entry in fs::read_dir(&skill_dir).unwrap() {
-        let path = entry.unwrap().path();
-        let text = fs::read_to_string(&path).unwrap();
-        assert!(
-            !text.contains(temper::placement::NOTE_MARKER)
-                && !text.contains(temper::placement::BANNER_MARKER),
-            "{} still carries the managed-projection note:\n{text}",
-            path.display()
-        );
-        seen += 1;
-    }
-    assert_eq!(seen, bundle::BUNDLED_REFERENCE.len());
-
-    // Only the note goes: the skill keeps its frontmatter, a topic keeps its body head.
-    let skill = fs::read_to_string(skill_dir.join("SKILL.md")).unwrap();
+    let skill = fs::read_to_string(out.join("skills/temper/SKILL.md")).unwrap();
     assert!(
-        skill.starts_with("---\nname: \"harness-map\"\n"),
+        !skill.contains(temper::placement::NOTE_MARKER)
+            && !skill.contains(temper::placement::BANNER_MARKER),
+        "the bundled skill still carries the managed-projection note:\n{skill}"
+    );
+    // Only the note goes: the skill keeps its frontmatter.
+    assert!(
+        skill.starts_with("---\nname: \"temper\"\n"),
         "got:\n{skill}"
     );
-    let topic = fs::read_to_string(skill_dir.join("kind-agent.md")).unwrap();
-    assert!(topic.starts_with("# The `agent` kind\n"), "got:\n{topic}");
 }
 
-/// The bundled `kind-skill.md` topic, as the embedded reference carries it.
-fn bundled_skill_topic() -> &'static str {
-    bundle::BUNDLED_REFERENCE
+#[test]
+fn the_bundled_reference_ships_its_skill_md_alone() {
+    let out = common::tmpdir("skill-alone-out");
+    let report = bundle::run(&common::tmpdir("skill-alone-surface"), &out).unwrap();
+    let shipped: Vec<String> = fs::read_dir(out.join("skills/temper"))
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    assert_eq!(shipped, ["SKILL.md"], "no generated topic ships beside it");
+    let skill_files: Vec<_> = report
+        .files
         .iter()
-        .find(|(name, _)| *name == "kind-skill.md")
-        .map(|(_, bytes)| *bytes)
-        .expect("the bundled reference carries a skill kind topic")
-}
-
-/// The list lines under a topic's `## Clauses` heading.
-fn clause_lines(topic: &str) -> Vec<&str> {
-    let (_, rest) = topic
-        .split_once("## Clauses\n\n")
-        .expect("a kind topic carries a Clauses section");
-    rest.split("\n\n")
-        .next()
-        .unwrap_or_default()
-        .lines()
-        .filter(|line| line.starts_with("- "))
-        .collect()
-}
-
-#[test]
-fn a_bundled_kind_topic_lists_the_built_in_clauses_in_force() {
-    // The memberless program binds the skill kind's default contract, so the stranger's map
-    // names those clauses — the contract the bare gate actually holds a skill to.
-    let lines = clause_lines(bundled_skill_topic());
-    for expected in [
-        "- `required` on `name` (required, built-in)",
-        "- `name-matches-dir` (required, built-in)",
-        "- `extent` (advisory, built-in)",
-        "- `mention-reachable` on `paths` (advisory, built-in)",
-    ] {
-        assert!(
-            lines.contains(&expected),
-            "missing `{expected}` among {lines:#?}"
-        );
-    }
-}
-
-#[test]
-fn a_bundled_kind_topic_marks_each_clause_built_in_or_authored() {
-    for (name, bytes) in bundle::BUNDLED_REFERENCE
-        .iter()
-        .filter(|(name, _)| name.starts_with("kind-"))
-    {
-        for line in clause_lines(bytes) {
-            assert!(
-                line.ends_with(", built-in)") || line.ends_with(", authored)"),
-                "{name}: a clause line names no provenance: {line}"
-            );
-        }
-    }
-}
-
-#[test]
-fn a_bundled_kind_topic_names_a_clause_by_name_and_severity_without_its_guidance() {
-    let topic = bundled_skill_topic();
-    let lines = clause_lines(topic);
-    assert!(!lines.is_empty(), "the skill topic lists its clauses");
-    for line in &lines {
-        assert!(
-            line.ends_with(')') && !line.contains("): "),
-            "a clause line is a pointer, never its reason: {line}"
-        );
-    }
-    // Guidance a skill default clause carries never reaches the map.
-    for reason in [
-        "the slug the harness binds to",
-        "Cursor `.mdc` keys",
-        "Progressive disclosure",
-    ] {
-        assert!(
-            !topic.contains(reason),
-            "clause guidance `{reason}` leaked into the map"
-        );
-    }
-}
-
-#[test]
-fn a_bundled_kind_topic_carries_the_kinds_built_in_counsel() {
-    let topic = bundled_skill_topic();
+        .filter(|path| path.starts_with("skills"))
+        .collect();
+    assert_eq!(skill_files, [&PathBuf::from("skills/temper/SKILL.md")]);
+    let skill = fs::read_to_string(out.join("skills/temper/SKILL.md")).unwrap();
     assert!(
-        topic.contains(
-            "Counsel (built-in):\n\na skill reaches context in two steps: its `description` is listed from session start"
-        ),
-        "the skill topic carries the kind's shipped counsel, marked built-in:\n{topic}"
+        skill.contains("`temper explain`"),
+        "the skill teaches asking explain, got:\n{skill}"
     );
 }

@@ -4142,7 +4142,7 @@ fn unclaimed_stem(base: &str, mut claimed: impl FnMut(&str) -> bool) -> String {
 
 /// The skill name the default patterns' harness reference takes (`REFERENCE_NAME` in the SDK's
 /// `reference.ts`). A lifted skill of that name would be a second member over the
-/// reference's `.claude/skills/harness-map/` projection.
+/// reference's `.claude/skills/temper/` projection.
 const PATTERNS_REFERENCE_NAME: &str = crate::bundle::REFERENCE_SKILL_NAME;
 
 /// A fresh program's conversion, read and judged but not yet written: each lifted member

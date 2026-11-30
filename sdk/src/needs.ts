@@ -5,6 +5,8 @@
  * members' declared `needs`, and a permission with no member is visible as exactly that.
  */
 
+import type { Member } from "./kind.js";
+
 /**
  * The settings permission list a capability's entry joins: `"allow"` runs the tool
  * without a prompt, `"ask"` prompts for confirmation even where an allow rule also
@@ -50,4 +52,39 @@ export function permissionUnion(needs: readonly Capability[]): PermissionLists {
   const union = (list: PermissionList) =>
     [...new Set(needs.filter((need) => (need.list ?? "allow") === list).map((need) => need.permission))].sort();
   return { allow: union("allow"), ask: union("ask") };
+}
+
+/** The committed settings kind — the manifest the derived permission lists project into. */
+const SETTINGS_KIND = "settings";
+
+/** `authored` with every entry of `derived` it lacks appended — the authored order kept. */
+function joined(authored: unknown, derived: readonly string[]): unknown[] {
+  const own = Array.isArray(authored) ? authored : [];
+  return [...own, ...derived.filter((entry) => !own.includes(entry))];
+}
+
+/**
+ * `harness` with its derived permission lists projected into the committed `settings`
+ * member's `permissions` field — the manifest's derived aggregate beside its authored keys.
+ * An authored `allow` or `ask` keeps its entries and order, and gains each derived entry it
+ * lacks; every other `permissions` key stays as authored. A harness whose members need
+ * nothing, or that declares no `settings` member, comes back as is: with no member there is
+ * no manifest to project into.
+ */
+export function withDerivedPermissions<H extends { readonly members: readonly Member[] }>(harness: H): H {
+  const lists = permissionUnion(harness.members.flatMap((member) => [...member.needs]));
+  if (lists.allow.length === 0 && lists.ask.length === 0) return harness;
+  const project = (member: Member): Member => {
+    const authored = member.fields.find(([key]) => key === "permissions")?.[1];
+    const base: Record<string, unknown> =
+      authored !== null && typeof authored === "object" && !Array.isArray(authored) ? { ...authored } : {};
+    if (lists.allow.length > 0) base.allow = joined(base.allow, lists.allow);
+    if (lists.ask.length > 0) base.ask = joined(base.ask, lists.ask);
+    const carried = member.fields.some(([key]) => key === "permissions");
+    const fields = carried
+      ? member.fields.map(([key, value]) => [key, key === "permissions" ? base : value] as const)
+      : [...member.fields, ["permissions", base] as const];
+    return { ...member, fields };
+  };
+  return { ...harness, members: harness.members.map((member) => (member.kind === SETTINGS_KIND ? project(member) : member)) };
 }

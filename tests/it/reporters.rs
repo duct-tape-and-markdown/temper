@@ -570,9 +570,9 @@ fn a_finding_reports_its_severity_as_required_or_advisory() {
     assert_eq!(results[1]["properties"]["severity"], "advisory");
 }
 
-// ---- Every finding points to the harness map ---------
+// ---- Every finding points to the temper skill ---------
 
-/// Commit a lock over `harness` that declares the harness-map skill when `map` is set —
+/// Commit a lock over `harness` that declares the `temper` skill when `map` is set —
 /// the program's own emit, so the row is the one a harness declaring the map carries —
 /// beside a skill whose uppercase name fails the shipped contract, so there is a finding
 /// to point.
@@ -581,9 +581,9 @@ fn failing_harness(label: &str, map: bool) -> std::path::PathBuf {
     common::write_skill(&harness, "coordinate", ERROR_SKILL);
     let members = if map {
         vec![common::skill_member(
-            "harness-map",
+            "temper",
             "Use when operating the temper gate on this harness or reading a finding.",
-            "# Harness map\n\nHow to read a finding.\n",
+            "# temper\n\nHow to read a finding.\n",
         )]
     } else {
         Vec::new()
@@ -607,9 +607,9 @@ fn failing_harness(label: &str, map: bool) -> std::path::PathBuf {
 }
 
 #[test]
-fn a_check_finding_points_to_the_harness_map_where_the_harness_declares_it() {
+fn a_findings_skill_pointer_names_the_temper_skill() {
     let harness = failing_harness("map-declared", true);
-    let map = ".claude/skills/harness-map/SKILL.md";
+    let map = ".claude/skills/temper/SKILL.md";
     assert!(
         harness.join(map).is_file(),
         "the fixture's emit projects the map where the pointer will name it"
@@ -626,7 +626,7 @@ fn a_check_finding_points_to_the_harness_map_where_the_harness_declares_it() {
         "there is a finding to point, got:\n{}",
         run.output
     );
-    let pointers = run.map_pointers();
+    let pointers = run.skill_pointers();
     assert_eq!(
         pointers.len(),
         1,
@@ -634,7 +634,7 @@ fn a_check_finding_points_to_the_harness_map_where_the_harness_declares_it() {
         run.output
     );
     assert!(
-        pointers[0].contains("`harness-map` skill") && pointers[0].contains(map),
+        pointers[0].contains("`temper` skill") && pointers[0].contains(map),
         "the pointer names the skill and where this harness projects it, got: {}",
         pointers[0]
     );
@@ -642,7 +642,7 @@ fn a_check_finding_points_to_the_harness_map_where_the_harness_declares_it() {
     // The same pointer on every other face of the same run.
     let terminal = strip_ansi(&common::check_harness_in(&harness, None).output);
     assert!(
-        terminal.contains("`harness-map` skill") && terminal.contains(map),
+        terminal.contains("`temper` skill") && terminal.contains(map),
         "the terminal points at the map, got:\n{terminal}"
     );
     let sarif: serde_json::Value = serde_json::from_str(
@@ -652,7 +652,7 @@ fn a_check_finding_points_to_the_harness_map_where_the_harness_declares_it() {
     )
     .expect("SARIF is valid JSON");
     assert_eq!(
-        sarif["runs"][0]["properties"]["harnessMap"]["path"], map,
+        sarif["runs"][0]["properties"]["temperSkill"]["path"], map,
         "SARIF keys the map on the run's property bag, got: {sarif}"
     );
     let payload: serde_json::Value = serde_json::from_str(
@@ -665,7 +665,7 @@ fn a_check_finding_points_to_the_harness_map_where_the_harness_declares_it() {
         .as_str()
         .expect("a failing run injects additionalContext");
     let pointer_at = context
-        .find("`harness-map` skill")
+        .find("`temper` skill")
         .expect("the injected verdict points at the map");
     assert!(
         pointer_at < context.find("Blocking findings:").unwrap(),
@@ -674,13 +674,13 @@ fn a_check_finding_points_to_the_harness_map_where_the_harness_declares_it() {
 }
 
 #[test]
-fn a_check_finding_names_no_harness_map_where_none_is_declared() {
+fn a_check_finding_names_no_temper_skill_where_none_is_declared() {
     let harness = failing_harness("map-absent", false);
     for reporter in [None, Some("github"), Some("sarif"), Some("session-start")] {
         let run = common::check_harness_in(&harness, reporter);
         assert!(!run.stdout.is_empty(), "the run renders its findings");
         assert!(
-            !run.stdout.contains("harness-map") && !run.stdout.contains("harnessMap"),
+            !run.stdout.contains("`temper` skill") && !run.stdout.contains("temperSkill"),
             "a pointer is only true for a reader who has the skill it names, so a \
              harness declaring no map is pointed at none ({reporter:?}), got:\n{}",
             run.stdout
@@ -693,7 +693,7 @@ fn the_map_pointer_rides_only_beside_a_finding() {
     // A run whose only diagnostic is a disclosure note has no finding to read, so the
     // map is not pointed at — and an announcement-free clean run stays quiet.
     let announcement = Announcement {
-        harness_map: Some(".claude/skills/harness-map/SKILL.md".to_string()),
+        temper_skill: Some(".claude/skills/temper/SKILL.md".to_string()),
         ..Announcement::default()
     };
     let note = vec![Diagnostic::note(
@@ -701,13 +701,13 @@ fn the_map_pointer_rides_only_beside_a_finding() {
         "harness",
         "checked 1 member",
     )];
-    assert_eq!(announcement.map_pointer(&note), None);
-    assert!(!reporter::github(&note, &announcement).contains(reporter::MAP_TITLE));
+    assert_eq!(announcement.skill_pointer(&note), None);
+    assert!(!reporter::github(&note, &announcement).contains(reporter::SKILL_TITLE));
     let quiet: serde_json::Value =
         serde_json::from_str(&reporter::session_start(&[], &announcement)).unwrap();
     assert!(
         quiet["hookSpecificOutput"]["additionalContext"].is_null(),
         "a map alone is nothing to say: {quiet}"
     );
-    assert!(announcement.map_pointer(&diagnostic_set()).is_some());
+    assert!(announcement.skill_pointer(&diagnostic_set()).is_some());
 }

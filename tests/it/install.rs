@@ -6465,8 +6465,8 @@ fn represented_install_refuses_a_discovered_skill_named_like_the_patterns_refere
     let root = common::tmpdir("reference-name-collision");
     common::write_skill(
         &root,
-        "harness-map",
-        "---\nname: harness-map\ndescription: Use when reading our own harness map.\n---\n\nAuthored here.\n",
+        "temper",
+        "---\nname: temper\ndescription: Use when reading our own temper notes.\n---\n\nAuthored here.\n",
     );
     let temper_dir = root.join(".temper");
     fs::create_dir_all(&temper_dir).unwrap();
@@ -6486,7 +6486,7 @@ fn represented_install_refuses_a_discovered_skill_named_like_the_patterns_refere
     let stderr = String::from_utf8(output.stderr).unwrap();
     for stated in [
         "reference_name_collision",
-        "\"harness-map\"",
+        "\"temper\"",
         "rename your skill",
     ] {
         assert!(

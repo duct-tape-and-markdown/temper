@@ -4477,3 +4477,22 @@ fn emit_refuses_a_location_that_disagrees_with_the_names_prefix() {
         "{err:?}"
     );
 }
+
+/// The shipped example declares the reference through `defaultPatterns`, so its committed
+/// settings carry the allow rule the reference skill's `needs` derive — `temper explain` is a
+/// read, and a query must never prompt. `emit_program_runs_the_shipped_example_harness` holds
+/// these bytes current with the program; this case holds what they say.
+#[test]
+fn a_harness_declaring_the_reference_allows_temper_explain() {
+    let settings = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("examples/base-harness/.claude/settings.json");
+    let parsed: serde_json::Value = serde_json::from_str(&fs::read_to_string(&settings).unwrap())
+        .expect("settings.json parses");
+    let allow = parsed["permissions"]["allow"]
+        .as_array()
+        .expect("the example's settings carry a permissions.allow list");
+    assert!(
+        allow.iter().any(|rule| rule == "Bash(temper explain *)"),
+        "the derived explain allow rule is projected: {allow:?}"
+    );
+}

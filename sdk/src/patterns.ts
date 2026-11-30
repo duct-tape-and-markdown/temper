@@ -10,8 +10,8 @@
  * - {@link gateHooks} — the three gate hooks: the session-start report and the guard's
  *   two edges.
  * - {@link typecheck} — the compiler `emit` runs over the program before running it.
- * - {@link reference} — the emitted harness reference, a playbook whose skill's description
- *   is hydratable and whose topics and rule paths derive from what is declared.
+ * - {@link reference} — the harness reference, a playbook whose skill is temper's product
+ *   text, its description hydratable, and whose rule paths derive from what is declared.
  *
  * And the central pattern, {@link playbook}: one area of guidance as a path rule, a routing
  * skill and its topic files.
@@ -150,7 +150,7 @@ export interface DefaultPatternsOptions {
   readonly typecheck: TypecheckInit;
   /** The {@link gateHooks}' mechanics; absent, their defaults. */
   readonly gates?: GateHooksInit;
-  /** The {@link reference}'s description and domains; absent, its defaults. */
+  /** The {@link reference}'s description and what it fills; absent, its defaults. */
   readonly reference?: ReferenceInit;
   /** The {@link playbook}s the harness declares — the consumer's own areas; absent, none. */
   readonly playbooks?: readonly Playbook[];

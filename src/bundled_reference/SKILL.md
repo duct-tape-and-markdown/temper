@@ -1,7 +1,7 @@
 ---
 # temper: managed projection — a direct edit here is drift; edit the owning .temper/ module or document and re-run temper emit, never this generated file.
-name: "harness-map"
-description: "Use when operating the temper gate on this harness — running `temper emit` or `temper check`, reading a temper finding, deciding whether to fix a member or challenge its contract — or before adding to or restructuring the harness."
+name: "temper"
+description: "Use when operating the temper gate on this harness — running `temper emit`, `temper check` or `temper explain`, reading a temper finding, deciding whether to fix a member or challenge its contract — or before adding to or restructuring the harness."
 ---
 # Operating the temper gate
 
@@ -9,6 +9,19 @@ description: "Use when operating the temper gate on this harness — running `te
 authored, changed, or used. This skill is how to *operate* that gate. It carries no
 opinion about what a good harness is — that lives in the SDK program's contracts,
 which you bind, extend, or fork.
+
+## The nouns
+
+- A **member** is one artifact of the harness — a rule, a skill, a hook, a setting —
+  of exactly one **kind**, the type that says where its file lives and what it holds.
+- A **contract** is the set of **clauses** bound over a kind; each clause is one
+  decidable check with a severity, `required` or `advisory`.
+- A **requirement** is a named job the harness must do, with prose saying what it is
+  for; a member fills it through a `satisfies` edge.
+- An **edge** is a typed reference from one member to another, carrying why it points
+  there. A **pattern** is a unit of members a constructor emitted together.
+- The **program** under `.temper/` declares all of it; `emit` compiles it into the
+  **projections** Claude Code loads and the **lock** `check` judges them against.
 
 ## Run the gate
 
@@ -25,8 +38,22 @@ which you bind, extend, or fork.
   contract is itself admissible, and every artifact conforms to the contract for its
   kind. It exits non-zero on a `required`-severity violation; add `--deny-advisories`
   to also fail on advisory ones.
+- `temper explain` — the harness as it stands, read live from the current program, so
+  it is never stale between an edit and an emit. It is a read and never prompts.
 - `temper schema --kind <kind>` — emit the active contract as an editor JSON Schema,
   the same gate shifted to the keystroke.
+
+## Ask what is contracted
+
+`temper explain` with no target lists the harness's kinds, requirements and patterns,
+each with the target to ask next. Then ask about the one your change touches:
+
+- `temper explain kind:<kind>` — its counsel, its locus, and the clauses in force over
+  it, each marked built-in or authored.
+- `temper explain requirement:<name>` — its prose, the members that fill it, and what
+  breaks when one changes.
+- `temper explain pattern:<id>` — the members a pattern emitted, as one unit.
+- `temper explain <member>` — its source, its edges, and what depends on it.
 
 ## Author a custom kind's layout
 
@@ -47,15 +74,14 @@ the gate.
 
 Each finding names its clause (the `code`, e.g. `skill.forbidden-keys`), the artifact
 it is about, and what failed. A `required` finding blocks; an `advisory` one is a
-recommendation. The clause id is the contract clause that fired — read it against the
-contract for that kind to see exactly what was checked.
+recommendation. Ask `temper explain kind:<kind>` for the contract the clause belongs to.
 
 ## Change the harness
 
 The method, whatever the harness:
 
-1. **Find what is contracted near the change.** Read this map's topic for the
-   requirement, pattern or kind your change touches before touching it.
+1. **Find what is contracted near the change.** Run `temper explain`, then ask about
+   the kind, requirement, pattern or member it names, before touching anything.
 2. **Satisfy, extend, amend — and only then add.** Fill an existing requirement
    with a `satisfies` edge; failing that, extend the member that owns it; failing
    that, amend the requirement's intent. Add a new requirement last, and write its
@@ -82,14 +108,5 @@ The method, whatever the harness:
 
 ### Guards
 
-This map's guidance is advisory: it says what is contracted, never that the harness is
-closed, and new members are expected. The map is a projection of the program, so where
-the two disagree the source wins until `temper emit` refreshes the map.
-
-## This harness
-
-Read the topic file for what you are about to change before changing it: it carries what this harness declares there and why.
-
-### Kinds
-
-For the contract in force over a kind — its counsel, locus, fields, edges and clauses — read [kinds.md](kinds.md).
+This guidance is advisory: `explain` says what is contracted, never that the harness
+is closed, and new members are expected.

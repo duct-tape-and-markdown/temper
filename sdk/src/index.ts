@@ -123,8 +123,7 @@ export { harness, rootDefaultContract } from "./assembly.js";
 // Emit's resolution vocabulary; emit itself is the pipe's (`./pipe`), never the author's.
 export type { EdgeTarget, EmbeddedTarget, ResolveOptions } from "./emit.js";
 
-// The harness reference — temper's operate skill, rendered at emit from the harness
-// that declares it.
+// The harness reference — temper's operate skill, product text a harness declares.
 export type { ReferenceInit } from "./reference.js";
 export { reference } from "./reference.js";
 export type { Playbook } from "./playbook.js";

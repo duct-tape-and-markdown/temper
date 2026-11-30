@@ -214,22 +214,16 @@ fn the_settings_status_line_reaches_the_file_tool_it_runs() {
     );
 }
 
-/// A program composing the reference and one `{ package, bin }` tool that the reference
-/// renders and nothing runs.
+/// A program composing one `{ package, bin }` tool that nothing runs.
 const PACKAGE_TOOL_PROGRAM: &str = r#"
-import { harness, reference, tool } from "@dtmd/temper";
+import { harness, tool } from "@dtmd/temper";
 
 const program = harness({
-  members: [...reference().members, tool({ package: "typescript", bin: "tsc" })],
+  members: [tool({ package: "typescript", bin: "tsc" })],
 });
 
 export default program;
 "#;
-
-/// The tool's topic beside the reference's `SKILL.md`.
-fn tool_topic(harness: &std::path::Path) -> String {
-    std::fs::read_to_string(harness.join(".claude/skills/harness-map/kind-tool.md")).unwrap()
-}
 
 #[test]
 fn a_package_bin_tool_reads_its_version_from_package_lock_json() {
@@ -245,12 +239,6 @@ fn a_package_bin_tool_reads_its_version_from_package_lock_json() {
     );
     drift::emit_program(&into, EmitOptions::default()).unwrap();
 
-    let topic = tool_topic(&harness);
-    assert!(
-        topic.contains("`root/tool/tsc`")
-            && topic.contains("version 5.9.3, locked by `package-lock.json`"),
-        "the reference shows the locked version: {topic}"
-    );
     let narration = common::explain_in(&harness, "member:root/tool/tsc");
     assert!(
         narration.contains("`typescript` 5.9.3, locked by the program's `package-lock.json`"),
@@ -304,11 +292,6 @@ fn a_package_bin_tool_reads_its_version_from_pnpm_lock_yaml() {
     );
     drift::emit_program(&into, EmitOptions::default()).unwrap();
 
-    let topic = tool_topic(&harness);
-    assert!(
-        topic.contains("version 5.9.3, locked by `pnpm-lock.yaml`"),
-        "the reference shows the locked version: {topic}"
-    );
     let narration = common::explain_in(&harness, "member:root/tool/tsc");
     assert!(
         narration.contains("`typescript` 5.9.3, locked by the program's `pnpm-lock.yaml`"),
@@ -316,13 +299,8 @@ fn a_package_bin_tool_reads_its_version_from_pnpm_lock_yaml() {
     );
 }
 
-/// Assert the reference, `explain` and `check` all read `typescript` 5.9.3 from `lock`.
+/// Assert `explain` and `check` both read `typescript` 5.9.3 from `lock`.
 fn assert_locked_by(harness: &std::path::Path, lock: &str) {
-    let topic = tool_topic(harness);
-    assert!(
-        topic.contains(&format!("version 5.9.3, locked by `{lock}`")),
-        "the reference shows the locked version: {topic}"
-    );
     let narration = common::explain_in(harness, "member:root/tool/tsc");
     assert!(
         narration.contains(&format!(
@@ -409,10 +387,6 @@ fn a_lockfile_in_an_ancestor_outside_the_workspace_is_not_read() {
         }
         drift::emit_program(&into, EmitOptions::default())
             .unwrap_or_else(|err| panic!("{label}: an unrelated lock refuses nothing: {err:?}"));
-        assert!(
-            tool_topic(&harness).contains("no lockfile records it"),
-            "{label}: the reference reads no lockfile"
-        );
         let run = common::check_in(&harness, &["."], Some("github"));
         let findings = run.findings();
         let unlocked = common::findings_for(&findings, "tool.unlocked");
@@ -450,10 +424,6 @@ fn a_package_bin_tool_missing_from_the_lockfile_is_a_finding() {
     );
     drift::emit_program(&into, EmitOptions::default()).unwrap();
 
-    assert!(
-        tool_topic(&harness).contains("not in `package-lock.json`"),
-        "the reference names the missing version"
-    );
     let run = common::check_in(&harness, &["."], Some("github"));
     let findings = run.findings();
     let unlocked = common::findings_for(&findings, "tool.unlocked");
@@ -493,21 +463,10 @@ fn a_package_manager_field_naming_pnpm_makes_the_tool_use_pnpm() {
 fn a_program_package_json_with_no_package_manager_field_refuses_the_tool_read() {
     common::ensure_sdk_built();
     let fieldless = "{ \"type\": \"module\" }\n";
-    let (_harness, into) = common::wire_sdk_harness("tool-no-manager", PACKAGE_TOOL_PROGRAM);
+    let (harness, into) = common::wire_sdk_harness("tool-no-manager", PACKAGE_TOOL_PROGRAM);
+    drift::emit_program(&into, EmitOptions::default()).unwrap();
     common::write_sibling(&into, "package.json", fieldless);
-    let err = drift::emit_program(&into, EmitOptions::default()).unwrap_err();
-    assert!(
-        format!("{err:?}").contains("declares no `packageManager`"),
-        "emit refuses naming the field: {err:?}"
-    );
-
-    let (harness_b, into_b) = common::wire_sdk_harness(
-        "tool-no-manager-check",
-        &PACKAGE_TOOL_PROGRAM.replace("...reference().members, ", ""),
-    );
-    drift::emit_program(&into_b, EmitOptions::default()).unwrap();
-    common::write_sibling(&into_b, "package.json", fieldless);
-    let run = common::check_in(&harness_b, &["."], Some("github"));
+    let run = common::check_in(&harness, &["."], Some("github"));
     assert!(
         !run.ok && run.output.contains("packageManager"),
         "check refuses naming the field: {}",
@@ -518,30 +477,17 @@ fn a_program_package_json_with_no_package_manager_field_refuses_the_tool_read() 
 #[test]
 fn an_unsupported_package_manager_refuses_naming_it() {
     common::ensure_sdk_built();
-    let (_harness, into) = common::wire_sdk_harness("tool-yarn-manager", PACKAGE_TOOL_PROGRAM);
+    let (harness, into) = common::wire_sdk_harness("tool-yarn-manager", PACKAGE_TOOL_PROGRAM);
+    drift::emit_program(&into, EmitOptions::default()).unwrap();
     common::declare_package_manager(&into, "yarn@4.5.0");
     common::write_sibling(&into, "yarn.lock", "# yarn lockfile v1\n");
-
-    let err = drift::emit_program(&into, EmitOptions::default()).unwrap_err();
-    assert!(
-        format!("{err:?}").contains("yarn@4.5.0"),
-        "emit refuses naming the manager: {err:?}"
-    );
-
-    // A program composing no reference still meets the refusal at `check`.
-    let (harness_b, into_b) = common::wire_sdk_harness(
-        "tool-yarn-manager-check",
-        &PACKAGE_TOOL_PROGRAM.replace("...reference().members, ", ""),
-    );
-    drift::emit_program(&into_b, EmitOptions::default()).unwrap();
-    common::declare_package_manager(&into_b, "yarn@4.5.0");
-    let run = common::check_in(&harness_b, &["."], Some("github"));
+    let run = common::check_in(&harness, &["."], Some("github"));
     assert!(
         !run.ok && run.output.contains("yarn@4.5.0"),
         "check refuses naming the manager: {}",
         run.output
     );
-    let narration = common::explain_in(&harness_b, "member:root/tool/tsc");
+    let narration = common::explain_in(&harness, "member:root/tool/tsc");
     assert!(
         narration.contains("yarn@4.5.0"),
         "explain refuses naming the manager: {narration}"

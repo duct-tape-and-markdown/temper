@@ -5,12 +5,10 @@
 //! is the Claude-Code-native placement, and `bundle` is the verb that produces it.
 //! `temper` ships as a plugin bundling two things:
 //!
-//! 1. the **skill** — the SDK's harness reference, emitted over the built-in program:
-//!    how to *operate the gate* (`install` / `check`, read a diagnostic, author a
-//!    custom kind's layout, and when to challenge the contract versus fix the
-//!    artifact), then one topic file per built-in kind beside it. It is
-//!    mechanics, never taste (the Decision "the skill is mechanics, never taste"):
-//!    the opinions live in the SDK's floors, never in skill prose;
+//! 1. the **skill** — the SDK's harness reference, product text the same in every
+//!    harness: how to *operate the gate* (`install` / `check`, ask `explain`, read a
+//!    diagnostic, and when to challenge the contract versus fix the artifact). It is
+//!    mechanics, never taste: the opinions live in the default contracts;
 //! 2. the **`SessionStart` hook**, in its own `hooks.json` — the advisory
 //!    session-start gate (`temper check . --reporter session-start`, the
 //!    exec-form command Claude Code spawns).
@@ -20,7 +18,7 @@
 //!
 //! The plugin is a **vendored, generated surface** — itself an instance of what
 //! `temper` projects, so it is **byte-faithful where it carries prose**:
-//! the skill and its topics are copied from the embedded SDK emit
+//! the skill is copied from the embedded SDK emit
 //! ([`BUNDLED_REFERENCE`]), never re-rendered — only emit's managed-projection note is
 //! dropped, since its edit-the-source remedy is false in an installed plugin. `plugin.json` and `marketplace.json` are members of
 //! the `plugin-manifest` and `marketplace` kinds, rendered by the one write dispatch their
@@ -48,7 +46,7 @@ use serde_json::{Value as JsonValue, json};
 const PLUGIN_NAME: &str = "temper";
 
 /// The bundled reference skill's name — `REFERENCE_NAME` in the SDK's `reference.ts`, and
-/// the directory it lands under (`skills/harness-map/`). It is outside the `deny`ed skill
+/// the directory it lands under (`skills/temper/`). It is outside the `deny`ed skill
 /// names (`anthropic`, `claude`), so the bundled skill passes `temper`'s own skill
 /// contract — the dogfood holds.
 /// Plugin skill locations (`skills/<name>/SKILL.md`) are plugin-root-relative, distinct
@@ -56,7 +54,7 @@ const PLUGIN_NAME: &str = "temper";
 /// kind's governs; a plugin's contributed surfaces lie outside the corpus, unmodeled).
 /// Both are documented plugin layouts
 /// (code.claude.com/docs/en/plugins-reference, retrieved 2026-07-20).
-pub const REFERENCE_SKILL_NAME: &str = "harness-map";
+pub const REFERENCE_SKILL_NAME: &str = "temper";
 
 /// The plugin/marketplace description — what the gate delivers, not what a good
 /// harness is.
@@ -64,87 +62,13 @@ const PLUGIN_DESCRIPTION: &str = "The temper gate for a Claude Code harness: ins
      active contract, and run the advisory session-start gate — with the std-lib \
      default contracts embedded.";
 
-/// The bundled **harness reference** — the SDK's `reference()` value emitted over the
-/// memberless built-in program (the same program `src/builtin_lock.toml` is that program's
-/// lock of), embedded byte-faithful: `SKILL.md` first, then its topic files beside it, each
-/// a `(file name, bytes)` pair. Never hand-authored here: `tests/it/bundle.rs` re-emits the
-/// reference through the built SDK and byte-compares every file, so the plugin's skill is
-/// the very value a harness that declares `reference()` emits as its own member. Its
-/// `name` is [`REFERENCE_SKILL_NAME`] and it lands under `skills/harness-map/`, so `name-matches-dir` holds and
-/// the skill passes `temper`'s own skill contract.
-pub const BUNDLED_REFERENCE: &[(&str, &str)] = &[
-    ("SKILL.md", include_str!("bundled_reference/SKILL.md")),
-    (
-        "kind-agent.md",
-        include_str!("bundled_reference/kind-agent.md"),
-    ),
-    (
-        "kind-command.md",
-        include_str!("bundled_reference/kind-command.md"),
-    ),
-    (
-        "kind-handler.md",
-        include_str!("bundled_reference/kind-handler.md"),
-    ),
-    (
-        "kind-hook.md",
-        include_str!("bundled_reference/kind-hook.md"),
-    ),
-    (
-        "kind-installed-plugin.md",
-        include_str!("bundled_reference/kind-installed-plugin.md"),
-    ),
-    (
-        "kind-known-marketplace.md",
-        include_str!("bundled_reference/kind-known-marketplace.md"),
-    ),
-    (
-        "kind-marketplace.md",
-        include_str!("bundled_reference/kind-marketplace.md"),
-    ),
-    (
-        "kind-mcp-server.md",
-        include_str!("bundled_reference/kind-mcp-server.md"),
-    ),
-    ("kind-mcp.md", include_str!("bundled_reference/kind-mcp.md")),
-    (
-        "kind-memory.md",
-        include_str!("bundled_reference/kind-memory.md"),
-    ),
-    (
-        "kind-output-style.md",
-        include_str!("bundled_reference/kind-output-style.md"),
-    ),
-    (
-        "kind-plugin-manifest.md",
-        include_str!("bundled_reference/kind-plugin-manifest.md"),
-    ),
-    (
-        "kind-requirement.md",
-        include_str!("bundled_reference/kind-requirement.md"),
-    ),
-    (
-        "kind-rule.md",
-        include_str!("bundled_reference/kind-rule.md"),
-    ),
-    (
-        "kind-settings.md",
-        include_str!("bundled_reference/kind-settings.md"),
-    ),
-    (
-        "kind-skill.md",
-        include_str!("bundled_reference/kind-skill.md"),
-    ),
-    (
-        "kind-supporting-doc.md",
-        include_str!("bundled_reference/kind-supporting-doc.md"),
-    ),
-    (
-        "kind-tool.md",
-        include_str!("bundled_reference/kind-tool.md"),
-    ),
-    ("kinds.md", include_str!("bundled_reference/kinds.md")),
-];
+/// The bundled **harness reference** — the `SKILL.md` the SDK's `reference()` emits over
+/// the memberless built-in program (the same program `src/builtin_lock.toml` is that
+/// program's lock of), embedded byte-faithful. Never hand-authored here:
+/// `tests/it/bundle.rs` re-emits the reference through the built SDK and byte-compares,
+/// so the plugin's skill is the very value a harness that declares `reference()` emits as
+/// its own member.
+pub const BUNDLED_REFERENCE: &str = include_str!("bundled_reference/SKILL.md");
 
 /// Errors raised while composing the plugin tree — the write side `bundle` owns.
 #[derive(Debug, thiserror::Error, miette::Diagnostic)]
@@ -227,14 +151,17 @@ pub fn run(_surface: &Path, out: &Path) -> miette::Result<BundleReport> {
     write_member(out, "plugin-manifest", &plugin_manifest(), &mut files)?;
     write_member(out, "marketplace", &marketplace_manifest(), &mut files)?;
 
-    // The harness reference — the SDK's emit, byte-faithful: `SKILL.md` and its topics.
-    // Plugin skill location: `skills/<name>/SKILL.md`, supporting files beside it
+    // The harness reference — the SDK's emit, byte-faithful.
+    // Plugin skill location: `skills/<name>/SKILL.md`
     // (code.claude.com/docs/en/plugins-reference, retrieved 2026-07-20).
     // `/`-spelled like every other recorded path, never joined with the host separator.
-    for (name, contents) in BUNDLED_REFERENCE {
-        let relative = PathBuf::from(format!("skills/{REFERENCE_SKILL_NAME}/{name}"));
-        write_text(out, &relative, &strip_managed_note(contents), &mut files)?;
-    }
+    let relative = PathBuf::from(format!("skills/{REFERENCE_SKILL_NAME}/SKILL.md"));
+    write_text(
+        out,
+        &relative,
+        &strip_managed_note(BUNDLED_REFERENCE),
+        &mut files,
+    )?;
 
     // The `SessionStart` hook, in its own `hooks.json`.
     // Plugin hooks location: `hooks/hooks.json` (code.claude.com/docs/en/plugins-reference, retrieved 2026-07-20).
@@ -432,7 +359,7 @@ mod tests {
         let src = tmpdir("skill-src");
         let skill_dir = src.join("skills").join(REFERENCE_SKILL_NAME);
         fs::create_dir_all(&skill_dir).unwrap();
-        fs::write(skill_dir.join("SKILL.md"), BUNDLED_REFERENCE[0].1).unwrap();
+        fs::write(skill_dir.join("SKILL.md"), BUNDLED_REFERENCE).unwrap();
 
         let kind = crate::builtin_kind::definition("skill").unwrap();
         let member =

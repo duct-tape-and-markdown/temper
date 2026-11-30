@@ -24,7 +24,7 @@ import type {
 import { edgeTargetNames, isRootHosted, templatesOf } from "./kind.js";
 import type { Mentionable, MentionScope, Text } from "./prose.js";
 import { checkMentions, defersToGate, isTextSpan, renderText, resolveEmbeddedLeaves } from "./prose.js";
-import { permissionUnion } from "./needs.js";
+import { permissionUnion, withDerivedPermissions } from "./needs.js";
 import type { PermissionLists } from "./needs.js";
 import type { Declarations, RenderedExtent } from "./declarations.js";
 import {
@@ -1093,7 +1093,8 @@ export interface EmitResult {
   readonly seam: string;
   /**
    * The derived settings `permissions` lists — `allow` and `ask`, each the union of every
-   * member's `needs` on that list, deduped and sorted. Off the seam: no projection writes it.
+   * member's `needs` on that list, deduped and sorted — projected into the `settings` member's
+   * `permissions` when the harness declares one.
    */
   readonly permissions: PermissionLists;
   /**
@@ -1157,7 +1158,7 @@ export function loadedLocalModules(): string[] {
  * authoring is a loud failure, never a silent churn.
  */
 export function emit(program: Harness): EmitResult {
-  const harness = withGuidanceRules(withReference(program));
+  const harness = withDerivedPermissions(withGuidanceRules(withReference(program)));
   refuseBrokenSource(harness);
   const resolve: ResolveOptions = {
     mentionable: declaredAddresses(harness),
