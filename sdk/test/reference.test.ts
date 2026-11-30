@@ -32,7 +32,7 @@ function referenceOf(result: ReturnType<typeof emit>) {
 }
 
 test("declared reference emits its SKILL.md with the mechanics, one index line per requirement, and its kinds behind one pointer", () => {
-  const result = emit(declared(reference()));
+  const result = emit(declared(...reference().members));
   const skillMember = referenceOf(result);
   const body = skillMember.body;
   assert.ok(body.startsWith("# Operating the temper gate\n"), body);
@@ -63,7 +63,7 @@ test("declared reference emits its SKILL.md with the mechanics, one index line p
 });
 
 test("declared reference description names the contracted requirements", () => {
-  const description = referenceOf(emit(declared(reference()))).fields.find(([key]) => key === "description")?.[1];
+  const description = referenceOf(emit(declared(...reference().members))).fields.find(([key]) => key === "description")?.[1];
   assert.equal(typeof description, "string");
   assert.match(description as string, /^Use when operating the temper gate/);
   assert.match(description as string, /Its contracted requirements: `conventions`, `release-procedure`\.$/);
@@ -71,7 +71,7 @@ test("declared reference description names the contracted requirements", () => {
 
 test("declared reference may declare satisfies and so own its requirement", () => {
   const program = harness({
-    members: [reference({ satisfies: ["gate-operation"] })],
+    members: [...reference({ satisfies: ["gate-operation"] }).members],
     require: { "gate-operation": requirement({ prose: "How to operate the gate." }) },
   });
   const result = emit(program);
@@ -85,7 +85,7 @@ test("declared reference may declare satisfies and so own its requirement", () =
 test("declared reference renders only committed declarations", () => {
   const program = harness({
     members: [
-      reference(),
+      ...reference().members,
       settingsLocal({ name: "settings.local", requires: { "machine-only": requirement({ prose: "One machine's slot." }) } }),
       dial({ name: "dial" }),
     ],
@@ -114,7 +114,7 @@ function requirementTopicOf(result: ReturnType<typeof emit>, name: string) {
 test("declared reference renders one requirement topic per requirement: prose, verifier, owners", () => {
   const program = harness({
     members: [
-      reference({ satisfies: ["gate-operation"] }),
+      ...reference({ satisfies: ["gate-operation"] }).members,
       rule({ name: "release", prose: text`# Release`, satisfies: ["release-procedure"] }),
     ],
     require: {
@@ -152,12 +152,12 @@ test("declared reference renders one requirement topic per requirement: prose, v
 });
 
 test("a requirement topic names that no member fills an unfilled requirement", () => {
-  const result = emit(declared(reference()));
+  const result = emit(declared(...reference().members));
   assert.match(requirementTopicOf(result, "conventions"), /## Owners\n\nNo member fills it yet\.\n$/);
 });
 
 test("a contracted requirement's reference topic is titled and named as a requirement, never a domain", () => {
-  const result = emit(declared(reference()));
+  const result = emit(declared(...reference().members));
   const body = referenceOf(result).body;
   assert.match(body, /^### Requirements$/m);
   assert.match(requirementTopicOf(result, "conventions"), /^# The `conventions` requirement$/m);
@@ -171,7 +171,7 @@ test("a contracted requirement's reference topic is titled and named as a requir
 test("the reference's requirement topics are only its committed requirements", () => {
   const program = harness({
     members: [
-      reference(),
+      ...reference().members,
       settingsLocal({ name: "settings.local", requires: { "machine-only": requirement({ prose: "One machine's slot." }) } }),
     ],
   });
@@ -202,7 +202,7 @@ test("declared reference renders one kind topic per kind: counsel, locus, fields
   });
   const program = harness({
     members: [
-      reference(),
+      ...reference().members,
       skill({ name: "standards", description: "Use when touching standards.", prose: text`# Standards` }),
       standard({ name: "naming-standard", owner: "standards", satisfies: ["code-standards"] }),
     ],
@@ -281,7 +281,7 @@ test("a kind topic states an unbound kind and an uncounselled edge plainly", () 
     registration: [{ via: "always" }],
     edgeFields: [{ field: "next", to: [page] }],
   });
-  const result = emit(harness({ members: [reference(), page({ name: "p" }), linked({ name: "a" })] }));
+  const result = emit(harness({ members: [...reference().members, page({ name: "p" }), linked({ name: "a" })] }));
   const body = kindTopicOf(result, "linked");
   assert.match(body, /^The kind declares no counsel\.$/m);
   assert.match(body, /### Out\n\n- `next` → `page`: no intent declared\./);
@@ -295,7 +295,7 @@ test("a kind topic renders the contract in force, built-in and authored marked w
   assert.ok(kept !== undefined && kept.guidance !== undefined, "the skill default contract opens with a guided clause");
   const retuned = { ...kept, severity: "advisory" as const };
   const program = harness({
-    members: [reference()],
+    members: [...reference().members],
     expect: [{ kind: skill, clauses: [...skillDefaultContract, retuned] }],
   });
   const body = kindTopicOf(emit(program), "skill");
@@ -312,11 +312,11 @@ test("a kind topic renders the contract in force, built-in and authored marked w
 });
 
 test("the reference's kind topics are only its committed kinds", () => {
-  const program = harness({ members: [reference(), settingsLocal({ name: "settings.local" }), dial({ name: "dial" })] });
+  const program = harness({ members: [...reference().members, settingsLocal({ name: "settings.local" }), dial({ name: "dial" })] });
   const names = emit(program)
     .members.filter((m) => m.kind === "supporting-doc")
     .map((m) => m.name);
-  assert.deepEqual(names, ["kind-skill", "kinds"]);
+  assert.deepEqual(names, ["kind-rule", "kind-skill", "kinds"]);
 });
 
 test("every reference topic is reached by a typed mention, never a hand-typed link", () => {
@@ -324,7 +324,7 @@ test("every reference topic is reached by a typed mention, never a hand-typed li
     harness({
       members: [
         rule({ name: "rust", paths: ["src/**"], satisfies: ["conventions"], prose: text`# Rust` }),
-        reference(),
+        ...reference().members,
         ...gateHooks(),
       ],
       require: { conventions: requirement({ prose: "The code conventions.", required: false }) },
@@ -362,7 +362,7 @@ function deployPlaybook(name: string, satisfies?: readonly string[]) {
 
 test("the reference indexes each declared pattern as a unit, its topic naming its members and what they fill", () => {
   const deploy = deployPlaybook("deploy", ["release-procedure"]);
-  const result = emit(declared(reference(), ...gateHooks(), ...deploy.members));
+  const result = emit(declared(...reference().members, ...gateHooks(), ...deploy.members));
   const body = referenceOf(result).body;
   const patternLines = body.split("\n").filter((line) => line.includes("](pattern-"));
   assert.deepEqual(patternLines, [
@@ -410,7 +410,7 @@ test("the rendered SKILL.md stays within the compaction budget over a large harn
   );
   const playbooks = Array.from({ length: count }, (_, i) => deployPlaybook(`area-${String(i).padStart(3, "0")}`));
   const result = emit(
-    harness({ members: [reference(), ...gateHooks(), ...playbooks.flatMap((p) => p.members)], require }),
+    harness({ members: [...reference().members, ...gateHooks(), ...playbooks.flatMap((p) => p.members)], require }),
   );
   const member = referenceOf(result);
   const description = member.fields.find(([key]) => key === "description")?.[1] as string;
@@ -438,4 +438,26 @@ test("the rendered SKILL.md stays within the compaction budget over a large harn
     const id = `area-${String(i).padStart(3, "0")}`;
     assert.equal(indexed.filter((line) => line.includes(`[pattern-playbook-${id}.md]`)).length, 1, id);
   }
+});
+
+test("the declared reference ships as a playbook whose rule loads on the harness's sources and projections and routes to harness-map", () => {
+  const map = reference();
+  assert.deepEqual(map.members, [map.rule, map.skill]);
+  const result = emit(declared(...map.members, ...gateHooks()));
+  const routing = result.members.find((m) => m.kind === "rule" && m.name === "harness-map");
+  assert.ok(routing, "the reference projects its routing rule as `.claude/rules/harness-map.md`");
+  const paths = routing.fields.find(([key]) => key === "paths")?.[1];
+  // The program's sources, then every committed kind's locus — the skill's topic files among them.
+  assert.deepEqual(paths, [
+    "**/.claude/rules/**/*.md",
+    "**/.claude/skills/*/*.md",
+    "**/.claude/skills/*/SKILL.md",
+    ".claude/settings.json",
+    ".temper/**",
+  ]);
+  assert.match(routing.body, /`harness-map` skill/);
+  assert.ok(
+    result.declarations.mentions.some((row) => row.member === "rule:harness-map" && row.target === "skill:harness-map"),
+    "the rule's mention is a typed edge to the skill",
+  );
 });

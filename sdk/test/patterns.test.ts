@@ -74,9 +74,13 @@ test("defaultPatterns() composes into a harness that emits the gates, the typech
   assert.match(toolTopic.body, /`typescript` — version 5\.6\.3/);
 });
 
-test("defaultPatterns() carries no taste: no memory, no rule, no telemetry", () => {
+test("defaultPatterns() carries no taste: no memory, no rule but the reference's routing, no telemetry", () => {
   const base = defaultPatterns({ typecheck: { project } });
-  assert.deepEqual(base.members.map((member) => member.kind).sort(), ["hook", "hook", "hook", "skill", "tool"]);
+  assert.deepEqual(base.members.map((member) => member.kind).sort(), ["hook", "hook", "hook", "rule", "skill", "tool"]);
+  assert.deepEqual(
+    base.members.filter((member) => member.kind === "rule").map((member) => member.name),
+    ["harness-map"],
+  );
   const result = emitInProgram(harness(base));
   assert.ok(!result.members.some((m) => m.kind === "memory"));
   assert.ok(!result.registrations.some((r) => r.fields.some(([, value]) => JSON.stringify(value).includes("tap"))));
@@ -129,6 +133,16 @@ test("defaultPatterns() composes the playbooks it is given after its own shapes"
   assert.ok(result.members.some((m) => m.kind === "supporting-doc" && m.name === "cutting"));
 });
 
+test("the default patterns carry the reference's routing rule beside its skill", () => {
+  const base = defaultPatterns({ typecheck: { project } });
+  const routing = base.members.find((m) => m.kind === "rule" && m.name === "harness-map");
+  assert.ok(routing, "the reference's rule is among the composed members");
+  assert.ok(base.members.some((m) => m.kind === "skill" && m.name === "harness-map"));
+  const result = emitInProgram(harness(base));
+  const paths = result.members.find((m) => m.kind === "rule" && m.name === "harness-map")?.fields.find(([key]) => key === "paths")?.[1];
+  assert.ok(Array.isArray(paths) && paths.includes(".temper/**") && paths.includes("**/.claude/skills/*/SKILL.md"), String(paths));
+});
+
 test("a tool the typecheck and the gates share is composed once", () => {
   const shared = tool({ package: "@dtmd/temper", bin: "temper" });
   const base = defaultPatterns({ typecheck: { project, tool: shared }, gates: { tool: shared } });
@@ -138,7 +152,7 @@ test("a tool the typecheck and the gates share is composed once", () => {
 test("the hydrated reference description still closes on the contracted requirements", () => {
   const result = emit(
     harness({
-      members: [reference({ description: "Use when touching the harness." })],
+      members: reference({ description: "Use when touching the harness." }).members,
       require: { procedures: requirement({ prose: "How work is done.", required: false }) },
     }),
   );

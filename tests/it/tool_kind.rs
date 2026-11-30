@@ -220,7 +220,7 @@ const PACKAGE_TOOL_PROGRAM: &str = r#"
 import { harness, reference, tool } from "@dtmd/temper";
 
 const program = harness({
-  members: [reference(), tool({ package: "typescript", bin: "tsc" })],
+  members: [...reference().members, tool({ package: "typescript", bin: "tsc" })],
 });
 
 export default program;
@@ -503,7 +503,7 @@ fn a_program_package_json_with_no_package_manager_field_refuses_the_tool_read() 
 
     let (harness_b, into_b) = common::wire_sdk_harness(
         "tool-no-manager-check",
-        &PACKAGE_TOOL_PROGRAM.replace("reference(), ", ""),
+        &PACKAGE_TOOL_PROGRAM.replace("...reference().members, ", ""),
     );
     drift::emit_program(&into_b, EmitOptions::default()).unwrap();
     common::write_sibling(&into_b, "package.json", fieldless);
@@ -531,7 +531,7 @@ fn an_unsupported_package_manager_refuses_naming_it() {
     // A program composing no reference still meets the refusal at `check`.
     let (harness_b, into_b) = common::wire_sdk_harness(
         "tool-yarn-manager-check",
-        &PACKAGE_TOOL_PROGRAM.replace("reference(), ", ""),
+        &PACKAGE_TOOL_PROGRAM.replace("...reference().members, ", ""),
     );
     drift::emit_program(&into_b, EmitOptions::default()).unwrap();
     common::declare_package_manager(&into_b, "yarn@4.5.0");

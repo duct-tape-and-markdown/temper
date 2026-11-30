@@ -31,6 +31,12 @@ source_hash = "f35e2fbe99dcaaca15c97fae587c13f090bc0348332ce53dc083861df2a8d00c"
 emit_hash = "f35e2fbe99dcaaca15c97fae587c13f090bc0348332ce53dc083861df2a8d00c"
 
 [[rule]]
+name = "harness-map"
+source_path = ".claude/rules/harness-map.md"
+source_hash = "350600cbfeab0fe7a84dab7a6b1943cd1e8b1a0f5db6a9bd6ceb949ad9adc9e1"
+emit_hash = "350600cbfeab0fe7a84dab7a6b1943cd1e8b1a0f5db6a9bd6ceb949ad9adc9e1"
+
+[[rule]]
 name = "temper-guidance-memory"
 source_path = ".claude/rules/temper-guidance-memory.md"
 source_hash = "adab677fd2778eeca5b2db64b0c0741e63006228ce7e3b2bc330874b005ca520"
@@ -793,6 +799,10 @@ target = "system:renderer"
 [[declaration.mention]]
 member = "rule:corpus"
 target = "skill:corpus"
+
+[[declaration.mention]]
+member = "rule:harness-map"
+target = "skill:harness-map"
 
 [[declaration.mention]]
 member = "skill:corpus"

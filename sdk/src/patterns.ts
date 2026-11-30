@@ -10,8 +10,8 @@
  * - {@link gateHooks} — the three gate hooks: the session-start report and the guard's
  *   two edges.
  * - {@link typecheck} — the compiler `emit` runs over the program before running it.
- * - {@link reference} — the emitted harness reference, its description hydratable and its
- *   topics derived from what is declared.
+ * - {@link reference} — the emitted harness reference, a playbook whose skill's description
+ *   is hydratable and whose topics and rule paths derive from what is declared.
  *
  * And the central pattern, {@link playbook}: one area of guidance as a path rule, a routing
  * skill and its topic files.
@@ -180,7 +180,7 @@ export function defaultPatterns(options: DefaultPatternsOptions): DefaultPattern
     members: [
       ...tools,
       ...gateHooks(options.gates),
-      reference(options.reference),
+      ...reference(options.reference).members,
       ...(options.playbooks ?? []).flatMap((playbook) => playbook.members),
     ],
     typecheck: checked,

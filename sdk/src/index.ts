@@ -127,6 +127,7 @@ export type { EdgeTarget, EmbeddedTarget, ResolveOptions } from "./emit.js";
 // that declares it.
 export type { ReferenceInit } from "./reference.js";
 export { reference } from "./reference.js";
+export type { Playbook } from "./playbook.js";
 
 // temper's own shipped kinds, the kind values the root exports: the dial declares how
 // this machine reads temper's gate, a tool is the one home of a command the harness

@@ -410,7 +410,7 @@ fn reference_program() -> String {
         "import { dial, dialDefaultContract, harness, reference, requirement, requirementDefaultContract } from \"@dtmd/temper\";",
         1,
     )
-    .replacen("members: [],", "members: [reference()],", 1)
+    .replacen("members: [],", "members: [...reference().members],", 1)
 }
 
 #[test]

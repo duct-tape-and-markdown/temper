@@ -1,6 +1,8 @@
 /**
- * The harness reference — temper's operate skill as a value a harness declares. Listed in
- * `harness({ members })` it is an ordinary `skill` member named `temper`; at emit its
+ * The harness reference — temper's operate skill as a playbook a harness declares. Its
+ * members spread into `harness({ members })`: a `skill` named `harness-map`, and a rule of
+ * that name over the harness's sources and projections routing to it. At emit the rule's
+ * paths derive from the kinds in play, and the skill's
  * description and body render from the program's own declarations: the product's
  * mechanics, then one index line per declared pattern and per contracted requirement, and a
  * description naming those requirements so every session starts knowing which are taken.
@@ -24,7 +26,7 @@ import type { Harness } from "./assembly.js";
 import type { Clause, Verifier } from "./contract.js";
 import type { KindFacts, Member } from "./kind.js";
 import { absenceGatesOf, isRootHosted, isRootHostedKind, isTool, locusPattern } from "./kind.js";
-import { skill, supportingDoc } from "./builtins.js";
+import { rule, skill, supportingDoc } from "./builtins.js";
 import {
   clauseField,
   compareStrings,
@@ -42,7 +44,8 @@ import { readLockfile } from "./lockfile.js";
 import { memberAddress, nestedAddress } from "./member-address.js";
 import { patternOf } from "./pattern-origin.js";
 import type { PatternOrigin } from "./pattern-origin.js";
-import { joined, linked, linkedText, span } from "./prose.js";
+import type { Playbook } from "./playbook.js";
+import { blocks, joined, linked, linkedText, mentionOf, span } from "./prose.js";
 import type { Linked, Mentionable, Text } from "./prose.js";
 
 /** The reference's skill name — its member lands at `.claude/skills/harness-map/SKILL.md`. An
@@ -68,6 +71,20 @@ export interface ReferenceInit {
 
 /** The declared references, awaiting their render from the harness that lists them. */
 const DECLARED = new WeakSet<Member>();
+
+/** The declared references' routing rules, awaiting their paths from the harness that lists them. */
+const DECLARED_RULES = new WeakSet<Member>();
+
+/** The program's own sources — the workspace every member is authored in. */
+const SOURCE_GLOB = ".temper/**";
+
+/** The routing rule's standing facts: what the files it loads on are, and how they change. */
+const RULE_FACTS = `# This harness
+
+This file belongs to the temper harness: \`.temper/\` holds the program that declares it,
+and the other files this rule loads on are the members that program emits. Change a
+projection through the module or prose file that owns it, then run \`temper emit\`;
+a direct edit is drift that \`check\` and \`guard\` report.`;
 
 /**
  * The method an agent operating the gate needs, whatever the harness — run the gate,
@@ -146,15 +163,17 @@ const TRIGGER =
   "or before adding to or restructuring the harness.";
 
 /**
- * Declare the harness reference: a `skill` member named {@link REFERENCE_NAME} whose
- * description and body `emit` renders from the harness listing it. `description`
- * hydrates the description's trigger; `satisfies` lets it fill a requirement — and so list
- * itself as that requirement's owner.
+ * Declare the harness reference as a playbook: a `skill` named {@link REFERENCE_NAME}
+ * whose description and body `emit` renders from the harness listing it, and a rule of
+ * the same name over the harness's sources and projections that routes to it — a file
+ * tool fires the rule where the skill's description may not match. `description` hydrates
+ * the description's trigger; `satisfies` lets the skill fill a requirement — and so list
+ * itself as that requirement's owner. Spread `members` into `harness({ members })`.
  *
  * # Throws
  * If `description` is blank — a skill's description is how a session finds it.
  */
-export function reference(init: ReferenceInit = {}): Member {
+export function reference(init: ReferenceInit = {}): Playbook {
   const trigger = init.description ?? TRIGGER;
   if (trigger.trim() === "") {
     throw new Error(
@@ -169,7 +188,18 @@ export function reference(init: ReferenceInit = {}): Member {
     satisfies: [...(init.satisfies ?? [])],
   });
   DECLARED.add(member);
-  return member;
+  const routing = rule({
+    name: REFERENCE_NAME,
+    paths: [SOURCE_GLOB],
+    prose: blocks(
+      span(RULE_FACTS),
+      linkedText(
+        linked`Before adding to, restructuring, or changing this harness, use the \`${mentionOf(member)}\` skill: its map is the contract in force here, and it routes to one topic per pattern, requirement and kind.`,
+      ),
+    ),
+  });
+  DECLARED_RULES.add(routing);
+  return { rule: routing, skill: member, topics: [], members: [routing, member] };
 }
 
 /** Whether a kind's documents are committed — every locus but an `at` locus marked `local`. */
@@ -599,13 +629,41 @@ export function renderReference(
 }
 
 /**
+ * The globs the reference's rule loads on: the program's sources, then every file a
+ * committed kind in play occupies — the harness's projections, named by locus so the
+ * rule grows with the kinds declared, never with the documents.
+ */
+function harnessPaths(harness: Harness): string[] {
+  const view = committedView(harness);
+  const projections = kindsInPlay(view)
+    .filter(committed)
+    .flatMap((facts) => kindLocusGlobs(facts, view));
+  return [...new Set([SOURCE_GLOB, ...projections])].sort(compareStrings);
+}
+
+/**
  * `harness` with every declared reference rendered from it — the one view emit compiles,
  * so the projection and the declaration rows agree. Each rendered reference brings its
- * kind and requirement topics as `supporting-doc` members hosted by it. A harness carrying none comes
- * back as is.
+ * kind and requirement topics as `supporting-doc` members hosted by it, and each declared
+ * routing rule takes its paths from it. A harness carrying none comes back as is.
  */
 export function withReference(harness: Harness): Harness {
-  if (!harness.members.some((member) => DECLARED.has(member))) return harness;
+  if (!harness.members.some((member) => DECLARED.has(member) || DECLARED_RULES.has(member))) return harness;
+  const rendered = withRenderedSkills(harness);
+  // The topics the skills just brought are projections too, so the paths read the rendered roster.
+  const paths = harnessPaths(rendered);
+  return {
+    ...rendered,
+    members: rendered.members.map((member) =>
+      DECLARED_RULES.has(member)
+        ? { ...member, fields: member.fields.map(([key, value]) => [key, key === "paths" ? paths : value] as const) }
+        : member,
+    ),
+  };
+}
+
+/** `harness` with every declared reference skill rendered from it, its topics beside it. */
+function withRenderedSkills(harness: Harness): Harness {
   return {
     ...harness,
     members: harness.members.flatMap((member) => {
