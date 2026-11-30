@@ -104,7 +104,8 @@ enum Command {
         deny_advisories: bool,
         /// A policy layer to join, named as the lock that carries it (the lock file, or a
         /// directory holding one) — repeatable, joined in the order given. The layer's
-        /// clause rows range over this corpus's own selections, keyed by kind name. A
+        /// clause rows range over this corpus's own selections, keyed by kind name, and its
+        /// requirements join beside this harness's own: one both declare is reported. A
         /// layer can only harden: its clauses are added to the contracts this harness
         /// already declares, never substituted for them.
         #[arg(long = "layer", value_name = "PATH")]

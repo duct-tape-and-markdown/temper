@@ -474,3 +474,88 @@ fn a_joined_guard_the_host_already_declares_joins_clean() {
         "and the layer's under the layer that carried it: {findings:?}"
     );
 }
+
+/// A corpus whose lock declares one optional requirement per name in `names`, and nothing
+/// else — optional, so its own gate says nothing about the fill and any finding is the
+/// join's.
+fn declaring_requirements(slug: &str, names: &[&str]) -> PathBuf {
+    let root = common::tmpdir(slug);
+    common::write_lock(
+        &root,
+        Declarations {
+            requirements: names
+                .iter()
+                .map(|name| common::requirement(name, false, None))
+                .collect(),
+            ..Default::default()
+        },
+    );
+    root
+}
+
+#[test]
+fn a_requirement_declared_in_both_the_host_and_a_joined_layer_is_reported() {
+    let harness = host("layer-req-both");
+    common::write_lock(
+        &harness,
+        Declarations {
+            requirements: vec![
+                common::requirement("dev-standards", false, None),
+                common::requirement("host-only", false, None),
+            ],
+            ..Default::default()
+        },
+    );
+    let user = declaring_requirements("layer-req-both-user", &["dev-standards", "user-only"]);
+    let layer = lock_of(&user);
+
+    let (findings, ok) = check_joining(&harness, &[&layer]);
+
+    assert!(ok, "the shared requirement is advisory: {findings:?}");
+    let shared = common::findings_for(&findings, "layer.requirement-in-both-scopes");
+    assert_eq!(shared.len(), 1, "reported once: {findings:?}");
+    assert!(
+        shared[0].starts_with("::warning"),
+        "at advisory severity: {shared:?}"
+    );
+    assert!(
+        shared[0].contains("dev-standards") && shared[0].contains(&layer.display().to_string()),
+        "naming the requirement and the joined layer: {shared:?}"
+    );
+    assert!(
+        !shared[0].contains("host-only") && !shared[0].contains("user-only"),
+        "and no requirement only one scope declares: {shared:?}"
+    );
+}
+
+#[test]
+fn a_joined_layer_sharing_no_requirement_with_the_host_adds_no_requirement_finding() {
+    let harness = host("layer-req-disjoint");
+    common::write_lock(
+        &harness,
+        Declarations {
+            requirements: vec![common::requirement("host-only", false, None)],
+            ..Default::default()
+        },
+    );
+    let (alone, _) = check_joining(&harness, &[]);
+    let user = declaring_requirements("layer-req-disjoint-user", &["user-only"]);
+
+    let (findings, ok) = check_joining(&harness, &[&lock_of(&user)]);
+
+    assert!(ok, "the disjoint join gates green: {findings:?}");
+    assert!(
+        common::findings_for(&findings, "layer.requirement-in-both-scopes").is_empty(),
+        "no shared requirement, no finding: {findings:?}"
+    );
+    let requirement_findings = |set: &[String]| {
+        set.iter()
+            .filter(|line| line.contains("requirement"))
+            .count()
+    };
+    assert_eq!(
+        requirement_findings(&findings),
+        requirement_findings(&alone),
+        "the join adds no requirement finding: {alone:?} vs {findings:?}"
+    );
+}

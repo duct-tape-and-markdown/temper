@@ -635,6 +635,7 @@ pub fn gate_in(
     let compose::LockFamily {
         declarations,
         joined_clauses,
+        joined_requirements,
         joined_locks,
         local_members,
         // The gate has no prose consumer — `explain` is the reader — but the destructure
@@ -1080,6 +1081,11 @@ pub fn gate_in(
         .chain(custom_kinds.iter().flat_map(|(_, features)| features))
         .cloned()
         .collect();
+
+    diagnostics.extend(requirements_in_both_scopes(
+        &committed.requirements,
+        &joined_requirements,
+    ));
 
     // The one requirement namespace: the assembly's declared `[requirement.*]`
     // roster. A custom-kind member has no channel of its own to publish a
@@ -1742,5 +1748,48 @@ pub(crate) fn registrations_by_kind<'a>(
         .chain(custom.iter().map(|(kind, _)| kind))
         .filter(|kind| !kind.registration.is_empty())
         .map(|kind| (kind.name.as_str(), kind.registration.clone()))
+        .collect()
+}
+
+/// The finding label for a requirement the host and a joined layer both declare.
+const REQUIREMENT_IN_BOTH_SCOPES_RULE: &str = "layer.requirement-in-both-scopes";
+
+/// One advisory finding per requirement name this corpus declares that a joined layer
+/// declares too, naming every layer that does.
+///
+/// The two scopes co-reside in one session, so both demands bind and nothing reconciles
+/// them: whether they agree is review, and the finding is what puts the pair in front of
+/// it. Advisory because a joined layer only adds findings and never decides a verdict
+/// the committed harness did not.
+fn requirements_in_both_scopes(
+    host: &[drift::RequirementRow],
+    joined: &[compose::JoinedRequirement],
+) -> Vec<check::Diagnostic> {
+    let host: BTreeSet<&str> = host.iter().map(|row| row.name.as_str()).collect();
+    let mut shared: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+    for requirement in joined {
+        let name = requirement.row.name.as_str();
+        if host.contains(name) {
+            shared
+                .entry(name)
+                .or_default()
+                .insert(requirement.layer.as_str());
+        }
+    }
+    shared
+        .into_iter()
+        .map(|(name, layers)| {
+            let layers: Vec<String> = layers.iter().map(|layer| format!("`{layer}`")).collect();
+            check::Diagnostic::warn(
+                REQUIREMENT_IN_BOTH_SCOPES_RULE,
+                name,
+                format!(
+                    "requirement `{name}` is declared by this harness and by the joined layer \
+                     {}: both scopes load in one session and both demands bind, so read the \
+                     two declarations side by side and keep one home for the demand",
+                    layers.join(", ")
+                ),
+            )
+        })
         .collect()
 }

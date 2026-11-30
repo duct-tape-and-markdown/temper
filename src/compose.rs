@@ -588,6 +588,11 @@ pub struct LockFamily {
     /// *is* — they only add checks over what it already declares — and a consumer that
     /// reads them as the corpus's own would let a layer redefine the corpus.
     pub joined_clauses: Vec<drift::ClauseRow>,
+    /// The requirement rows of the locks this invocation joins, each marked by the layer
+    /// that declared it. Kept apart from the corpus's own roster for `joined_clauses`'
+    /// reason: a joined requirement is another scope's demand, so nothing here judges its
+    /// fill — the gate reads it only beside the host's own.
+    pub joined_requirements: Vec<JoinedRequirement>,
     /// Every lock this invocation joined, as `--layer` spelled it — the locks the rows
     /// above came off, kept beside them because a lock that carried no clause joined the
     /// run just the same and the announcement names the lock, never its contents.
@@ -1873,7 +1878,16 @@ fn layer_lock_path(layer: &Path) -> PathBuf {
 /// level alone.
 const LAYER_QUALIFIER: char = '@';
 
-/// The locks an invocation joined, and the clause rows they carried.
+/// One requirement row a joined lock declares, with the layer that carried it.
+#[derive(Debug, Clone)]
+pub struct JoinedRequirement {
+    /// The joined lock, as `--layer` spelled it.
+    pub layer: String,
+    /// The requirement row as the joined lock declares it.
+    pub row: drift::RequirementRow,
+}
+
+/// The locks an invocation joined, and the clause and requirement rows they carried.
 struct JoinedLayers {
     /// Each joined lock, as the invocation spelled it — the same spelling every clause
     /// below is addressed under, and deduped on the same identity, so a lock named twice
@@ -1881,16 +1895,18 @@ struct JoinedLayers {
     locks: Vec<String>,
     /// Every joined clause row, addressed under the layer that carried it.
     clauses: Vec<drift::ClauseRow>,
+    /// Every joined requirement row, marked by the layer that carried it.
+    requirements: Vec<JoinedRequirement>,
 }
 
-/// The clause rows of every lock `layers` names, each addressed under the layer that
-/// carried it, with the locks themselves.
+/// The clause and requirement rows of every lock `layers` names, each marked by the
+/// layer that carried it, with the locks themselves.
 ///
-/// Only the clause family joins. A layer hardens the gate over *this* corpus; the rows
-/// that say what this corpus is — its kinds, its members' fills, its requirements — stay
-/// the committed lock's alone, because joining those would let a layer relocate a kind's
-/// locus or forge a fill and so *soften* the very gate it claims to tighten. Clauses are
-/// the family a join can only add to.
+/// A joined clause judges this corpus; a joined requirement only stands beside this
+/// corpus's own, never in its roster. The rows that say what this corpus is — its kinds,
+/// its members' fills — stay the committed lock's alone, because joining those would let
+/// a layer relocate a kind's locus or forge a fill and so *soften* the very gate it
+/// claims to tighten.
 ///
 /// # Errors
 ///
@@ -1899,10 +1915,11 @@ struct JoinedLayers {
 /// layer silently gating nothing is the one outcome fail-closed forbids. (The *host*
 /// lock's absence is legitimate — an unadopted harness has none — which is why that read
 /// tolerates it and this one cannot.)
-fn read_layer_clauses(layers: &[PathBuf]) -> miette::Result<JoinedLayers> {
+fn read_layers(layers: &[PathBuf]) -> miette::Result<JoinedLayers> {
     let mut joined = JoinedLayers {
         locks: Vec::new(),
         clauses: Vec::new(),
+        requirements: Vec::new(),
     };
     let mut seen: BTreeSet<PathBuf> = BTreeSet::new();
     for layer in layers {
@@ -1918,9 +1935,21 @@ fn read_layer_clauses(layers: &[PathBuf]) -> miette::Result<JoinedLayers> {
             )
         })?;
         let spelling = layer.display().to_string();
-        for row in drift::parse_declarations(&path, &text)?.clauses {
+        let declarations = drift::parse_declarations(&path, &text)?;
+        for row in declarations.clauses {
             joined.clauses.push(qualify_layer_label(row, &spelling));
         }
+        joined
+            .requirements
+            .extend(
+                declarations
+                    .requirements
+                    .into_iter()
+                    .map(|row| JoinedRequirement {
+                        layer: spelling.clone(),
+                        row,
+                    }),
+            );
         joined.locks.push(spelling);
     }
     Ok(joined)
@@ -2004,7 +2033,7 @@ fn read_dial(
 ///
 /// # Errors
 ///
-/// As [`resolve_kind_units`] and [`read_layer_clauses`].
+/// As [`resolve_kind_units`] and [`read_layers`].
 pub fn assemble_lock_family(
     disc: &import::Discovery,
     committed: &drift::Declarations,
@@ -2069,11 +2098,12 @@ pub fn assemble_lock_family(
         local_layout_prose.extend(rows.prose);
         local_units.insert(kind.name.as_str(), (kind, units));
     }
-    let joined = read_layer_clauses(layers)?;
+    let joined = read_layers(layers)?;
     Ok(LockFamily {
         dial: read_dial(committed, &local_units),
         declarations: assembled,
         joined_clauses: joined.clauses,
+        joined_requirements: joined.requirements,
         joined_locks: joined.locks,
         local_members: local_members.into_iter().collect(),
         local_layout_prose,
