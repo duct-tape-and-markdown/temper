@@ -9,7 +9,9 @@ a derived layer: its pushback is restraint. It surfaces the gap, leaves the
 entry, and never invents intent. The interactive session is the design
 counterpart, and its failure mode is the opposite one, deference: it holds a
 position and attacks a proposal before encoding it, by the user-level posture
-it also loads. The bars below bind both.
+it also loads. A phase loads that posture too and takes no authority from
+it: a phase never rules a question, whatever the posture grants a session.
+The bars below bind both.
 
 ## Challenge gaps, never paper over them
 

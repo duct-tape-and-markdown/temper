@@ -72,6 +72,11 @@ export const declaration = {
       },
       { kind: "shell", when: "afterMerge", command: "cargo test -j 4 --no-fail-fast -- --test-threads=4" },
       { kind: "shell", when: "afterMerge", command: "pnpm --dir sdk test" },
+      // The dogfood still compiles and emits under this change: an SDK change that
+      // breaks the program reverts here instead of surfacing at the next hand re-emit.
+      // Dry run, since build never writes the harness (CLAUDE.md, "The two harnesses").
+      // Runs after the SDK gate, which leaves sdk/dist built.
+      { kind: "shell", when: "afterMerge", command: "cargo run --quiet -- emit .temper --dry-run" },
       { kind: "shell", when: "afterMerge", command: "cargo doc -j 4 --no-deps --document-private-items --quiet" },
     ],
   },

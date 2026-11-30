@@ -15,8 +15,8 @@ emit_hash = "4bd63c4c5566de7d55d23b1533ccf2bfc7a605a95167e14da6eaa4f99e66725d"
 [[rule]]
 name = "collaboration"
 source_path = ".claude/rules/collaboration.md"
-source_hash = "26dad98d8cc19f5e0909f4058128c63fc24827684f3e8c9080445752427ffa18"
-emit_hash = "26dad98d8cc19f5e0909f4058128c63fc24827684f3e8c9080445752427ffa18"
+source_hash = "5d24a47a49da7ffb03ec10782f580b0b95568c9b2b8d2b885a3e254eb927055b"
+emit_hash = "5d24a47a49da7ffb03ec10782f580b0b95568c9b2b8d2b885a3e254eb927055b"
 
 [[rule]]
 name = "engineering"
