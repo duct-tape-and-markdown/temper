@@ -100,7 +100,6 @@
   "tests": [
     "the bundled reference skill is named temper",
     "the bundled reference ships its skill md alone",
-    "a harness declaring the reference allows temper explain",
     "a findings skill pointer names the temper skill"
   ],
   "pins": [

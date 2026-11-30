@@ -70,8 +70,12 @@ and the test must fail there. Before filing a line, answer three questions:
    `pins[]` line. A fold has only pins.
 2. **Is it a cargo test?** The judge runs cargo alone. Behavior whose only
    test is an SDK one (`sdk/test/`) names no line, and the SDK gate holds
-   it. The check is mechanical: if no path in the entry's `files` sits
-   under `src/` or `tests/`, its `tests[]` and `pins[]` are empty.
+   it. The check is mechanical, and it runs per line: name the file under
+   `src/` or `tests/` that will hold the line's test. If there is none (the
+   behavior shows only in what the SDK emits or renders, such as a
+   settings key or a skill's text), the line goes. An entry whose `files`
+   reach both `sdk/` and `src/` passes the entry-level check, so check
+   each of its lines.
 3. **Does it live apart from the fix?** The test goes under `tests/it/`,
    never in the `src/` module it fixes: overlaying that module would carry
    the fix to the base, and the line would pass by construction. A unit
