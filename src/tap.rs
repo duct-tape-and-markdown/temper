@@ -23,7 +23,7 @@ use crate::builtin_kind;
 /// The tap record's on-disk version, bumped in lockstep with the binary that
 /// both writes and reads it. A reader meeting a record an older tap wrote
 /// tolerates it and counts it against this.
-pub const TAP_RECORD_VERSION: u32 = 2;
+pub const TAP_RECORD_VERSION: u32 = 3;
 
 /// Filename of the per-machine event log under the workspace — uncommitted,
 /// machine-written, never an emit input or target.
@@ -108,6 +108,33 @@ mod tests {
     }
 }
 
+/// Which population of sessions a record came from — the primary checkout's, or a git
+/// linked worktree's. Both write the one log the primary homes, so a reader states
+/// each population's freshness apart: a log one keeps growing can hide the other gone
+/// silent. Judged at append, where the log's home is judged, and never a path.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Population {
+    /// A session in the primary checkout, or in a tree that is no git linked worktree.
+    Primary,
+    /// A session in a git linked worktree.
+    LinkedWorktree,
+}
+
+impl Population {
+    /// Every population, in the order a reader states them.
+    pub const ALL: [Self; 2] = [Self::Primary, Self::LinkedWorktree];
+
+    /// The population's name in narration.
+    #[must_use]
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Primary => "primary checkout",
+            Self::LinkedWorktree => "linked worktrees",
+        }
+    }
+}
+
 /// One tap event, the whole record: the version it was written at, the session
 /// it fired in, the lifecycle event, the member or path it names, and the load
 /// reason plus triggering paths an `InstructionsLoaded` event carries. Serialized
@@ -118,6 +145,10 @@ pub struct TapRecord {
     pub version: u32,
     /// The session the event fired in (`session_id`).
     pub session: String,
+    /// The population the session belongs to, stamped at append; absent from every
+    /// record an older tap wrote, which a reader counts out loud and places in neither.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub population: Option<Population>,
     /// The subagent the event fired in (`agent_id`); absent for the main agent,
     /// whose events carry none, and from every record an older tap wrote.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -197,22 +228,37 @@ pub enum TapError {
 
 /// The per-machine event log's path under a workspace directory — the one home
 /// for locating the log, shared by the writer and the reader.
+pub(crate) fn log_path(bytes: &crate::bytes::Bytes, workspace_dir: &Path) -> PathBuf {
+    locate(bytes, workspace_dir).0
+}
+
+/// The log's path under `workspace_dir`, and the population a session running there
+/// belongs to — judged by the one git read, so a record's population and the log it
+/// lands in cannot disagree.
 ///
 /// When the harness root (workspace_dir's parent) is a git linked worktree — its git
-/// dir differs from its common dir — the log homes under the primary checkout (the
-/// common dir's parent) instead, so telemetry records persist across worktree
-/// deletion. Falls back to workspace_dir otherwise.
-pub(crate) fn log_path(bytes: &crate::bytes::Bytes, workspace_dir: &Path) -> PathBuf {
-    if let Some(dirs) = workspace_dir
+/// dir differs from its common dir — the session is the linked worktrees' and the log
+/// homes under the primary checkout (the common dir's parent), so telemetry records
+/// persist across worktree deletion; where that primary is not a directory, the log
+/// homes where the tap runs. Every other tree is the primary checkout's.
+fn locate(bytes: &crate::bytes::Bytes, workspace_dir: &Path) -> (PathBuf, Population) {
+    let local = workspace_dir.join(LOG_FILENAME);
+    let Some(dirs) = workspace_dir
         .parent()
         .and_then(|root| crate::import::git_dirs(bytes, root))
-        && dirs.git_dir != dirs.common_dir
-        && let Some(primary_root) = dirs.common_dir.parent()
-        && primary_root.is_dir()
-    {
-        return primary_root.join(crate::WORKSPACE_DIR).join(LOG_FILENAME);
+    else {
+        return (local, Population::Primary);
+    };
+    if dirs.git_dir == dirs.common_dir {
+        return (local, Population::Primary);
     }
-    workspace_dir.join(LOG_FILENAME)
+    let path = match dirs.common_dir.parent() {
+        Some(primary_root) if primary_root.is_dir() => {
+            primary_root.join(crate::WORKSPACE_DIR).join(LOG_FILENAME)
+        }
+        _ => local,
+    };
+    (path, Population::LinkedWorktree)
 }
 
 /// Build a record from a raw Claude Code hook payload, when the payload names a
@@ -243,6 +289,7 @@ pub fn record_from_payload(payload: &str) -> Option<TapRecord> {
     Some(TapRecord {
         version: TAP_RECORD_VERSION,
         session,
+        population: None,
         agent,
         event: classified.event,
         identity: classified.identity,
@@ -257,7 +304,7 @@ pub fn record_from_payload(payload: &str) -> Option<TapRecord> {
 /// Append one record as a single JSONL line to the per-machine log under
 /// `workspace_dir`, creating the log (and its parent) if absent. Relativizes
 /// every path an `InstructionsLoaded` record carries against the root the tap ran
-/// from and adds an ISO-8601 UTC timestamp. An append never rewrites the file —
+/// from, adds an ISO-8601 UTC timestamp, and stamps the session's [`Population`]. An append never rewrites the file —
 /// it opens in append mode and writes one line — so parallel sessions interleave
 /// lines safely rather than clobbering each other.
 ///
@@ -266,7 +313,7 @@ pub fn record_from_payload(payload: &str) -> Option<TapRecord> {
 /// Returns a [`TapError`] if the record cannot be encoded or the log's parent is
 /// unwritable or the append fails.
 pub fn append(workspace_dir: &Path, record: &TapRecord) -> Result<(), TapError> {
-    let path = log_path(&crate::bytes::Bytes::new(), workspace_dir);
+    let (path, population) = locate(&crate::bytes::Bytes::new(), workspace_dir);
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|source| TapError::LogAppend {
             path: path.clone(),
@@ -277,6 +324,7 @@ pub fn append(workspace_dir: &Path, record: &TapRecord) -> Result<(), TapError> 
     // Finalize the record: add timestamp and relativize identity if needed.
     let mut finalized = record.clone();
     finalized.ts = iso8601_utc_timestamp();
+    finalized.population = Some(population);
 
     // For InstructionsLoaded, relativize every path the record carries against the
     // root the tap ran from — the parent of the `.temper/` workspace it was given.

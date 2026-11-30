@@ -670,7 +670,7 @@ fn an_absent_log_narrates_no_field_strand_and_explain_still_reads() {
 }
 
 #[test]
-fn an_absent_log_with_declared_telemetry_narrates_the_absence_against_the_declared_wiring() {
+fn declared_tap_wiring_against_an_empty_log_states_absence_for_each_population() {
     let skills = [feature("deploy", &[])];
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::from([("skill", &skills[..])]);
     let roster = BTreeMap::from([(
@@ -689,14 +689,14 @@ fn an_absent_log_with_declared_telemetry_narrates_the_absence_against_the_declar
         out.contains("its local telemetry"),
         "an absent log with declared telemetry narrates the field strand: {out}"
     );
-    assert!(
-        out.contains("The lock declares tap registrations"),
-        "the absence is narrated against the declared wiring: {out}"
-    );
-    assert!(
-        out.contains("but the tap log carries no records"),
-        "the narration names the empty log: {out}"
-    );
+    for population in ["primary checkout", "linked worktrees"] {
+        assert!(
+            out.contains(&format!(
+                "  • {population} — no records — the lock declares tap registrations"
+            )),
+            "each population's absence is stated against the declared wiring: {out}"
+        );
+    }
     // The member still narrates whole — the field strand is only added.
     assert!(
         out.contains("everything that holds it in place"),
@@ -4196,7 +4196,13 @@ fn overview_fixture() -> String {
     ]);
     let members = [feature("solo", &["covered"])];
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::from([("spec", &members[..])]);
-    read::overview(&contracts, &roster, &[deploy_pattern()], &by_kind)
+    read::overview(
+        &contracts,
+        &roster,
+        &[deploy_pattern()],
+        &by_kind,
+        &temper::telemetry::freshness(&[], false, std::time::SystemTime::now()),
+    )
 }
 
 #[test]
@@ -4219,7 +4225,11 @@ fn explain_with_no_target_lists_the_harness_kinds_requirements_and_patterns() {
 #[test]
 fn each_overview_line_names_the_explain_target_to_ask_next() {
     let out = overview_fixture();
-    let entries: Vec<&str> = out
+    // The surface's lines; the tap populations that end the overview name no target.
+    let surface = &out[..out
+        .find("Tap populations")
+        .expect("the overview ends with them")];
+    let entries: Vec<&str> = surface
         .lines()
         .filter(|line| line.starts_with("  • "))
         .collect();
@@ -4282,13 +4292,22 @@ fn mixed_kinds_overview() -> String {
     let zeta = [feature("z1", &[]), feature("z2", &[])];
     let by_kind: BTreeMap<&str, &[Features]> =
         BTreeMap::from([("alpha", &alpha[..]), ("zeta", &zeta[..])]);
-    read::overview(&contracts, &BTreeMap::new(), &[], &by_kind)
+    read::overview(
+        &contracts,
+        &BTreeMap::new(),
+        &[],
+        &by_kind,
+        &temper::telemetry::freshness(&[], false, std::time::SystemTime::now()),
+    )
 }
 
 #[test]
 fn the_overview_lists_kinds_with_members_before_the_memberless_line() {
     let out = mixed_kinds_overview();
-    let kinds = &out[out.find("Kinds (4):").expect("a kinds heading")..];
+    let kinds = &out[out.find("Kinds (4):").expect("a kinds heading")
+        ..out
+            .find("Tap populations")
+            .expect("the overview ends with them")];
     let lines: Vec<&str> = kinds.lines().filter(|l| l.starts_with("  • ")).collect();
     assert_eq!(
         lines.len(),
@@ -4320,6 +4339,87 @@ fn the_overview_collapses_memberless_kinds_into_one_line_naming_each_kind_target
     assert!(
         !out.contains("0 members"),
         "no memberless kind keeps a line of its own: {out}"
+    );
+}
+
+#[test]
+fn the_overview_ends_with_each_tap_population_s_last_record_age() {
+    // A real harness, its log holding one record a session in the primary checkout
+    // just wrote: `explain` with no target reads the log before answering the overview,
+    // and ends with each population — the primary's age, the linked worktrees' absence.
+    let (harness, into) = common::wire_sdk_harness("explain-overview-tap", SPLIT_MODULE_PROGRAM);
+    std::fs::create_dir_all(into.join("rules")).unwrap();
+    std::fs::write(
+        into.join("rules").join("toolchain.ts"),
+        TOOLCHAIN_RULE_MODULE,
+    )
+    .unwrap();
+    drift::emit_program(&into, drift::EmitOptions::default()).unwrap();
+    let record = common::tap_record(TAP_RECORD_VERSION, TapEvent::ToolUse, "Read");
+    tap::append(&harness.join(".temper"), &record).unwrap();
+
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_temper"))
+        .current_dir(&harness)
+        .arg("explain")
+        .output()
+        .unwrap();
+    let narration = String::from_utf8_lossy(&out.stdout).into_owned();
+    let tail: Vec<&str> = narration.lines().rev().take(3).collect();
+    assert_eq!(
+        tail,
+        vec![
+            "  • linked worktrees — no records",
+            "  • primary checkout — last record under a minute ago (1 record)",
+            "Tap populations, each by its last record's age:",
+        ],
+        "the overview ends with each population's last-record age:\n{narration}"
+    );
+}
+
+#[test]
+fn a_silent_linked_worktree_population_is_stated_with_its_last_record_age_while_the_primary_checkout_s_records_grow()
+ {
+    // One log, two populations: the primary checkout keeps appending while the linked
+    // worktrees went silent long ago. A per-log age would read fresh; the field strand
+    // states each population's own last record, so the silence shows.
+    let skills = [feature("deploy", &[])];
+    let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::from([("skill", &skills[..])]);
+    let roster: BTreeMap<String, Requirement> = BTreeMap::new();
+    let placed = |population, ts: &str| TapRecord {
+        population: Some(population),
+        ts: ts.to_string(),
+        ..common::tap_record(TAP_RECORD_VERSION, TapEvent::SkillInvoked, "deploy")
+    };
+    let records = [
+        placed(
+            tap::Population::LinkedWorktree,
+            "2020-01-01T00:00:00.000000Z",
+        ),
+        placed(tap::Population::Primary, "2026-11-28T00:00:00.000000Z"),
+        placed(tap::Population::Primary, "2026-11-29T00:00:00.000000Z"),
+        placed(tap::Population::Primary, "2026-11-30T00:00:00.000000Z"),
+        common::tap_record(TAP_RECORD_VERSION - 1, TapEvent::SkillInvoked, "deploy"),
+    ];
+
+    let out = explain_over_log(&[], &by_kind, &roster, &records, 1, "deploy");
+    let line = |label: &str| {
+        out.lines()
+            .find(|line| line.starts_with(&format!("  • {label} — ")))
+            .unwrap_or_else(|| panic!("the strand states the {label} population: {out}"))
+    };
+    let linked = line("linked worktrees");
+    assert!(
+        linked.contains("last record") && linked.ends_with("days ago (1 record)"),
+        "the silent population is stated with its own age: {out}"
+    );
+    let primary = line("primary checkout");
+    assert!(
+        primary.contains("last record") && primary.ends_with("ago (3 records)"),
+        "the growing population is stated apart: {out}"
+    );
+    assert!(
+        out.contains("1 record carry no population (an older tap wrote it) — counted"),
+        "a record lacking the discriminant is counted out loud: {out}"
     );
 }
 

@@ -453,10 +453,7 @@ pub fn explain(
                 &member_index,
                 name,
             ));
-            // Compute whether the roster declares a telemetry verifier (has tap registrations).
-            let has_declared_telemetry = roster
-                .values()
-                .any(|req| matches!(req.verifier, Some(compose::Verifier::Telemetry { .. })));
+            let has_declared_telemetry = declares_telemetry(roster);
             // The field strand is evidence, not a gate: an absent/empty log narrates
             // nothing (an empty string), so it is only joined when the tap log carried
             // records to narrate, or when the lock declares tap registrations.
@@ -468,6 +465,7 @@ pub fn explain(
                 has_declared_telemetry,
                 path_to_id,
                 load_conditions.get(name),
+                std::time::SystemTime::now(),
             );
             if !field_strand.is_empty() {
                 out.push('\n');
@@ -512,9 +510,19 @@ pub fn explain(
     }
 }
 
+/// Whether the roster declares a telemetry verifier — the lock's tap registrations, the
+/// declared wiring a reader states an empty population against.
+#[must_use]
+pub fn declares_telemetry(roster: &BTreeMap<String, Requirement>) -> bool {
+    roster
+        .values()
+        .any(|req| matches!(req.verifier, Some(compose::Verifier::Telemetry { .. })))
+}
+
 /// `explain`'s no-target answer: the harness's requirements, patterns and kinds, one line
 /// each, every line naming the qualified target that narrates it. Kinds with members come
-/// first; the memberless ones share one line naming each `kind:<k>` target. A kind is every one
+/// first; the memberless ones share one line naming each `kind:<k>` target. It ends with
+/// `freshness`, each tap population's last-record age ([`telemetry::freshness`]). A kind is every one
 /// `contracts` carries — the same set `kind:` resolves against, so a line never names a
 /// target that answers `NotFound`; its member count reads off `by_kind`, and a
 /// requirement's coverage reads through the same join `check` counts.
@@ -524,6 +532,7 @@ pub fn overview(
     roster: &BTreeMap<String, Requirement>,
     patterns: &[drift::PatternRow],
     by_kind: &BTreeMap<&str, &[Features]>,
+    freshness: &str,
 ) -> String {
     fn plural(count: usize, noun: &str) -> String {
         format!("{count} {noun}{}", if count == 1 { "" } else { "s" })
@@ -580,6 +589,8 @@ pub fn overview(
             memberless.join(", ")
         );
     }
+    out.push('\n');
+    out.push_str(freshness);
     out
 }
 
@@ -2520,6 +2531,7 @@ fn requirement_detail(
             events,
             &member_index,
             path_to_id,
+            std::time::SystemTime::now(),
         );
     }
 
@@ -3392,12 +3404,24 @@ pub fn explain_target(harness_root: &Path, target: Option<&str>) -> miette::Resu
         .iter()
         .map(|row| Ok((row.name.clone(), drift::requirement_from_row(row)?)))
         .collect::<Result<_, compose::ClauseRowError>>()?;
+    // The per-machine tap log at the workspace log path — the evidence the field strand
+    // narrates and the overview ends with. An absent log yields an empty readout (never
+    // an error).
+    let mut readout = tap::read_log(discovery.bytes(), &workspace)?;
+    // The project root the field strand judges against: an in-tree load an older tap
+    // wrote absolute joins, and what stays absolute reads as outside the project.
+    tap::relativize_against(&mut readout.records, harness_root);
     let Some(target) = target else {
         return Ok(overview(
             &contracts,
             &roster,
             &declarations.patterns,
             &by_kind,
+            &telemetry::freshness(
+                &readout.records,
+                declares_telemetry(&roster),
+                std::time::SystemTime::now(),
+            ),
         ));
     };
     let assembly_edges =
@@ -3459,14 +3483,6 @@ pub fn explain_target(harness_root: &Path, target: Option<&str>) -> miette::Resu
     // Citations — the declared one-way edges naming a leaf; the floor carries no
     // producer yet, so the set is empty.
     let citations: Vec<Citation> = Vec::new();
-
-    // The per-machine tap log at the workspace log path — the evidence the field strand
-    // narrates. An absent log yields an empty readout (never an error), so the strand
-    // narrates none.
-    let mut readout = tap::read_log(discovery.bytes(), &workspace)?;
-    // The project root the field strand judges against: an in-tree load an older tap
-    // wrote absolute joins, and what stays absolute reads as outside the project.
-    tap::relativize_against(&mut readout.records, harness_root);
 
     // Build the path-to-id map from the lock's emit-owned entries, used to normalize
     // InstructionsLoaded record identities from paths to member IDs.

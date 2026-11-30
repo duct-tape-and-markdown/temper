@@ -5,10 +5,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 use std::path::{Component, Path};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::contract::LoadMoment;
 use crate::extract::{Features, fold_file_id};
-use crate::tap::{TapEvent, TapRecord};
+use crate::tap::{Population, TapEvent, TapRecord};
 
 /// A member's declared load condition — what the field strand judges its loads against.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -82,6 +83,111 @@ fn normalized_record_identity(
     }
 }
 
+/// The log's freshness stated per [`Population`], never per log: each population's
+/// last record's age as of `now`, or its absence — beside the declared wiring when
+/// `declared` holds, evidence and never a verdict. A log that keeps growing from one
+/// population can hide another gone silent, so each is stated apart. No window is
+/// declared: the reader judges the age. A record carrying no population (an older tap
+/// wrote it) is counted out loud and placed in neither.
+#[must_use]
+pub fn freshness(records: &[TapRecord], declared: bool, now: SystemTime) -> String {
+    let now = now
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_secs());
+    let mut out = String::from("Tap populations, each by its last record's age:\n");
+    for population in Population::ALL {
+        let placed: Vec<&TapRecord> = records
+            .iter()
+            .filter(|record| record.population == Some(population))
+            .collect();
+        let label = population.label();
+        if placed.is_empty() {
+            let wiring = if declared {
+                " — the lock declares tap registrations, so the declared wiring stands \
+                 against an empty population"
+            } else {
+                ""
+            };
+            let _ = writeln!(out, "  • {label} — no records{wiring}");
+            continue;
+        }
+        let count = format!(
+            "{} record{}",
+            placed.len(),
+            crate::display::plural(placed.len())
+        );
+        match placed
+            .iter()
+            .filter_map(|record| epoch_secs(&record.ts))
+            .max()
+        {
+            Some(last) => {
+                let age = render_age(now.saturating_sub(last));
+                let _ = writeln!(out, "  • {label} — last record {age} ago ({count})");
+            }
+            None => {
+                let _ = writeln!(out, "  • {label} — {count}, none carrying a timestamp");
+            }
+        }
+    }
+    let unplaced = records
+        .iter()
+        .filter(|record| record.population.is_none())
+        .count();
+    if unplaced > 0 {
+        let _ = writeln!(
+            out,
+            "  {unplaced} record{} carry no population (an older tap wrote {}) — counted, \
+             placed in neither.",
+            crate::display::plural(unplaced),
+            if unplaced == 1 { "it" } else { "them" }
+        );
+    }
+    out
+}
+
+/// An age in whole seconds, in the largest unit it fills.
+fn render_age(secs: u64) -> String {
+    let (count, unit) = match secs {
+        0..60 => return "under a minute".to_string(),
+        60..3_600 => (secs / 60, "minute"),
+        3_600..86_400 => (secs / 3_600, "hour"),
+        _ => (secs / 86_400, "day"),
+    };
+    format!(
+        "{count} {unit}{}",
+        crate::display::plural(usize::try_from(count).unwrap_or(usize::MAX))
+    )
+}
+
+/// Seconds since the Unix epoch of a record's ISO-8601 UTC timestamp, as the tap writes
+/// it (`YYYY-MM-DDTHH:MM:SS[.ffffff]Z`); [`None`] for any other spelling, an older
+/// record's empty one included.
+fn epoch_secs(ts: &str) -> Option<u64> {
+    let (date, time) = ts.strip_suffix('Z')?.split_once('T')?;
+    let mut date = date.split('-').map(str::parse::<u64>);
+    let (year, month, day) = (date.next()?.ok()?, date.next()?.ok()?, date.next()?.ok()?);
+    let time = time.split_once('.').map_or(time, |(whole, _)| whole);
+    let mut time = time.split(':').map(str::parse::<u64>);
+    let (hour, minute, second) = (time.next()?.ok()?, time.next()?.ok()?, time.next()?.ok()?);
+    if year < 1970 || !(1..=12).contains(&month) || !(1..=31).contains(&day) {
+        return None;
+    }
+    // Days from the civil date (Howard Hinnant's `days_from_civil`), shifted so the
+    // year starts in March and the leap day falls last.
+    let (y, m) = if month <= 2 {
+        (year - 1, month + 9)
+    } else {
+        (year, month - 3)
+    };
+    let era = y / 400;
+    let yoe = y - era * 400;
+    let doy = (153 * m + 2) / 5 + day - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    let days = (era * 146_097 + doe).checked_sub(719_468)?;
+    Some(days * 86_400 + hour * 3_600 + minute * 60 + second)
+}
+
 /// `explain`'s **field** strand — narrate the local telemetry the tap recorded for
 /// `member`: its per-event counts against the denominators they range over, joined to
 /// members through the same member index the gate reads, then its load conformance
@@ -96,6 +202,7 @@ fn normalized_record_identity(
 /// When the log is absent/empty and the lock declares tap registrations (via `has_declared_telemetry`),
 /// the absence is narrated against the declared wiring, evidence of what was declared but not recorded.
 #[must_use]
+#[allow(clippy::too_many_arguments)]
 pub fn field(
     records: &[TapRecord],
     older_version: usize,
@@ -104,6 +211,7 @@ pub fn field(
     has_declared_telemetry: bool,
     path_to_id: &BTreeMap<String, String>,
     condition: Option<&LoadCondition>,
+    now: SystemTime,
 ) -> String {
     // Absent/empty log with no declared telemetry: no evidence to narrate.
     if records.is_empty() && older_version == 0 {
@@ -112,10 +220,7 @@ pub fn field(
         if has_declared_telemetry {
             let mut out = String::new();
             let _ = writeln!(out, "Member `{member}` — its local telemetry:\n");
-            let _ = writeln!(
-                out,
-                "The lock declares tap registrations, but the tap log carries no records."
-            );
+            out.push_str(&freshness(records, true, now));
             return out;
         }
         return String::new();
@@ -193,6 +298,7 @@ pub fn field(
         out.push_str(&provider_face(records, path_to_id, member, condition));
     }
 
+    out.push_str(&freshness(records, has_declared_telemetry, now));
     out
 }
 
@@ -424,6 +530,7 @@ pub fn requirement_field(
     declared_events: &[String],
     member_index: &BTreeMap<&str, Vec<(&str, &Features)>>,
     path_to_id: &BTreeMap<String, String>,
+    now: SystemTime,
 ) -> String {
     if records.is_empty() && older_version == 0 && declared_events.is_empty() {
         return String::new();
@@ -574,5 +681,32 @@ pub fn requirement_field(
         );
     }
 
+    // The requirement's telemetry verifier is itself declared tap wiring.
+    out.push_str(&freshness(records, true, now));
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn epoch_secs_reads_the_tap_s_timestamp_spelling() {
+        assert_eq!(epoch_secs("1970-01-01T00:00:00.000000Z"), Some(0));
+        assert_eq!(epoch_secs("2000-03-01T00:00:00Z"), Some(951_868_800));
+        assert_eq!(
+            epoch_secs("2024-02-29T12:34:56.789000Z"),
+            Some(1_709_210_096)
+        );
+        assert_eq!(epoch_secs(""), None);
+        assert_eq!(epoch_secs("2024-13-01T00:00:00Z"), None);
+    }
+
+    #[test]
+    fn render_age_uses_the_largest_unit_it_fills() {
+        assert_eq!(render_age(5), "under a minute");
+        assert_eq!(render_age(60), "1 minute");
+        assert_eq!(render_age(7_200), "2 hours");
+        assert_eq!(render_age(86_400 * 3 + 5), "3 days");
+    }
 }

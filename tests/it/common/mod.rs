@@ -1358,6 +1358,7 @@ pub fn tap_record(version: u32, event: TapEvent, identity: &str) -> TapRecord {
     TapRecord {
         version,
         session: "sess".to_string(),
+        population: None,
         agent: None,
         event,
         identity: identity.to_string(),

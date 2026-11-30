@@ -740,3 +740,55 @@ fn a_reader_relativizes_an_absolute_in_tree_load_against_the_project_root() {
         "the off-root load stays absolute"
     );
 }
+
+#[test]
+fn a_tap_record_appended_in_a_linked_worktree_reads_as_the_linked_worktrees_population() {
+    // The population is judged at append, where the log's home is: a record a session
+    // in a linked worktree writes is placed in the linked worktrees' population, one the
+    // primary checkout writes in the primary's — both landing in the primary's one log.
+    // A `ToolUse` record carries no path, so only the stamped discriminant can place it.
+    let tmpdir = common::tmpdir("tap-population");
+    let primary = tmpdir.join("primary");
+    std::fs::create_dir_all(&primary).unwrap();
+    let git = |args: &[&str]| {
+        let out = Command::new("git")
+            .args(args)
+            .current_dir(&primary)
+            .output()
+            .expect("git runs");
+        assert!(out.status.success(), "git {args:?}: {out:?}");
+    };
+    git(&["init", "--initial-branch=main"]);
+    git(&[
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "commit",
+        "--allow-empty",
+        "-m",
+        "root",
+    ]);
+    let worktree = tmpdir.join("worktree");
+    git(&["worktree", "add", "-b", "wt", worktree.to_str().unwrap()]);
+
+    let record = common::tap_record(TAP_RECORD_VERSION, TapEvent::ToolUse, "Read");
+    tap::append(&primary.join(".temper"), &record).unwrap();
+    tap::append(&worktree.join(".temper"), &record).unwrap();
+
+    let readout = tap::read_log(&temper::bytes::Bytes::new(), &primary.join(".temper")).unwrap();
+    let populations: Vec<_> = readout.records.iter().map(|r| r.population).collect();
+    assert_eq!(
+        populations,
+        vec![
+            Some(tap::Population::Primary),
+            Some(tap::Population::LinkedWorktree)
+        ],
+        "each append is stamped with the population it ran in"
+    );
+    let raw = std::fs::read_to_string(primary.join(".temper").join("tap.jsonl")).unwrap();
+    assert!(
+        !raw.contains(worktree.to_str().unwrap()),
+        "the discriminant is never a path: {raw}"
+    );
+}
