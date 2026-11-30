@@ -1,0 +1,21 @@
+{
+  "tag": "LAUNCH-LIVENESS-COUNTS-ONLY-IN-PROJECT-LOADS",
+  "gate": { "kind": "open" },
+  "summary": "A session proves the tap live only through an in-project session_start load; off-tree-only sessions leave the launch denominator and are counted in one line",
+  "per": { "path": "specs/model/contract.md", "section": "Read verbs" },
+  "files": {
+    "edit": [
+      { "path": "src/telemetry.rs", "description": "conformance Launch arm: opens_live requires a session_start load not is_off_root; count off-tree-only sessions in one narration line" },
+      { "path": "tests/it/read_verbs.rs", "description": "launch conformance cases over off-tree session_start records" }
+    ]
+  },
+  "acceptance": "explain on a launch member over a log mixing off-tree-only sessions and in-project sessions judges only the in-project ones, and names the excluded count once",
+  "tests": [
+    "a session whose launch loads all lie outside the project root leaves the launch denominator",
+    "launch conformance counts the sessions whose launch loads lie outside the project root in one line"
+  ],
+  "pins": [
+    "a session with an in-project launch load that never loads the launch member is a finding"
+  ],
+  "notes": "Off-tree joins already refused by is_off_root (TAP-JOIN-REFUSES-OFF-TREE-LOADS); liveness must read the same record set the member side reads."
+}

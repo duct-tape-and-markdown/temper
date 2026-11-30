@@ -1,0 +1,19 @@
+{
+  "tag": "TEST-PROVIDER-LITERALS-FOLD-INTO-THE-LOCK",
+  "gate": { "kind": "open" },
+  "summary": "Fold the tests-side provider-literal family: Claude Code facts spelled by hand in tests and the SDK playbook read the shipped lock/builtin rows instead",
+  "per": { "path": "specs/builtins.md", "section": "Built-ins — what ships" },
+  "files": {
+    "edit": [
+      { "path": "tests/it/common/mod.rs", "description": "skill_kind_facts / rule_kind_facts derive from the embedded lock rows rather than hand-spelled facts" },
+      { "path": "tests/it/output_style_kind.rs", "description": "provided style names read from builtin_lock.toml's `provided`, not listed by hand" },
+      { "path": "tests/it/check_cost.rs", "description": "hook and installed-plugin rows built from the lock, not by hand" },
+      { "path": "tests/it/memory_contract.rs", "description": "memory glob read from the builtin, which it has drifted from" },
+      { "path": "tests/it/projection_path_seam.rs", "description": "hand-spelled provider path read from the builtin" },
+      { "path": "src/builtin_lock.rs", "description": "test module names `supporting-doc` through builtin_kind::SUPPORTING_DOC" },
+      { "path": "sdk/src/playbook.ts", "description": "placementOf reads the rule and skill loci from the builtin rows rather than spelling .claude/rules/<name>.md and .claude/skills/<name>/SKILL.md" }
+    ]
+  },
+  "acceptance": "no named site spells a Claude Code fact the lock or builtin rows already carry; cargo test and pnpm --dir sdk test pass unchanged",
+  "notes": "Family filed on its 3rd noting (4497df6c, 57b786ab, this tick's PROVIDER-FACT-LITERALS note). Claims no new property. A site where reading the lock would make the test tautological (asserting the lock against itself) keeps its literal and says so in the commit body."
+}
