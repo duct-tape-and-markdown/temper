@@ -1,0 +1,17 @@
+{
+  "tag": "DERIVED-PERMISSIONS-UNDEFINED-PERMISSIONS-JOINS-AS-ABSENT",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/needs.ts", "description": "withDerivedPermissions: a carried `permissions` whose value is undefined is absent, as joined() already treats an undefined allow/ask; refuse only a present non-object" },
+      { "path": "sdk/test/emit.test.ts", "description": "beside the two malformed-permissions refusal tests" }
+    ]
+  },
+  "summary": "Emit refuses `settings({ permissions: undefined })` as 'authored as a undefined'; undefined is absence (pre-6f088647 it joined), and `allow: undefined` already joins as absent",
+  "per": { "path": ".claude/skills/engineering/reader-reports.md", "section": "A reader refuses or reports what it consumes" },
+  "acceptance": "an undefined permissions field projects the derived lists as if unauthored; a present non-object permissions still refuses",
+  "tests": [
+    "a settings permissions authored as undefined joins the derived permission lists as absent"
+  ],
+  "notes": "Probed on 1cf0baf7: settings({name:'settings', permissions: undefined}) with a bash need throws at needs.ts:98-101; {permissions:{allow:undefined}} yields allow:[derived]. orderedFields (kind.ts:809) carries undefined-valued keys into fields."
+}
