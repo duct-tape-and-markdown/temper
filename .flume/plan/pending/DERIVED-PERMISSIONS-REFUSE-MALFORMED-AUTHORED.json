@@ -1,18 +1,40 @@
 {
   "tag": "DERIVED-PERMISSIONS-REFUSE-MALFORMED-AUTHORED",
-  "gate": { "kind": "open" },
+  "gate": {
+    "kind": "open"
+  },
+  "dependsOnForks": [],
+  "kind": "work",
   "files": {
+    "new": [],
     "edit": [
-      { "path": "sdk/src/needs.ts", "description": "withDerivedPermissions: refuse a non-object authored `permissions` or a non-array authored `allow`/`ask` it would join into, rather than replace it" },
-      { "path": "sdk/test/emit.test.ts", "description": "the two refusal tests" }
-    ]
+      {
+        "path": "sdk/src/needs.ts",
+        "description": "withDerivedPermissions: refuse a non-object authored `permissions` or a non-array authored `allow`/`ask` it would join into, rather than replace it"
+      },
+      {
+        "path": "sdk/test/emit.test.ts",
+        "description": "the two refusal tests"
+      }
+    ],
+    "retire": []
   },
   "summary": "Emit refuses joining derived permission lists into a malformed authored settings `permissions`, instead of silently replacing the author's value",
-  "per": { "path": ".claude/skills/engineering/reader-reports.md", "section": "A reader refuses or reports what it consumes" },
+  "per": {
+    "path": ".claude/skills/engineering/reader-reports.md",
+    "section": "A reader refuses or reports what it consumes"
+  },
   "acceptance": "an authored settings `permissions` that is not an object, or an `allow`/`ask` that is not an array, fails emit loudly when members' needs derive entries into it; well-formed authored lists still join as today",
   "tests": [
     "a settings permissions allow that is not an array refuses the derived permission join",
     "a settings permissions value that is not an object refuses the derived permission join"
   ],
-  "notes": "Verified sdk/src/needs.ts:61-62 (joined: non-array authored list read as []) and :80 (non-object permissions read as {}): the authored value is dropped with no finding. `permissions` is Record<string, unknown>, so a string `allow` type-checks. Only reached when needs derive a non-empty list."
+  "pins": [],
+  "laneTests": [],
+  "notes": "Verified sdk/src/needs.ts:61-62 (joined: non-array authored list read as []) and :80 (non-object permissions read as {}): the authored value is dropped with no finding. `permissions` is Record<string, unknown>, so a string `allow` type-checks. Only reached when needs derive a non-empty list.",
+  "observedFiles": [
+    ".flume/plan/notes/DERIVED-PERMISSIONS-REFUSE-MALFORMED-AUTHORED.md",
+    "sdk/src/needs.ts",
+    "sdk/test/emit.test.ts"
+  ]
 }
