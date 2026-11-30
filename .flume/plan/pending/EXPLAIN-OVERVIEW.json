@@ -1,19 +1,37 @@
 {
   "tag": "EXPLAIN-OVERVIEW",
-  "gate": { "kind": "blockedBy", "tags": ["EXPLAIN-PATTERNS"] },
+  "gate": {
+    "kind": "open"
+  },
+  "dependsOnForks": [],
   "kind": "work",
   "files": {
     "new": [],
     "edit": [
-      { "path": "src/main.rs", "description": "explain's target becomes optional" },
-      { "path": "src/read.rs", "description": "the no-target overview: kinds, requirements and patterns, one line each naming what to ask next, per Read verbs" },
-      { "path": "tests/it/read_verbs.rs", "description": "overview cases" },
-      { "path": "tests/it/cli.rs", "description": "bare `temper explain` exits zero" }
+      {
+        "path": "src/main.rs",
+        "description": "explain's target becomes optional"
+      },
+      {
+        "path": "src/read.rs",
+        "description": "the no-target overview: kinds, requirements and patterns, one line each naming what to ask next, per Read verbs"
+      },
+      {
+        "path": "tests/it/read_verbs.rs",
+        "description": "overview cases"
+      },
+      {
+        "path": "tests/it/cli.rs",
+        "description": "bare `temper explain` exits zero"
+      }
     ],
     "retire": []
   },
   "summary": "explain with no target prints the harness overview: its kinds, requirements and patterns, each one line naming what to ask next",
-  "per": { "path": "specs/model/contract.md", "section": "Read verbs" },
+  "per": {
+    "path": "specs/model/contract.md",
+    "section": "Read verbs"
+  },
   "acceptance": "a bare `temper explain` lists every kind, requirement and pattern with the target to ask next, and exits zero",
   "tests": [
     "explain with no target lists the harness kinds requirements and patterns",
