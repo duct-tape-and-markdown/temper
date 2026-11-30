@@ -50,7 +50,7 @@ mod tests {
         let doc = declarations
             .kinds
             .iter()
-            .find(|row| row.name == "supporting-doc")
+            .find(|row| row.name == crate::builtin_kind::SUPPORTING_DOC)
             .expect("supporting-doc ships in the embedded lock");
         assert_eq!(doc.locus_root, None);
         assert!(doc.locus_glob.is_empty());
@@ -62,7 +62,7 @@ mod tests {
         assert_eq!(
             skill.templates,
             vec![crate::drift::TemplateRow {
-                kind: "supporting-doc".to_string(),
+                kind: crate::builtin_kind::SUPPORTING_DOC.to_string(),
                 path: Some("*.md".to_string()),
             }]
         );
@@ -86,10 +86,24 @@ mod tests {
         for clause in &declarations.clauses {
             match clause.kind.as_deref() {
                 Some(
-                    "agent" | "command" | "dial" | "handler" | "hook" | "marketplace"
-                    | "mcp-server" | "plugin-manifest" | "settings" | "settings-local" | "skill"
-                    | "supporting-doc" | "rule" | "memory" | "memory-local" | "tool"
-                    | "output-style" | "requirement",
+                    "agent"
+                    | "command"
+                    | "dial"
+                    | "handler"
+                    | "hook"
+                    | "marketplace"
+                    | "mcp-server"
+                    | "plugin-manifest"
+                    | "settings"
+                    | "settings-local"
+                    | "skill"
+                    | crate::builtin_kind::SUPPORTING_DOC
+                    | "rule"
+                    | "memory"
+                    | "memory-local"
+                    | "tool"
+                    | "output-style"
+                    | "requirement",
                 ) => {}
                 None => root_labels.push(
                     clause

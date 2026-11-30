@@ -14,8 +14,9 @@
 
 import { GUARD_MATCHER, gateHook, rule, skill, supportingDoc } from "./builtins.js";
 import type { Clause, Requirement } from "./contract.js";
-import type { Member } from "./kind.js";
-import { isRootHosted } from "./kind.js";
+import type { KindFacts, Member } from "./kind.js";
+import { isRootHosted, templatesOf } from "./kind.js";
+import { placementInUnit } from "./emit.js";
 import { memberAddress, nestedAddress } from "./member-address.js";
 import { bash, capability } from "./needs.js";
 import type { Capability } from "./needs.js";
@@ -315,9 +316,15 @@ function placementOf(name: string, trigger: PlaybookTrigger | undefined): Placem
   const dir = segments.join("/");
   return {
     prefix: `${segments.join(":")}:`,
-    rule: `${dir}/.claude/rules/${name}.md`,
-    skill: `${dir}/.claude/skills/${name}/SKILL.md`,
+    rule: `${dir}/${placedThroughLocus(rule.facts, name)}`,
+    skill: `${dir}/${placedThroughLocus(skill.facts, name)}`,
   };
+}
+
+/** Where a top-level member named `name` lands under an `at` kind's first template. */
+function placedThroughLocus(facts: KindFacts, name: string): string {
+  if (facts.locus.kind !== "at") throw new Error(`kind \`${facts.name}\` has no \`at\` locus to place a playbook member in.`);
+  return placementInUnit(facts, templatesOf(facts.locus)[0]!, name);
 }
 
 /**

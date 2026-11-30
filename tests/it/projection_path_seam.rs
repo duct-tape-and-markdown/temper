@@ -188,23 +188,21 @@ const EDGES: &[(&str, &str, &str)] = &[
     ("to_note", "note-doc", "cadence"),
 ];
 
-/// Every member the fixture projects — the edge targets, the `skill` host that carries
-/// them, and the `guide` that hosts the nested file child — paired with the locus its own
+/// Every built-in-kind member the fixture projects, its locus read from the embedded
+/// lock's row for its kind rather than re-spelled here.
+const BUILTIN_GOVERNED: &[(&str, &str)] = &[
+    ("skill", "citing"),
+    ("skill", "coordinate"),
+    ("rule", "rust"),
+    ("agent", "explore"),
+    ("command", "frontend:review"),
+    ("memory", "CLAUDE"),
+];
+
+/// Every custom-kind member the fixture projects — the `guide` that hosts the nested file
+/// child, its children, and the corpus kinds — paired with the locus its own
 /// glob is rooted at and that glob, verbatim as the program above declares them.
-///
-/// For an `at` locus the root is the kind's `governs` root; for the nested file child,
-/// whose kind governs no glob at all, it is the **host's unit** — the base its host kind's
-/// template pattern is spelled against, and the base `import`'s own per-host scan walks
-/// that pattern from. Two layers down that base is itself composed: `supporting-doc`'s
-/// `appendix` is rooted at the unit the `section` child owns, which is rooted at the
-/// `guide`'s.
 const GOVERNED: &[(&str, &str, &str, &str)] = &[
-    ("skill", "citing", ".claude/skills", "*/SKILL.md"),
-    ("skill", "coordinate", ".claude/skills", "*/SKILL.md"),
-    ("rule", "rust", ".claude/rules", "*.md"),
-    ("agent", "explore", ".claude/agents", "**/*.md"),
-    ("command", "frontend:review", ".claude/commands", "**/*.md"),
-    ("memory", "CLAUDE", ".", "**/CLAUDE.md"),
     ("guide", "operate-the-gate", ".claude/guides", "*/GUIDE.md"),
     (
         "supporting-doc",
@@ -330,7 +328,18 @@ fn every_emitted_projection_is_one_its_own_kinds_glob_finds_again() {
          module — the lane fails loud here rather than silently skipping the comparison",
     );
 
-    for (kind, name, root, glob) in GOVERNED {
+    let builtin = BUILTIN_GOVERNED.iter().map(|(kind, name)| {
+        let row = common::builtin_kind_row(kind);
+        let root = row
+            .locus_root
+            .expect("a file built-in carries a locus root");
+        (*kind, *name, root, row.locus_glob)
+    });
+    let custom = GOVERNED
+        .iter()
+        .map(|(kind, name, root, glob)| (*kind, *name, root.to_string(), vec![glob.to_string()]));
+    for (kind, name, root, globs) in builtin.chain(custom) {
+        let root = root.as_str();
         let wrote = projection_of(&report, kind, name);
         let relative = wrote.strip_prefix(&harness).unwrap_or_else(|_| {
             panic!(
@@ -343,7 +352,7 @@ fn every_emitted_projection_is_one_its_own_kinds_glob_finds_again() {
         // exactly the spelling `import`'s walk matches segment by segment from there. A
         // `.` root names the harness root itself and prefixes nothing.
         let candidate =
-            if *root == "." {
+            if root == "." {
                 relative.to_path_buf()
             } else {
                 relative.strip_prefix(root).unwrap_or_else(|_| {
@@ -359,16 +368,19 @@ fn every_emitted_projection_is_one_its_own_kinds_glob_finds_again() {
         // exists to catch the engine agreeing with itself, so the glob semantics are
         // re-stated from `globset` directly, `literal_separator` on as every caller
         // compiles it (`*` inside one segment, `**` across them).
-        let matcher = globset::GlobBuilder::new(glob)
-            .literal_separator(true)
-            .build()
-            .unwrap_or_else(|err| panic!("the fixture's `{kind}` glob `{glob}` compiles: {err}"))
-            .compile_matcher();
+        let found = globs.iter().any(|glob| {
+            globset::GlobBuilder::new(glob)
+                .literal_separator(true)
+                .build()
+                .unwrap_or_else(|err| panic!("the `{kind}` glob `{glob}` compiles: {err}"))
+                .compile_matcher()
+                .is_match(&candidate)
+        });
 
         assert!(
-            matcher.is_match(&candidate),
-            "emit wrote `{kind}:{name}` to `{}`, but kind `{kind}`'s own glob `{glob}` (rooted \
-             at `{root}`) does not find `{}` — placement and discovery are one round trip, so \
+            found,
+            "emit wrote `{kind}:{name}` to `{}`, but kind `{kind}`'s own globs {globs:?} (rooted \
+             at `{root}`) do not find `{}` — placement and discovery are one round trip, so \
              this projection would be committed and locked yet never discovered, leaving the \
              kind counted `(0)` with no finding to name it; fix whichever of the two moved",
             relative.display(),

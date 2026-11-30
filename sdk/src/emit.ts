@@ -201,7 +201,7 @@ function spliceName(
  * # Throws
  * Whatever {@link spliceName} throws when the pattern maps the name onto no one path.
  */
-function placementInUnit(facts: KindFacts, pattern: string, name: string): string {
+export function placementInUnit(facts: KindFacts, pattern: string, name: string): string {
   if (facts.unitShape === "directory") {
     if (pattern.startsWith("**/")) return pattern.slice(3).replace("*", name);
     const slash = pattern.indexOf("/");

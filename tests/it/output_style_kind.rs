@@ -199,10 +199,23 @@ fn a_settings_output_style_matches_a_style_name_exactly_and_case_sensitively() {
 
 #[test]
 fn a_settings_output_style_naming_a_built_in_style_draws_no_dangling_edge() {
-    // The runtime ships these styles itself, spelled as the output-styles page spells them
-    // (code.claude.com/docs/en/output-styles, retrieved 2026-11-25): it loads what they
-    // name, so no member behind them is no fault (decision 0101).
-    for builtin in ["default", "Proactive", "Concise", "Explanatory", "Learning"] {
+    // The runtime ships these styles itself, as the shipped lock's `settings` `outputStyle`
+    // edge records them: it loads what they name, so no member behind them is no fault.
+    let provided = temper::builtin_lock::declarations()
+        .assembly
+        .iter()
+        .find(|fact| {
+            fact.fact == "edge"
+                && fact.from.as_deref() == Some("settings")
+                && fact.field.as_deref() == Some("outputStyle")
+        })
+        .and_then(|fact| fact.provided.clone())
+        .expect("the shipped lock names the styles the runtime provides");
+    assert!(
+        !provided.is_empty(),
+        "a vacuous provided list proves nothing"
+    );
+    for builtin in &provided {
         let harness = common::tmpdir("output-style-settings-builtin");
         common::write_settings(&harness, &format!("{{ \"outputStyle\": \"{builtin}\" }}\n"));
         adopt_builtins(&harness);
@@ -216,7 +229,12 @@ fn a_settings_output_style_naming_a_built_in_style_draws_no_dangling_edge() {
 
     // The exemption is the exact spelling, never a case-folded one.
     let harness = common::tmpdir("output-style-settings-builtin-cased");
-    common::write_settings(&harness, "{ \"outputStyle\": \"explanatory\" }\n");
+    let cased = provided
+        .iter()
+        .map(|name| name.to_lowercase())
+        .find(|lower| !provided.contains(lower))
+        .expect("some provided style name is not already lowercase");
+    common::write_settings(&harness, &format!("{{ \"outputStyle\": \"{cased}\" }}\n"));
     adopt_builtins(&harness);
     assert_eq!(off_tree_notes(&harness).len(), 1);
 }

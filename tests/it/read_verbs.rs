@@ -1571,21 +1571,10 @@ fn a_hosted_kind_spells_the_host_qualified_address_form_and_names_the_kinds_that
     // included: the form rides the same guard rather than rendering off the kind name.
     let kinds = [
         common::rule_kind_facts(None, &["always"]),
-        drift::KindFactRow {
-            templates: vec![TemplateRow {
-                kind: "supporting-doc".to_string(),
-                path: Some("*.md".to_string()),
-            }],
-            ..common::kind_facts("skill", ".claude/skills", "*/SKILL.md")
-        },
+        common::skill_kind_facts(None, &[]),
         // The nested-file locus: no `governs` pair of its own, its path fact living in the
         // host's template.
-        drift::KindFactRow {
-            locus_root: None,
-            locus_glob: Vec::new(),
-            unit_shape: Some("file".to_string()),
-            ..common::kind_facts("supporting-doc", "", "")
-        },
+        common::builtin_kind_row("supporting-doc"),
         drift::KindFactRow {
             locus_root: None,
             locus_glob: Vec::new(),
@@ -1595,8 +1584,9 @@ fn a_hosted_kind_spells_the_host_qualified_address_form_and_names_the_kinds_that
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::new();
 
     let top_level = explain_kind(&kinds, &by_kind, "kind:rule");
+    let rule_glob = &common::builtin_kind_row("rule").locus_glob[0];
     assert!(
-        top_level.contains("`.claude/rules/*.md`"),
+        top_level.contains(&format!("discovered at `{rule_glob}`")),
         "a file-locus kind names the document a member of it is discovered in: {top_level}"
     );
     assert!(

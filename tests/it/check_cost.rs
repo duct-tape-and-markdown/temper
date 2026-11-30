@@ -1008,7 +1008,7 @@ emit_hash = "0000000000000000000000000000000000000000000000000000000000000000"
 
 #[test]
 fn emit_represented_manifest_read_is_hoisted_once_per_manifest() {
-    use temper::drift::{self, CollectionAddressRow, Declarations, EmitOptions, Payload};
+    use temper::drift::{self, Declarations, EmitOptions, Payload};
 
     let harness = tmpdir("emit-manifest-read-hoist");
     let into = harness.join(".temper");
@@ -1040,13 +1040,7 @@ emit_hash = "0000000000000000000000000000000000000000000000000000000000000000"
     let payload = Payload {
         version: drift::SEAM_VERSION,
         declarations: Declarations {
-            kinds: vec![drift::KindFactRow {
-                collection_address: Some(CollectionAddressRow {
-                    key_path: "hooks.<Event>".to_string(),
-                    entry_shape: "group-array(hooks;matcher)".to_string(),
-                }),
-                ..common::kind_facts("hook", ".claude", "settings.json")
-            }],
+            kinds: vec![common::hook_kind_facts()],
             registrations: vec![drift::RegistrationRow {
                 kind: "hook".to_string(),
                 key: "onSessionStart".to_string(),
@@ -1426,7 +1420,6 @@ fn gate_manifest_cache_read_is_hoisted_across_governing_kinds() {
     use std::collections::BTreeMap;
     use temper::compose;
     use temper::import::Discovery;
-    use temper::kind::{CollectionAddress, CollectionKeyPath, EntryShape, Extraction};
 
     let harness = tmpdir("gate-manifest-cache-read-hoist");
 
@@ -1449,40 +1442,11 @@ fn gate_manifest_cache_read_is_hoisted_across_governing_kinds() {
     // over, rather than re-deriving it off the declaration rows.
     let mut declared_kinds = BTreeMap::new();
 
-    // First kind: hook
-    let mut hook_kind = temper::kind::CustomKind::new(
-        "hook".to_string(),
-        temper::kind::Governs {
-            root: ".claude".to_string(),
-            globs: vec!["settings.json".to_string()],
-        },
-        Extraction::new(Vec::new()),
-    );
-    hook_kind.collection_address = Some(CollectionAddress {
-        key_path: CollectionKeyPath::HooksEvent,
-        entry_shape: EntryShape::GroupArray {
-            member_key: "hooks".to_string(),
-            lifted_fields: vec!["matcher".to_string()],
-        },
-    });
-    declared_kinds.insert("hook".to_string(), hook_kind);
-
-    // Second kind: installed-plugin
-    let mut plugin_kind = temper::kind::CustomKind::new(
-        "installed-plugin".to_string(),
-        temper::kind::Governs {
-            root: ".claude".to_string(),
-            globs: vec!["settings.json".to_string()],
-        },
-        Extraction::new(Vec::new()),
-    );
-    plugin_kind.collection_address = Some(CollectionAddress {
-        key_path: CollectionKeyPath::EnabledPlugins,
-        entry_shape: EntryShape::Scalar {
-            field: "enabled".to_string(),
-        },
-    });
-    declared_kinds.insert("installed-plugin".to_string(), plugin_kind);
+    for name in ["hook", "installed-plugin"] {
+        let kind = temper::kind::CustomKind::from_kind_fact_row(&common::builtin_kind_row(name))
+            .expect("the shipped row lifts");
+        declared_kinds.insert(name.to_string(), kind);
+    }
 
     let before = temper::bytes::paths_opened();
     let _ = compose::build_manifest_cache(&discovery, &declared_kinds)

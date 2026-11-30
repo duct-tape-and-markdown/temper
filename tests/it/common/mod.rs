@@ -20,9 +20,9 @@ use temper::builtin_kind;
 use temper::check::Diagnostic;
 use temper::compose::{self, EnforcementMode};
 use temper::drift::{
-    self, AreaMode, AreaRow, AssemblyFactRow, ClauseRow, CollectionAddressRow, CountBoundRow,
-    Declarations, DegreeBoundRow, EmitOptions, KindFactRow, LayoutRegionRow, LayoutRow, MentionRow,
-    Payload, PayloadMember, RegistrationRow, RequirementRow, SatisfiesRow,
+    self, AreaMode, AreaRow, AssemblyFactRow, ClauseRow, CountBoundRow, Declarations,
+    DegreeBoundRow, EmitOptions, KindFactRow, LayoutRegionRow, LayoutRow, MentionRow, Payload,
+    PayloadMember, RegistrationRow, RequirementRow, SatisfiesRow,
 };
 use temper::extract::Features;
 use temper::frontmatter::Member;
@@ -1463,58 +1463,35 @@ pub fn payload_member(kind: &str, name: &str, host: Option<&str>, body: &str) ->
     }
 }
 
-/// The `skill` built-in kind's declaration row, parameterized by the
-/// `provider`/`registration` values callers diverge on — the rest of the row
-/// (`governs`, `format`, `unit_shape`) is the kind's fixed shape.
+/// A built-in kind's declaration row exactly as the embedded lock ships it — the one home
+/// the per-kind helpers read the harness's facts from, so a test never re-spells a locus
+/// or format the lock already carries.
+pub fn builtin_kind_row(name: &str) -> KindFactRow {
+    temper::builtin_lock::declarations()
+        .kinds
+        .iter()
+        .find(|row| row.name == name)
+        .unwrap_or_else(|| panic!("`{name}` ships in the embedded lock"))
+        .clone()
+}
+
+/// The `skill` built-in kind's declaration row as the embedded lock ships it,
+/// parameterized by the `provider`/`registration` values callers diverge on.
 pub fn skill_kind_facts(provider: Option<&str>, registration: &[&str]) -> KindFactRow {
     KindFactRow {
-        name: "skill".to_string(),
         provider: provider.map(str::to_string),
-        base: None,
-        locus_root: Some(".claude/skills".to_string()),
-        locus_glob: vec!["*/SKILL.md".to_string()],
-        commitment: None,
-        exclude: Vec::new(),
-        absence_gate: Vec::new(),
-        leniency: Vec::new(),
-        format: Some("yaml-frontmatter".to_string()),
-        unit_shape: Some("directory".to_string()),
         registration: registration.iter().map(|r| r.to_string()).collect(),
-        templates: Vec::new(),
-        content: None,
-        shape: None,
-        leaves: Vec::new(),
-        collection_address: None,
-        guidance: None,
-        cite: None,
-        ceded: Vec::new(),
+        ..builtin_kind_row("skill")
     }
 }
 
-/// The `rule` built-in kind's declaration row, parameterized by the
-/// `provider`/`registration` values callers diverge on.
+/// The `rule` built-in kind's declaration row as the embedded lock ships it,
+/// parameterized by the `provider`/`registration` values callers diverge on.
 pub fn rule_kind_facts(provider: Option<&str>, registration: &[&str]) -> KindFactRow {
     KindFactRow {
-        name: "rule".to_string(),
         provider: provider.map(str::to_string),
-        base: None,
-        locus_root: Some(".claude/rules".to_string()),
-        locus_glob: vec!["*.md".to_string()],
-        commitment: None,
-        exclude: Vec::new(),
-        absence_gate: Vec::new(),
-        leniency: Vec::new(),
-        format: Some("yaml-frontmatter".to_string()),
-        unit_shape: Some("file".to_string()),
         registration: registration.iter().map(|r| r.to_string()).collect(),
-        templates: Vec::new(),
-        content: None,
-        shape: None,
-        leaves: Vec::new(),
-        collection_address: None,
-        guidance: None,
-        cite: None,
-        ceded: Vec::new(),
+        ..builtin_kind_row("rule")
     }
 }
 
@@ -1557,18 +1534,9 @@ pub fn bare_rule_kind_facts() -> KindFactRow {
     kind_facts("rule", ".claude/rules", "*.md")
 }
 
-/// A `hook` registration kind fact: fields-only (no body slot), keyed at
-/// `settings.json`'s `hooks.<Event>` — the shape an SDK-declared registration kind's row
-/// carries into the lock.
+/// The `hook` registration kind's declaration row as the embedded lock ships it.
 pub fn hook_kind_facts() -> KindFactRow {
-    KindFactRow {
-        shape: Some("fields".to_string()),
-        collection_address: Some(CollectionAddressRow {
-            key_path: "hooks.<Event>".to_string(),
-            entry_shape: "group-array(hooks;matcher)".to_string(),
-        }),
-        ..kind_facts("hook", ".claude", "settings.json")
-    }
+    builtin_kind_row("hook")
 }
 
 /// A layout kind governing a single lone `.md` document under `specs/`, carrying the

@@ -266,10 +266,11 @@ fn lock_carries_every_declaration_family() {
         .find(|k| k.name == "skill")
         .expect("the skill kind fact is recorded");
     assert_eq!(skill.provider.as_deref(), Some("claude-code"));
-    assert_eq!(skill.locus_root.as_deref(), Some(".claude/skills"));
-    assert_eq!(skill.sole_glob(), Some("*/SKILL.md"));
-    assert_eq!(skill.format.as_deref(), Some("yaml-frontmatter"));
-    assert_eq!(skill.unit_shape.as_deref(), Some("directory"));
+    let shipped = common::builtin_kind_row("skill");
+    assert_eq!(skill.locus_root, shipped.locus_root);
+    assert_eq!(skill.locus_glob, shipped.locus_glob);
+    assert_eq!(skill.format, shipped.format);
+    assert_eq!(skill.unit_shape, shipped.unit_shape);
     assert_eq!(
         skill.registration,
         vec![
@@ -1517,7 +1518,7 @@ fn spec_kind_facts_with_embedded_templates() -> KindFactRow {
     }
 }
 
-/// Rewrite the one `templates` column in `text` to `spelling`, standing in for the lock
+/// Rewrite the `spec` kind's one `templates` column in `text` to `spelling`, standing in for the lock
 /// an older engine really committed. Panics unless exactly one column matched — a silent
 /// no-op would leave the case asserting nothing.
 fn respell_templates_column(text: &str, spelling: &str) -> String {
@@ -1525,7 +1526,7 @@ fn respell_templates_column(text: &str, spelling: &str) -> String {
     let out = text
         .lines()
         .map(|line| {
-            if line.starts_with("templates = ") {
+            if line.starts_with("templates = ") && line.contains(r#"kind = "decision""#) {
                 hits += 1;
                 format!("templates = {spelling}")
             } else {

@@ -38,14 +38,11 @@ Guidance the harness reads into every session.\n\
 Prefer a clone over a lifetime fight.   \n\
 Keep it correct, clear, well-tested.";
 
-/// The `memory` kind's declaration row over its own governs locus (`root = "."`,
-/// `glob = "CLAUDE.md"`) — the golden lock fact standing in for a live kind, since
-/// `emit` needs no harness scan to compile a hand-built payload.
+/// The `memory` kind's declaration row as the embedded lock ships it — the golden lock
+/// fact standing in for a live kind, since `emit` needs no harness scan to compile a
+/// hand-built payload.
 fn memory_kind_facts() -> KindFactRow {
-    KindFactRow {
-        unit_shape: Some("file".to_string()),
-        ..common::kind_facts("memory", ".", "CLAUDE.md")
-    }
+    common::builtin_kind_row("memory")
 }
 
 /// The read/emit face over a File-shaped frontmatterless member: `emit` compiles a
