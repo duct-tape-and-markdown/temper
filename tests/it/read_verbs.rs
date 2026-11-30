@@ -16,6 +16,7 @@ use temper::drift::{self, CollectionAddressRow, LayoutRegionRow, LayoutRow, Temp
 use temper::extract::{EmbeddedMember, Features};
 use temper::read::{self, CustomMember};
 use temper::tap::{self, TAP_RECORD_VERSION, TapEvent, TapRecord};
+use temper::telemetry::LoadCondition;
 
 use crate::common;
 
@@ -3381,6 +3382,17 @@ fn the_field_strand_counts_loads_outside_the_project_root_in_one_line() {
 /// through the real tap writer — the project `CLAUDE.md` memory and the `rust` rule
 /// joined by the lock's path-to-id map, as a represented harness's lock carries them.
 fn judged_field_strand(member: &str, moment: LoadMoment, records: &[TapRecord]) -> String {
+    let condition = LoadCondition {
+        moment,
+        globs: Vec::new(),
+        kind: "rule".to_string(),
+        cite: None,
+    };
+    field_strand_under(member, condition, records)
+}
+
+/// [`judged_field_strand`] for `member` declared under the whole `condition`.
+fn field_strand_under(member: &str, condition: LoadCondition, records: &[TapRecord]) -> String {
     let memories = [feature("CLAUDE", &[])];
     let rules = [feature("rust", &[])];
     let by_kind: BTreeMap<&str, &[Features]> =
@@ -3390,7 +3402,7 @@ fn judged_field_strand(member: &str, moment: LoadMoment, records: &[TapRecord]) 
         ("CLAUDE.md".to_string(), "CLAUDE".to_string()),
         (".claude/rules/rust.md".to_string(), "rust".to_string()),
     ]);
-    let load_moments = BTreeMap::from([(member.to_string(), moment)]);
+    let load_conditions = BTreeMap::from([(member.to_string(), condition)]);
     read::explain(
         &[],
         &BTreeMap::new(),
@@ -3408,7 +3420,7 @@ fn judged_field_strand(member: &str, moment: LoadMoment, records: &[TapRecord]) 
         readout.older_version,
         member,
         &path_to_id,
-        &load_moments,
+        &load_conditions,
     )
 }
 
@@ -3601,5 +3613,151 @@ fn a_tap_log_naming_a_missing_launch_load_leaves_the_check_verdict_unchanged() {
         (after.ok, &after.output),
         (before.ok, &before.output),
         "check's verdict ignores the tap log"
+    );
+}
+
+/// The `rust` rule held back by `src/**`, under a kind citing `cite`.
+fn path_scoped_rust(cite: Option<&str>) -> LoadCondition {
+    LoadCondition {
+        moment: LoadMoment::OnDemand,
+        globs: vec!["src/**".to_string()],
+        kind: "rule".to_string(),
+        cite: cite.map(str::to_string),
+    }
+}
+
+#[test]
+fn a_path_glob_match_load_whose_trigger_path_the_members_globs_do_not_match_is_a_finding_about_the_provider_face()
+ {
+    let out = field_strand_under(
+        "rust",
+        path_scoped_rust(None),
+        &[
+            common::load_record(
+                "s1",
+                ".claude/rules/rust.md",
+                "path_glob_match",
+                Some("src/lib.rs"),
+            ),
+            common::load_record(
+                "s1",
+                ".claude/rules/rust.md",
+                "path_glob_match",
+                Some("docs/guide.md"),
+            ),
+        ],
+    );
+    assert!(
+        out.contains(
+            "Provider face: 1 load its declared condition does not admit — the `rule` kind's \
+             load model disagrees with the runtime, a finding about the face, never the author:"
+        ),
+        "{out}"
+    );
+    assert!(
+        out.contains(
+            "• finding — session `s1` loaded it on a read of `docs/guide.md`, which its globs \
+             (`src/**`) do not match."
+        ),
+        "the unmatched trigger is the face's finding: {out}"
+    );
+    assert!(
+        !out.contains("read of `src/lib.rs`, which"),
+        "a matched trigger is admitted: {out}"
+    );
+}
+
+#[test]
+fn a_session_start_load_of_a_member_its_paths_hold_back_is_a_finding_about_the_provider_face() {
+    let out = field_strand_under(
+        "rust",
+        path_scoped_rust(None),
+        &[common::load_record(
+            "s1",
+            ".claude/rules/rust.md",
+            "session_start",
+            None,
+        )],
+    );
+    assert!(
+        out.contains(
+            "• finding — session `s1` loaded it at session start, though its globs (`src/**`) \
+             hold it back until a matching read."
+        ),
+        "{out}"
+    );
+    assert!(
+        out.contains("a finding about the face, never the author"),
+        "{out}"
+    );
+
+    let unscoped = judged_field_strand(
+        "rust",
+        LoadMoment::Launch,
+        &[common::load_record(
+            "s1",
+            ".claude/rules/rust.md",
+            "session_start",
+            None,
+        )],
+    );
+    assert!(
+        !unscoped.contains("Provider face"),
+        "a member no glob holds back admits its session-start load: {unscoped}"
+    );
+}
+
+#[test]
+fn a_provider_face_finding_names_the_fact_its_kind_cites() {
+    let root = common::tmpdir("field-strand-provider-face-cite");
+    std::fs::create_dir_all(root.join(".claude/rules")).unwrap();
+    std::fs::write(
+        root.join(".claude/rules/rust.md"),
+        "---\npaths:\n  - \"src/**\"\n---\n\nUse cargo.\n",
+    )
+    .unwrap();
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::write(root.join("src/lib.rs"), "").unwrap();
+    common::write_lock(&root, drift::Declarations::default());
+    let workspace = root.join(temper::WORKSPACE_DIR);
+    tap::append(
+        &workspace,
+        &common::load_record(
+            "s1",
+            ".claude/rules/rust.md",
+            "path_glob_match",
+            Some("docs/guide.md"),
+        ),
+    )
+    .unwrap();
+
+    let narration = common::explain_in(&root, "rust");
+    let cite = drift::kind_facts_over_floor(&[])
+        .into_iter()
+        .find(|row| row.name == "rule")
+        .and_then(|row| row.cite)
+        .expect("the built-in rule kind cites its load model");
+    assert!(
+        narration.contains(&format!("The `rule` kind's load model cites: {cite}")),
+        "the finding names the rule kind's cite: {narration}"
+    );
+    assert!(
+        narration.contains("read of `docs/guide.md`, which its globs (`src/**`) do not match"),
+        "{narration}"
+    );
+
+    let uncited = field_strand_under(
+        "rust",
+        path_scoped_rust(None),
+        &[common::load_record(
+            "s1",
+            ".claude/rules/rust.md",
+            "session_start",
+            None,
+        )],
+    );
+    assert!(
+        uncited.contains("The `rule` kind cites no fact for its load model."),
+        "a kind with no cite says so: {uncited}"
     );
 }

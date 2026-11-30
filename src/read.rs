@@ -383,8 +383,8 @@ fn resolve<'a>(
 /// `tap_records` and `tap_older_version` are the per-machine tap log's readout — the
 /// evidence `field` narrates for a member target. They join to members through the
 /// same `by_kind` corpus above, never a private read, so a green `check` and a field
-/// strand cannot disagree. `load_moments` is each member's declared load moment, the
-/// moment the field strand judges its loads against; a member absent from it is not
+/// strand cannot disagree. `load_conditions` is each member's declared load condition,
+/// what the field strand judges its loads against; a member absent from it is not
 /// judged.
 #[must_use]
 #[allow(clippy::too_many_arguments)]
@@ -405,7 +405,7 @@ pub fn explain(
     tap_older_version: usize,
     target: &str,
     path_to_id: &BTreeMap<String, String>,
-    load_moments: &crate::engine::LoadMoments,
+    load_conditions: &telemetry::LoadConditions,
 ) -> String {
     match resolve(by_kind, roster, contracts, target) {
         Species::Member(name) => {
@@ -456,7 +456,7 @@ pub fn explain(
                 name,
                 has_declared_telemetry,
                 path_to_id,
-                load_moments.get(name).copied(),
+                load_conditions.get(name),
             );
             if !field_strand.is_empty() {
                 out.push('\n');
@@ -2493,21 +2493,27 @@ fn listings_by_kind<'a>(
         .collect()
 }
 
-/// Each member's declared load moment, by id — [`gate::member_load_moment`] over its
-/// kind's channels at its placement, the derivation the `loads` guard reads. A member
-/// several kinds carry takes the latest of its moments; one no channel loads is absent.
-fn member_load_moments(
+/// Each member's declared load condition, by id — [`gate::member_load_moment`] over its
+/// kind's channels at its placement (the derivation the `loads` guard reads), the globs
+/// its path-matching channels declare, and the fact its kind cites. A member several kinds
+/// carry takes the condition of its latest moment; one no channel loads is absent.
+fn member_load_conditions(
     by_kind: &BTreeMap<&str, &[Features]>,
     registrations: &BTreeMap<&str, Vec<Registration>>,
     gates: &BTreeMap<graph::Node, AbsenceGateState>,
     homes: &BTreeMap<graph::Node, String>,
     selections: &gate::Selections,
-) -> crate::engine::LoadMoments {
-    let mut moments = crate::engine::LoadMoments::new();
+    kind_facts: &[drift::KindFactRow],
+) -> telemetry::LoadConditions {
+    let mut conditions = telemetry::LoadConditions::new();
     for (&kind, members) in by_kind {
         let Some(channels) = registrations.get(kind) else {
             continue;
         };
+        let cite = kind_facts
+            .iter()
+            .find(|row| row.name == kind)
+            .and_then(|row| row.cite.clone());
         for member in *members {
             let node = (kind.to_string(), member.id.clone());
             let placement = gate::Placement {
@@ -2515,13 +2521,37 @@ fn member_load_moments(
                 home: homes.get(&node).map(String::as_str),
                 selected_by: selections.get(&node).map_or(&[][..], Vec::as_slice),
             };
-            if let Some(moment) = gate::member_load_moment(channels, member, placement) {
-                let latest = moments.entry(member.id.clone()).or_insert(moment);
-                *latest = (*latest).max(moment);
+            let Some(moment) = gate::member_load_moment(channels, member, placement) else {
+                continue;
+            };
+            if conditions
+                .get(&member.id)
+                .is_some_and(|held| held.moment >= moment)
+            {
+                continue;
             }
+            let globs = channels
+                .iter()
+                .filter_map(|channel| match channel {
+                    Registration::PathsMatch { field } => {
+                        Some(graph::declared_globs(member, field))
+                    }
+                    _ => None,
+                })
+                .flatten()
+                .collect();
+            conditions.insert(
+                member.id.clone(),
+                telemetry::LoadCondition {
+                    moment,
+                    globs,
+                    kind: kind.to_string(),
+                    cite: cite.clone(),
+                },
+            );
         }
     }
-    moments
+    conditions
 }
 
 /// `explain`'s **load** strand — what loads `name`, when, and roughly what it costs:
@@ -3168,8 +3198,14 @@ pub fn explain_target(harness_root: &Path, target: &str) -> miette::Result<Strin
 
     let selections =
         crate::gate::selections(registrations.values().flatten(), &assembly_edges, &by_kind);
-    let load_moments =
-        member_load_moments(&by_kind, &registrations, &gate_states, &homes, &selections);
+    let load_conditions = member_load_conditions(
+        &by_kind,
+        &registrations,
+        &gate_states,
+        &homes,
+        &selections,
+        &kind_facts,
+    );
 
     let mut narration = explain(
         &custom_members,
@@ -3188,7 +3224,7 @@ pub fn explain_target(harness_root: &Path, target: &str) -> miette::Result<Strin
         readout.older_version,
         target,
         &path_to_id,
-        &load_moments,
+        &load_conditions,
     );
     // The prose strand joins here rather than inside `explain`: a captured prose region
     // is a row keyed by the host's address, not a decidable feature of the member corpus

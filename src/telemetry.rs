@@ -1,6 +1,6 @@
 //! Telemetry field strand — narrate the local telemetry the tap recorded, per-event
 //! counts joined to members through the corpus the gate reads, and judge a member's
-//! loads against its declared load moment.
+//! loads against its declared load condition.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
@@ -9,6 +9,22 @@ use std::path::{Component, Path};
 use crate::contract::LoadMoment;
 use crate::extract::{Features, fold_file_id};
 use crate::tap::{TapEvent, TapRecord};
+
+/// A member's declared load condition — what the field strand judges its loads against.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LoadCondition {
+    /// The moment its kind's channels load it at its placement.
+    pub moment: LoadMoment,
+    /// The globs its path-matching channel declares; empty where no glob holds it back.
+    pub globs: Vec<String>,
+    /// The kind whose load model the condition is read from.
+    pub kind: String,
+    /// The fact that kind cites for its load model, where it cites one.
+    pub cite: Option<String>,
+}
+
+/// Each member's [`LoadCondition`], by member id; a member absent from it is not judged.
+pub type LoadConditions = BTreeMap<String, LoadCondition>;
 
 /// Event statistics for requirement-grain telemetry: (count, distinct_members, distinct_sessions, satisfiers_with_records)
 type EventStats = (usize, BTreeSet<String>, BTreeSet<String>, BTreeSet<String>);
@@ -65,7 +81,7 @@ fn normalized_record_identity(
 /// `explain`'s **field** strand — narrate the local telemetry the tap recorded for
 /// `member`: its per-event counts against the denominators they range over, joined to
 /// members through the same member index the gate reads, then its load conformance
-/// judged against `load_moment`, its declared moment. The judgment
+/// judged against `condition`, its declared load condition. The judgment
 /// never gates: no verdict enters an exit code.
 ///
 /// An absent or empty log narrates no field strand at all — an empty string, so the
@@ -83,7 +99,7 @@ pub fn field(
     member: &str,
     has_declared_telemetry: bool,
     path_to_id: &BTreeMap<String, String>,
-    load_moment: Option<LoadMoment>,
+    condition: Option<&LoadCondition>,
 ) -> String {
     // Absent/empty log with no declared telemetry: no evidence to narrate.
     if records.is_empty() && older_version == 0 {
@@ -166,8 +182,9 @@ pub fn field(
         );
     }
 
-    if let Some(moment) = load_moment {
-        out.push_str(&conformance(records, path_to_id, member, moment));
+    if let Some(condition) = condition {
+        out.push_str(&conformance(records, path_to_id, member, condition.moment));
+        out.push_str(&provider_face(records, path_to_id, member, condition));
     }
 
     out
@@ -273,6 +290,85 @@ fn conformance(
                     crate::display::plural(count)
                 );
             }
+        }
+    }
+    out
+}
+
+/// The loads of `member` its declared condition does not admit: a load on a read its
+/// globs do not match, or a load at session start its globs hold back. Each is the
+/// provider face's load model disagreeing with the runtime — a finding about the face,
+/// narrated with the fact its kind cites, never about the author. Empty where every load
+/// is admitted or no glob holds the member back.
+fn provider_face(
+    records: &[TapRecord],
+    path_to_id: &BTreeMap<String, String>,
+    member: &str,
+    condition: &LoadCondition,
+) -> String {
+    if condition.globs.is_empty() {
+        return String::new();
+    }
+    let globs = condition
+        .globs
+        .iter()
+        .map(|glob| format!("`{glob}`"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    // A glob `globset` cannot compile is treated as matching, so an unreadable pattern
+    // never manufactures a disagreement.
+    let admits = |path: &str| {
+        condition.globs.iter().any(|glob| {
+            crate::glob::compile_glob(glob).is_none_or(|matcher| matcher.is_match(path))
+        })
+    };
+    // Distinct (session, disagreement) pairs, `BTreeSet` for stable output.
+    let mut findings: BTreeSet<(&str, String)> = BTreeSet::new();
+    for record in records.iter().filter(|record| {
+        record.event == TapEvent::InstructionsLoaded
+            && normalized_record_identity(record, path_to_id).as_deref() == Some(member)
+    }) {
+        let disagreement = match (&record.trigger_path, record.reason.as_deref()) {
+            (Some(path), _) if !admits(path) => {
+                format!("loaded it on a read of `{path}`, which its globs ({globs}) do not match")
+            }
+            (None, Some(SESSION_START)) => format!(
+                "loaded it at session start, though its globs ({globs}) hold it back until a \
+                 matching read"
+            ),
+            _ => continue,
+        };
+        findings.insert((record.session.as_str(), disagreement));
+    }
+    if findings.is_empty() {
+        return String::new();
+    }
+    let mut out = String::new();
+    let _ = writeln!(
+        out,
+        "Provider face: {} load{} its declared condition does not admit — the `{}` kind's \
+         load model disagrees with the runtime, a finding about the face, never the author:",
+        findings.len(),
+        crate::display::plural(findings.len()),
+        condition.kind
+    );
+    for (session, disagreement) in &findings {
+        let _ = writeln!(out, "  • finding — session `{session}` {disagreement}.");
+    }
+    match &condition.cite {
+        Some(cite) => {
+            let _ = writeln!(
+                out,
+                "  The `{}` kind's load model cites: {cite}",
+                condition.kind
+            );
+        }
+        None => {
+            let _ = writeln!(
+                out,
+                "  The `{}` kind cites no fact for its load model.",
+                condition.kind
+            );
         }
     }
     out
