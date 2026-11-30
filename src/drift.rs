@@ -496,17 +496,15 @@ pub enum DriftError {
     /// `hook` registration sits at its event and matcher, its event is not one temper's
     /// gate rides, or its tool is no composed tool carrying a command.
     #[error("gate hook `{member}`: {detail}")]
-    #[diagnostic(
-        code(temper::drift::gate_hook),
-        help(
-            "build a gate hook with `gateHook(...)` from `@dtmd/temper/claude-code` on `SessionStart`, `PreToolUse` or `PostToolUse`, naming a composed `tool(...)` member or none (the temper package's bin)"
-        )
-    )]
+    #[diagnostic(code(temper::drift::gate_hook))]
     GateHook {
         /// The gate hook's member name — its event, joined with its matcher.
         member: String,
         /// Why its command could not be rendered.
         detail: String,
+        /// The remedy, naming the events the gate rides as install declares them.
+        #[help]
+        help: String,
     },
 
     /// A declared source dependency — a layout region's `import`, a composed-prose
@@ -1483,12 +1481,16 @@ fn gate_rendered_fields<'r>(
     let refuse = |detail: String| DriftError::GateHook {
         member: member.clone(),
         detail,
+        help: gate_hook_help(),
     };
     let program = tools.program(declared).map_err(refuse)?;
     let Some(command) = crate::install::gate_hook_command(&registration.key, &program) else {
         return Err(refuse(format!(
-            "`{}` is not an event temper's gate rides (`SessionStart`, `PreToolUse`, `PostToolUse`)",
-            registration.key
+            "`{}` is not an event temper's gate rides ({})",
+            registration.key,
+            crate::install::gate_hook_events()
+                .map(|event| format!("`{event}`"))
+                .join(", ")
         )));
     };
     let gate_handler = fields
@@ -1532,6 +1534,23 @@ struct Projection {
     fields: Vec<(String, JsonValue)>,
     /// The desired body — the surface body, projected byte-faithfully.
     body: String,
+}
+
+/// The remedy a [`DriftError::GateHook`] refusal carries: the events listed from install's
+/// own gate table, the last joined with `or`.
+fn gate_hook_help() -> String {
+    let events = crate::install::gate_hook_events().map(|event| format!("`{event}`"));
+    let (last, rest) = events
+        .split_last()
+        .expect("temper's gate rides at least one event");
+    let events = if rest.is_empty() {
+        last.clone()
+    } else {
+        format!("{} or {last}", rest.join(", "))
+    };
+    format!(
+        "build a gate hook with `gateHook(...)` from `@dtmd/temper/claude-code` on {events}, naming a composed `tool(...)` member or none (the temper package's bin)"
+    )
 }
 
 /// The harness root a `.temper` workspace sits inside (`<harness>/.temper` → `<harness>`):

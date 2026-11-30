@@ -455,6 +455,12 @@ const GATE_HOOKS: [GateHook; GATE_HOOK_COUNT] = [
     },
 ];
 
+/// The `hooks.<Event>` keys temper's gate rides, in [`GATE_HOOKS`] order — the one list a
+/// refusal naming those events renders from, so a widened gate widens its prose with it.
+pub fn gate_hook_events() -> [&'static str; GATE_HOOK_COUNT] {
+    GATE_HOOKS.each_ref().map(|hook| hook.event)
+}
+
 /// The binding limit every pending-write guard message closes on: the guard rides
 /// Claude Code's `PreToolUse` row, so it sees exactly the tools [`GUARD_MATCHER`] binds
 /// and nothing else. The tool list is that matcher's own alternation rendered for prose

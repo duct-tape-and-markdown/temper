@@ -1648,7 +1648,8 @@ fn supporting_doc_reach_labels<'s>(selections: &'s [engine::Selection]) -> BTree
     selections
         .iter()
         .filter(|selection| {
-            selection.selector == engine::Selector::Kind("supporting-doc".to_string())
+            selection.selector
+                == engine::Selector::Kind(crate::builtin_kind::SUPPORTING_DOC.to_string())
         })
         .flat_map(|selection| &selection.clauses)
         .filter(|clause| {

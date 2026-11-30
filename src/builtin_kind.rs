@@ -21,6 +21,16 @@ use crate::kind::{Content, CustomKind, Extraction, Format, Primitive, Unit};
 use crate::member_address;
 use crate::tap::TapEvent;
 
+/// The one nested-file kind whose derived registration carries
+/// [`Registration::OnRead`](crate::kind::Registration::OnRead): the runtime documents the
+/// load moment of a skill's supporting files and of no other nested file, so a custom
+/// nested-file kind keeps an empty registration.
+pub const SUPPORTING_DOC: &str = "supporting-doc";
+
+/// The load reason an `InstructionsLoaded` record carries for a load at session start —
+/// one of the documented reasons [`TAP_HOOK_BINDINGS`]' matcher spans.
+pub const SESSION_START_LOAD_REASON: &str = "session_start";
+
 /// The Claude Code harness root directory.
 pub const CLAUDE_ROOT: &str = ".claude";
 

@@ -551,15 +551,10 @@ pub enum Registration {
     /// direct: a skill's supporting document enters context when the skill's body sends
     /// Claude to it (code.claude.com/docs/en/skills, "Add supporting files", retrieved
     /// 2026-11-26). Derived, never declared — no lock label spells it; the
-    /// [`SUPPORTING_DOC`] lift supplies it. Never provably dead on its own: whether a body
+    /// [`SUPPORTING_DOC`](crate::builtin_kind::SUPPORTING_DOC) lift supplies it. Never provably dead on its own: whether a body
     /// references the member is its kind's `degree` clause, not this channel.
     OnRead,
 }
-
-/// The one nested-file kind whose derived registration carries [`Registration::OnRead`]:
-/// the runtime documents the load moment of a skill's supporting files and of no other
-/// nested file, so a custom nested-file kind keeps an empty registration.
-pub const SUPPORTING_DOC: &str = "supporting-doc";
 
 /// A **template** a kind declares for one inner layer of nested members it hosts: the
 /// child kind, plus the path pattern its children sit at when they are files
@@ -839,7 +834,7 @@ impl CustomKind {
                 )?),
                 None => None,
             },
-            registration: if row.name == SUPPORTING_DOC
+            registration: if row.name == crate::builtin_kind::SUPPORTING_DOC
                 && row.locus_glob.is_empty()
                 && row.registration.is_empty()
             {

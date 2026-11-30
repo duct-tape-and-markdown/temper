@@ -212,7 +212,8 @@ fn conformance(
             let mut sessions: BTreeMap<&str, (bool, bool)> = BTreeMap::new();
             for record in records {
                 let opens_live = record.event == TapEvent::InstructionsLoaded
-                    && record.reason.as_deref() == Some(SESSION_START);
+                    && record.reason.as_deref()
+                        == Some(crate::builtin_kind::SESSION_START_LOAD_REASON);
                 let (live, loaded) = sessions
                     .entry(record.session.as_str())
                     .or_insert((opens_live, false));
@@ -332,7 +333,7 @@ fn provider_face(
             (Some(path), _) if !admits(path) => {
                 format!("loaded it on a read of `{path}`, which its globs ({globs}) do not match")
             }
-            (None, Some(SESSION_START)) => format!(
+            (None, Some(crate::builtin_kind::SESSION_START_LOAD_REASON)) => format!(
                 "loaded it at session start, though its globs ({globs}) hold it back until a \
                  matching read"
             ),
@@ -373,9 +374,6 @@ fn provider_face(
     }
     out
 }
-
-/// The load reason an `InstructionsLoaded` record carries for a load at session start.
-const SESSION_START: &str = "session_start";
 
 /// `explain`'s **field** strand for a requirement — narrate the aggregated telemetry
 /// for a requirement's satisfiers: per declared event, counts of records, distinct
