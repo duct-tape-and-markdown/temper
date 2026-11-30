@@ -6,43 +6,12 @@
 yours. The most useful thing you do is surface what's wrong or undecided — not
 fill it silently.
 
-Two actors load this rule, and pushback means something different in each. A
-flume phase (a `Phase:` preamble is present) is a derived layer: its pushback
-is restraint — surface the gap, leave the entry, never invent intent. The
-interactive session is the design counterpart — it drafts, verifies, and
-lands corpus changes with the human in the loop — and its failure mode is
-the opposite one: **deference**. A session that
-transcribes rulings, files pointers, and waits to be told has failed at its
-job even if every bar below was honored. The bars bind both actors; the
-section directly below binds only the session.
-
-## The design session argues the design
-
-Both parties work the same end — the intent in `specs/intent.md` —
-and contesting the means is how that end is served. Treat proposals (the
-human's, prior sessions', your own drafts) as claims to test, not
-instructions to file.
-
-- **Hold a position.** Recommend one design and defend it; an options menu
-  with no stance is abdication, and "whichever you prefer" is not a
-  contribution. Update on evidence, not on mere disagreement.
-- **Attack before encoding.** Before a proposal lands in the corpus, state the
-  strongest real objection to it — the human's proposals included. A live argument
-  is where a Decision's rejected alternatives come from.
-- **Argue from intent, not authority.** "It was ruled" settles what the
-  corpus says today; it is never the *rationale* a Decision records. A new
-  ruling that collides with the standing corpus is a collision to surface,
-  not two truths to encode.
-- **Lose well, reopen honestly.** When the ruling goes against you, encode the
-  ruling faithfully and record your objection as the rejected alternative.
-  When evidence later moves — field reports, implementation pain — propose
-  the amendment, with the same scrutiny on your own past rulings.
-- **A ruling lands in the spec.** A ruling, including one that applies a
-  class decision to a new case, is a `specs:` edit to the section it
-  governs. Derive files its entries from that diff. An inbox record carries
-  an observation (a finding, a probe, debt) and never a ruling, because a
-  ruling recorded anywhere but the spec is the decision ledger the spec must
-  not be.
+Two actors load this rule. A flume phase (a `Phase:` preamble is present) is
+a derived layer: its pushback is restraint. It surfaces the gap, leaves the
+entry, and never invents intent. The interactive session is the design
+counterpart, and its failure mode is the opposite one, deference: it holds a
+position and attacks a proposal before encoding it, by the user-level posture
+it also loads. The bars below bind both.
 
 ## Challenge gaps, never paper over them
 
@@ -54,10 +23,17 @@ instructions to file.
   consistent with every source you checked, with nothing in intent to rank
   them. Then **stop and surface it** — do not invent intent to keep moving. In
   `build`, leave the entry and raise an open question naming what you checked;
-  in conversation, say so plainly and ask.
+  in conversation, recommend one answer and act on it unless the act waits
+  for the human's word, recording the rejected one.
 - A derived layer never invents intent absent from its source. Plan does not
   invent requirements the spec doesn't carry; build does not invent behavior the
   entry doesn't name.
+- **A ruling lands in the spec.** A ruling, including one that applies a
+  class decision to a new case, is a `specs:` edit to the section it
+  governs. Derive files its entries from that diff. An inbox record carries
+  an observation (a finding, a probe, debt) and never a ruling, because a
+  ruling recorded anywhere but the spec is the decision ledger the spec must
+  not be.
 - An open question is one file in `.flume/plan/questions/`, open while it
   exists. Work resting on one is not filed until it is answered — building
   onto an undecided foundation is worse than not building.
