@@ -1,0 +1,23 @@
+{
+  "tag": "TAP-FRESHNESS-PER-POPULATION",
+  "gate": { "kind": "blockedBy", "tags": ["EXPLAIN-NARRATION-ORDER"] },
+  "files": {
+    "edit": [
+      { "path": "src/tap.rs", "description": "a record distinguishes the primary checkout's sessions from linked worktrees' at append" },
+      { "path": "src/telemetry.rs", "description": "absence and last-record age stated per population, not per log, in the field and requirement strands" },
+      { "path": "src/read.rs", "description": "overview ends with each tap population's last-record age; the tap readout is read before the no-target return" },
+      { "path": "tests/it/tap.rs", "description": "population discriminant at append" },
+      { "path": "tests/it/read_verbs.rs", "description": "per-population absence and age in the overview and strands" }
+    ]
+  },
+  "summary": "State tap absence per population (primary checkout, linked worktrees) with each one's last-record age, and end the explain overview with it",
+  "per": { "path": "specs/model/pipeline.md", "section": "Telemetry" },
+  "acceptance": "explain's overview ends with each tap population's last-record age, and a population with no records is stated absent beside one whose records grow",
+  "tests": [
+    "a tap record appended in a linked worktree reads as the linked worktrees population",
+    "the overview ends with each tap population's last record age",
+    "a silent linked worktree population is stated with its last record age while the primary checkout's records grow",
+    "declared tap wiring against an empty log states absence for each population"
+  ],
+  "notes": "Ruled in 39164998; the overview half is contract.md 'Read verbs'. Only InstructionsLoaded records carry a raw path today, so a session with skill/tool events alone cannot be placed by it: the record gains a population discriminant (never a path) at append, where log_path already judges the linked worktree. A record lacking it is counted out loud. No window: age only."
+}

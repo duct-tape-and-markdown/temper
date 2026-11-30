@@ -1,0 +1,20 @@
+{
+  "tag": "EXPLAIN-NARRATION-ORDER",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/read.rs", "description": "overview: requirements, patterns, then kinds with members, memberless kinds on one line; member narration opens with the source strand" },
+      { "path": "tests/it/read_verbs.rs", "description": "overview order and member-narration opening cases; existing overview assertions follow the new shape" }
+    ]
+  },
+  "summary": "Reorder explain's narration: the overview leads with requirements and patterns, lists kinds with members first and memberless kinds on one line; a member opens with its source path",
+  "per": { "path": "specs/model/contract.md", "section": "Read verbs" },
+  "acceptance": "`temper explain` lists requirements and patterns before kinds, collapses memberless kinds into one line, and a member's narration opens with `Declared in`",
+  "tests": [
+    "the overview lists requirements and patterns before kinds",
+    "the overview lists kinds with members before the memberless line",
+    "the overview collapses memberless kinds into one line naming each kind target",
+    "explain on a member opens with the source path that declares it"
+  ],
+  "notes": "Ruled in 39164998. The source strand is joined after the other strands in the CLI read today (read.rs, Species::Member arm); it moves to the front. TAP-FRESHNESS-PER-POPULATION appends to this overview after it."
+}
