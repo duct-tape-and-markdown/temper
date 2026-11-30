@@ -1,6 +1,6 @@
 ---
 # temper: managed projection — a direct edit here is drift; edit the owning .temper/ module or document and re-run temper emit, never this generated file.
-name: "temper"
+name: "harness-map"
 description: "Use when operating the temper gate on this harness — running `temper emit` or `temper check`, reading a temper finding, deciding whether to fix a member or challenge its contract — or before adding to or restructuring the harness. Its contracted requirements: `context-arrives`, `friction-capture-procedure`."
 ---
 # Operating the temper gate

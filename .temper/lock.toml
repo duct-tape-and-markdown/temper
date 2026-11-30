@@ -85,10 +85,10 @@ source_hash = "00284f7a23a4f04a810936a66d2f6c7071c50bb68e20eae700b5aa8a1999efa4"
 emit_hash = "00284f7a23a4f04a810936a66d2f6c7071c50bb68e20eae700b5aa8a1999efa4"
 
 [[skill]]
-name = "temper"
-source_path = ".claude/skills/temper/SKILL.md"
-source_hash = "9aa171f3253cec08e039f3a3e3e648124ca9cb01a43f30de12a78a4959243592"
-emit_hash = "9aa171f3253cec08e039f3a3e3e648124ca9cb01a43f30de12a78a4959243592"
+name = "harness-map"
+source_path = ".claude/skills/harness-map/SKILL.md"
+source_hash = "550d45d720e5654f30afbc6e9c5d8d070d9e645418b304f28cd01e52dcbc0cec"
+emit_hash = "550d45d720e5654f30afbc6e9c5d8d070d9e645418b304f28cd01e52dcbc0cec"
 
 [[supporting-doc]]
 name = "cost-scale"
@@ -141,57 +141,57 @@ emit_hash = "88cb0b7b235c156349a04d6da2ea9c3a7f81ab9a33308a6ef7d0abab331afdee"
 
 [[supporting-doc]]
 name = "kind-handler"
-host = "skill:temper"
-source_path = ".claude/skills/temper/kind-handler.md"
+host = "skill:harness-map"
+source_path = ".claude/skills/harness-map/kind-handler.md"
 source_hash = "6874cc271a524808fc69b901c364c6f6c9f627f3116ea3aaf2ba3d39a605ce02"
 emit_hash = "6874cc271a524808fc69b901c364c6f6c9f627f3116ea3aaf2ba3d39a605ce02"
 
 [[supporting-doc]]
 name = "kind-hook"
-host = "skill:temper"
-source_path = ".claude/skills/temper/kind-hook.md"
-source_hash = "f51244df3b66cf50ee7c533de031f43ff53db11eb08f7361b4a4f3e32b1affe3"
-emit_hash = "f51244df3b66cf50ee7c533de031f43ff53db11eb08f7361b4a4f3e32b1affe3"
+host = "skill:harness-map"
+source_path = ".claude/skills/harness-map/kind-hook.md"
+source_hash = "ec31d85f4f114ab64ebd3034af607581455914b0f7e64c019edd6fa964a9b959"
+emit_hash = "ec31d85f4f114ab64ebd3034af607581455914b0f7e64c019edd6fa964a9b959"
 
 [[supporting-doc]]
 name = "kind-memory"
-host = "skill:temper"
-source_path = ".claude/skills/temper/kind-memory.md"
-source_hash = "e5dcb3db7c4e27a8b4627aabb68a145d059d8c79de70929d4fd8a48cfb019a68"
-emit_hash = "e5dcb3db7c4e27a8b4627aabb68a145d059d8c79de70929d4fd8a48cfb019a68"
+host = "skill:harness-map"
+source_path = ".claude/skills/harness-map/kind-memory.md"
+source_hash = "06de6535764765670264cd5d13dd143e605a3802e535aa68452e87bb73ff1b76"
+emit_hash = "06de6535764765670264cd5d13dd143e605a3802e535aa68452e87bb73ff1b76"
 
 [[supporting-doc]]
 name = "kind-rule"
-host = "skill:temper"
-source_path = ".claude/skills/temper/kind-rule.md"
+host = "skill:harness-map"
+source_path = ".claude/skills/harness-map/kind-rule.md"
 source_hash = "1ee1cb6af64c0d0a6fb155667d02ba4924a312a087805306d2a59fcb3d4eef68"
 emit_hash = "1ee1cb6af64c0d0a6fb155667d02ba4924a312a087805306d2a59fcb3d4eef68"
 
 [[supporting-doc]]
 name = "kind-settings"
-host = "skill:temper"
-source_path = ".claude/skills/temper/kind-settings.md"
+host = "skill:harness-map"
+source_path = ".claude/skills/harness-map/kind-settings.md"
 source_hash = "93bd569bc8c078f7cb7f52b48c30c30dbb18c43bc0bc1e42a79f1aa0a006916c"
 emit_hash = "93bd569bc8c078f7cb7f52b48c30c30dbb18c43bc0bc1e42a79f1aa0a006916c"
 
 [[supporting-doc]]
 name = "kind-skill"
-host = "skill:temper"
-source_path = ".claude/skills/temper/kind-skill.md"
+host = "skill:harness-map"
+source_path = ".claude/skills/harness-map/kind-skill.md"
 source_hash = "f4bb23b0c9d9c87baa05ca3da77f3e8c59c0db87ae5c4d56d18bd6332cdd0860"
 emit_hash = "f4bb23b0c9d9c87baa05ca3da77f3e8c59c0db87ae5c4d56d18bd6332cdd0860"
 
 [[supporting-doc]]
 name = "kind-supporting-doc"
-host = "skill:temper"
-source_path = ".claude/skills/temper/kind-supporting-doc.md"
-source_hash = "d96b90bb1009a026fd82f93e54d8a7c9e1872868ef48321b3e0ccfa451e25374"
-emit_hash = "d96b90bb1009a026fd82f93e54d8a7c9e1872868ef48321b3e0ccfa451e25374"
+host = "skill:harness-map"
+source_path = ".claude/skills/harness-map/kind-supporting-doc.md"
+source_hash = "6d13dba328421aec3b5a565a00f99a491141a6ef44bab3d6480dd861b9ec6671"
+emit_hash = "6d13dba328421aec3b5a565a00f99a491141a6ef44bab3d6480dd861b9ec6671"
 
 [[supporting-doc]]
 name = "kind-tool"
-host = "skill:temper"
-source_path = ".claude/skills/temper/kind-tool.md"
+host = "skill:harness-map"
+source_path = ".claude/skills/harness-map/kind-tool.md"
 source_hash = "43770996dd9c0c1f610b4c7a4e4092a94d3f776e0ed72cd12a76f99b65c291e3"
 emit_hash = "43770996dd9c0c1f610b4c7a4e4092a94d3f776e0ed72cd12a76f99b65c291e3"
 
@@ -239,15 +239,15 @@ emit_hash = "4f8dfaf28eeb6e46837d07d1cdeb619d4d39b12e11973a515ed52e8489689079"
 
 [[supporting-doc]]
 name = "requirement-context-arrives"
-host = "skill:temper"
-source_path = ".claude/skills/temper/requirement-context-arrives.md"
+host = "skill:harness-map"
+source_path = ".claude/skills/harness-map/requirement-context-arrives.md"
 source_hash = "6bb4e46e49efbd29da5f4454b18ebbe155b67e58263701ff023b8b7fb01804d2"
 emit_hash = "6bb4e46e49efbd29da5f4454b18ebbe155b67e58263701ff023b8b7fb01804d2"
 
 [[supporting-doc]]
 name = "requirement-friction-capture-procedure"
-host = "skill:temper"
-source_path = ".claude/skills/temper/requirement-friction-capture-procedure.md"
+host = "skill:harness-map"
+source_path = ".claude/skills/harness-map/requirement-friction-capture-procedure.md"
 source_hash = "e36329e9a7cf9011da95db09b8c58abb3b0d6ce9022b632002977186c890d5ef"
 emit_hash = "e36329e9a7cf9011da95db09b8c58abb3b0d6ce9022b632002977186c890d5ef"
 
@@ -508,48 +508,48 @@ member = "skill:engineering"
 target = "skill:engineering/supporting-doc/shared-concept"
 
 [[declaration.mention]]
-member = "skill:temper"
-target = "skill:temper/supporting-doc/kind-handler"
+member = "skill:harness-map"
+target = "skill:harness-map/supporting-doc/kind-handler"
 
 [[declaration.mention]]
-member = "skill:temper"
-target = "skill:temper/supporting-doc/kind-hook"
+member = "skill:harness-map"
+target = "skill:harness-map/supporting-doc/kind-hook"
 
 [[declaration.mention]]
-member = "skill:temper"
-target = "skill:temper/supporting-doc/kind-memory"
+member = "skill:harness-map"
+target = "skill:harness-map/supporting-doc/kind-memory"
 
 [[declaration.mention]]
-member = "skill:temper"
-target = "skill:temper/supporting-doc/kind-rule"
+member = "skill:harness-map"
+target = "skill:harness-map/supporting-doc/kind-rule"
 
 [[declaration.mention]]
-member = "skill:temper"
-target = "skill:temper/supporting-doc/kind-settings"
+member = "skill:harness-map"
+target = "skill:harness-map/supporting-doc/kind-settings"
 
 [[declaration.mention]]
-member = "skill:temper"
-target = "skill:temper/supporting-doc/kind-skill"
+member = "skill:harness-map"
+target = "skill:harness-map/supporting-doc/kind-skill"
 
 [[declaration.mention]]
-member = "skill:temper"
-target = "skill:temper/supporting-doc/kind-supporting-doc"
+member = "skill:harness-map"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
 
 [[declaration.mention]]
-member = "skill:temper"
-target = "skill:temper/supporting-doc/kind-tool"
+member = "skill:harness-map"
+target = "skill:harness-map/supporting-doc/kind-tool"
 
 [[declaration.mention]]
-member = "skill:temper"
-target = "skill:temper/supporting-doc/requirement-context-arrives"
+member = "skill:harness-map"
+target = "skill:harness-map/supporting-doc/requirement-context-arrives"
 
 [[declaration.mention]]
-member = "skill:temper"
-target = "skill:temper/supporting-doc/requirement-friction-capture-procedure"
+member = "skill:harness-map"
+target = "skill:harness-map/supporting-doc/requirement-friction-capture-procedure"
 
 [[declaration.mention]]
-member = "skill:temper/supporting-doc/kind-skill"
-target = "skill:temper/supporting-doc/requirement-friction-capture-procedure"
+member = "skill:harness-map/supporting-doc/kind-skill"
+target = "skill:harness-map/supporting-doc/requirement-friction-capture-procedure"
 
 [[declaration.runs]]
 member = "root"

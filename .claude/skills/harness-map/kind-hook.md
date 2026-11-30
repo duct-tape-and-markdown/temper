@@ -2,6 +2,8 @@
 
 # The `hook` kind
 
+Counsel (built-in):
+
 keep a handler's `type` among `command`/`http`/`mcp_tool`/`prompt`/`agent`; a `command` handler needs a `command`, an `http` handler a `url`; the `matcher` filters tool-scoped events and is inert on events that carry no tool (`UserPromptSubmit`, `Stop`, and their siblings).
 
 ## Locus
