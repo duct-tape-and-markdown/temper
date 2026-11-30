@@ -1,11 +1,9 @@
 {
   "tag": "DOGFOOD-EMIT-ACCEPTANCE",
   "gate": {
-    "kind": "blockedBy",
-    "tags": [
-      "SKILL-IS-PRODUCT-TEXT"
-    ]
+    "kind": "open"
   },
+  "dependsOnForks": [],
   "kind": "work",
   "files": {
     "new": [
