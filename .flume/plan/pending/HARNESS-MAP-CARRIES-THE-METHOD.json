@@ -1,0 +1,17 @@
+{
+  "tag": "HARNESS-MAP-CARRIES-THE-METHOD",
+  "gate": {"kind": "open"},
+  "files": {
+    "edit": [
+      {"path": "sdk/src/reference.ts", "description": "MECHANICS carries the method, anti-patterns and advisory/source-wins guards per §3"},
+      {"path": "sdk/test/reference.test.ts", "description": "emitted SKILL.md carries the method; budget test still holds"},
+      {"path": "src/bundled_reference/SKILL.md", "description": "re-emitted"},
+      {"path": "tests/it/bundle.rs", "description": "byte-compare holds"}
+    ]
+  },
+  "summary": "The harness-map SKILL.md carries the method: find what is contracted, satisfy/extend/amend before adding, intent before structure, findings as contract feedback, the anti-patterns and guards",
+  "per": {"path": "specs/distribution.md", "section": "What ships — three channels"},
+  "acceptance": "every emitted harness-map SKILL.md, bundled included, carries the method, anti-patterns and guards item 3 names, within the compaction budget",
+  "tests": [],
+  "notes": "SDK-held: the SDK gate proves it; the bundle byte-compare carries it to the plugin. Fold the existing 'Fix the artifact, or challenge the contract' section into the method rather than spelling the finding stance twice."
+}
