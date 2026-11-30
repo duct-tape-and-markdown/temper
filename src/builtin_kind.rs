@@ -27,6 +27,34 @@ use crate::tap::TapEvent;
 /// nested-file kind keeps an empty registration.
 pub const SUPPORTING_DOC: &str = "supporting-doc";
 
+/// The skill kind's name — the documented `.claude/skills/` surface
+/// (code.claude.com/docs/en/skills, retrieved 2026-07-16).
+pub const SKILL: &str = "skill";
+
+/// The subagent kind's name — the documented `.claude/agents/` surface
+/// (code.claude.com/docs/en/sub-agents, retrieved 2026-07-16).
+pub const AGENT: &str = "agent";
+
+/// The tool a skill is invoked through; a skill invocation's hook payload carries it as
+/// `tool_name` (code.claude.com/docs/en/hooks, retrieved 2026-07-17).
+pub const SKILL_TOOL: &str = "Skill";
+
+/// The skill frontmatter key that keeps the model from invoking the skill
+/// (code.claude.com/docs/en/skills, "Frontmatter reference", retrieved 2026-07-16).
+pub const DISABLE_MODEL_INVOCATION: &str = "disable-model-invocation";
+
+/// The subagent frontmatter key allow-listing the tools it may call
+/// (code.claude.com/docs/en/sub-agents, retrieved 2026-07-16).
+pub const AGENT_TOOLS: &str = "tools";
+
+/// The subagent frontmatter key deny-listing tools it may not call
+/// (code.claude.com/docs/en/sub-agents, retrieved 2026-07-16).
+pub const AGENT_DISALLOWED_TOOLS: &str = "disallowedTools";
+
+/// The subagent frontmatter key naming the skills preloaded into its context
+/// (code.claude.com/docs/en/sub-agents, retrieved 2026-07-16).
+pub const AGENT_SKILLS: &str = "skills";
+
 /// The load reason an `InstructionsLoaded` record carries for a load at session start —
 /// one of the documented reasons [`TAP_HOOK_BINDINGS`]' matcher spans.
 pub const SESSION_START_LOAD_REASON: &str = "session_start";
@@ -98,14 +126,14 @@ pub const KNOWN_SURFACES: &[&str] = &[".claude/settings.json"];
 /// kinds the `name` key their identity reads from.
 fn declared_field_keys(kind: &str) -> &'static [&'static str] {
     match kind {
-        "skill" | "command" => &[
+        SKILL | "command" => &[
             "name",
             "description",
             "license",
-            "disable-model-invocation",
+            DISABLE_MODEL_INVOCATION,
             "user-invocable",
         ],
-        "agent" => &["name", "description"],
+        AGENT => &["name", "description"],
         "output-style" => &[
             "name",
             "description",
@@ -130,7 +158,7 @@ fn declared_directives(kind: &str) -> Option<crate::kind::DirectiveSyntax> {
 /// third row-less fact: `skill`'s `<harness>/SKILL.md`, the documented bare-skill-repo
 /// convention (code.claude.com/docs/en/skills, retrieved 2026-07-16).
 fn declared_bare_root_file(kind: &str) -> Option<&'static str> {
-    (kind == "skill").then_some("SKILL.md")
+    (kind == SKILL).then_some("SKILL.md")
 }
 
 /// The documented defaults a built-in kind's top-level fields read as where a member leaves
@@ -234,7 +262,7 @@ fn shipped(name: &str) -> CustomKind {
 /// their own — no embedded layer, so no lock row addresses a nested member of one.
 #[must_use]
 pub fn skill_features(unit: &Unit) -> Features {
-    features(&shipped("skill"), unit, &[])
+    features(&shipped(SKILL), unit, &[])
 }
 
 /// Extract a built-in rule's [`Features`] the same way [`skill_features`] does — the
@@ -320,7 +348,7 @@ pub struct TapHookBinding {
 const fn tap_hook_binding(event: TapEvent) -> TapHookBinding {
     let (hook_event, matcher) = match event {
         TapEvent::InstructionsLoaded => ("InstructionsLoaded", ".*"),
-        TapEvent::SkillInvoked => ("PostToolUse", "Skill"),
+        TapEvent::SkillInvoked => ("PostToolUse", SKILL_TOOL),
         TapEvent::UserPromptExpansion => ("UserPromptExpansion", ".*"),
         TapEvent::ToolUse => ("PostToolUse", ".*"),
         TapEvent::Compaction => ("PostCompact", ".*"),
@@ -390,7 +418,7 @@ pub(crate) fn classify_claude_code_hook_payload(
         )),
         "PostToolUse" => {
             let tool = string("tool_name")?;
-            if tool == "Skill" {
+            if tool == SKILL_TOOL {
                 let skill = value
                     .get("tool_input")
                     .and_then(|input| input.get("skill"))
@@ -468,8 +496,12 @@ pub(crate) fn hook_payload_agent_id(value: &JsonValue) -> Option<String> {
         .map(str::to_string)
 }
 
+/// The `agent_type` a fork's hook payloads carry ([`hook_payload_agent_type`]). An
+/// external fact, probed: Claude Code 2.1.332, 2026-11-30, headless (0124).
+pub const FORK_AGENT_TYPE: &str = "fork";
+
 /// The subagent type a Claude Code hook payload carries (`agent_type`) beside its
-/// `agent_id`: the subagent definition's name, or `fork` for a fork. An external fact,
+/// `agent_id`: the subagent definition's name, or [`FORK_AGENT_TYPE`] for a fork. An external fact,
 /// probed: Claude Code 2.1.332, 2026-11-30, headless (0124).
 #[must_use]
 pub(crate) fn hook_payload_agent_type(value: &JsonValue) -> Option<String> {

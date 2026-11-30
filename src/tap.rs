@@ -525,9 +525,6 @@ pub struct ContextScope {
     pub agent_type: Option<String>,
 }
 
-/// The `agent_type` a fork's hook payloads carry.
-const FORK_AGENT_TYPE: &str = "fork";
-
 impl ContextScope {
     /// Read the scope a hook `payload` fires in.
     #[must_use]
@@ -542,7 +539,7 @@ impl ContextScope {
     /// Whether the call fires in a fork.
     #[must_use]
     pub fn is_fork(&self) -> bool {
-        self.agent.is_some() && self.agent_type.as_deref() == Some(FORK_AGENT_TYPE)
+        self.agent.is_some() && self.agent_type.as_deref() == Some(builtin_kind::FORK_AGENT_TYPE)
     }
 
     /// Whether a record from `agent` in this session is this context's own: the same

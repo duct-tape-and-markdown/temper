@@ -7,6 +7,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::builtin_kind;
+use crate::builtin_kind::SKILL_TOOL;
 use crate::check;
 use crate::compose;
 use crate::contract::Contract;
@@ -1097,9 +1099,6 @@ const PRECONDITION_ADMISSIBILITY_RULE: &str = "precondition.admissibility";
 /// reports under — advisory, since containment is decided by representative witness.
 const PRECONDITION_REACH_RULE: &str = "precondition.reach";
 
-/// The tool a precondition's evidence arrives through.
-const SKILL_TOOL: &str = "Skill";
-
 /// Judge each playbook area's precondition against the members that must satisfy it:
 /// refused where its skill sets `disable-model-invocation`, or where an agent that can
 /// call a guarded file tool cannot call `Skill` (its `tools` omit it, or its
@@ -1112,8 +1111,14 @@ pub fn precondition_admissibility(
     areas: &[drift::AreaRow],
     by_kind: &BTreeMap<&str, &[extract::Features]>,
 ) -> Vec<check::Diagnostic> {
-    let skills = by_kind.get("skill").copied().unwrap_or_default();
-    let agents = by_kind.get("agent").copied().unwrap_or_default();
+    let skills = by_kind
+        .get(builtin_kind::SKILL)
+        .copied()
+        .unwrap_or_default();
+    let agents = by_kind
+        .get(builtin_kind::AGENT)
+        .copied()
+        .unwrap_or_default();
     let mut diagnostics = Vec::new();
     for area in areas {
         let Some(address) = &area.precondition else {
@@ -1121,13 +1126,13 @@ pub fn precondition_admissibility(
         };
         let Some(skill) = skills
             .iter()
-            .find(|skill| member_address::address_of("skill", &skill.id) == *address)
+            .find(|skill| member_address::address_of(builtin_kind::SKILL, &skill.id) == *address)
         else {
             continue;
         };
         if skill
             .fields
-            .get("disable-model-invocation")
+            .get(builtin_kind::DISABLE_MODEL_INVOCATION)
             .is_some_and(is_true)
         {
             diagnostics.push(check::Diagnostic::error(
@@ -1135,10 +1140,11 @@ pub fn precondition_admissibility(
                 &area.rule,
                 format!(
                     "the precondition on `{}` requires `{address}` in context, but that skill \
-                     sets `disable-model-invocation: true`, so the agent can never invoke it \
+                     sets `{}: true`, so the agent can never invoke it \
                      and every file tool on the area refuses for good — let the model invoke \
                      the skill, or drop the precondition",
-                    area.rule
+                    area.rule,
+                    builtin_kind::DISABLE_MODEL_INVOCATION
                 ),
             ));
         }
@@ -1146,11 +1152,11 @@ pub fn precondition_admissibility(
             if let Some(reason) = skill_unreachable_for(agent, &skill.id) {
                 diagnostics.push(check::Diagnostic::error(
                     PRECONDITION_ADMISSIBILITY_RULE,
-                    member_address::address_of("agent", &agent.id),
+                    member_address::address_of(builtin_kind::AGENT, &agent.id),
                     format!(
                         "agent `{}` can call the file tools the precondition on `{}` gates, \
                          but {reason}, so it can never put `{address}` in its context and \
-                         every such call on the area refuses — let the agent call `Skill`, \
+                         every such call on the area refuses — let the agent call `{SKILL_TOOL}`, \
                          or take the file tools away from it",
                         agent.id, area.rule
                     ),
@@ -1185,10 +1191,13 @@ pub fn precondition_admissibility(
 /// Why `agent` can reach a guarded file tool yet never call `Skill` for the skill named
 /// `skill`, or `None` when it can call it or never reaches a guarded tool at all.
 fn skill_unreachable_for(agent: &extract::Features, skill: &str) -> Option<String> {
-    let tools = agent.fields.get("tools").map(tool_entries);
+    let tools = agent
+        .fields
+        .get(builtin_kind::AGENT_TOOLS)
+        .map(tool_entries);
     let disallowed = agent
         .fields
-        .get("disallowedTools")
+        .get(builtin_kind::AGENT_DISALLOWED_TOOLS)
         .map(tool_entries)
         .unwrap_or_default();
     let allows = |name: &str| {
@@ -1207,14 +1216,20 @@ fn skill_unreachable_for(agent: &extract::Features, skill: &str) -> Option<Strin
         .iter()
         .any(|entry| entry_names(entry, SKILL_TOOL, Some(skill)))
     {
-        return Some(format!("its `disallowedTools` include `{SKILL_TOOL}`"));
+        return Some(format!(
+            "its `{}` include `{SKILL_TOOL}`",
+            builtin_kind::AGENT_DISALLOWED_TOOLS
+        ));
     }
     if tools.as_ref().is_some_and(|tools| {
         !tools
             .iter()
             .any(|entry| entry_names(entry, SKILL_TOOL, Some(skill)))
     }) {
-        return Some(format!("its `tools` omit `{SKILL_TOOL}`"));
+        return Some(format!(
+            "its `{}` omit `{SKILL_TOOL}`",
+            builtin_kind::AGENT_TOOLS
+        ));
     }
     None
 }

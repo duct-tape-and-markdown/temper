@@ -352,7 +352,10 @@ pub struct Announcement {
 pub fn declared_temper_skill(lock: &toml_edit::DocumentMut) -> Option<String> {
     crate::drift::emit_owned_targets_from_doc(lock)
         .into_iter()
-        .find(|entry| entry.kind == "skill" && entry.name == crate::bundle::REFERENCE_SKILL_NAME)
+        .find(|entry| {
+            entry.kind == crate::builtin_kind::SKILL
+                && entry.name == crate::bundle::REFERENCE_SKILL_NAME
+        })
         .map(|entry| entry.path.to_string())
 }
 

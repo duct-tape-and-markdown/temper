@@ -2848,17 +2848,17 @@ fn agent_preloads(
 ) -> bool {
     let Some(target) = targets
         .iter()
-        .find(|target| target.kind == "agent" && target.name == agent)
+        .find(|target| target.kind == builtin_kind::AGENT && target.name == agent)
     else {
         return false;
     };
-    let Some(kind) = builtin_kind::definitions().remove("agent") else {
+    let Some(kind) = builtin_kind::definitions().remove(builtin_kind::AGENT) else {
         return false;
     };
     let Ok(member) = frontmatter::Member::from_source(&kind, &root.join(&*target.path)) else {
         return false;
     };
-    match member.field("skills") {
+    match member.field(builtin_kind::AGENT_SKILLS) {
         Some(JsonValue::Array(skills)) => skills
             .iter()
             .filter_map(JsonValue::as_str)

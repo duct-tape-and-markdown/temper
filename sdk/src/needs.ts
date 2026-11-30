@@ -5,6 +5,7 @@
  * members' declared `needs`, and a permission with no member is visible as exactly that.
  */
 
+import { settings } from "./builtins.js";
 import type { Member } from "./kind.js";
 
 /**
@@ -53,9 +54,6 @@ export function permissionUnion(needs: readonly Capability[]): PermissionLists {
     [...new Set(needs.filter((need) => (need.list ?? "allow") === list).map((need) => need.permission))].sort();
   return { allow: union("allow"), ask: union("ask") };
 }
-
-/** The committed settings kind — the manifest the derived permission lists project into. */
-const SETTINGS_KIND = "settings";
 
 /**
  * `authored` with every entry of `derived` it lacks appended — the authored order kept.
@@ -109,5 +107,5 @@ export function withDerivedPermissions<H extends { readonly members: readonly Me
       : [...member.fields, ["permissions", base] as const];
     return { ...member, fields };
   };
-  return { ...harness, members: harness.members.map((member) => (member.kind === SETTINGS_KIND ? project(member) : member)) };
+  return { ...harness, members: harness.members.map((member) => (member.kind === settings.key ? project(member) : member)) };
 }
