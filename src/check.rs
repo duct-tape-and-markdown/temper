@@ -327,6 +327,33 @@ pub struct Announcement {
     /// Every lock this invocation joined, as it was spelled at `--layer`. One entry per
     /// lock, whatever number of clauses it carried: the lock is what was joined.
     pub joined_locks: Vec<String>,
+    /// The harness's own `harness-map` skill, by the harness-relative path its `SKILL.md`
+    /// projects to, when the committed lock declares one ([`declared_harness_map`]).
+    ///
+    /// Not an announced input — it judged nothing, so [`Announcement::is_empty`] and
+    /// [`Announcement::entries`] never count it. It rides here because this is the one
+    /// run-level fact every reporter already renders beside the findings: each one points
+    /// its findings at the map ([`Announcement::map_pointer`]), the skill that teaches
+    /// how to read a finding and when to challenge the contract instead of fixing the
+    /// member. `None` names nothing, since a pointer is only true for a reader who has the
+    /// skill it names (decision 0103).
+    pub harness_map: Option<String>,
+}
+
+/// The harness-map skill a committed lock declares, as the harness-relative path of its
+/// `SKILL.md` projection, or `None` when the lock carries no `skill` row named
+/// [`crate::bundle::REFERENCE_SKILL_NAME`].
+///
+/// Read off the lock's emit-owned rows rather than off disk: a row there is the program
+/// declaring the member and `emit` having projected it, which is what makes the skill one
+/// this harness's agent loads. A hand-written `harness-map` directory no program declared
+/// is not the map, and an unrepresented harness's lock declares nothing.
+#[must_use]
+pub fn declared_harness_map(lock: &toml_edit::DocumentMut) -> Option<String> {
+    crate::drift::emit_owned_targets_from_doc(lock)
+        .into_iter()
+        .find(|entry| entry.kind == "skill" && entry.name == crate::bundle::REFERENCE_SKILL_NAME)
+        .map(|entry| entry.path.to_string())
 }
 
 /// The family label of the announced [`Announcement::harness_root`].
@@ -377,6 +404,26 @@ impl Announcement {
             .collect()
     }
 
+    /// The sentence that points a run's findings at the harness's map, or `None` when the
+    /// harness declares none ([`Announcement::harness_map`]) or `diagnostics` holds no
+    /// finding to point — a disclosure note is what the gate checked, not a finding to
+    /// read. One sentence per report, never per finding: every reporter renders it once,
+    /// beside the findings it is about, in its own format's shape.
+    #[must_use]
+    pub fn map_pointer(&self, diagnostics: &[Diagnostic]) -> Option<String> {
+        let path = self.harness_map.as_deref()?;
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.severity != Severity::Note)
+            .then(|| {
+                format!(
+                    "to read these findings — and to decide whether to fix the member or \
+                     challenge its contract — invoke the `{}` skill ({path})",
+                    crate::bundle::REFERENCE_SKILL_NAME
+                )
+            })
+    }
+
     /// The plain-text block: [`ANNOUNCEMENT_HEADING`], then one indented `<family>: <name>`
     /// line per input. The empty string when there is nothing to announce, so a caller
     /// concatenates it unconditionally.
@@ -412,6 +459,11 @@ pub fn render(diagnostics: &[Diagnostic], announcement: &Announcement) -> String
             out.push_str(&diagnostic.message);
         }
         out.push('\n');
+    }
+    // Last, after the findings it points: the terminal is read top to bottom, and the
+    // map is where the reader goes once they have read what failed.
+    if let Some(pointer) = announcement.map_pointer(diagnostics) {
+        out.push_str(&format!("temper: {pointer}\n"));
     }
     out
 }
@@ -483,6 +535,7 @@ mod tests {
             local_members: vec!["dial:workstation".to_string()],
             dialed_clauses: vec!["skill.extent".to_string()],
             joined_locks: vec!["/org/lock.toml".to_string()],
+            harness_map: None,
         };
         let rendered = render(&[], &announcement);
 

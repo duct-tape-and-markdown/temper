@@ -477,15 +477,24 @@ pub struct CheckRun {
 /// a problem, so the command alone cannot separate them.
 const ANNOUNCE_TITLE: &str = "title=temper.announce::";
 
+/// The `title=` the harness-map pointer's line carries ([`temper::reporter::MAP_TITLE`]):
+/// a `::notice` that is neither a finding nor an announcement.
+fn is_map_pointer(line: &str) -> bool {
+    line.contains(&format!("title={}::", temper::reporter::MAP_TITLE))
+}
+
 impl CheckRun {
     /// Returns the github-reporter finding lines — each one `::error`/`::warning`/
     /// `::notice …`, in output order. A `::notice` finding is a disclosure note (what
     /// the gate checked); an announced input rides `::notice` too but is not a finding,
-    /// so it is excluded here ([`CheckRun::announcements`] is its reader).
+    /// so it is excluded here ([`CheckRun::announcements`] is its reader), as is the
+    /// harness-map pointer ([`CheckRun::map_pointers`]).
     pub fn findings(&self) -> Vec<String> {
         self.workflow_commands(|line| {
             (line.starts_with("::error") || line.starts_with("::warning"))
-                || (line.starts_with("::notice") && !line.contains(ANNOUNCE_TITLE))
+                || (line.starts_with("::notice")
+                    && !line.contains(ANNOUNCE_TITLE)
+                    && !is_map_pointer(line))
         })
     }
 
@@ -493,6 +502,12 @@ impl CheckRun {
     /// one input that judged the run beyond the committed harness.
     pub fn announcements(&self) -> Vec<String> {
         self.workflow_commands(|line| line.starts_with("::notice") && line.contains(ANNOUNCE_TITLE))
+    }
+
+    /// Returns the github-reporter harness-map pointer lines — at most one, pointing the
+    /// run's findings at the map the harness declares.
+    pub fn map_pointers(&self) -> Vec<String> {
+        self.workflow_commands(|line| line.starts_with("::notice") && is_map_pointer(line))
     }
 
     /// The output's workflow-command lines the predicate selects, in output order.

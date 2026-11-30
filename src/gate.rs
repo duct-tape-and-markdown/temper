@@ -574,14 +574,20 @@ pub fn verdict_in(
             (diagnostics, announcement)
         }
         Err(report) => {
-            let lock_engine = drift::read_engine(workspace).ok().flatten();
+            // A load fault is a finding like any other, so it points at the map the
+            // committed lock declares — read off the same document the skew lead is.
+            let lock_doc = drift::read_lock_document(workspace).ok();
+            let lock_engine = lock_doc.as_ref().and_then(drift::engine_from_doc);
             (
                 vec![check::load_fault(
                     &report,
                     subject.display().to_string(),
                     lock_engine.as_deref(),
                 )],
-                check::Announcement::default(),
+                check::Announcement {
+                    harness_map: lock_doc.as_ref().and_then(check::declared_harness_map),
+                    ..check::Announcement::default()
+                },
             )
         }
     }
@@ -1184,6 +1190,7 @@ pub fn gate_in(
         local_members,
         dialed_clauses: dialed.into_iter().collect(),
         joined_locks,
+        harness_map: check::declared_harness_map(&lock_doc),
     };
 
     // The selection grain: `count` / `unique` / `membership` whole, `kind` each.
