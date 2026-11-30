@@ -65,16 +65,20 @@ fn is_off_root(identity: &str) -> bool {
 }
 
 /// Normalize a record's identity for member-index lookup: InstructionsLoaded records
-/// use path-to-id normalization, all others use the identity as-is. [`None`] for a
-/// load outside the project root.
+/// use path-to-id normalization, a compaction names no member, and the rest use the
+/// identity as-is. [`None`] for a load outside the project root or a compaction.
 fn normalized_record_identity(
     record: &TapRecord,
     path_to_id: &BTreeMap<String, String>,
 ) -> Option<String> {
-    if record.event == TapEvent::InstructionsLoaded {
-        normalize_instructions_loaded_identity(&record.identity, path_to_id)
-    } else {
-        Some(record.identity.clone())
+    match record.event {
+        TapEvent::InstructionsLoaded => {
+            normalize_instructions_loaded_identity(&record.identity, path_to_id)
+        }
+        TapEvent::SkillInvoked | TapEvent::UserPromptExpansion | TapEvent::ToolUse => {
+            Some(record.identity.clone())
+        }
+        TapEvent::Compaction => None,
     }
 }
 
@@ -128,7 +132,9 @@ pub fn field(
         // Normalize InstructionsLoaded identities from repo-relative paths to member IDs
         // before comparing against the member_index (which is keyed by member ID).
         let Some(normalized_identity) = normalized_record_identity(record, path_to_id) else {
-            outside_project += 1;
+            if record.event == TapEvent::InstructionsLoaded {
+                outside_project += 1;
+            }
             continue;
         };
         if !member_index.contains_key(normalized_identity.as_str()) {
@@ -288,7 +294,10 @@ fn conformance(
                         "an invocation (`{}`)",
                         crate::tap::documented_name(record.event)
                     ),
-                    _ => continue,
+                    (
+                        TapEvent::InstructionsLoaded | TapEvent::ToolUse | TapEvent::Compaction,
+                        _,
+                    ) => continue,
                 };
                 *triggers.entry(trigger).or_default() += 1;
             }

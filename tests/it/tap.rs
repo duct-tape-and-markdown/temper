@@ -104,6 +104,72 @@ fn tap_extracts_each_lifecycle_event() {
 }
 
 #[test]
+fn a_subagent_s_tap_record_carries_its_agent_id() {
+    // A subagent's calls carry the parent's session id plus their own agent id; a fork
+    // is one more subagent (`agent_type: "fork"`). The record keeps the id so a reader
+    // can scope evidence to the context that produced it, and never the agent type.
+    let root = common::tmpdir("tap-agent-id");
+    for (agent, agent_type) in [("agent-7", "Explore"), ("agent-fork", "fork")] {
+        let payload = format!(
+            "{{\"session_id\":\"parent\",\"agent_id\":\"{agent}\",\
+             \"agent_type\":\"{agent_type}\",\"hook_event_name\":\"PostToolUse\",\
+             \"tool_name\":\"Skill\",\"tool_input\":{{\"skill\":\"harness-map\"}}}}"
+        );
+        let (ok, _) = tap(&root, &payload);
+        assert!(ok);
+    }
+    let readout = tap::read_log(&temper::bytes::Bytes::new(), &root.join(".temper")).unwrap();
+    let agents: Vec<_> = readout
+        .records
+        .iter()
+        .map(|record| (record.session.as_str(), record.agent.as_deref()))
+        .collect();
+    assert_eq!(
+        agents,
+        [("parent", Some("agent-7")), ("parent", Some("agent-fork"))]
+    );
+    let raw = std::fs::read_to_string(root.join(".temper").join("tap.jsonl")).unwrap();
+    assert!(!raw.contains("Explore"), "the agent type is not recorded");
+}
+
+#[test]
+fn a_main_agent_s_tap_record_carries_no_agent_id() {
+    // The main agent's payloads carry no `agent_id`, so its record carries none — and
+    // writes no `agent` key at all, so its line reads as an older tap's did.
+    let root = common::tmpdir("tap-main-agent");
+    let payload = "{\"session_id\":\"s\",\"hook_event_name\":\"PostToolUse\",\
+         \"tool_name\":\"Skill\",\"tool_input\":{\"skill\":\"harness-map\"}}";
+    let (ok, readout) = tap(&root, payload);
+    assert!(ok);
+    assert_eq!(readout.records.len(), 1);
+    assert_eq!(readout.records[0].agent, None);
+    let raw = std::fs::read_to_string(root.join(".temper").join("tap.jsonl")).unwrap();
+    assert!(!raw.contains("\"agent\""), "no agent key is written: {raw}");
+}
+
+#[test]
+fn a_compaction_is_recorded_as_its_own_tap_event() {
+    // A completed compaction fires `PostCompact`; the tap records it as its own event,
+    // identified by its trigger, and never the summary prose the payload carries.
+    let root = common::tmpdir("tap-compaction");
+    let payload = "{\"session_id\":\"s\",\"hook_event_name\":\"PostCompact\",\
+         \"trigger\":\"auto\",\"compact_summary\":\"SUMMARY PROSE\"}";
+    let (ok, readout) = tap(&root, payload);
+    assert!(ok);
+    assert_eq!(readout.records.len(), 1);
+    let record = &readout.records[0];
+    assert_eq!(record.event, TapEvent::Compaction);
+    assert_eq!(record.identity, "auto");
+    assert_eq!(record.session, "s");
+    let raw = std::fs::read_to_string(root.join(".temper").join("tap.jsonl")).unwrap();
+    assert!(
+        !raw.contains("PROSE"),
+        "the summary is never recorded: {raw}"
+    );
+    assert!(raw.contains("\"event\":\"compaction\""), "{raw}");
+}
+
+#[test]
 fn an_unrecognized_payload_records_nothing_and_exits_zero() {
     // A payload naming no recognized event, and one that is not even JSON, both
     // record nothing — advisory, so an unrecognized input is inert, never a fail.
@@ -612,6 +678,37 @@ fn a_program_whose_only_hook_content_is_a_telemetry_tap_emits() {
         settings.contains("PostToolUse") && settings.contains(" tap"),
         "the tap's registration reaches the manifest: {settings}"
     );
+}
+
+#[test]
+fn a_synthesized_tap_handler_registers_without_async() {
+    // An async hook is not awaited, so it races the next tool call and loses its record
+    // when the session exits: every tap handler emit projects runs synchronously.
+    let (harness, into) = common::wire_sdk_harness("tap-sync", TAP_ONLY_PROGRAM);
+    temper::drift::emit_program(&into, temper::drift::EmitOptions::default()).unwrap();
+    let settings: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(harness.join(".claude").join("settings.json")).unwrap(),
+    )
+    .unwrap();
+    let handlers: Vec<&serde_json::Value> = settings["hooks"]
+        .as_object()
+        .unwrap()
+        .values()
+        .flat_map(|groups| groups.as_array().unwrap())
+        .flat_map(|group| group["hooks"].as_array().unwrap())
+        .filter(|handler| {
+            handler["command"]
+                .as_str()
+                .is_some_and(|command| command.contains(" tap"))
+        })
+        .collect();
+    assert!(!handlers.is_empty(), "the tap registers: {settings}");
+    for handler in handlers {
+        assert!(
+            handler.get("async").is_none() && handler.get("asyncRewake").is_none(),
+            "a tap handler runs synchronously: {handler}"
+        );
+    }
 }
 
 #[test]

@@ -3,7 +3,7 @@
 //! The tap reads a Claude Code hook payload and appends one machine-written
 //! record to the per-machine, uncommitted event log. A record is an event's
 //! identity and its minimal discriminant — the member or path it names, the
-//! load reason, the session id, and for a lazy or included load the path that
+//! load reason, the session and agent ids, and for a lazy or included load the path that
 //! triggered it or the file that included it — and never captured prose. The
 //! record is the engine's own, not a member: bespoke-parsed and versioned in
 //! lockstep with the binary that both writes and reads it. One home for its IO:
@@ -46,6 +46,10 @@ pub enum TapEvent {
     UserPromptExpansion,
     /// A tool call completed — identity is the tool name.
     ToolUse,
+    /// A context compaction — identity is its trigger (`manual` or `auto`). It
+    /// names no member; a reader reads it as the boundary between the context
+    /// before it and the context after.
+    Compaction,
 }
 
 /// Map a TapEvent to its documented wire-name string — the exhaustive match that
@@ -56,6 +60,7 @@ pub(crate) const fn documented_name(event: TapEvent) -> &'static str {
         TapEvent::SkillInvoked => "SkillInvoked",
         TapEvent::UserPromptExpansion => "UserPromptExpansion",
         TapEvent::ToolUse => "ToolUse",
+        TapEvent::Compaction => "Compaction",
     }
 }
 
@@ -85,12 +90,13 @@ mod tests {
     #[test]
     fn documented_event_names_are_the_canonical_tap_event_variants() {
         let names = documented_event_names();
-        // The four canonical event names derived from TapEvent's variants.
-        assert_eq!(names.len(), 4);
+        // The canonical event names derived from TapEvent's variants.
+        assert_eq!(names.len(), 5);
         assert!(names.contains(&"InstructionsLoaded"));
         assert!(names.contains(&"SkillInvoked"));
         assert!(names.contains(&"UserPromptExpansion"));
         assert!(names.contains(&"ToolUse"));
+        assert!(names.contains(&"Compaction"));
     }
 
     #[test]
@@ -112,6 +118,10 @@ pub struct TapRecord {
     pub version: u32,
     /// The session the event fired in (`session_id`).
     pub session: String,
+    /// The subagent the event fired in (`agent_id`); absent for the main agent,
+    /// whose events carry none, and from every record an older tap wrote.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agent: Option<String>,
     /// Which lifecycle event fired.
     pub event: TapEvent,
     /// The member or path the event names — repo-relative for file paths,
@@ -218,6 +228,7 @@ pub(crate) fn log_path(bytes: &crate::bytes::Bytes, workspace_dir: &Path) -> Pat
 pub fn record_from_payload(payload: &str) -> Option<TapRecord> {
     let value: JsonValue = serde_json::from_str(payload).ok()?;
     let session = builtin_kind::hook_payload_session_id(&value);
+    let agent = builtin_kind::hook_payload_agent_id(&value);
 
     let classified = builtin_kind::classify_claude_code_hook_payload(&value)?;
 
@@ -232,6 +243,7 @@ pub fn record_from_payload(payload: &str) -> Option<TapRecord> {
     Some(TapRecord {
         version: TAP_RECORD_VERSION,
         session,
+        agent,
         event: classified.event,
         identity: classified.identity,
         ts: String::new(),

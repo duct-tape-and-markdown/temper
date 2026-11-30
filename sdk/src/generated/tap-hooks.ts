@@ -4,4 +4,5 @@ export const TAP_EVENT_HOOKS = {
   "SkillInvoked": { event: "PostToolUse", matcher: "Skill" },
   "UserPromptExpansion": { event: "UserPromptExpansion", matcher: ".*" },
   "ToolUse": { event: "PostToolUse", matcher: ".*" },
+  "Compaction": { event: "PostCompact", matcher: ".*" },
 } as const;

@@ -306,6 +306,12 @@ pub struct TapHookBinding {
 ///   filters the command name, `.*` capturing every one.
 /// - `ToolUse` fires after any tool call, under `PostToolUse`; its matcher filters the tool
 ///   name, `.*` capturing every one.
+/// - `Compaction` fires once a compaction completes, under `PostCompact`; its matcher
+///   filters the trigger (`manual`, `auto`), `.*` capturing both
+///   (code.claude.com/docs/en/hooks, retrieved 2026-11-30). Chosen over `PreCompact`,
+///   which fires before a compaction another hook can still block, and over
+///   `SessionStart` source `compact`, which shares its event with every other session
+///   start and carries no trigger.
 ///
 /// An exhaustive match, so a new [`TapEvent`] variant cannot compile without declaring the
 /// hook its tap fires under: the alternative is a variant the roster admits while the SDK
@@ -317,6 +323,7 @@ const fn tap_hook_binding(event: TapEvent) -> TapHookBinding {
         TapEvent::SkillInvoked => ("PostToolUse", "Skill"),
         TapEvent::UserPromptExpansion => ("UserPromptExpansion", ".*"),
         TapEvent::ToolUse => ("PostToolUse", ".*"),
+        TapEvent::Compaction => ("PostCompact", ".*"),
     };
     TapHookBinding {
         name: crate::tap::documented_name(event),
@@ -334,11 +341,12 @@ const fn tap_hook_binding(event: TapEvent) -> TapHookBinding {
 /// the seam; [`crate::tap::documented_event_names`] reads the same table for the
 /// admissibility set the roster judges a telemetry verifier's event names against. So the
 /// set `check` admits and the set the SDK synthesizes a hook for are one enumeration.
-pub const TAP_HOOK_BINDINGS: [TapHookBinding; 4] = [
+pub const TAP_HOOK_BINDINGS: [TapHookBinding; 5] = [
     tap_hook_binding(TapEvent::InstructionsLoaded),
     tap_hook_binding(TapEvent::SkillInvoked),
     tap_hook_binding(TapEvent::UserPromptExpansion),
     tap_hook_binding(TapEvent::ToolUse),
+    tap_hook_binding(TapEvent::Compaction),
 ];
 
 /// Classify a Claude Code hook payload into its lifecycle event, identity, and the
@@ -349,8 +357,10 @@ pub const TAP_HOOK_BINDINGS: [TapHookBinding; 4] = [
 /// code.claude.com/docs/en/hooks (retrieved 2026-07-17). InstructionsLoaded carries
 /// {file_path, load_reason, content}; UserPromptExpansion {command_name, expanded_prompt};
 /// PostToolUse {tool_name, tool_input, tool_response}; a skill invocation rides PostToolUse
-/// with tool_name="Skill" and the skill name under tool_input.skill. The prose fields —
-/// content, expanded_prompt, tool_response — are never included in the returned classification.
+/// with tool_name="Skill" and the skill name under tool_input.skill; PostCompact
+/// {trigger, compact_summary} (retrieved 2026-11-30). The prose fields — content,
+/// expanded_prompt, tool_response, compact_summary — are never included in the returned
+/// classification.
 ///
 /// An `InstructionsLoaded` payload also carries `trigger_file_path` on a lazy load and
 /// `parent_file_path` on an `include` load, an external fact: code.claude.com/docs/en/hooks,
@@ -393,6 +403,10 @@ pub(crate) fn classify_claude_code_hook_payload(
                 Some(HookPayloadClassification::bare(TapEvent::ToolUse, tool))
             }
         }
+        "PostCompact" => Some(HookPayloadClassification::bare(
+            TapEvent::Compaction,
+            string("trigger")?,
+        )),
         _ => None,
     }
 }
@@ -441,6 +455,17 @@ pub(crate) fn hook_payload_session_id(value: &JsonValue) -> String {
         .and_then(JsonValue::as_str)
         .unwrap_or_default()
         .to_string()
+}
+
+/// The subagent id a Claude Code hook payload carries (`agent_id`), present only when the
+/// hook fires inside a subagent — a fork included — and absent for the main agent. An
+/// external fact, probed: Claude Code 2.1.332, 2026-11-30, headless (0124).
+#[must_use]
+pub(crate) fn hook_payload_agent_id(value: &JsonValue) -> Option<String> {
+    value
+        .get("agent_id")
+        .and_then(JsonValue::as_str)
+        .map(str::to_string)
 }
 
 #[cfg(test)]
