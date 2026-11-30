@@ -2143,12 +2143,13 @@ pub fn shell_edge_findings(
             drift::undeclared_layout_member_findings_from_doc(doc, &layout_sites, clause),
         );
         let sites = locus_member_sites(disc, loci, &layout_loci.kinds);
+        let declared = drift::emit_owned_paths_from_doc(doc);
         // A stranger names no member, so its kind's mode is the most specific one; the
         // sites are judged one kind at a time so each finding keeps its kind.
         for chunk in sites.chunk_by(|a, b| a.kind == b.kind) {
             let mode = modes.for_kind(&chunk[0].kind);
             findings.extend(
-                drift::undeclared_locus_members_from_doc(doc, chunk, clause)
+                drift::undeclared_locus_members_from_doc(&declared, chunk, clause)
                     .findings
                     .into_iter()
                     .map(|finding| {

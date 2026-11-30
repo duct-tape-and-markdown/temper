@@ -5229,18 +5229,17 @@ pub fn locus_alternative_remedy(kind: &str, custom: bool) -> String {
 /// how loudly a stranger at a governed locus is treated is the author's to declare, and
 /// the shipped root default binds it at `advisory`.
 ///
+/// `declared` is the lock's [`emit_owned_paths_from_doc`], lifted once by the caller so a
+/// run judging its sites in several calls walks the lock's rows once.
+///
 /// The caller gates this on the lock's *presence*: on an unrepresented harness every
 /// discovered member is undeclared, and naming them all would be noise, not a finding.
 #[must_use]
 pub fn undeclared_locus_members_from_doc(
-    doc: &DocumentMut,
+    declared: &BTreeSet<HarnessRelativePath>,
     sites: &[LocusMemberSite],
     clause: &contract::Clause,
 ) -> UndeclaredLocusMembers {
-    let declared: BTreeSet<HarnessRelativePath> = emit_owned_targets_from_doc(doc)
-        .into_iter()
-        .map(|target| target.path)
-        .collect();
     let mut verdict = UndeclaredLocusMembers {
         findings: Vec::new(),
         counts: BTreeMap::new(),
@@ -5959,6 +5958,16 @@ pub fn emit_owned_targets(workspace_dir: &Path) -> Vec<EmitOwnedEntry> {
     // A lock that exists but will not parse is tolerated as empty — "no lock, nothing
     // to bind", as documented above.
     emit_owned_targets_from_doc(&read_lock_document(workspace_dir).unwrap_or_default())
+}
+
+/// The harness-relative paths of the lock's emit-owned constituency
+/// ([`emit_owned_targets_from_doc`]), as the set a locus join looks paths up in.
+#[must_use]
+pub fn emit_owned_paths_from_doc(doc: &DocumentMut) -> BTreeSet<HarnessRelativePath> {
+    emit_owned_targets_from_doc(doc)
+        .into_iter()
+        .map(|target| target.path)
+        .collect()
 }
 
 /// Every emit-owned path an already-parsed lock declares ([`emit_owned_targets`]) — its

@@ -1453,7 +1453,11 @@ pub fn gate_in(
     // is kept: discovery already prunes by the repo's ignore rules, so the walk judged is
     // the walk made.
     let undeclared_locus = match locus_declared_clause.filter(|_| represented) {
-        Some(clause) => drift::undeclared_locus_members_from_doc(&lock_doc, &sites.file, clause),
+        Some(clause) => drift::undeclared_locus_members_from_doc(
+            &drift::emit_owned_paths_from_doc(&lock_doc),
+            &sites.file,
+            clause,
+        ),
         None => drift::UndeclaredLocusMembers {
             findings: Vec::new(),
             counts: BTreeMap::new(),
