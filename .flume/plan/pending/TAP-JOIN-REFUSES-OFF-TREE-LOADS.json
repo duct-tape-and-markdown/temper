@@ -1,21 +1,39 @@
 {
   "tag": "TAP-JOIN-REFUSES-OFF-TREE-LOADS",
-  "gate": { "kind": "blockedBy", "tags": ["TAP-RELATIVIZES-AGAINST-A-CANONICAL-ROOT"] },
+  "gate": {
+    "kind": "open"
+  },
+  "dependsOnForks": [],
+  "kind": "work",
   "files": {
     "new": [],
     "edit": [
-      { "path": "src/telemetry.rs", "description": "normalize_instructions_loaded_identity: an off-root path joins no member (no stem fallback); field narrates the outside-the-project count in one line" },
-      { "path": "src/read.rs", "description": "explain's field call: hand the reader the project root it judges against" },
-      { "path": "tests/it/read_verbs.rs", "description": "field strand over a log holding a user-scope CLAUDE.md load beside in-tree loads" }
+      {
+        "path": "src/telemetry.rs",
+        "description": "normalize_instructions_loaded_identity: an off-root path joins no member (no stem fallback); field narrates the outside-the-project count in one line"
+      },
+      {
+        "path": "src/read.rs",
+        "description": "explain's field call: hand the reader the project root it judges against"
+      },
+      {
+        "path": "tests/it/read_verbs.rs",
+        "description": "field strand over a log holding a user-scope CLAUDE.md load beside in-tree loads"
+      }
     ],
     "retire": []
   },
   "summary": "explain's field strand joins a ~/.claude/CLAUDE.md load to the project's CLAUDE member: the stem fallback folds any off-tree path by basename",
-  "per": { "path": "specs/model/pipeline.md", "section": "Telemetry" },
+  "per": {
+    "path": "specs/model/pipeline.md",
+    "section": "Telemetry"
+  },
   "acceptance": "An InstructionsLoaded record whose path lies outside the project root enters no member's count or denominator, and the narration counts such records in one line naming them as outside the project; a linked worktree's in-tree loads still join",
   "tests": [
     "an instructions loaded record outside the project root joins no member",
     "the field strand counts loads outside the project root in one line"
   ],
+  "pins": [],
+  "laneTests": [],
   "notes": "The join is through the lock's declarations (Telemetry); off-root is a scope temper does not read (contract.md, edge; 0106). Older in-tree records were written absolute by the tap bug: relativize them against the root at read time, else they read as off-root."
 }
