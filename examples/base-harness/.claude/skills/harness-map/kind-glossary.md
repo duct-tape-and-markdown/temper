@@ -12,4 +12,4 @@ Each member is its own document, at:
 
 ## Clauses
 
-The program binds no clauses over it — any default contract the kind ships is what holds it.
+The program binds no clauses over it, and temper ships it no default contract — no clause holds its members.

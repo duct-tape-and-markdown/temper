@@ -6,9 +6,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { clause, dial, harness, kind, reference, required, requirement, review, span, text } from "../src/index.js";
+import { clause, dial, dialDefaultContract, harness, kind, reference, required, requirement, requirementDefaultContract, review, span, text } from "../src/index.js";
 import { emit } from "../src/emit.js";
 import { rule, settingsLocal, skill, skillDefaultContract } from "../src/claude-code.js";
+import * as cc from "../src/claude-code.js";
+import { shippedDefaultContract } from "../src/declarations.js";
 import { gateHooks, playbook } from "../src/patterns.js";
 import { SKILL_BUDGET_TOKENS, estimatedTokens } from "../src/reference.js";
 
@@ -309,6 +311,76 @@ test("a kind topic renders the contract in force, built-in and authored marked w
   for (const bound of skillDefaultContract) {
     if (bound.guidance !== undefined) assert.ok(!body.includes(bound.guidance), `guidance leaked: ${bound.guidance}`);
   }
+});
+
+test("an unbound built-in kind's topic lists the default contract temper ships for it, each clause built-in", () => {
+  const body = kindTopicOf(emit(harness({ members: [...reference().members] })), "skill");
+  const section = body.slice(body.indexOf("## Clauses\n\n") + "## Clauses\n\n".length);
+  assert.ok(
+    section.startsWith("The program binds no clauses over it, so the default contract temper ships for it holds its members:\n\n"),
+    body,
+  );
+  const lines = section.split("\n").filter((line) => line.startsWith("- `"));
+  assert.equal(lines.length, skillDefaultContract.length);
+  assert.equal(lines[0], "- `required` on `name` (required, built-in)");
+  assert.ok(lines.every((line) => line.endsWith(", built-in)")), lines.join("\n"));
+  for (const bound of skillDefaultContract) {
+    if (bound.guidance !== undefined) assert.ok(!body.includes(bound.guidance), `guidance leaked: ${bound.guidance}`);
+  }
+});
+
+test("a bound built-in renders only the clauses it binds: an override is authored and a dropped default is absent", () => {
+  const [kept, ...dropped] = skillDefaultContract;
+  assert.ok(kept !== undefined && dropped.length > 0, "the skill default contract has a clause to keep and one to drop");
+  const retuned = { ...kept, severity: "advisory" as const };
+  const body = kindTopicOf(
+    emit(harness({ members: [...reference().members], expect: [{ kind: skill, clauses: [retuned] }] })),
+    "skill",
+  );
+  const section = body.slice(body.indexOf("## Clauses\n\n") + "## Clauses\n\n".length).split("\n\n")[0] ?? "";
+  assert.deepEqual(section.trim().split("\n"), ["- `required` on `name` (advisory, authored)"]);
+  assert.doesNotMatch(body, /default contract temper ships/);
+  assert.doesNotMatch(body, /, built-in\)/);
+});
+
+test("every shipped kind resolves to its own exported default contract, the set the embedded lock carries", () => {
+  const pairs: [{ readonly facts: { readonly name: string } }, readonly unknown[]][] = [
+    [cc.agent, cc.agentDefaultContract],
+    [cc.command, cc.commandDefaultContract],
+    [dial, dialDefaultContract],
+    [cc.handler, cc.handlerDefaultContract],
+    [cc.hook, cc.hookDefaultContract],
+    [cc.installedPlugin, cc.installedPluginDefaultContract],
+    [cc.knownMarketplace, cc.knownMarketplaceDefaultContract],
+    [cc.marketplace, cc.marketplaceDefaultContract],
+    [cc.mcp, cc.mcpDefaultContract],
+    [cc.mcpServer, cc.mcpServerDefaultContract],
+    [cc.memory, cc.memoryDefaultContract],
+    [cc.memoryLocal, cc.memoryLocalDefaultContract],
+    [cc.outputStyle, cc.outputStyleDefaultContract],
+    [cc.pluginManifest, cc.pluginManifestDefaultContract],
+    [cc.rule, cc.ruleDefaultContract],
+    [cc.settings, cc.settingsDefaultContract],
+    [cc.settingsLocal, cc.settingsLocalDefaultContract],
+    [cc.skill, cc.skillDefaultContract],
+    [cc.supportingDoc, cc.supportingDocDefaultContract],
+    [cc.tool, cc.toolDefaultContract],
+    [requirement, requirementDefaultContract],
+  ];
+  for (const [shipped, contract] of pairs) {
+    assert.equal(shippedDefaultContract(shipped.facts.name), contract, shipped.facts.name);
+  }
+  assert.equal(shippedDefaultContract("standard"), undefined);
+});
+
+test("an unbound built-in whose shipped default contract is empty says no clause holds it", () => {
+  const program = harness({
+    members: [...reference().members, cc.knownMarketplace({ name: "acme", source: { source: "github", repo: "acme/m" } })],
+  });
+  assert.match(
+    kindTopicOf(emit(program), "known-marketplace"),
+    /## Clauses\n\nThe program binds no clauses over it, and the default contract temper ships for it is empty/,
+  );
 });
 
 test("the reference's kind topics are only its committed kinds", () => {

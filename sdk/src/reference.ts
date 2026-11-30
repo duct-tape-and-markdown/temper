@@ -37,6 +37,7 @@ import {
   kindLocusGlobs,
   kindsInPlay,
   listItem,
+  shippedDefaultContract,
   targetList,
 } from "./declarations.js";
 import type { ContractedRequirement, EdgeIntent } from "./declarations.js";
@@ -364,9 +365,14 @@ function kindTopic(
   ];
   const bindings = view.expect.filter((binding) => binding.kind.facts.name === facts.name);
   const clauses = bindings.flatMap((binding) => binding.clauses);
+  const shipped = shippedDefaultContract(facts.name);
   const contract =
     bindings.length === 0
-      ? "The program binds no clauses over it — any default contract the kind ships is what holds it."
+      ? shipped === undefined
+        ? "The program binds no clauses over it, and temper ships it no default contract — no clause holds its members."
+        : shipped.length === 0
+          ? "The program binds no clauses over it, and the default contract temper ships for it is empty — no clause holds its members."
+          : `The program binds no clauses over it, so the default contract temper ships for it holds its members:\n\n${shipped.map(clauseLine).join("\n")}`
       : clauses.length === 0
         ? "The program binds it an empty contract — no clause holds its members."
         : clauses.map(clauseLine).join("\n");
