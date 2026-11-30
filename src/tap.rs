@@ -511,3 +511,96 @@ fn probe_version(line: &str) -> Option<u32> {
         .as_u64()
         .and_then(|version| u32::try_from(version).ok())
 }
+
+/// The context a guarded tool call fires in, read off its hook payload: the session, the
+/// subagent (none for the main agent), and whether that subagent is a fork, which inherits
+/// the main agent's context where a fresh subagent starts without it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ContextScope {
+    /// The session the call fires in (`session_id`).
+    pub session: String,
+    /// The subagent the call fires in (`agent_id`); `None` for the main agent.
+    pub agent: Option<String>,
+    /// The subagent's type (`agent_type`) — its definition's name, or `fork`.
+    pub agent_type: Option<String>,
+}
+
+/// The `agent_type` a fork's hook payloads carry.
+const FORK_AGENT_TYPE: &str = "fork";
+
+impl ContextScope {
+    /// Read the scope a hook `payload` fires in.
+    #[must_use]
+    pub fn from_payload(payload: &JsonValue) -> Self {
+        Self {
+            session: builtin_kind::hook_payload_session_id(payload),
+            agent: builtin_kind::hook_payload_agent_id(payload),
+            agent_type: builtin_kind::hook_payload_agent_type(payload),
+        }
+    }
+
+    /// Whether the call fires in a fork.
+    #[must_use]
+    pub fn is_fork(&self) -> bool {
+        self.agent.is_some() && self.agent_type.as_deref() == Some(FORK_AGENT_TYPE)
+    }
+
+    /// Whether a record from `agent` in this session is this context's own: the same
+    /// agent, or the main agent's for a fork.
+    fn holds(&self, agent: Option<&str>) -> bool {
+        agent == self.agent.as_deref() || (agent.is_none() && self.is_fork())
+    }
+}
+
+/// What the log says about a skill being in one context.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SkillEvidence {
+    /// The skill entered this context since its last compaction.
+    Present,
+    /// The log records this session, but not the skill in this context since its last
+    /// compaction.
+    Absent,
+    /// The log holds no record from this session at all — the tap is not recording it.
+    Unrecorded,
+}
+
+/// Whether the log's `records` put a skill in `scope`'s context: a `Skill` call or a typed
+/// command `names` accepts, in this session and context, after the context's last
+/// compaction. `preloaded` is evidence held from the context's start (a subagent whose
+/// definition preloads the skill), which a compaction resets like any other.
+///
+/// A fork reads the main agent's records as its own, so a main-agent compaction after the
+/// fork resets its evidence too — a stricter reading than the fork's own context, which
+/// costs a retry and never admits a call the context lacks the skill for.
+#[must_use]
+pub fn skill_evidence(
+    records: &[TapRecord],
+    scope: &ContextScope,
+    preloaded: bool,
+    names: impl Fn(&str) -> bool,
+) -> SkillEvidence {
+    let mut recorded = false;
+    let mut present = preloaded;
+    for record in records
+        .iter()
+        .filter(|record| record.session == scope.session)
+    {
+        recorded = true;
+        if !scope.holds(record.agent.as_deref()) {
+            continue;
+        }
+        match record.event {
+            TapEvent::Compaction => present = false,
+            TapEvent::SkillInvoked if names(&record.identity) => present = true,
+            TapEvent::UserPromptExpansion if names(record.identity.trim_start_matches('/')) => {
+                present = true;
+            }
+            _ => {}
+        }
+    }
+    match (recorded, present) {
+        (_, true) => SkillEvidence::Present,
+        (true, false) => SkillEvidence::Absent,
+        (false, false) => SkillEvidence::Unrecorded,
+    }
+}

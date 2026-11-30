@@ -71,6 +71,7 @@ use crate::kind::{
 };
 use crate::path::HarnessRelativePath;
 use crate::placement::{MODELINE_MARKER, NOTE_COMMENT, NOTE_MARKER, SDK_PACKAGE};
+use crate::tap;
 use crate::toml_document;
 
 /// The SDK program's entry file — scaffolded once by the lift, run by every
@@ -1844,6 +1845,16 @@ pub fn run_guard(
         decision,
         area_decision(payload, harness_root, &declarations.areas, &targets),
     );
+    let decision = with_area(
+        decision,
+        precondition_decision(
+            payload,
+            harness_root,
+            &workspace_dir,
+            &declarations.areas,
+            &targets,
+        ),
+    );
     Ok((GuardEdge::PreToolUse, decision))
 }
 
@@ -2761,6 +2772,99 @@ pub fn area_decision(
             ),
         },
     })
+}
+
+/// The precondition decision for a pending file tool call: [`None`] where the call
+/// lands on no area carrying a precondition, or where the tap log shows the area's skill
+/// in the call's context ([`tap::skill_evidence`]); otherwise a refusal naming the skill
+/// and the remedy. The guard fails closed: a log that will not read, or one holding no
+/// record from this session, refuses too, naming the tap rather than the skill.
+fn precondition_decision(
+    payload: &JsonValue,
+    root: &Path,
+    workspace_dir: &Path,
+    areas: &[drift::AreaRow],
+    targets: &[drift::EmitOwnedEntry],
+) -> Option<GuardDecision> {
+    let relative = harness_relative(extract_file_path(payload)?, root)?;
+    let (address, glob) = areas.iter().find_map(|area| {
+        let address = area.precondition.as_ref()?;
+        area.paths
+            .iter()
+            .find(|glob| crate::glob::compile_glob(glob).is_some_and(|m| m.is_match(&*relative)))
+            .map(|glob| (address, glob))
+    })?;
+    let lead = format!(
+        "temper playbook precondition: `{relative}` matches `{glob}`, an area whose file tools \
+         require the skill `{address}` in this context first"
+    );
+    let refuse = |message: String| {
+        Some(GuardDecision {
+            verdict: GuardVerdict::Block,
+            message,
+        })
+    };
+    let records = match tap::read_log(&crate::bytes::Bytes::new(), workspace_dir) {
+        Ok(readout) => readout.records,
+        Err(err) => {
+            return refuse(format!(
+                "{lead}, and the tap log that holds the evidence cannot be read ({err}) — \
+                 repair or remove the log, then retry."
+            ));
+        }
+    };
+    let scope = tap::ContextScope::from_payload(payload);
+    let names = |skill: &str| crate::member_address::address_of("skill", skill) == *address;
+    let preloaded = !scope.is_fork()
+        && scope
+            .agent_type
+            .as_deref()
+            .is_some_and(|agent| agent_preloads(root, targets, agent, names));
+    match tap::skill_evidence(&records, &scope, preloaded, names) {
+        tap::SkillEvidence::Present => None,
+        tap::SkillEvidence::Absent => refuse(format!(
+            "{lead}, and it has not entered this context since its last compaction — invoke \
+             `{address}` with the Skill tool, then retry this call."
+        )),
+        tap::SkillEvidence::Unrecorded => refuse(format!(
+            "{lead}, but the tap log holds no record from this session, so the tap that feeds \
+             the precondition is not recording — declare a synchronous telemetry tap over \
+             `SkillInvoked`, `UserPromptExpansion` and `Compaction`, and re-emit. If the tap \
+             is placed and this is the session's first tool call, invoke `{address}` with the \
+             Skill tool, then retry."
+        )),
+    }
+}
+
+/// Whether the subagent definition named `agent` preloads a skill `names` accepts — the
+/// emit-owned `agent` member's `skills` field, read off its projection. A definition the
+/// lock does not own, or one that will not read, preloads nothing.
+fn agent_preloads(
+    root: &Path,
+    targets: &[drift::EmitOwnedEntry],
+    agent: &str,
+    names: impl Fn(&str) -> bool,
+) -> bool {
+    let Some(target) = targets
+        .iter()
+        .find(|target| target.kind == "agent" && target.name == agent)
+    else {
+        return false;
+    };
+    let Some(kind) = builtin_kind::definitions().remove("agent") else {
+        return false;
+    };
+    let Ok(member) = frontmatter::Member::from_source(&kind, &root.join(&*target.path)) else {
+        return false;
+    };
+    match member.field("skills") {
+        Some(JsonValue::Array(skills)) => skills
+            .iter()
+            .filter_map(JsonValue::as_str)
+            .any(|skill| names(skill.trim())),
+        Some(JsonValue::String(skills)) => skills.split(',').any(|skill| names(skill.trim())),
+        _ => false,
+    }
 }
 
 /// `decision` joined with the playbook area's own `area` decision: the firmer verdict

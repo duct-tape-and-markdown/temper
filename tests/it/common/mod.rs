@@ -815,6 +815,19 @@ impl GuardLock {
         self
     }
 
+    /// Declare one playbook area carrying only a precondition — its rule's address, its
+    /// globs, and the address of the skill its file tools require in context.
+    #[must_use]
+    pub fn precondition_area(mut self, rule: &str, paths: &[&str], skill: &str) -> Self {
+        self.declarations.areas.push(AreaRow {
+            rule: rule.to_string(),
+            paths: paths.iter().map(ToString::to_string).collect(),
+            mode: None,
+            precondition: Some(skill.to_string()),
+        });
+        self
+    }
+
     /// Render the lock at `<root>/.temper/lock.toml`, then read the bytes back through
     /// the engine's own reader and assert they lift to exactly what was declared.
     pub fn write(self, root: &Path) {

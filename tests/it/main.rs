@@ -63,6 +63,7 @@ mod module_closure;
 mod nested_member;
 mod output_style_kind;
 mod plugin_manifest_kind;
+mod precondition;
 mod precondition_admissibility;
 mod projection_path_seam;
 mod prose_include;

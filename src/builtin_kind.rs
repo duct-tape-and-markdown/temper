@@ -468,6 +468,17 @@ pub(crate) fn hook_payload_agent_id(value: &JsonValue) -> Option<String> {
         .map(str::to_string)
 }
 
+/// The subagent type a Claude Code hook payload carries (`agent_type`) beside its
+/// `agent_id`: the subagent definition's name, or `fork` for a fork. An external fact,
+/// probed: Claude Code 2.1.332, 2026-11-30, headless (0124).
+#[must_use]
+pub(crate) fn hook_payload_agent_type(value: &JsonValue) -> Option<String> {
+    value
+        .get("agent_type")
+        .and_then(JsonValue::as_str)
+        .map(str::to_string)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
