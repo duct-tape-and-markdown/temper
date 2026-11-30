@@ -1376,6 +1376,17 @@ test("the six builtin kinds carry their promoted authoring notes as guidance fac
   assert.match(hook.facts.guidance, /UserPromptSubmit.*Stop/);
 });
 
+test("skill kind guidance says to lead the description with its trigger", () => {
+  // Description wording is undecidable, so the front-load rides the counsel, never a clause:
+  // the listing cuts each entry at 1,536 characters and drops the least-used descriptions
+  // first (code.claude.com/docs/en/skills, "Skill descriptions are cut short", retrieved 2026-11-30).
+  assert.match(skill.facts.guidance ?? "", /Lead the description with its distinctive trigger word or phrase/);
+  assert.match(skill.facts.guidance ?? "", /1,536 characters/);
+  assert.match(skill.facts.guidance ?? "", /least-used skills first/);
+  assert.match(skill.facts.cite ?? "", /skill-descriptions-are-cut-short \(retrieved 2026-11-30\)/);
+  assert.equal(skillDefaultContract.length, 16);
+});
+
 test("each instruction-bearing builtin kind's guidance states what reaches context and when, cited", () => {
   // rule: unscoped at launch, path-scoped on the first file-tool touch — never "always-on".
   assert.match(rule.facts.guidance ?? "", /no `paths` frontmatter it loads at launch/);

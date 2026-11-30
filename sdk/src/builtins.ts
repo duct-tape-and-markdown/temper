@@ -208,6 +208,11 @@ export const supportingDoc: KindDefinition<SupportingDoc> = kind<SupportingDoc>(
  *
  * A skill whose frontmatter YAML does not parse still loads, with no fields set (same
  * source, retrieved 2026-11-25), so the kind forgives `malformed-yaml`.
+ *
+ * The guidance's front-load counsel rests on the listing's per-entry cap and its
+ * least-used-first drop (same source, "Skill descriptions are cut short": "put the key
+ * use case first", retrieved 2026-11-30). Description wording stays undecidable, so it
+ * is teaching, never a clause.
  */
 export const skill: KindDefinition<Skill> = kind<Skill>({
   name: "skill",
@@ -222,9 +227,9 @@ export const skill: KindDefinition<Skill> = kind<Skill>({
   ],
   identityField: "name",
   templates: [{ kind: supportingDoc, path: "*.md" }],
-  cite: "https://code.claude.com/docs/en/skills (retrieved 2026-11-25)",
+  cite: "https://code.claude.com/docs/en/skills (retrieved 2026-11-25); https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short (retrieved 2026-11-30)",
   guidance:
-    "a skill reaches context in two steps: its `description` is listed from session start, and its body loads only when the skill is invoked — by `/name`, or by Claude matching the description — so the description carries the trigger and the body the procedure. A `paths` list withholds even the listing until Read, Write or Edit touches a matching file, and supporting files load only when the body sends Claude to one. Set `disable-model-invocation: true` for side-effectful workflows you want to time yourself — it drops the description from context too, so only `/name` loads the skill; `user-invocable: false` for background knowledge that is not a command. Prefer gerund or noun-phrase names (`processing-pdfs`, `pdf-processing`) over vague ones (`helper`, `utils`); `metadata` is the sanctioned home for versioning — there is no top-level `version` field.",
+    "a skill reaches context in two steps: its `description` is listed from session start, and its body loads only when the skill is invoked — by `/name`, or by Claude matching the description — so the description carries the trigger and the body the procedure. Lead the description with its distinctive trigger word or phrase: the listing cuts each entry's combined `description` and `when_to_use` text at 1,536 characters, and when it overflows the budget it drops descriptions from the least-used skills first, so the opening words are the part that reliably reaches Claude. A `paths` list withholds even the listing until Read, Write or Edit touches a matching file, and supporting files load only when the body sends Claude to one. Set `disable-model-invocation: true` for side-effectful workflows you want to time yourself — it drops the description from context too, so only `/name` loads the skill; `user-invocable: false` for background knowledge that is not a command. Prefer gerund or noun-phrase names (`processing-pdfs`, `pdf-processing`) over vague ones (`helper`, `utils`); `metadata` is the sanctioned home for versioning — there is no top-level `version` field.",
 });
 
 /**
