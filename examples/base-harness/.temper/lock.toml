@@ -81,8 +81,8 @@ emit_hash = "56f40527068b867a2ab87e93bb88f4a596b971352c3ddbcdfad1c4aeaee6ad5c"
 [[skill]]
 name = "harness-map"
 source_path = ".claude/skills/harness-map/SKILL.md"
-source_hash = "6d2c2abea0a4c13e61ae80adc0c8c64fc0caf0d74a66a245f0144bbf88c0006b"
-emit_hash = "6d2c2abea0a4c13e61ae80adc0c8c64fc0caf0d74a66a245f0144bbf88c0006b"
+source_hash = "8b21bb230c0ef121115c0c7a733dc7148be5a7b160ae07ff71df0be374338337"
+emit_hash = "8b21bb230c0ef121115c0c7a733dc7148be5a7b160ae07ff71df0be374338337"
 
 [[superseded-decision]]
 name = "per-change-doc-duty"
@@ -201,6 +201,27 @@ host = "skill:harness-map"
 source_path = ".claude/skills/harness-map/kind-tool.md"
 source_hash = "43770996dd9c0c1f610b4c7a4e4092a94d3f776e0ed72cd12a76f99b65c291e3"
 emit_hash = "43770996dd9c0c1f610b4c7a4e4092a94d3f776e0ed72cd12a76f99b65c291e3"
+
+[[supporting-doc]]
+name = "kinds"
+host = "skill:harness-map"
+source_path = ".claude/skills/harness-map/kinds.md"
+source_hash = "dd2a1ee0b71cb02c057a20e0b4c6b3d85daa20f24a2a1476ac98fa7673452cfa"
+emit_hash = "dd2a1ee0b71cb02c057a20e0b4c6b3d85daa20f24a2a1476ac98fa7673452cfa"
+
+[[supporting-doc]]
+name = "pattern-gate-hooks"
+host = "skill:harness-map"
+source_path = ".claude/skills/harness-map/pattern-gate-hooks.md"
+source_hash = "505c54e6b9ceaaf54b6520faf76754e16d35d41b499a86695791ca9bcd557c75"
+emit_hash = "505c54e6b9ceaaf54b6520faf76754e16d35d41b499a86695791ca9bcd557c75"
+
+[[supporting-doc]]
+name = "pattern-playbook-corpus"
+host = "skill:harness-map"
+source_path = ".claude/skills/harness-map/pattern-playbook-corpus.md"
+source_hash = "653bca24c24d0b3d9f9dadd43fc4fe1f45c98c43b9d9dfef6ffd113f710a03a6"
+emit_hash = "653bca24c24d0b3d9f9dadd43fc4fe1f45c98c43b9d9dfef6ffd113f710a03a6"
 
 [[supporting-doc]]
 name = "requirement-conduct"
@@ -791,67 +812,15 @@ target = "system:scanner"
 
 [[declaration.mention]]
 member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-alternative"
+target = "skill:harness-map/supporting-doc/kinds"
 
 [[declaration.mention]]
 member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-decision"
+target = "skill:harness-map/supporting-doc/pattern-gate-hooks"
 
 [[declaration.mention]]
 member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-flow"
-
-[[declaration.mention]]
-member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-glossary"
-
-[[declaration.mention]]
-member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-handler"
-
-[[declaration.mention]]
-member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-hook"
-
-[[declaration.mention]]
-member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-invariant"
-
-[[declaration.mention]]
-member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-memory"
-
-[[declaration.mention]]
-member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-rule"
-
-[[declaration.mention]]
-member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-settings"
-
-[[declaration.mention]]
-member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-skill"
-
-[[declaration.mention]]
-member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-step"
-
-[[declaration.mention]]
-member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-superseded-decision"
-
-[[declaration.mention]]
-member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-supporting-doc"
-
-[[declaration.mention]]
-member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-system"
-
-[[declaration.mention]]
-member = "skill:harness-map"
-target = "skill:harness-map/supporting-doc/kind-tool"
+target = "skill:harness-map/supporting-doc/pattern-playbook-corpus"
 
 [[declaration.mention]]
 member = "skill:harness-map"
@@ -900,6 +869,106 @@ target = "skill:harness-map/supporting-doc/requirement-operations"
 [[declaration.mention]]
 member = "skill:harness-map/supporting-doc/kind-system"
 target = "skill:harness-map/supporting-doc/requirement-documented-spine"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-alternative"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-decision"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-flow"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-glossary"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-handler"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-hook"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-invariant"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-memory"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-rule"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-settings"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-skill"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-step"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-superseded-decision"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-system"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/kinds"
+target = "skill:harness-map/supporting-doc/kind-tool"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-gate-hooks"
+target = "skill:harness-map/supporting-doc/kind-hook"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-gate-hooks"
+target = "skill:harness-map/supporting-doc/kind-hook"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-gate-hooks"
+target = "skill:harness-map/supporting-doc/kind-hook"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-corpus"
+target = "skill:harness-map/supporting-doc/kind-rule"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-corpus"
+target = "skill:harness-map/supporting-doc/kind-skill"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-corpus"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-corpus"
+target = "skill:harness-map/supporting-doc/kind-supporting-doc"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-corpus"
+target = "skill:harness-map/supporting-doc/requirement-operations"
+
+[[declaration.mention]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-corpus"
+target = "skill:harness-map/supporting-doc/requirement-standards"
 
 [[declaration.runs]]
 member = "root"

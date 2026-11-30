@@ -18,6 +18,7 @@ import type { KindFacts, Member } from "./kind.js";
 import { isRootHosted, templatesOf } from "./kind.js";
 import { placementInUnit } from "./emit.js";
 import { memberAddress, nestedAddress } from "./member-address.js";
+import { recordPattern } from "./pattern-origin.js";
 import { bash, capability } from "./needs.js";
 import type { Capability } from "./needs.js";
 import { blocks, joined, linked, linkedText, mentionOf } from "./prose.js";
@@ -413,6 +414,46 @@ function taskNeeds(name: string, tasks: readonly string[]): Capability[] {
   });
 }
 
+/** The playbook's axes as the harness map states them, one line each: its trigger, invocation and attachments. */
+function playbookAxes(
+  trigger: PlaybookTrigger | undefined,
+  invocation: PlaybookInvocation,
+  attached: PlaybookAttachments,
+  area: string | undefined,
+): string[] {
+  const code = (values: readonly string[]) => values.map((value) => `\`${value}\``).join(", ");
+  const loads =
+    trigger === undefined
+      ? "Its rule loads at launch."
+      : "nested" in trigger
+        ? `It is nested in \`${trigger.nested}\`: its rule and skill load once Claude works there.`
+        : `Its rule loads on a read of ${code(trigger.paths)}; its skill is listed ${
+            trigger.listing === "on-touch" ? "only once the area is read" : "always"
+          }.`;
+  const invoked = {
+    "model-and-user": "Both the model and the user may invoke its skill.",
+    user: "Only the user invokes its skill.",
+    model: "Only the model invokes its skill.",
+  }[invocation];
+  return [
+    loads,
+    invoked,
+    ...(area === undefined ? [] : [`Its clauses hold the area through the \`${area}\` requirement.`]),
+    ...((attached.fence ?? []).length === 0 ? [] : [`Edits to ${code(attached.fence ?? [])} ask for an owner.`]),
+    ...((attached.tasks ?? []).length === 0 ? [] : [`Its task scripts are allowed: ${code(attached.tasks ?? [])}.`]),
+    ...(attached.guard === undefined
+      ? []
+      : [
+          attached.guard.mode === "refuse"
+            ? "Its guard hook refuses an edit on the area, naming its rule."
+            : "Its guard hook points an edit on the area to its rule.",
+        ]),
+    ...(attached.precondition === undefined
+      ? []
+      : ["Its precondition: the area's file tools refuse until its skill is in context."]),
+  ];
+}
+
 /**
  * Declare a playbook: its rule, its routing skill and its topics, with its attachments.
  *
@@ -507,7 +548,18 @@ export function playbook(init: PlaybookInit): Playbook {
     prose: blocks(init.facts, pointer({ invocation, skill: mentionOf(routing) })),
   });
   const { guard: guarding, precondition } = attached;
+  const surfaces: [Member, string][] = [
+    [standing, "the rule — the area's standing facts"],
+    [routing, "the skill — the router to its procedures"],
+    ...topics.map((topic, i): [Member, string] => [topic, `the procedure for when ${init.topics[i]!.when}`]),
+  ];
+  const origin = {
+    id: `playbook-${id.replaceAll(":", "-")}`,
+    title: `the \`${id}\` playbook`,
+    axes: playbookAxes(trigger, invocation, attached, area),
+  };
   if (guarding === undefined && precondition === undefined) {
+    recordPattern(origin, surfaces);
     return { rule: standing, skill: routing, topics, members: [standing, routing, ...topics] };
   }
   if (precondition !== undefined && invocation === "user") {
@@ -524,5 +576,6 @@ export function playbook(init: PlaybookInit): Playbook {
     ...(precondition === undefined ? {} : { precondition: memberAddress(routing, isRootHosted) }),
   });
   const guard = gateHook({ event: "PreToolUse", matcher: GUARD_MATCHER, ...(tool === undefined ? {} : { tool }) });
+  recordPattern(origin, [...surfaces, [guard, "the guard hook over the area's paths"]]);
   return { rule: standing, skill: routing, topics, guard, members: [standing, routing, ...topics, guard] };
 }

@@ -6,9 +6,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { clause, dial, harness, kind, reference, required, requirement, review, text } from "../src/index.js";
+import { clause, dial, harness, kind, reference, required, requirement, review, span, text } from "../src/index.js";
 import { emit } from "../src/emit.js";
 import { rule, settingsLocal, skill, skillDefaultContract } from "../src/claude-code.js";
+import { gateHooks, playbook } from "../src/patterns.js";
+import { SKILL_BUDGET_TOKENS, estimatedTokens } from "../src/reference.js";
 
 function declared(...extra: Parameters<typeof harness>[0]["members"]) {
   return harness({
@@ -29,7 +31,7 @@ function referenceOf(result: ReturnType<typeof emit>) {
   return member;
 }
 
-test("declared reference emits its SKILL.md with the mechanics and one index line per kind and per requirement", () => {
+test("declared reference emits its SKILL.md with the mechanics, one index line per requirement, and its kinds behind one pointer", () => {
   const result = emit(declared(reference()));
   const skillMember = referenceOf(result);
   const body = skillMember.body;
@@ -38,7 +40,15 @@ test("declared reference emits its SKILL.md with the mechanics and one index lin
   assert.match(body, /`temper check \.`/);
 
   const lines = body.split("\n");
-  const kindLines = lines.filter((line) => line.includes("](kind-"));
+  assert.deepEqual(
+    lines.filter((line) => line.includes("](kind")),
+    [
+      "For the contract in force over a kind — its counsel, locus, fields, edges and clauses — read [kinds.md](kinds.md).",
+    ],
+  );
+  const kinds = result.members.find((m) => m.kind === "supporting-doc" && m.name === "kinds");
+  assert.ok(kinds, "the kinds in play are indexed in their own topic");
+  const kindLines = kinds.body.split("\n").filter((line) => line.includes("](kind-"));
   assert.deepEqual(kindLines, [
     "- When you add or change a `rule` member, read [kind-rule.md](kind-rule.md).",
     "- When you add or change a `skill` member, read [kind-skill.md](kind-skill.md).",
@@ -306,13 +316,17 @@ test("the reference's kind topics are only its committed kinds", () => {
   const names = emit(program)
     .members.filter((m) => m.kind === "supporting-doc")
     .map((m) => m.name);
-  assert.deepEqual(names, ["kind-skill"]);
+  assert.deepEqual(names, ["kind-skill", "kinds"]);
 });
 
 test("every reference topic is reached by a typed mention, never a hand-typed link", () => {
   const result = emit(
     harness({
-      members: [rule({ name: "rust", paths: ["src/**"], satisfies: ["conventions"], prose: text`# Rust` }), reference()],
+      members: [
+        rule({ name: "rust", paths: ["src/**"], satisfies: ["conventions"], prose: text`# Rust` }),
+        reference(),
+        ...gateHooks(),
+      ],
       require: { conventions: requirement({ prose: "The code conventions.", required: false }) },
     }),
   );
@@ -333,4 +347,95 @@ test("every reference topic is reached by a typed mention, never a hand-typed li
         row.target.startsWith("skill:harness-map/supporting-doc/requirement-"),
     ),
   );
+});
+
+function deployPlaybook(name: string, satisfies?: readonly string[]) {
+  return playbook({
+    name,
+    description: `Use when deploying ${name}.`,
+    facts: span(`# ${name}`),
+    topics: [{ name: "staging", when: "deploying to staging", prose: text`# Staging` }],
+    trigger: { paths: [`${name}/**`] },
+    ...(satisfies === undefined ? {} : { satisfies: { skill: satisfies } }),
+  });
+}
+
+test("the reference indexes each declared pattern as a unit, its topic naming its members and what they fill", () => {
+  const deploy = deployPlaybook("deploy", ["release-procedure"]);
+  const result = emit(declared(reference(), ...gateHooks(), ...deploy.members));
+  const body = referenceOf(result).body;
+  const patternLines = body.split("\n").filter((line) => line.includes("](pattern-"));
+  assert.deepEqual(patternLines, [
+    "- When you change the gate hooks, read [pattern-gate-hooks.md](pattern-gate-hooks.md).",
+    "- When you change the `deploy` playbook, read [pattern-playbook-deploy.md](pattern-playbook-deploy.md).",
+  ]);
+  assert.match(body, /^### Patterns$/m);
+
+  const topic = result.members.find((m) => m.kind === "supporting-doc" && m.name === "pattern-playbook-deploy");
+  assert.ok(topic, "the playbook carries its own pattern topic");
+  assert.equal(topic.host, "skill:harness-map");
+  assert.equal(
+    topic.body,
+    [
+      "# The `deploy` playbook",
+      "",
+      "## Shape",
+      "",
+      "- Its rule loads on a read of `deploy/**`; its skill is listed always.",
+      "- Both the model and the user may invoke its skill.",
+      "",
+      "## Members",
+      "",
+      "- `rule:deploy`: the rule — the area's standing facts — its kind in [kind-rule.md](kind-rule.md).",
+      "- `skill:deploy`: the skill — the router to its procedures — its kind in [kind-skill.md](kind-skill.md).",
+      "- `skill:deploy/supporting-doc/staging`: the procedure for when deploying to staging — its kind in [kind-supporting-doc.md](kind-supporting-doc.md).",
+      "",
+      "## Requirements",
+      "",
+      "- `release-procedure` — read [requirement-release-procedure.md](requirement-release-procedure.md).",
+      "",
+    ].join("\n"),
+  );
+  // A member authored on its own is no pattern's unit.
+  assert.doesNotMatch(body, /pattern-.*rust/);
+});
+
+test("the rendered SKILL.md stays within the compaction budget over a large harness, its growth in topic files", () => {
+  const count = 400;
+  const require = Object.fromEntries(
+    Array.from({ length: count }, (_, i) => [
+      `requirement-number-${String(i).padStart(3, "0")}`,
+      requirement({ prose: `Requirement ${i}.`, required: false }),
+    ]),
+  );
+  const playbooks = Array.from({ length: count }, (_, i) => deployPlaybook(`area-${String(i).padStart(3, "0")}`));
+  const result = emit(
+    harness({ members: [reference(), ...gateHooks(), ...playbooks.flatMap((p) => p.members)], require }),
+  );
+  const member = referenceOf(result);
+  const description = member.fields.find(([key]) => key === "description")?.[1] as string;
+  const rendered = `---\nname: harness-map\ndescription: ${JSON.stringify(description)}\n---\n\n${member.body}`;
+  assert.ok(
+    estimatedTokens(rendered) < SKILL_BUDGET_TOKENS,
+    `SKILL.md estimates ${estimatedTokens(rendered)} tokens, past the ${SKILL_BUDGET_TOKENS} budget`,
+  );
+  assert.match(description, /, and \d+ more\.$/);
+
+  // Every pattern and requirement is indexed exactly once: in SKILL.md or in the overflow topic.
+  const overflow = result.members.find((m) => m.kind === "supporting-doc" && m.name === "index");
+  assert.ok(overflow, "the lines SKILL.md has no room for move to an index topic");
+  assert.match(member.body, /\[index\.md\]\(index\.md\)/);
+  const indexed = [member.body, overflow.body]
+    .flatMap((body) => body.split("\n"))
+    .filter((line) => /^- When you (change|fill)/.test(line));
+  assert.equal(indexed.length, count + 1 + count);
+  const reached = new Set(result.declarations.mentions.map((row) => row.target));
+  assert.ok(reached.has("skill:harness-map/supporting-doc/index"), "SKILL.md reaches its overflow topic by a mention");
+  for (const name of Object.keys(require)) {
+    assert.equal(indexed.filter((line) => line.includes(`\`${name}\``)).length, 1, name);
+  }
+  for (let i = 0; i < count; i += 1) {
+    const id = `area-${String(i).padStart(3, "0")}`;
+    assert.equal(indexed.filter((line) => line.includes(`[pattern-playbook-${id}.md]`)).length, 1, id);
+  }
 });

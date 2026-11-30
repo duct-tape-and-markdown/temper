@@ -2,10 +2,13 @@
  * The harness reference — temper's operate skill as a value a harness declares. Listed in
  * `harness({ members })` it is an ordinary `skill` member named `temper`; at emit its
  * description and body render from the program's own declarations: the product's
- * mechanics, then one index line per kind in play and per contracted requirement, and a
+ * mechanics, then one index line per declared pattern and per contracted requirement, and a
  * description naming those requirements so every session starts knowing which are taken.
- * Each kind and requirement the index names gets its topic flat beside `SKILL.md`, a
- * `supporting-doc`: `kind-<k>.md` carries the kind's counsel, locus, fields, edges in and
+ * `SKILL.md` stands within the budget a compaction re-attaches, so the index lines it has no
+ * room for move to an `index.md` topic, and the kinds in play are one pointer to `kinds.md`.
+ * Every unit gets its topic flat beside `SKILL.md`, a `supporting-doc`: `pattern-<p>.md`
+ * carries a pattern's axes, its members as the surfaces they fill, and the requirements
+ * they fill; `kind-<k>.md` carries the kind's counsel, locus, fields, edges in and
  * out with their intent, the contract in force over it — counsel and clauses each marked
  * built-in or authored, a clause by name and severity alone, since its reason is the
  * finding's and `explain`'s to give — and its requirements; `requirement-<r>.md` the
@@ -37,6 +40,8 @@ import {
 import type { ContractedRequirement, EdgeIntent } from "./declarations.js";
 import { readLockfile } from "./lockfile.js";
 import { memberAddress, nestedAddress } from "./member-address.js";
+import { patternOf } from "./pattern-origin.js";
+import type { PatternOrigin } from "./pattern-origin.js";
 import { joined, linked, linkedText, span } from "./prose.js";
 import type { Linked, Mentionable, Text } from "./prose.js";
 
@@ -368,9 +373,130 @@ interface Topic {
 /** The mention a link to the named topic renders: its doc's path from the linking file. */
 type TopicLink = (topic: string) => Mentionable;
 
+/** The compaction budget `SKILL.md` stands within: the tokens a compaction re-attaches of an
+ * invoked skill (code.claude.com/docs/en/skills, "Skill content lifecycle", retrieved 2026-11-30). */
+export const SKILL_BUDGET_TOKENS = 5_000;
+
+/** The ceiling the rendered `SKILL.md` is held to, short of {@link SKILL_BUDGET_TOKENS} by a
+ * margin for its frontmatter keys, the managed note, and the estimate's error on code-dense text. */
+const SKILL_CEILING_TOKENS = 4_000;
+
+/** The share of the ceiling the description may take: past it, its requirements are counted, not named. */
+const DESCRIPTION_CEILING_TOKENS = 500;
+
+/**
+ * A token estimate of `rendered`: about 3.5 English characters a token
+ * (platform.claude.com/docs/en/about-claude/glossary, "Tokens", retrieved 2026-11-30).
+ * Exact counts are the token-counting endpoint's; the reference never calls out to render.
+ */
+export function estimatedTokens(rendered: string): number {
+  return Math.ceil(rendered.length / 3.5);
+}
+
+/** `value` as its file renders it, near enough to estimate: each sibling-topic link as its file name. */
+function plain(value: string | Linked): string {
+  if (typeof value === "string") return value;
+  return value.chunks.reduce((out, chunk, i) => out + chunk + (i < value.targets.length ? `${value.targets[i]!.display}.md` : ""));
+}
+
+/** The topic file name a pattern's index line links to — without its `.md`, the doc's identity. */
+function patternTopicName(id: string): string {
+  return `pattern-${id}`;
+}
+
+/** The overflow topic: the index lines `SKILL.md` has no room for. */
+const OVERFLOW_TOPIC = "index";
+
+/** The kinds topic: one line per kind in play, each to its kind topic. */
+const KINDS_TOPIC = "kinds";
+
+/** One declared pattern as the map renders it: its origin and its members in the view, with their surfaces. */
+interface PatternUnit {
+  readonly origin: PatternOrigin;
+  readonly members: readonly { readonly member: Member; readonly surface: string }[];
+}
+
+/** The declared patterns over the view's members, grouped by the pattern that emitted them, in topic order. */
+function patternUnits(view: Harness): PatternUnit[] {
+  const units = new Map<string, { origin: PatternOrigin; members: { member: Member; surface: string }[] }>();
+  for (const member of view.members) {
+    const provenance = patternOf(member);
+    if (provenance === undefined) continue;
+    const unit = units.get(provenance.origin.id) ?? { origin: provenance.origin, members: [] };
+    unit.members.push({ member, surface: provenance.surface });
+    units.set(provenance.origin.id, unit);
+  }
+  return [...units.values()].sort((a, b) => compareStrings(a.origin.id, b.origin.id));
+}
+
+/** The body of a pattern's topic — its axes, its members as the surfaces they fill, and the requirements they fill. */
+function patternTopic(
+  unit: PatternUnit,
+  kinds: ReadonlySet<string>,
+  requirements: readonly ContractedRequirement[],
+  link: TopicLink,
+): Linked {
+  const { origin } = unit;
+  const memberLines = unit.members.map(({ member, surface }) => {
+    const head = `- \`${memberAddress(member, isRootHosted)}\`: ${surface}`;
+    if (!kinds.has(member.kind)) return `${head}.`;
+    const topic = kindTopicName(member.kind);
+    return linked`${head} — its kind in [${topic}.md](${link(topic)}).`;
+  });
+  const addresses = new Set(unit.members.map(({ member }) => memberAddress(member, isRootHosted)));
+  const filled = requirements.filter((requirement) =>
+    requirement.satisfiers.some((satisfier) => addresses.has(satisfier.address)),
+  );
+  const requirementLines = filled.map((requirement) => {
+    const topic = requirementTopicName(requirement.name);
+    return linked`- \`${requirement.name}\` — read [${topic}.md](${link(topic)}).`;
+  });
+  const title = origin.title.charAt(0).toUpperCase() + origin.title.slice(1);
+  return joined([
+    `# ${title}`,
+    ...(origin.axes.length === 0 ? [] : [`## Shape\n\n${origin.axes.map((axis) => `- ${axis}`).join("\n")}`]),
+    joined(["## Members\n", ...memberLines], "\n"),
+    ...(requirementLines.length === 0 ? [] : [joined(["## Requirements\n", ...requirementLines], "\n")]),
+  ]);
+}
+
+/** One index line, and the section it sits under. */
+interface IndexLine {
+  readonly section: "Patterns" | "Requirements";
+  readonly line: Linked;
+}
+
+/** `lines` as their sections, each under its heading, in the order the lines arrive. */
+function indexSections(lines: readonly IndexLine[]): Linked[] {
+  return (["Patterns", "Requirements"] as const).flatMap((section) => {
+    const held = lines.filter((entry) => entry.section === section).map((entry) => entry.line);
+    return held.length === 0 ? [] : [joined([`### ${section}\n`, ...held], "\n")];
+  });
+}
+
+/**
+ * The description: `trigger`, then the contracted requirements by name while they fit the
+ * description's share of the budget, and a count of the rest.
+ */
+function describe(trigger: string, names: readonly string[]): string {
+  if (names.length === 0) return trigger;
+  const render = (shown: number) => {
+    const listed = names.slice(0, shown).map((name) => `\`${name}\``);
+    const rest = names.length - shown;
+    const tail = rest === 0 ? "" : `${shown === 0 ? "" : ", and "}${rest} more`;
+    return `${trigger} Its contracted requirements: ${listed.join(", ")}${tail}.`;
+  };
+  let shown = names.length;
+  while (shown > 0 && estimatedTokens(render(shown)) > DESCRIPTION_CEILING_TOKENS) shown -= 1;
+  return render(shown);
+}
+
 /**
  * The rendered reference over `harness`: its description — `trigger`, then the contracted
- * requirements — its body, and its topics, one per kind in play, then one per contracted requirement.
+ * requirements — its body, and its topics. The body's units are the declared patterns and
+ * the contracted requirements, one index line each, while `SKILL.md` stays within its
+ * budget; the lines past it move whole to an `index` topic. The kinds in play are one
+ * pointer to a `kinds` topic, whatever their count.
  */
 export function renderReference(
   harness: Harness,
@@ -385,36 +511,89 @@ export function renderReference(
   const inPlay = kindsInPlay(view);
   const kinds = inPlay.filter(committed).sort((a, b) => compareStrings(a.name, b.name));
   const requirements = contractedRequirements(view);
-  const names = requirements.map((requirement) => requirement.name);
-  const kindLines = kinds.map(
-    ({ name }) => linked`- When you add or change a \`${name}\` member, read [${kindTopicName(name)}.md](${link(kindTopicName(name))}).`,
+  const patterns = patternUnits(view);
+  const description = describe(
+    trigger,
+    requirements.map((requirement) => requirement.name),
   );
-  const requirementLines = names.map(
-    (name) =>
-      linked`- When you fill, change, or move the \`${name}\` requirement, read [${requirementTopicName(name)}.md](${link(requirementTopicName(name))}).`,
-  );
-  const index = joined([
+
+  const units: IndexLine[] = [
+    ...patterns.map(({ origin }) => {
+      const topic = patternTopicName(origin.id);
+      return {
+        section: "Patterns" as const,
+        line: linked`- When you change ${origin.title}, read [${topic}.md](${link(topic)}).`,
+      };
+    }),
+    ...requirements.map(({ name }) => {
+      const topic = requirementTopicName(name);
+      return {
+        section: "Requirements" as const,
+        line: linked`- When you fill, change, or move the \`${name}\` requirement, read [${topic}.md](${link(topic)}).`,
+      };
+    }),
+  ];
+  const head = [
     "## This harness",
     "Read the topic file for what you are about to change before changing it: it carries " +
       "what this harness declares there and why.",
-    ...(kindLines.length === 0 ? [] : [joined(["### Kinds\n", ...kindLines], "\n")]),
-    ...(requirementLines.length === 0 ? [] : [joined(["### Requirements\n", ...requirementLines], "\n")]),
+  ];
+  const kindsPointer = linked`### Kinds\n\nFor the contract in force over a kind — its counsel, locus, fields, edges and clauses — read [${KINDS_TOPIC}.md](${link(KINDS_TOPIC)}).`;
+  const overflowPointer = (count: number) =>
+    linked`### More\n\nThis file indexes what fits within the budget a compaction re-attaches; ${String(count)} more patterns and requirements are indexed in [${OVERFLOW_TOPIC}.md](${link(OVERFLOW_TOPIC)}).`;
+
+  // Lines fit in arrival order; the first that does not, and every line after it, overflow.
+  let used = estimatedTokens(
+    [`description: ${description}`, MECHANICS, ...head, plain(kindsPointer), plain(overflowPointer(units.length)), ""]
+      .join("\n\n"),
+  );
+  let fits = 0;
+  for (const unit of units) {
+    const cost = estimatedTokens(`${plain(unit.line)}\n`);
+    if (used + cost > SKILL_CEILING_TOKENS) break;
+    used += cost;
+    fits += 1;
+  }
+  const inline = units.slice(0, fits);
+  const overflow = units.slice(fits);
+
+  const index = joined([
+    ...head,
+    ...indexSections(inline),
+    ...(kinds.length === 0 ? [] : [kindsPointer]),
+    ...(overflow.length === 0 ? [] : [overflowPointer(overflow.length)]),
   ]);
-  const named = names.map((name) => `\`${name}\``).join(", ");
-  const description =
-    names.length === 0 ? trigger : `${trigger} Its contracted requirements: ${named}.`;
+  const kindSet = new Set(kinds.map((facts) => facts.name));
+  const topic = (name: string, body: Linked): Topic => ({ name, body: linkedText(joined([body, ""], "\n")) });
   return {
     description,
     body: linkedText(joined([MECHANICS, index, ""], "\n")),
     topics: [
-      ...kinds.map((facts) => ({
-        name: kindTopicName(facts.name),
-        body: linkedText(joined([kindTopic(facts, view, inPlay, requirements, link), ""], "\n")),
-      })),
-      ...requirements.map((requirement) => ({
-        name: requirementTopicName(requirement.name),
-        body: linkedText(joined([requirementTopic(requirement), ""], "\n")),
-      })),
+      ...patterns.map((unit) => topic(patternTopicName(unit.origin.id), patternTopic(unit, kindSet, requirements, link))),
+      ...requirements.map((requirement) =>
+        topic(requirementTopicName(requirement.name), joined([requirementTopic(requirement)])),
+      ),
+      ...(kinds.length === 0
+        ? []
+        : [
+            topic(
+              KINDS_TOPIC,
+              joined([
+                "# The kinds in play",
+                joined(
+                  kinds.map(
+                    ({ name }) =>
+                      linked`- When you add or change a \`${name}\` member, read [${kindTopicName(name)}.md](${link(kindTopicName(name))}).`,
+                  ),
+                  "\n",
+                ),
+              ]),
+            ),
+          ]),
+      ...kinds.map((facts) => topic(kindTopicName(facts.name), kindTopic(facts, view, inPlay, requirements, link))),
+      ...(overflow.length === 0
+        ? []
+        : [topic(OVERFLOW_TOPIC, joined(["# The rest of this harness's index", ...indexSections(overflow)]))]),
     ],
   };
 }

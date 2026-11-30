@@ -27,6 +27,7 @@ import type { Typecheck } from "./assembly.js";
 import { GUARD_MATCHER, gateHook, tool as toolMember } from "./builtins.js";
 import type { Input, Member } from "./kind.js";
 import { isTool } from "./kind.js";
+import { recordPattern } from "./pattern-origin.js";
 import type { Playbook } from "./playbook.js";
 import { reference } from "./reference.js";
 import type { ReferenceInit } from "./reference.js";
@@ -98,11 +99,17 @@ export function gateHooks(init: GateHooksInit = {}): readonly Member[] {
     const names = init.satisfies?.[event];
     return names === undefined ? {} : { satisfies: names };
   };
-  return [
+  const hooks = [
     gateHook({ event: "SessionStart", ...tool, ...claims("SessionStart") }),
     gateHook({ event: "PreToolUse", matcher: GUARD_MATCHER, ...tool, ...claims("PreToolUse") }),
     gateHook({ event: "PostToolUse", matcher: SHELL_MATCHER, ...tool, ...claims("PostToolUse") }),
-  ];
+  ] as const;
+  recordPattern({ id: "gate-hooks", title: "the gate hooks", axes: [] }, [
+    [hooks[0], "the advisory report at session start"],
+    [hooks[1], "the guard over every file write"],
+    [hooks[2], "the guard's shell edge, judging the tree a `Bash` call left"],
+  ]);
+  return hooks;
 }
 
 /** What {@link typecheck} takes — the project file is the consumer's; the compiler is mechanics. */

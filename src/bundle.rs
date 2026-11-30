@@ -143,6 +143,7 @@ pub const BUNDLED_REFERENCE: &[(&str, &str)] = &[
         "kind-tool.md",
         include_str!("bundled_reference/kind-tool.md"),
     ),
+    ("kinds.md", include_str!("bundled_reference/kinds.md")),
 ];
 
 /// Errors raised while composing the plugin tree — the write side `bundle` owns.
