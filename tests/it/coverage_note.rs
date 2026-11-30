@@ -426,6 +426,70 @@ fn a_declared_and_emitted_member_reports_neither_the_finding_nor_an_undeclared_c
     );
 }
 
+/// Gate hooks rendered into a `settings.json` no member of the program owns: the lock
+/// fingerprints the file through its registration entries, never a provenance row of a
+/// member's own, and that fingerprint is what declares it at its locus.
+#[test]
+fn a_manifest_emit_writes_with_no_owning_member_draws_no_locus_declared_finding() {
+    let harness = common::tmpdir("ownerless-emitted-manifest");
+    let registrations = ["PreToolUse", "SessionStart"]
+        .iter()
+        .map(|event| drift::RegistrationRow {
+            kind: "hook".to_string(),
+            key: (*event).to_string(),
+            manifest: "settings.json".to_string(),
+            key_path: "hooks.<Event>".to_string(),
+            fields: vec![
+                ("type".to_string(), serde_json::json!("command")),
+                ("command".to_string(), serde_json::json!("temper reporter")),
+            ],
+            emit_hash: None,
+        })
+        .collect();
+    let payload = Payload {
+        version: drift::SEAM_VERSION,
+        declarations: Declarations {
+            kinds: vec![
+                common::rule_kind_facts(None, &[]),
+                common::hook_kind_facts(),
+                common::kind_facts("settings", ".claude", "settings.json"),
+            ],
+            registrations,
+            ..Declarations::default()
+        },
+        members: vec![common::rule_member(
+            "declared",
+            None,
+            "# declared\n\nBody.\n",
+        )],
+    };
+    drift::emit(&payload, &harness.join(".temper"), EmitOptions::default()).unwrap();
+    assert!(
+        harness.join(".claude").join("settings.json").is_file(),
+        "emit wrote the ownerless manifest"
+    );
+
+    let (findings, _success) = check_harness(&harness);
+
+    let checked = common::findings_for(&findings, "coverage.checked");
+    assert_eq!(checked.len(), 1, "got: {findings:#?}");
+    // Non-vacuous: the manifest is discovered at its locus and counted declared.
+    assert!(
+        checked[0].contains("settings (1)"),
+        "the emitted manifest is checked and counted declared, got: {}",
+        checked[0]
+    );
+    assert!(
+        !checked[0].contains("undeclared"),
+        "and nothing is marked undeclared, got: {}",
+        checked[0]
+    );
+    assert!(
+        common::findings_for(&findings, "root.locus-declared").is_empty(),
+        "emit's own manifest is declared at its locus, got: {findings:#?}"
+    );
+}
+
 /// A provenance row carrying a `./`-prefixed spelling declares the document discovered
 /// bare at its governed locus. The two sides of the join reach it by different roads — a
 /// row is read off the lock, a site is derived from disk — and each arrives through

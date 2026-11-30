@@ -5196,12 +5196,13 @@ pub fn locus_alternative_remedy(kind: &str, custom: bool) -> String {
 }
 
 /// The undeclared-member findings for the discovered committed file documents
-/// `sites` names — one per document the lock's provenance rows never name.
+/// `sites` names — one per document the lock never fingerprints.
 ///
 /// A file-content member's whole trace on the lock is its **projection provenance row**,
 /// not the [`layout_source`](LayoutSourceRow) record a layout host reaches the lock
-/// through — so this joins each site's path against the same rows [`emit_owned_targets`] and
-/// [`config_stale`] walk. Both sides of the join carry the canonical spelling, each at its
+/// through — so this joins each site's path against the emit-owned constituency
+/// ([`emit_owned_targets_from_doc`]): every provenance row's path, plus every manifest the
+/// lock's registration rows render into, whether or not a member owns that file. Both sides of the join carry the canonical spelling, each at its
 /// own type's door: row and site are alike [`HarnessRelativePath`], so the compare is a
 /// set lookup with nothing left to re-spell.
 ///
@@ -5231,9 +5232,9 @@ pub fn undeclared_locus_members_from_doc(
     sites: &[LocusMemberSite],
     clause: &contract::Clause,
 ) -> UndeclaredLocusMembers {
-    let declared: BTreeSet<HarnessRelativePath> = read_prior_provenance_from_doc(doc)
+    let declared: BTreeSet<HarnessRelativePath> = emit_owned_targets_from_doc(doc)
         .into_iter()
-        .map(|row| row.source_path)
+        .map(|target| target.path)
         .collect();
     let mut verdict = UndeclaredLocusMembers {
         findings: Vec::new(),

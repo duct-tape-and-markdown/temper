@@ -2002,7 +2002,7 @@ fn manifest_path(kind: &CustomKind) -> Option<HarnessRelativePath> {
 ///   ([`drift::source_dependency_stale_members_from_doc`], the door `check` takes), re-hashing each
 ///   fingerprinted layout import, prose include and declared input;
 /// - the **locus** half of its `locus-declared` clause
-///   ([`drift::undeclared_locus_members_from_doc`]), asking the lock's provenance rows
+///   ([`drift::undeclared_locus_members_from_doc`]), asking the lock's emit-owned paths
 ///   about every document sitting at a governed locus `loci` names;
 /// - the **layout** half of the same clause ([`drift::undeclared_layout_members_from_doc`]),
 ///   asking the lock's `layout_source` rows about every document at a committed layout

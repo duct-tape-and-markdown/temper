@@ -237,11 +237,11 @@ fn a_mcp_json_is_governed_whole_by_the_container_rather_than_by_this_segment_kin
 }
 
 #[test]
-fn a_program_declaring_only_servers_leaves_the_containers_document_undeclared() {
-    // The consequence of the split reach, stated where it bites: a program that declares
-    // the connections alone still writes a whole `.mcp.json`, and that document sits at the
-    // `mcp` kind's governed locus with no member of that kind naming it. The advisory it
-    // draws is `root.locus-declared` — a document temper maintains nothing about.
+fn a_program_declaring_only_servers_still_reads_its_emitted_manifest_declared() {
+    // A program that declares the connections alone still writes a whole `.mcp.json`, and
+    // that document sits at the `mcp` kind's governed locus with no member of that kind
+    // naming it. The lock fingerprints it through the servers' registration entries, so it
+    // is emit's own output and draws no `root.locus-declared` advisory.
     let (harness, into) = common::wire_sdk_harness("mcp-server-only", SERVER_ONLY_PROGRAM);
     drift::emit_program(&into, EmitOptions::default()).unwrap();
     assert!(
@@ -251,20 +251,13 @@ fn a_program_declaring_only_servers_leaves_the_containers_document_undeclared() 
 
     let (findings, _ok) = check_harness(&harness);
 
-    let undeclared = common::findings_for(&findings, "root.locus-declared");
-    assert_eq!(undeclared.len(), 1, "{findings:#?}");
     assert!(
-        undeclared[0].contains(".mcp.json") && undeclared[0].contains("`mcp`"),
-        "the finding names the undeclared document and the container kind whose locus it \
-         sits at, got: {}",
-        undeclared[0]
+        findings.iter().any(|line| line.contains("mcp (1)")),
+        "the container document is discovered and counted declared, got: {findings:#?}"
     );
-    // And the note discloses the same member as undeclared rather than counting it read.
     assert!(
-        findings
-            .iter()
-            .any(|line| line.contains("mcp (1: 0 declared, 1 undeclared)")),
-        "the coverage note states the undeclared container apart, got: {findings:#?}"
+        common::findings_for(&findings, "root.locus-declared").is_empty(),
+        "emit's own manifest is declared at its locus, got: {findings:#?}"
     );
 }
 
