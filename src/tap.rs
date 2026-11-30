@@ -273,17 +273,8 @@ pub fn append(workspace_dir: &Path, record: &TapRecord) -> Result<(), TapError> 
     // primary root nor any prefix of it, so stripping that root leaves the path
     // absolute and one rule reads as N members, one per worktree.
     if record.event == TapEvent::InstructionsLoaded {
-        let roots = run_roots(workspace_dir);
-        if let Some(rel) = relativize(&finalized.identity, &roots) {
-            finalized.identity = rel;
-        }
-        for path in [&mut finalized.trigger_path, &mut finalized.parent_path] {
-            if let Some(absolute) = path
-                && let Some(rel) = relativize(absolute, &roots)
-            {
-                *absolute = rel;
-            }
-        }
+        let roots = workspace_dir.parent().map(run_roots).unwrap_or_default();
+        relativize_record(&mut finalized, &roots);
     }
 
     let mut line =
@@ -310,10 +301,7 @@ pub fn append(workspace_dir: &Path, record: &TapRecord) -> Result<(), TapError> 
 /// ahead of its canonical form, so a payload spelled through a symlinked root (a
 /// macOS `/var` temp dir) still strips; a root that cannot be canonicalized
 /// contributes only what was given.
-fn run_roots(workspace_dir: &Path) -> Vec<PathBuf> {
-    let Some(parent) = workspace_dir.parent() else {
-        return Vec::new();
-    };
+fn run_roots(parent: &Path) -> Vec<PathBuf> {
     let parent = if parent.as_os_str().is_empty() {
         Path::new(".")
     } else {
@@ -330,6 +318,36 @@ fn run_roots(workspace_dir: &Path) -> Vec<PathBuf> {
         }
     }
     roots
+}
+
+/// Rewrite every path an `InstructionsLoaded` record carries relative to the first
+/// of `roots` it lies under; a path under none stays as it was.
+fn relativize_record(record: &mut TapRecord, roots: &[PathBuf]) {
+    if let Some(rel) = relativize(&record.identity, roots) {
+        record.identity = rel;
+    }
+    for path in [&mut record.trigger_path, &mut record.parent_path] {
+        if let Some(absolute) = path
+            && let Some(rel) = relativize(absolute, roots)
+        {
+            *absolute = rel;
+        }
+    }
+}
+
+/// Relativize every `InstructionsLoaded` record's paths against `project_root` at
+/// read time, resolved as the tap resolves its run root, so a record an older tap
+/// wrote absolute for a file inside the project joins as an in-tree load. A path
+/// outside the root stays absolute — the reader's mark of a load from outside the
+/// project.
+pub fn relativize_against(records: &mut [TapRecord], project_root: &Path) {
+    let roots = run_roots(project_root);
+    for record in records
+        .iter_mut()
+        .filter(|record| record.event == TapEvent::InstructionsLoaded)
+    {
+        relativize_record(record, &roots);
+    }
 }
 
 /// `path` rewritten relative to the first of `roots` it lies under, or [`None`]

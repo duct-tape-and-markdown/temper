@@ -3113,7 +3113,10 @@ pub fn explain_target(harness_root: &Path, target: &str) -> miette::Result<Strin
     // The per-machine tap log at the workspace log path — the evidence the field strand
     // narrates. An absent log yields an empty readout (never an error), so the strand
     // narrates none.
-    let readout = tap::read_log(discovery.bytes(), &workspace)?;
+    let mut readout = tap::read_log(discovery.bytes(), &workspace)?;
+    // The project root the field strand judges against: an in-tree load an older tap
+    // wrote absolute joins, and what stays absolute reads as outside the project.
+    tap::relativize_against(&mut readout.records, harness_root);
 
     // Build the path-to-id map from the lock's emit-owned entries, used to normalize
     // InstructionsLoaded record identities from paths to member IDs.

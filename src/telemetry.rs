@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
-use std::path::Path;
+use std::path::{Component, Path};
 
 use crate::extract::{Features, fold_file_id};
 use crate::tap::{TapEvent, TapRecord};
@@ -18,26 +18,45 @@ type EventStats = (usize, BTreeSet<String>, BTreeSet<String>, BTreeSet<String>);
 /// the identity's own parent — the one fold base carrying no placement, so the fold
 /// degrades to the documented bare stem (`.claude/rules/rust.md` → `rust`). The raw
 /// identity stands only where the fold raises a [`crate::extract::UnitIdFault`]: a source
-/// with no filename stem at all.
+/// with no filename stem at all. A path outside the project root ([`is_off_root`]) joins
+/// no member: [`None`], never a stem folded by basename.
 fn normalize_instructions_loaded_identity(
     identity: &str,
     path_to_id: &BTreeMap<String, String>,
-) -> String {
+) -> Option<String> {
     if let Some(id) = path_to_id.get(identity) {
-        return id.clone();
+        return Some(id.clone());
+    }
+    if is_off_root(identity) {
+        return None;
     }
     let path = Path::new(identity);
     let base = path.parent().unwrap_or(path);
-    fold_file_id(base, path).unwrap_or_else(|_| identity.to_string())
+    Some(fold_file_id(base, path).unwrap_or_else(|_| identity.to_string()))
+}
+
+/// Whether a load's path lies outside the project root — a scope temper does not read.
+/// The reader relativizes in-tree paths against the root first, so what is still
+/// absolute, or climbs out through `..`, names a file beyond it.
+fn is_off_root(identity: &str) -> bool {
+    let path = Path::new(identity);
+    path.has_root()
+        || path
+            .components()
+            .any(|component| component == Component::ParentDir)
 }
 
 /// Normalize a record's identity for member-index lookup: InstructionsLoaded records
-/// use path-to-id normalization, all others use the identity as-is.
-fn normalized_record_identity(record: &TapRecord, path_to_id: &BTreeMap<String, String>) -> String {
+/// use path-to-id normalization, all others use the identity as-is. [`None`] for a
+/// load outside the project root.
+fn normalized_record_identity(
+    record: &TapRecord,
+    path_to_id: &BTreeMap<String, String>,
+) -> Option<String> {
     if record.event == TapEvent::InstructionsLoaded {
         normalize_instructions_loaded_identity(&record.identity, path_to_id)
     } else {
-        record.identity.clone()
+        Some(record.identity.clone())
     }
 }
 
@@ -88,11 +107,14 @@ pub fn field(
     // (through the member_index), so an event naming a tool or path no kind declares never
     // counts against the members: the join is through the lock, never a raw string tally.
     let mut tallies: BTreeMap<&'static str, (usize, usize)> = BTreeMap::new();
+    let mut outside_project = 0usize;
     for record in records {
         // Normalize InstructionsLoaded identities from repo-relative paths to member IDs
         // before comparing against the member_index (which is keyed by member ID).
-        let normalized_identity = normalized_record_identity(record, path_to_id);
-
+        let Some(normalized_identity) = normalized_record_identity(record, path_to_id) else {
+            outside_project += 1;
+            continue;
+        };
         if !member_index.contains_key(normalized_identity.as_str()) {
             continue;
         }
@@ -127,6 +149,15 @@ pub fn field(
         for (label, numerator, denominator) in named {
             let _ = writeln!(out, "  • `{label}` — {numerator} of {denominator}");
         }
+    }
+
+    if outside_project > 0 {
+        let _ = writeln!(
+            out,
+            "Outside the project: {outside_project} `InstructionsLoaded` record{} naming a \
+             path outside the project root — a scope temper does not read, joined to no member.",
+            crate::display::plural(outside_project)
+        );
     }
 
     if older_version > 0 {
@@ -190,8 +221,9 @@ pub fn requirement_field(
     for record in records {
         // Normalize InstructionsLoaded identities from repo-relative paths to member IDs
         // before comparing against the check set.
-        let normalized_identity = normalized_record_identity(record, path_to_id);
-
+        let Some(normalized_identity) = normalized_record_identity(record, path_to_id) else {
+            continue;
+        };
         if !check_set.contains(&normalized_identity) {
             continue;
         }

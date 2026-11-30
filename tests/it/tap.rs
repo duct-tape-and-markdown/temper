@@ -613,3 +613,33 @@ fn a_program_whose_only_hook_content_is_a_telemetry_tap_emits() {
         "the tap's registration reaches the manifest: {settings}"
     );
 }
+
+#[test]
+fn a_reader_relativizes_an_absolute_in_tree_load_against_the_project_root() {
+    // An older tap wrote in-tree loads absolute; the reader relativizes them against the
+    // project root so they join, and leaves a path outside the root absolute.
+    let root = common::tmpdir("tap-read-relativize");
+    let in_tree = root.join(".claude").join("rules").join("rust.md");
+    let mut records = vec![
+        common::tap_record(
+            TAP_RECORD_VERSION,
+            TapEvent::InstructionsLoaded,
+            &in_tree.to_string_lossy(),
+        ),
+        common::tap_record(
+            TAP_RECORD_VERSION,
+            TapEvent::InstructionsLoaded,
+            "/home/someone/.claude/CLAUDE.md",
+        ),
+    ];
+    tap::relativize_against(&mut records, &root);
+    assert_eq!(
+        std::path::Path::new(&records[0].identity),
+        std::path::Path::new(".claude/rules/rust.md"),
+        "the in-tree load reads repo-relative"
+    );
+    assert_eq!(
+        records[1].identity, "/home/someone/.claude/CLAUDE.md",
+        "the off-root load stays absolute"
+    );
+}

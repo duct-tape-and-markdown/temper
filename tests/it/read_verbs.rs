@@ -3298,3 +3298,70 @@ fn stale_builtin_memory_lock() -> std::path::PathBuf {
     common::restamp_lock(&root, common::ANOTHER_ENGINE);
     root
 }
+
+/// The field strand for the project's `CLAUDE` memory over a log holding one in-tree
+/// load of its `CLAUDE.md` beside one user-scope `~/.claude/CLAUDE.md` load — the same
+/// basename, so a stem fold by basename would join both.
+fn claude_field_strand_beside_a_user_scope_load() -> String {
+    let memories = [feature("CLAUDE", &[])];
+    let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::from([("memory", &memories[..])]);
+    let roster: BTreeMap<String, Requirement> = BTreeMap::new();
+    let readout = tap_readout(&[
+        common::tap_record(
+            TAP_RECORD_VERSION,
+            TapEvent::InstructionsLoaded,
+            "CLAUDE.md",
+        ),
+        common::tap_record(
+            TAP_RECORD_VERSION,
+            TapEvent::InstructionsLoaded,
+            "/home/someone/.claude/CLAUDE.md",
+        ),
+    ]);
+    let path_to_id = BTreeMap::from([("CLAUDE.md".to_string(), "CLAUDE".to_string())]);
+    let registrations = BTreeMap::new();
+    read::explain(
+        &[],
+        &roster,
+        &BTreeMap::new(),
+        &[],
+        &by_kind,
+        &[],
+        &[],
+        &registrations,
+        &[],
+        &Default::default(),
+        &[],
+        &[],
+        &readout.records,
+        readout.older_version,
+        "CLAUDE",
+        &path_to_id,
+    )
+}
+
+#[test]
+fn an_instructions_loaded_record_outside_the_project_root_joins_no_member() {
+    let out = claude_field_strand_beside_a_user_scope_load();
+    assert!(
+        out.contains("`InstructionsLoaded` — 1 of 1"),
+        "only the in-tree load enters the count and the denominator: {out}"
+    );
+}
+
+#[test]
+fn the_field_strand_counts_loads_outside_the_project_root_in_one_line() {
+    let out = claude_field_strand_beside_a_user_scope_load();
+    let lines: Vec<&str> = out
+        .lines()
+        .filter(|line| line.contains("outside the project root"))
+        .collect();
+    assert_eq!(
+        lines,
+        [
+            "Outside the project: 1 `InstructionsLoaded` record naming a path outside the \
+             project root — a scope temper does not read, joined to no member."
+        ],
+        "the off-root load is counted in one line: {out}"
+    );
+}
