@@ -1,0 +1,21 @@
+{
+  "tag": "FIELD-STRAND-FLAGS-LOADS-THE-FACE-DOES-NOT-ADMIT",
+  "gate": { "kind": "blockedBy", "tags": ["FIELD-STRAND-JUDGES-LAUNCH-AND-ON-DEMAND-LOADS"] },
+  "files": {
+    "edit": [
+      { "path": "src/telemetry.rs", "description": "a load record the member's declared channels do not admit is a finding about the provider face, per §Read verbs" },
+      { "path": "src/read.rs", "description": "hand the strand the member's declared globs and its kind's cite" },
+      { "path": "tests/it/read_verbs.rs", "description": "provider-face finding tests" },
+      { "path": "tests/it/common/mod.rs", "description": "tap_record helper, if the earlier entry left it short" }
+    ]
+  },
+  "summary": "explain's field strand reports a load its member's declared condition does not admit as a finding about the provider face's load model, naming the fact the kind cites",
+  "per": { "path": "specs/model/contract.md", "section": "Read verbs" },
+  "acceptance": "a load record outside the member's declared condition narrates as a provider-face finding carrying the kind's cite, never as the author's fault",
+  "tests": [
+    "a path glob match load whose trigger path the member's globs do not match is a finding about the provider face",
+    "a session start load of a member its paths hold back is a finding about the provider face",
+    "a provider face finding names the fact its kind cites"
+  ],
+  "notes": "Same seam as FIELD-STRAND-JUDGES-LAUNCH-AND-ON-DEMAND-LOADS, hence the chain. Glob matching reuses graph::declared_globs and the crate's one globset engine; never hand-roll. A kind with no cite says so rather than inventing one."
+}
