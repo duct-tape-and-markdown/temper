@@ -1,0 +1,15 @@
+{
+  "tag": "PER-CHUNK-RELIFT-HOISTS",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/drift.rs", "description": "undeclared_locus_members_from_doc reads a declared-path set its caller lifted, not emit_owned_targets_from_doc per call" },
+      { "path": "src/install.rs", "description": "the per-kind chunk loop lifts the lock's emit-owned paths once, before the loop" },
+      { "path": "src/gate.rs", "description": "check's caller passes the set it lifts once" }
+    ]
+  },
+  "summary": "Fold per-chunk-relift: lift the lock's emit-owned paths once per run, not once per kind chunk of the locus-declared shell-edge half",
+  "per": { "path": ".claude/skills/engineering/cost-scale.md", "section": "Cost scale is hoisted, and pinned by count" },
+  "acceptance": "emit_owned_targets_from_doc runs once per run on the locus-declared path in check and the shell edge; findings unchanged",
+  "notes": "3rd noting (333c6bf1, 1a2d0657, this tick). Verified: install.rs:2148 chunk_by loop calls drift.rs:5235 undeclared_locus_members_from_doc per kind chunk, each re-walking lock rows via emit_owned_targets_from_doc (:5969). Claims no new property; existing locus-declared tests hold the behavior."
+}
