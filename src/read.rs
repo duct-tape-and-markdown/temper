@@ -512,8 +512,9 @@ pub fn explain(
     }
 }
 
-/// `explain`'s no-target answer: the harness's kinds, requirements and patterns, one line
-/// each, every line naming the qualified target that narrates it. A kind is every one
+/// `explain`'s no-target answer: the harness's requirements, patterns and kinds, one line
+/// each, every line naming the qualified target that narrates it. Kinds with members come
+/// first; the memberless ones share one line naming each `kind:<k>` target. A kind is every one
 /// `contracts` carries — the same set `kind:` resolves against, so a line never names a
 /// target that answers `NotFound`; its member count reads off `by_kind`, and a
 /// requirement's coverage reads through the same join `check` counts.
@@ -530,17 +531,6 @@ pub fn overview(
     let mut out = String::from(
         "The harness's surface. Each line names the `temper explain` target that narrates it.\n",
     );
-    let _ = writeln!(out, "\nKinds ({}):", contracts.len());
-    for kind in contracts.keys() {
-        let count = by_kind
-            .get(kind.as_str())
-            .map_or(0, |members| members.len());
-        let _ = writeln!(
-            out,
-            "  • `{kind}` — {}; ask `temper explain kind:{kind}`",
-            plural(count, "member")
-        );
-    }
     let _ = writeln!(out, "\nRequirements ({}):", roster.len());
     if roster.is_empty() {
         out.push_str("  (none declared)\n");
@@ -564,6 +554,30 @@ pub fn overview(
             pattern.title,
             plural(pattern.members.len(), "member"),
             pattern.id
+        );
+    }
+    let _ = writeln!(out, "\nKinds ({}):", contracts.len());
+    let mut memberless = Vec::new();
+    for kind in contracts.keys() {
+        let count = by_kind
+            .get(kind.as_str())
+            .map_or(0, |members| members.len());
+        if count == 0 {
+            memberless.push(format!("`kind:{kind}`"));
+            continue;
+        }
+        let _ = writeln!(
+            out,
+            "  • `{kind}` — {}; ask `temper explain kind:{kind}`",
+            plural(count, "member")
+        );
+    }
+    if !memberless.is_empty() {
+        let _ = writeln!(
+            out,
+            "  • {} with no members — ask `temper explain` with any of {}",
+            plural(memberless.len(), "kind"),
+            memberless.join(", ")
         );
     }
     out
@@ -3515,10 +3529,10 @@ pub fn explain_target(harness_root: &Path, target: Option<&str>) -> miette::Resu
         &declarations.patterns,
         target,
     ) {
+        // What to edit comes before why it holds: the source strand leads.
         let source = source_strand(&declarations.member_sources, &by_kind, name);
         if !source.is_empty() {
-            narration.push('\n');
-            narration.push_str(&source);
+            narration = format!("{source}\n{narration}");
         }
         let mut prose_rows = drift::layout_prose_from_doc(&lock_doc)?;
         prose_rows.extend(local_layout_prose);

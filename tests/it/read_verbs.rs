@@ -4204,8 +4204,8 @@ fn explain_with_no_target_lists_the_harness_kinds_requirements_and_patterns() {
     let out = overview_fixture();
     for line in [
         "Kinds (2):",
-        "  • `decision` — 0 members;",
         "  • `spec` — 1 member;",
+        "  • 1 kind with no members — ask `temper explain` with any of `kind:decision`",
         "Requirements (2):",
         "  • `aspirational` — advisory, and unfilled — never a gate;",
         "  • `covered` — required, filled by 1 member(s);",
@@ -4226,10 +4226,14 @@ fn each_overview_line_names_the_explain_target_to_ask_next() {
     assert_eq!(
         entries.len(),
         5,
-        "one line per kind, requirement and pattern: {out}"
+        "one line per member-bearing kind, requirement and pattern, and one memberless \
+         line: {out}"
+    );
+    assert!(
+        entries.iter().any(|line| line.contains("`kind:decision`")),
+        "the memberless line names `kind:decision`: {out}"
     );
     for target in [
-        "kind:decision",
         "kind:spec",
         "requirement:aspirational",
         "requirement:covered",
@@ -4241,4 +4245,98 @@ fn each_overview_line_names_the_explain_target_to_ask_next() {
             "a line names {target} as the target to ask next: {out}"
         );
     }
+}
+
+#[test]
+fn the_overview_lists_requirements_and_patterns_before_kinds() {
+    let out = overview_fixture();
+    let at = |heading: &str| {
+        out.find(heading)
+            .unwrap_or_else(|| panic!("the overview carries {heading:?}: {out}"))
+    };
+    let (requirements, patterns, kinds) = (at("Requirements ("), at("Patterns ("), at("Kinds ("));
+    assert!(
+        requirements < patterns && patterns < kinds,
+        "requirements, then patterns, then kinds: {out}"
+    );
+}
+
+/// Kinds `alpha` and `zeta` carry members, `beta` and `mid` carry none: alphabetical order
+/// would interleave them, so the member-first order is the overview's, not the map's.
+fn mixed_kinds_overview() -> String {
+    use temper::contract::Contract;
+    let contracts: BTreeMap<String, Contract> = ["alpha", "beta", "mid", "zeta"]
+        .into_iter()
+        .map(|name| {
+            (
+                name.to_string(),
+                Contract {
+                    name: name.to_string(),
+                    clauses: Vec::new(),
+                    guidance: None,
+                },
+            )
+        })
+        .collect();
+    let alpha = [feature("a1", &[])];
+    let zeta = [feature("z1", &[]), feature("z2", &[])];
+    let by_kind: BTreeMap<&str, &[Features]> =
+        BTreeMap::from([("alpha", &alpha[..]), ("zeta", &zeta[..])]);
+    read::overview(&contracts, &BTreeMap::new(), &[], &by_kind)
+}
+
+#[test]
+fn the_overview_lists_kinds_with_members_before_the_memberless_line() {
+    let out = mixed_kinds_overview();
+    let kinds = &out[out.find("Kinds (4):").expect("a kinds heading")..];
+    let lines: Vec<&str> = kinds.lines().filter(|l| l.starts_with("  • ")).collect();
+    assert_eq!(
+        lines.len(),
+        3,
+        "two member-bearing kinds and one memberless line: {out}"
+    );
+    assert!(lines[0].starts_with("  • `alpha` — 1 member;"), "{out}");
+    assert!(lines[1].starts_with("  • `zeta` — 2 members;"), "{out}");
+    assert!(
+        lines[2].contains("with no members"),
+        "the memberless line is last: {out}"
+    );
+}
+
+#[test]
+fn the_overview_collapses_memberless_kinds_into_one_line_naming_each_kind_target() {
+    let out = mixed_kinds_overview();
+    let memberless: Vec<&str> = out
+        .lines()
+        .filter(|line| line.contains("with no members"))
+        .collect();
+    assert_eq!(
+        memberless,
+        vec![
+            "  • 2 kinds with no members — ask `temper explain` with any of `kind:beta`, `kind:mid`"
+        ],
+        "{out}"
+    );
+    assert!(
+        !out.contains("0 members"),
+        "no memberless kind keeps a line of its own: {out}"
+    );
+}
+
+#[test]
+fn explain_on_a_member_opens_with_the_source_path_that_declares_it() {
+    let (harness, into) = common::wire_sdk_harness("explain-member-opens", SPLIT_MODULE_PROGRAM);
+    std::fs::create_dir_all(into.join("rules")).unwrap();
+    std::fs::write(
+        into.join("rules").join("toolchain.ts"),
+        TOOLCHAIN_RULE_MODULE,
+    )
+    .unwrap();
+    drift::emit_program(&into, drift::EmitOptions::default()).unwrap();
+
+    let narration = common::explain_in(&harness, "toolchain");
+    assert!(
+        narration.starts_with("Declared in `.temper/rules/toolchain.ts`"),
+        "the member narration opens with its source, got:\n{narration}"
+    );
 }
