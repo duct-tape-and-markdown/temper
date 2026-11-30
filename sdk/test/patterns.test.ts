@@ -50,8 +50,8 @@ function gates(result: ReturnType<typeof emit>): string[] {
 }
 
 function referenceDescription(result: ReturnType<typeof emit>): unknown {
-  const member = result.members.find((m) => m.kind === "skill" && m.name === "temper");
-  assert.ok(member, "the reference projects as the `temper` skill");
+  const member = result.members.find((m) => m.kind === "skill" && m.name === "harness-map");
+  assert.ok(member, "the reference projects as the `harness-map` skill");
   return member.fields.find(([key]) => key === "description")?.[1];
 }
 
@@ -65,8 +65,8 @@ test("defaultPatterns() composes into a harness that emits the gates, the typech
   assert.equal(row.tool, "root/tool/tsc");
   assert.match(row.project, /tsconfig\.json$/);
 
-  const skill = result.members.find((m) => m.kind === "skill" && m.name === "temper");
-  assert.ok(skill, "the reference projects as the `temper` skill");
+  const skill = result.members.find((m) => m.kind === "skill" && m.name === "harness-map");
+  assert.ok(skill, "the reference projects as the `harness-map` skill");
   assert.ok(skill.body.startsWith("# Operating the temper gate\n"), skill.body);
   assert.match(referenceDescription(result) as string, /^Use when operating the temper gate/);
   const toolTopic = result.members.find((m) => m.kind === "supporting-doc" && m.name === "kind-tool");

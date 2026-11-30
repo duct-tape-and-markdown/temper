@@ -36,8 +36,10 @@ import { memberAddress, nestedAddress } from "./member-address.js";
 import { joined, linked, linkedText, span } from "./prose.js";
 import type { Linked, Mentionable, Text } from "./prose.js";
 
-/** The reference's skill name — its member lands at `.claude/skills/temper/SKILL.md`. */
-export const REFERENCE_NAME = "temper";
+/** The reference's skill name — its member lands at `.claude/skills/harness-map/SKILL.md`. An
+ * infrequently invoked skill keeps only its name when the listing overflows, so the name
+ * says what the skill is. */
+export const REFERENCE_NAME = "harness-map";
 
 /**
  * What the reference may declare of its own: the trigger its description opens with, and

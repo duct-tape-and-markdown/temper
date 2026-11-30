@@ -44,12 +44,12 @@ fn bundle_emits_the_plugin_tree_and_marketplace() {
 
     let report = bundle::run(&surface, &out).unwrap();
 
-    // 1. The operate-the-gate skill — under skills/temper/, with frontmatter.
-    let skill = out.join("skills").join("temper").join("SKILL.md");
+    // 1. The operate-the-gate skill — under skills/harness-map/, with frontmatter.
+    let skill = out.join("skills").join("harness-map").join("SKILL.md");
     assert!(skill.is_file(), "the bundled skill must be written");
     let skill_md = fs::read_to_string(&skill).unwrap();
     assert!(
-        skill_md.starts_with("---\n") && skill_md.contains("\nname: \"temper\"\n"),
+        skill_md.starts_with("---\n") && skill_md.contains("\nname: \"harness-map\"\n"),
         "the skill carries its frontmatter, got:\n{skill_md}"
     );
     // Mechanics, not taste: it teaches operating the gate and challenging the
@@ -91,8 +91,52 @@ fn bundle_emits_the_plugin_tree_and_marketplace() {
     // hook events it wires — never the composed-over surface's member count (the
     // surface here carries one skill and one rule, and the report says nothing
     // about either).
-    assert_eq!(report.skill_name, "temper");
+    assert_eq!(report.skill_name, "harness-map");
     assert_eq!(report.hook_events, vec!["SessionStart"]);
+}
+
+#[test]
+fn the_bundled_reference_skill_is_named_harness_map() {
+    // An infrequently invoked skill keeps only its name when the skill listing overflows,
+    // so the reference is named for what it is. Only the skill renames: the plugin that
+    // carries it is still `temper`.
+    let out = common::tmpdir("harness-map-name-out");
+    let report = bundle::run(&common::tmpdir("harness-map-name-surface"), &out).unwrap();
+
+    assert_eq!(report.skill_name, "harness-map");
+    let (first, skill_md) = bundle::BUNDLED_REFERENCE[0];
+    assert_eq!(first, "SKILL.md");
+    assert!(
+        skill_md.contains("\nname: \"harness-map\"\n"),
+        "the embedded reference names itself harness-map, got:\n{skill_md}"
+    );
+    let plugin_json: serde_json::Value = serde_json::from_str(
+        &fs::read_to_string(out.join(".claude-plugin").join("plugin.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(plugin_json["name"], "temper", "the plugin keeps its name");
+}
+
+#[test]
+fn the_bundled_reference_lands_under_skills_harness_map() {
+    let out = common::tmpdir("harness-map-dir-out");
+    let report = bundle::run(&common::tmpdir("harness-map-dir-surface"), &out).unwrap();
+
+    for (name, _) in bundle::BUNDLED_REFERENCE {
+        let relative = format!("skills/harness-map/{name}");
+        assert!(
+            out.join(&relative).is_file(),
+            "the bundle writes {relative}"
+        );
+        assert!(
+            report.files.iter().any(|f| f.to_string_lossy() == relative),
+            "the report records {relative}"
+        );
+    }
+    assert!(
+        !out.join("skills").join("temper").exists(),
+        "no reference file lands under the plugin's own name"
+    );
 }
 
 #[test]
@@ -106,7 +150,8 @@ fn the_skill_teaches_custom_kind_layout_authoring_as_mechanics() {
 
     bundle::run(&surface, &out).unwrap();
 
-    let skill_md = fs::read_to_string(out.join("skills").join("temper").join("SKILL.md")).unwrap();
+    let skill_md =
+        fs::read_to_string(out.join("skills").join("harness-map").join("SKILL.md")).unwrap();
     assert!(
         skill_md.contains("declare a **layout**"),
         "the skill must teach declaring a layout when a host mixes prose and members, got:\n{skill_md}"
@@ -130,7 +175,8 @@ fn shipped_strings_teach_install_not_the_retired_import_verb() {
     let plugin_json = fs::read_to_string(out.join(".claude-plugin").join("plugin.json")).unwrap();
     let market_json =
         fs::read_to_string(out.join(".claude-plugin").join("marketplace.json")).unwrap();
-    let skill_md = fs::read_to_string(out.join("skills").join("temper").join("SKILL.md")).unwrap();
+    let skill_md =
+        fs::read_to_string(out.join("skills").join("harness-map").join("SKILL.md")).unwrap();
 
     for (label, text) in [
         ("plugin.json", &plugin_json),
@@ -163,12 +209,12 @@ fn bundle_report_names_shipped_artifacts_over_an_empty_surface() {
     let out = common::tmpdir("empty-out");
 
     let report = bundle::run(&surface, &out).unwrap();
-    assert_eq!(report.skill_name, "temper");
+    assert_eq!(report.skill_name, "harness-map");
     assert_eq!(report.hook_events, vec!["SessionStart"]);
 
     let rendered = bundle::render(&report);
     assert!(
-        rendered.contains("ships: skill `temper`, SessionStart hook"),
+        rendered.contains("ships: skill `harness-map`, SessionStart hook"),
         "got:\n{rendered}"
     );
     assert!(
@@ -329,7 +375,7 @@ fn the_cli_bundle_verb_composes_the_plugin() {
         "the run must report the composed plugin, got:\n{stdout}"
     );
     assert!(
-        stdout.contains("ships: skill `temper`, SessionStart hook"),
+        stdout.contains("ships: skill `harness-map`, SessionStart hook"),
         "the report must name the shipped artifacts, got:\n{stdout}"
     );
 
@@ -341,7 +387,10 @@ fn the_cli_bundle_verb_composes_the_plugin() {
         "the CLI bundle must write the marketplace"
     );
     assert!(
-        out.join("skills").join("temper").join("SKILL.md").is_file(),
+        out.join("skills")
+            .join("harness-map")
+            .join("SKILL.md")
+            .is_file(),
         "the CLI bundle must write the operate-the-gate skill"
     );
 }
@@ -378,9 +427,9 @@ fn the_bundled_reference_byte_equals_the_sdks_memberless_emit() {
          module — the frozen discipline fails loud here rather than skipping the compare",
     );
 
-    let skill_dir = harness.join(".claude/skills/temper");
+    let skill_dir = harness.join(".claude/skills/harness-map");
     let derived: BTreeMap<String, String> = fs::read_dir(&skill_dir)
-        .expect("emit projects the reference under .claude/skills/temper/")
+        .expect("emit projects the reference under .claude/skills/harness-map/")
         .map(|entry| {
             let path = entry.unwrap().path();
             let name = path.file_name().unwrap().to_string_lossy().into_owned();
@@ -410,18 +459,18 @@ fn the_bundled_reference_byte_equals_the_sdks_memberless_emit() {
             bytes, &embedded[name],
             "src/bundled_reference/{name} has drifted from the SDK's emit of the reference \
              over the memberless built-in program — regenerate it by re-running that emit \
-             and copying .claude/skills/temper/ verbatim, never by hand-editing"
+             and copying .claude/skills/harness-map/ verbatim, never by hand-editing"
         );
     }
 
-    // And the plugin writes that embedded tree under skills/temper/, note-stripped only.
+    // And the plugin writes that embedded tree under skills/harness-map/, note-stripped only.
     let out = common::tmpdir("bundled-reference-out");
     bundle::run(&common::tmpdir("bundled-reference-surface"), &out).unwrap();
     for (name, bytes) in &embedded {
         assert_eq!(
-            fs::read_to_string(out.join("skills/temper").join(name)).unwrap(),
+            fs::read_to_string(out.join("skills/harness-map").join(name)).unwrap(),
             bundle::strip_managed_note(bytes),
-            "bundle writes skills/temper/{name} as the embedded bytes less the managed note"
+            "bundle writes skills/harness-map/{name} as the embedded bytes less the managed note"
         );
     }
 }
@@ -432,7 +481,7 @@ fn the_bundled_plugin_skill_carries_no_managed_projection_note() {
     // an installed plugin, so no file the plugin's skill directory carries states it.
     let out = common::tmpdir("no-note-out");
     bundle::run(&common::tmpdir("no-note-surface"), &out).unwrap();
-    let skill_dir = out.join("skills/temper");
+    let skill_dir = out.join("skills/harness-map");
     let mut seen = 0;
     for entry in fs::read_dir(&skill_dir).unwrap() {
         let path = entry.unwrap().path();
@@ -450,7 +499,7 @@ fn the_bundled_plugin_skill_carries_no_managed_projection_note() {
     // Only the note goes: the skill keeps its frontmatter, a topic keeps its body head.
     let skill = fs::read_to_string(skill_dir.join("SKILL.md")).unwrap();
     assert!(
-        skill.starts_with("---\nname: \"temper\"\n"),
+        skill.starts_with("---\nname: \"harness-map\"\n"),
         "got:\n{skill}"
     );
     let topic = fs::read_to_string(skill_dir.join("kind-agent.md")).unwrap();

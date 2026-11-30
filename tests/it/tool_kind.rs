@@ -228,7 +228,7 @@ export default program;
 
 /// The tool's topic beside the reference's `SKILL.md`.
 fn tool_topic(harness: &std::path::Path) -> String {
-    std::fs::read_to_string(harness.join(".claude/skills/temper/kind-tool.md")).unwrap()
+    std::fs::read_to_string(harness.join(".claude/skills/harness-map/kind-tool.md")).unwrap()
 }
 
 #[test]

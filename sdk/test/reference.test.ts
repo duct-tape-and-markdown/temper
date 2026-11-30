@@ -24,8 +24,8 @@ function declared(...extra: Parameters<typeof harness>[0]["members"]) {
 }
 
 function referenceOf(result: ReturnType<typeof emit>) {
-  const member = result.members.find((m) => m.kind === "skill" && m.name === "temper");
-  assert.ok(member, "the declared reference projects as the `temper` skill");
+  const member = result.members.find((m) => m.kind === "skill" && m.name === "harness-map");
+  assert.ok(member, "the declared reference projects as the `harness-map` skill");
   return member;
 }
 
@@ -67,7 +67,7 @@ test("declared reference may declare satisfies and so own its requirement", () =
   const result = emit(program);
   assert.deepEqual(
     result.declarations.satisfies.map((row) => [row.member, row.requirement]),
-    [["skill:temper", "gate-operation"]],
+    [["skill:harness-map", "gate-operation"]],
   );
   assert.match(referenceOf(result).body, /\[requirement-gate-operation\.md\]/);
 });
@@ -86,10 +86,10 @@ test("declared reference renders only committed declarations", () => {
   assert.doesNotMatch(description, /contracted requirements/);
 });
 
-test("a harness without the reference projects no temper skill", () => {
+test("a harness without the reference projects no harness-map skill", () => {
   const result = emit(declared(skill({ name: "other", description: "Use when testing.", prose: text`# Other` })));
   assert.equal(
-    result.members.find((m) => m.name === "temper"),
+    result.members.find((m) => m.name === "harness-map"),
     undefined,
   );
 });
@@ -97,7 +97,7 @@ test("a harness without the reference projects no temper skill", () => {
 function requirementTopicOf(result: ReturnType<typeof emit>, name: string) {
   const topic = result.members.find((m) => m.kind === "supporting-doc" && m.name === `requirement-${name}`);
   assert.ok(topic, `the reference carries a requirement-${name}.md topic`);
-  assert.equal(topic.host, "skill:temper");
+  assert.equal(topic.host, "skill:harness-map");
   return topic.body;
 }
 
@@ -138,7 +138,7 @@ test("declared reference renders one requirement topic per requirement: prose, v
   assert.match(unheld, /^How to operate the gate\.$/m);
   assert.match(unheld, /It is unheld — no verifier is declared/);
   assert.doesNotMatch(unheld, /held by review/);
-  assert.match(unheld, /^- `skill:temper`$/m);
+  assert.match(unheld, /^- `skill:harness-map`$/m);
 });
 
 test("a requirement topic names that no member fills an unfilled requirement", () => {
@@ -172,7 +172,7 @@ test("the reference's requirement topics are only its committed requirements", (
 function kindTopicOf(result: ReturnType<typeof emit>, name: string) {
   const topic = result.members.find((m) => m.kind === "supporting-doc" && m.name === `kind-${name}`);
   assert.ok(topic, `the reference carries a kind-${name}.md topic`);
-  assert.equal(topic.host, "skill:temper");
+  assert.equal(topic.host, "skill:harness-map");
   return topic.body;
 }
 
@@ -249,7 +249,7 @@ test("declared reference renders one kind topic per kind: counsel, locus, fields
   );
   // A topic grows with declarations, never with documents: no member is named.
   for (const topic of result.members.filter((m) => m.kind === "supporting-doc" && m.name.startsWith("kind-"))) {
-    assert.doesNotMatch(topic.body, /naming-standard|`standards`|skill:temper/);
+    assert.doesNotMatch(topic.body, /naming-standard|`standards`|skill:harness-map/);
   }
 });
 
@@ -298,7 +298,7 @@ test("every reference topic is reached by a typed mention, never a hand-typed li
   const reached = new Set(result.declarations.mentions.map((row) => row.target));
   for (const topic of topics) {
     assert.ok(
-      reached.has(`skill:temper/supporting-doc/${topic.name}`),
+      reached.has(`skill:harness-map/supporting-doc/${topic.name}`),
       `no mention row reaches ${topic.name}: the supporting-doc degree floor would fire on it`,
     );
   }
@@ -306,8 +306,8 @@ test("every reference topic is reached by a typed mention, never a hand-typed li
   assert.ok(
     result.declarations.mentions.some(
       (row) =>
-        row.member.startsWith("skill:temper/supporting-doc/kind-") &&
-        row.target.startsWith("skill:temper/supporting-doc/requirement-"),
+        row.member.startsWith("skill:harness-map/supporting-doc/kind-") &&
+        row.target.startsWith("skill:harness-map/supporting-doc/requirement-"),
     ),
   );
 });

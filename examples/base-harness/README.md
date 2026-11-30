@@ -20,7 +20,7 @@ The program is `@dtmd/temper/patterns` hydrated, then grown.
 `defaultPatterns()` supplies the mechanics of using temper well, which no project should
 re-author: the typecheck `emit` runs before the program, the three gate
 hooks (the session-start report and the guard's two edges), and the
-harness reference at `.claude/skills/temper/`, whose topic files derive
+harness reference at `.claude/skills/harness-map/`, whose topic files derive
 from what the program declares. Its one required argument is the
 project file the typecheck reads, because that path is this project's.
 `.temper/harness.ts` spreads the result into `harness()` and adds its own

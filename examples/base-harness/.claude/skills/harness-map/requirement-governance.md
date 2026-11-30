@@ -11,4 +11,4 @@ It is unheld — no verifier is declared, so nothing judges its behavior.
 ## Owners
 
 - `skill:grow-harness`
-- `skill:temper`
+- `skill:harness-map`

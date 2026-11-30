@@ -44,16 +44,19 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Value as JsonValue, json};
 
-/// The plugin's name — the `plugin.json` `name`, the marketplace entry name, and the
-/// directory the operate-the-gate skill lands under (`skills/temper/`). `temper` is
-/// outside the `deny`ed skill names (`anthropic`, `claude`), so the bundled skill
-/// passes `temper`'s own skill contract — the dogfood holds.
+/// The plugin's name — the `plugin.json` `name` and the marketplace entry name.
+const PLUGIN_NAME: &str = "temper";
+
+/// The bundled reference skill's name — `REFERENCE_NAME` in the SDK's `reference.ts`, and
+/// the directory it lands under (`skills/harness-map/`). It is outside the `deny`ed skill
+/// names (`anthropic`, `claude`), so the bundled skill passes `temper`'s own skill
+/// contract — the dogfood holds.
 /// Plugin skill locations (`skills/<name>/SKILL.md`) are plugin-root-relative, distinct
 /// from the installed-harness skill locus (`**/.claude/skills/*/SKILL.md` per the `skill`
 /// kind's governs; a plugin's contributed surfaces lie outside the corpus, unmodeled).
 /// Both are documented plugin layouts
 /// (code.claude.com/docs/en/plugins-reference, retrieved 2026-07-20).
-const PLUGIN_NAME: &str = "temper";
+pub const REFERENCE_SKILL_NAME: &str = "harness-map";
 
 /// The plugin/marketplace description — what the gate delivers, not what a good
 /// harness is.
@@ -67,7 +70,7 @@ const PLUGIN_DESCRIPTION: &str = "The temper gate for a Claude Code harness: ins
 /// a `(file name, bytes)` pair. Never hand-authored here: `tests/it/bundle.rs` re-emits the
 /// reference through the built SDK and byte-compares every file, so the plugin's skill is
 /// the very value a harness that declares `reference()` emits as its own member. Its
-/// `name` is `temper` and it lands under `skills/temper/`, so `name-matches-dir` holds and
+/// `name` is [`REFERENCE_SKILL_NAME`] and it lands under `skills/harness-map/`, so `name-matches-dir` holds and
 /// the skill passes `temper`'s own skill contract.
 pub const BUNDLED_REFERENCE: &[(&str, &str)] = &[
     ("SKILL.md", include_str!("bundled_reference/SKILL.md")),
@@ -228,7 +231,7 @@ pub fn run(_surface: &Path, out: &Path) -> miette::Result<BundleReport> {
     // (code.claude.com/docs/en/plugins-reference, retrieved 2026-07-20).
     // `/`-spelled like every other recorded path, never joined with the host separator.
     for (name, contents) in BUNDLED_REFERENCE {
-        let relative = PathBuf::from(format!("skills/{PLUGIN_NAME}/{name}"));
+        let relative = PathBuf::from(format!("skills/{REFERENCE_SKILL_NAME}/{name}"));
         write_text(out, &relative, &strip_managed_note(contents), &mut files)?;
     }
 
@@ -244,7 +247,7 @@ pub fn run(_surface: &Path, out: &Path) -> miette::Result<BundleReport> {
     files.sort();
     Ok(BundleReport {
         files,
-        skill_name: PLUGIN_NAME,
+        skill_name: REFERENCE_SKILL_NAME,
         hook_events: vec![BUNDLED_HOOK_EVENT],
     })
 }
@@ -426,14 +429,14 @@ mod tests {
         // temper's skill contract — lowercase name matching its dir, present
         // description under the cap, no forbidden keys. Import it and gate it.
         let src = tmpdir("skill-src");
-        let skill_dir = src.join("skills").join("temper");
+        let skill_dir = src.join("skills").join(REFERENCE_SKILL_NAME);
         fs::create_dir_all(&skill_dir).unwrap();
         fs::write(skill_dir.join("SKILL.md"), BUNDLED_REFERENCE[0].1).unwrap();
 
         let kind = crate::builtin_kind::definition("skill").unwrap();
         let member =
             crate::frontmatter::Member::from_source(&kind, &skill_dir.join("SKILL.md")).unwrap();
-        assert_eq!(member.id, "temper");
+        assert_eq!(member.id, REFERENCE_SKILL_NAME);
         let description = member
             .field("description")
             .and_then(|v| v.as_str())
