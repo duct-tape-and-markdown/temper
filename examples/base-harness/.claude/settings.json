@@ -37,7 +37,7 @@
   },
   "permissions": {
     "allow": [
-      "Bash(temper explain *)"
+      "Bash(./.temper/node_modules/.bin/temper explain *)"
     ]
   }
 }

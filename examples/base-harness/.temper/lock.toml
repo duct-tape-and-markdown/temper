@@ -33,8 +33,8 @@ emit_hash = "f35e2fbe99dcaaca15c97fae587c13f090bc0348332ce53dc083861df2a8d00c"
 [[rule]]
 name = "temper"
 source_path = ".claude/rules/temper.md"
-source_hash = "b60652dc738a011be7b89002bf4bef64afe8be4260f0751afa2b4ed47b201f3b"
-emit_hash = "b60652dc738a011be7b89002bf4bef64afe8be4260f0751afa2b4ed47b201f3b"
+source_hash = "07c6c581fa9c5d22fc6cc42e2d5126e1f7d80ad57f5af6cfc6d9515f621a3c5d"
+emit_hash = "07c6c581fa9c5d22fc6cc42e2d5126e1f7d80ad57f5af6cfc6d9515f621a3c5d"
 
 [[rule]]
 name = "temper-guidance-memory"
@@ -69,8 +69,8 @@ emit_hash = "5337e06350ac4eb9572687f9e87392c43decc60ded60cec35bd31e8731e59f63"
 [[settings]]
 name = "settings"
 source_path = ".claude/settings.json"
-source_hash = "163a80bfb32965da7ff541cdd2af5c98949ec65178adbcdfac2e0f19b1caa010"
-emit_hash = "163a80bfb32965da7ff541cdd2af5c98949ec65178adbcdfac2e0f19b1caa010"
+source_hash = "ddfd18d45a7a91ab803154a5ae633cd67ecbfa47020d3793524bfcc57dd9af6f"
+emit_hash = "ddfd18d45a7a91ab803154a5ae633cd67ecbfa47020d3793524bfcc57dd9af6f"
 
 [[skill]]
 name = "corpus"
@@ -87,8 +87,8 @@ emit_hash = "56f40527068b867a2ab87e93bb88f4a596b971352c3ddbcdfad1c4aeaee6ad5c"
 [[skill]]
 name = "temper"
 source_path = ".claude/skills/temper/SKILL.md"
-source_hash = "6555be765ac498ab4225ae6d7feefc2d924d0a9ac337278136da83f312674410"
-emit_hash = "6555be765ac498ab4225ae6d7feefc2d924d0a9ac337278136da83f312674410"
+source_hash = "597c3576d135f8a3571d9a7cb70d07fd20f48df1b77302b71822a1a915d6e8c1"
+emit_hash = "597c3576d135f8a3571d9a7cb70d07fd20f48df1b77302b71822a1a915d6e8c1"
 
 [[superseded-decision]]
 name = "per-change-doc-duty"

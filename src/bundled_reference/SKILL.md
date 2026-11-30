@@ -25,6 +25,9 @@ which you bind, extend, or fork.
 
 ## Run the gate
 
+Run temper the way this harness's `temper` rule names it — the command its gate hooks
+run. The commands below write it `temper`.
+
 - `temper install` — the one on-ramp: a discovery report, then one question
   (represent this project as a temper program? — every answer flag-spelled, e.g.
   `--yes`, no invisible state). Yes lifts the harness into an SDK program, runs the

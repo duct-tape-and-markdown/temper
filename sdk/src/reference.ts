@@ -4,14 +4,17 @@
  * name over the harness's sources and projections routing to it. The skill is product
  * text, the same in every harness: the method for changing a harness and how to ask
  * `temper explain` what is contracted, which answers live from the current program. At
- * emit the rule's paths derive from the kinds in play, and the skill allows
- * `temper explain` as a read-only command, so a query never prompts.
+ * emit the rule's paths derive from the kinds in play, and the rule names the harness's
+ * own temper command — the tool its gate hooks run — which a settings member allows
+ * `explain` under as a read-only command, so a query never prompts.
  */
 
 import type { Harness } from "./assembly.js";
 import type { KindFacts, Member } from "./kind.js";
-import { rule, skill } from "./builtins.js";
+import { COMMAND_SLOT, COMMAND_TOOL_KEY, gateHookTool, rule, settings, skill } from "./builtins.js";
 import { compareStrings, kindLocusGlobs, kindsInPlay } from "./declarations.js";
+import { isRootHosted } from "./kind.js";
+import { memberAddress } from "./member-address.js";
 import { bash } from "./needs.js";
 import type { Playbook } from "./playbook.js";
 import { blocks, linked, linkedText, mentionOf, span } from "./prose.js";
@@ -35,8 +38,8 @@ const DECLARED_RULES = new WeakSet<Member>();
 /** The program's own sources — the workspace every member is authored in. */
 const SOURCE_GLOB = ".temper/**";
 
-/** The read verb the skill teaches the agent to ask — allowed outright, since it changes nothing. */
-const EXPLAIN = "temper explain";
+/** The read verb the rule names, under the harness's own command — allowed outright, since it changes nothing. */
+const EXPLAIN = `${COMMAND_SLOT} explain`;
 
 /** The routing rule's standing facts: what the files it loads on are, and how they change. */
 const RULE_FACTS = `# This harness
@@ -44,7 +47,10 @@ const RULE_FACTS = `# This harness
 This file belongs to the temper harness: \`.temper/\` holds the program that declares it,
 and the other files this rule loads on are the members that program emits. Change a
 projection through the module or prose file that owns it, then run \`temper emit\`;
-a direct edit is drift that \`check\` and \`guard\` report.`;
+a direct edit is drift that \`check\` and \`guard\` report.
+
+Run temper here as \`${COMMAND_SLOT}\`, the command this harness's gate hooks run: where
+the \`temper\` skill writes \`temper\`, use that command.`;
 
 /**
  * The skill's body: how to run the gate, read a finding, ask `explain` what is
@@ -72,6 +78,9 @@ which you bind, extend, or fork.
   **projections** Claude Code loads and the **lock** \`check\` judges them against.
 
 ## Run the gate
+
+Run temper the way this harness's \`temper\` rule names it — the command its gate hooks
+run. The commands below write it \`temper\`.
 
 - \`temper install\` — the one on-ramp: a discovery report, then one question
   (represent this project as a temper program? — every answer flag-spelled, e.g.
@@ -190,7 +199,7 @@ export function reference(init: ReferenceInit = {}): Playbook {
     description: trigger,
     prose: span(SKILL_TEXT),
     satisfies: [...(init.satisfies ?? [])],
-    // A trailing ` *` also matches the bare command (code.claude.com/docs/en/permissions,
+    // The allow joins a declared settings member only, its command rendered at emit. A trailing ` *` also matches the bare command (code.claude.com/docs/en/permissions,
     // "Wildcard patterns", retrieved 2026-11-30), so one rule allows the overview and every target.
     needs: [bash(`${EXPLAIN} *`)],
   });
@@ -206,6 +215,35 @@ export function reference(init: ReferenceInit = {}): Playbook {
   });
   DECLARED_RULES.add(routing);
   return { rule: routing, skill: member, topics: [], members: [routing, member] };
+}
+
+/**
+ * The one tool every gate hook in `harness` runs — its address, or `null` for the temper
+ * package's bin when the gate hooks declare none or there are none.
+ *
+ * # Throws
+ * If two gate hooks run different tool members: the routing rule names one command.
+ */
+function gateCommandTool(harness: Harness): string | null {
+  const tools = new Set<Member | null>();
+  for (const member of harness.members) {
+    const tool = gateHookTool(member);
+    if (tool !== undefined) tools.add(tool);
+  }
+  if (tools.size > 1) {
+    const named = [...tools].map((tool) => (tool === null ? "the temper package's bin" : `tool \`${tool.name}\``));
+    throw new Error(
+      `reference: the gate hooks run different tools (${named.join(", ")}), and the \`temper\` rule names one ` +
+        "command — give every `gateHook(...)` the same `tool`, or none.",
+    );
+  }
+  const [tool] = tools;
+  return tool === undefined || tool === null ? null : memberAddress(tool, isRootHosted);
+}
+
+/** `member` carrying the tool its {@link COMMAND_SLOT} renders from. */
+function withCommandTool(member: Member, tool: string | null): Member {
+  return { ...member, fields: [...member.fields, [COMMAND_TOOL_KEY, tool] as const] };
 }
 
 /** Whether a kind's documents are committed — every locus but an `at` locus marked `local`. */
@@ -234,18 +272,25 @@ function harnessPaths(harness: Harness): string[] {
 
 /**
  * `harness` with every declared routing rule's paths derived from it — the one view emit
- * compiles, so the projection and the declaration rows agree. A harness carrying none
- * comes back as is.
+ * compiles, so the projection and the declaration rows agree — and the rule and each
+ * settings member, whose derived allow names the command, carrying the gate hooks' tool
+ * for the engine to render. A harness carrying none comes back as is.
+ *
+ * # Throws
+ * If the gate hooks run different tool members ({@link gateCommandTool}).
  */
 export function withReference(harness: Harness): Harness {
   if (!harness.members.some((member) => DECLARED_RULES.has(member))) return harness;
   const paths = harnessPaths(harness);
+  const tool = gateCommandTool(harness);
   return {
     ...harness,
-    members: harness.members.map((member) =>
-      DECLARED_RULES.has(member)
-        ? { ...member, fields: member.fields.map(([key, value]) => [key, key === "paths" ? paths : value] as const) }
-        : member,
-    ),
+    members: harness.members.map((member) => {
+      if (DECLARED_RULES.has(member)) {
+        const routed = { ...member, fields: member.fields.map(([key, value]) => [key, key === "paths" ? paths : value] as const) };
+        return withCommandTool(routed, tool);
+      }
+      return member.kind === settings.key ? withCommandTool(member, tool) : member;
+    }),
   };
 }

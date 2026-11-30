@@ -1127,6 +1127,18 @@ export const GUARD_MATCHER = "Write|Edit|MultiEdit";
  */
 export const GATE_TOOL_KEY = "temper:gate-tool";
 
+/**
+ * The key a member carries the address of the tool its temper command runs under (`null`
+ * declaring none) — the engine's `COMMAND_TOOL_KEY` (`src/drift.rs`), which consumes it at
+ * emit and renders that tool's command wherever the member spells {@link COMMAND_SLOT}, in
+ * its body and its field strings. The command has one spelling, the engine's, the same one a
+ * gate hook's handler runs.
+ */
+export const COMMAND_TOOL_KEY = "temper:command-tool";
+
+/** Where a member carrying {@link COMMAND_TOOL_KEY} places the rendered temper command. */
+export const COMMAND_SLOT = "{{temper:command}}";
+
 /** Each gate hook member's declared tool (`null` declaring none) — the fact
  * {@link gateHook} records and {@link gateHookTool} reads, keyed by the member itself so
  * the member's typed fields stay exactly the manifest entry they project to. */

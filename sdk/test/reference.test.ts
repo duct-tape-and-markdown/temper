@@ -9,7 +9,8 @@ import { test } from "node:test";
 
 import { dial, harness, reference, requirement, span, text } from "../src/index.js";
 import { emit } from "../src/emit.js";
-import { rule, settings, settingsLocal, skill } from "../src/claude-code.js";
+import { gateHook, rule, settings, settingsLocal, skill, tool } from "../src/claude-code.js";
+import { COMMAND_SLOT, COMMAND_TOOL_KEY } from "../src/builtins.js";
 import { gateHooks, playbook } from "../src/patterns.js";
 
 function declared(...extra: Parameters<typeof harness>[0]["members"]) {
@@ -83,8 +84,15 @@ test("the reference skill is the same product text in every harness, no topic be
   );
 });
 
+/** The explain allow the reference derives, its command left for the engine to render. */
+const EXPLAIN_ALLOW = `Bash(${COMMAND_SLOT} explain *)`;
+
+function commandToolOf(member: { readonly fields: readonly (readonly [string, unknown])[] } | undefined): unknown {
+  return member?.fields.find(([key]) => key === COMMAND_TOOL_KEY)?.[1];
+}
+
 test("the reference's needs derive the temper explain allow rule", () => {
-  assert.deepEqual(emit(declared(...reference().members)).permissions.allow, ["Bash(temper explain *)"]);
+  assert.deepEqual(emit(declared(...reference().members)).permissions.allow, [EXPLAIN_ALLOW]);
   assert.deepEqual(emit(declared()).permissions.allow, []);
 });
 
@@ -96,11 +104,11 @@ test("the derived allow rule projects into the settings member beside its author
     permissions: { allow: ["Bash(cargo test:*)", "Bash(temper explain *)"], deny: ["Read(.env)"] },
   });
   assert.deepEqual(fieldsOf(emit(declared(...reference().members, authored))).permissions, {
-    allow: ["Bash(cargo test:*)", "Bash(temper explain *)"],
+    allow: ["Bash(cargo test:*)", "Bash(temper explain *)", EXPLAIN_ALLOW],
     deny: ["Read(.env)"],
   });
   assert.deepEqual(fieldsOf(emit(declared(...reference().members, settings({ name: "settings" })))).permissions, {
-    allow: ["Bash(temper explain *)"],
+    allow: [EXPLAIN_ALLOW],
   });
   assert.equal(fieldsOf(emit(declared(settings({ name: "settings" })))).permissions, undefined);
 });
@@ -147,7 +155,7 @@ test("the declared reference ships as a playbook whose rule loads on the harness
     ".temper/**",
   ]);
   assert.match(routing.body, /`temper` skill/);
-  assert.match(routing.body, /`temper explain` answers what is contracted here/);
+  assert.ok(routing.body.includes(`\`${COMMAND_SLOT} explain\` answers what is contracted here`), routing.body);
   assert.ok(
     result.declarations.mentions.some((row) => row.member === "rule:temper" && row.target === "skill:temper"),
     "the rule's mention is a typed edge to the skill",
@@ -159,4 +167,51 @@ test("the routing rule's paths name only committed kinds", () => {
   const routing = emit(program).members.find((m) => m.kind === "rule" && m.name === "temper");
   const paths = routing?.fields.find(([key]) => key === "paths")?.[1] as string[];
   assert.ok(!paths.some((path) => path.includes("settings.local")), String(paths));
+});
+
+test("the routing rule names the command the gate hooks run", () => {
+  const temper = tool({ system: "temper" });
+  const result = emit(declared(...reference().members, temper, gateHook({ event: "SessionStart", tool: temper })));
+  const routing = result.members.find((m) => m.kind === "rule" && m.name === "temper");
+  assert.equal(commandToolOf(routing), "root/tool/temper", "the rule carries the gate hooks' tool for the engine to render");
+  assert.ok(routing?.body.includes(`Run temper here as \`${COMMAND_SLOT}\``), routing?.body);
+  // No gate hook reads as a gate hook's own default, the temper package's bin.
+  const bare = emit(declared(...reference().members)).members.find((m) => m.kind === "rule" && m.name === "temper");
+  assert.equal(commandToolOf(bare), null);
+});
+
+test("the explain allow names the gate hooks command", () => {
+  const temper = tool({ system: "temper" });
+  const result = emit(declared(...reference().members, temper, gateHook({ event: "SessionStart", tool: temper }), settings({ name: "settings" })));
+  const projected = result.members.find((m) => m.kind === "settings");
+  assert.equal(commandToolOf(projected), "root/tool/temper");
+  assert.deepEqual(Object.fromEntries(projected?.fields ?? []).permissions, { allow: [EXPLAIN_ALLOW] });
+});
+
+test("emit refuses when the gate hooks run different tool members", () => {
+  const temper = tool({ system: "temper" });
+  const program = declared(
+    ...reference().members,
+    temper,
+    gateHook({ event: "SessionStart", tool: temper }),
+    gateHook({ event: "PreToolUse", matcher: "Write|Edit|MultiEdit" }),
+  );
+  assert.throws(() => emit(program), /gate hooks run different tools \(tool `temper`, the temper package's bin\)/);
+  // Agreeing gate hooks emit.
+  emit(declared(...reference().members, temper, gateHook({ event: "SessionStart", tool: temper }), gateHook({ event: "PreToolUse", matcher: "Write|Edit|MultiEdit", tool: temper })));
+});
+
+test("the temper skill says to run temper as the routing rule names it", () => {
+  const body = referenceOf(emit(declared(...reference().members))).body;
+  assert.match(body, /Run temper the way this harness's `temper` rule names it/);
+  assert.ok(!body.includes(COMMAND_SLOT), "the skill is product text, the same in every harness");
+});
+
+test("a harness without a settings member gets no explain allow", () => {
+  const result = emit(declared(...reference().members));
+  assert.equal(result.members.find((m) => m.kind === "settings"), undefined);
+  assert.ok(
+    !result.members.some((m) => JSON.stringify(m.fields).includes("explain *")),
+    "no projected member carries the explain allow",
+  );
 });

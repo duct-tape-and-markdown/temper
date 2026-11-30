@@ -3342,23 +3342,34 @@ fn a_gate_hook_reaching_a_declared_tool_is_reported_installed() {
     let discovery = install::discover(&root).unwrap();
     install::run(&root, &discovery, Represent::Yes, false).unwrap();
 
-    // The guard's module states the tool it runs, and the program composes that tool in
-    // place of the default patterns' guard.
+    // The gate hooks' module states the tool they run, and the program composes it in
+    // place of the default patterns' gate hooks — every one, since the `temper` rule names
+    // the one command they all run.
     fs::create_dir_all(temper_dir.join("hooks")).unwrap();
     fs::write(
         temper_dir.join("hooks").join("PreToolUse.ts"),
         "import { gateHook, tool } from \"@dtmd/temper/claude-code\";\n\n\
          export const tool_temper = tool({ system: \"temper\" });\n\
          export const hook_PreToolUse = gateHook({ event: \"PreToolUse\", \
-         matcher: \"Write|Edit|MultiEdit\", tool: tool_temper });\n",
+         matcher: \"Write|Edit|MultiEdit\", tool: tool_temper });\n\
+         export const hook_SessionStart = gateHook({ event: \"SessionStart\", tool: tool_temper });\n\
+         export const hook_PostToolUse = gateHook({ event: \"PostToolUse\", \
+         matcher: \"Bash\", tool: tool_temper });\n",
     )
     .unwrap();
     replace_default_gate_hook(
         &temper_dir,
         "PreToolUse",
         "./hooks/PreToolUse.ts",
-        &["tool_temper", "hook_PreToolUse"],
+        &[
+            "tool_temper",
+            "hook_PreToolUse",
+            "hook_SessionStart",
+            "hook_PostToolUse",
+        ],
     );
+    replace_default_gate_hook(&temper_dir, "SessionStart", "", &[]);
+    replace_default_gate_hook(&temper_dir, "PostToolUse", "", &[]);
     temper::drift::emit_program(&temper_dir, temper::drift::EmitOptions::default()).unwrap();
 
     let settings = fs::read_to_string(root.join(".claude").join("settings.json")).unwrap();

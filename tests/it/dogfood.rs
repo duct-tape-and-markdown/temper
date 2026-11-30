@@ -132,3 +132,27 @@ fn the_dogfood_emit_ships_the_temper_skill_as_static_product_text() {
         "the retired generated map no longer emits"
     );
 }
+
+#[test]
+fn the_dogfood_emit_names_the_temper_bin_in_its_routing_rule_and_explain_allow() {
+    let command = "./.temper/node_modules/.bin/temper";
+    let rule = fs::read_to_string(emitted().join(".claude/rules/temper.md"))
+        .expect("the dogfood declares reference(), so emit projects its routing rule");
+    assert!(
+        rule.contains(&format!("Run temper here as `{command}`"))
+            && rule.contains(&format!("`{command} explain` answers")),
+        "the dogfood's gate hooks run the temper package's bin, so the rule names it:\n{rule}"
+    );
+    let settings: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(emitted().join(".claude/settings.json")).unwrap())
+            .unwrap();
+    let allow = settings["permissions"]["allow"]
+        .as_array()
+        .expect("the dogfood's settings carry a permissions.allow list");
+    assert!(
+        allow
+            .iter()
+            .any(|rule| *rule == format!("Bash({command} explain *)")),
+        "the explain allow names the same command: {allow:?}"
+    );
+}

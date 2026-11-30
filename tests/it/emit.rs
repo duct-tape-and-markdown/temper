@@ -4475,8 +4475,8 @@ fn emit_refuses_a_location_that_disagrees_with_the_names_prefix() {
 }
 
 /// The shipped example declares the reference through `defaultPatterns`, so its committed
-/// settings carry the allow rule the reference skill's `needs` derive — `temper explain` is a
-/// read, and a query must never prompt. `emit_program_runs_the_shipped_example_harness` holds
+/// settings carry the allow rule the reference skill's `needs` derive, under the command its
+/// gate hooks run — `explain` is a read, and a query must never prompt. `emit_program_runs_the_shipped_example_harness` holds
 /// these bytes current with the program; this case holds what they say.
 #[test]
 fn a_harness_declaring_the_reference_allows_temper_explain() {
@@ -4488,7 +4488,83 @@ fn a_harness_declaring_the_reference_allows_temper_explain() {
         .as_array()
         .expect("the example's settings carry a permissions.allow list");
     assert!(
-        allow.iter().any(|rule| rule == "Bash(temper explain *)"),
+        allow
+            .iter()
+            .any(|rule| rule == "Bash(./.temper/node_modules/.bin/temper explain *)"),
         "the derived explain allow rule is projected: {allow:?}"
+    );
+}
+
+/// A fixture SDK program declaring the reference beside a settings member, its gate hooks
+/// its guard running `TOOL`.
+const REFERENCE_COMMAND_PROGRAM: &str = r#"
+import { harness, reference } from "@dtmd/temper";
+import { gateHook, settings, tool } from "@dtmd/temper/claude-code";
+
+const bin = tool({ system: "temper-pinned" });
+const program = harness({
+  members: [
+    ...reference().members,
+    settings({ name: "settings" }),
+    bin,
+    gateHook({ event: "SessionStart", tool: bin }),
+    gateHook({ event: "PreToolUse", matcher: "Write|Edit|MultiEdit", tool: TOOL }),
+  ],
+});
+
+export default program;
+"#;
+
+#[test]
+fn the_routing_rule_names_the_command_the_gate_hooks_run() {
+    let program = REFERENCE_COMMAND_PROGRAM.replace("TOOL", "bin");
+    let (harness, into) = common::wire_sdk_harness("reference-command-rule", &program);
+    drift::emit_program(&into, EmitOptions::default()).unwrap();
+
+    let rule = fs::read_to_string(harness.join(".claude/rules/temper.md")).unwrap();
+    assert!(
+        rule.contains("Run temper here as `temper-pinned`"),
+        "the rule names the gate hooks' command:\n{rule}"
+    );
+    assert!(
+        rule.contains("`temper-pinned explain` answers what is contracted here"),
+        "the rule's explain runs under that command:\n{rule}"
+    );
+    assert!(
+        !rule.contains("{{temper:command}}") && !rule.contains("temper:command-tool"),
+        "the slot and its reserved key never reach the projection:\n{rule}"
+    );
+}
+
+#[test]
+fn the_explain_allow_names_the_gate_hooks_command() {
+    let program = REFERENCE_COMMAND_PROGRAM.replace("TOOL", "bin");
+    let (harness, into) = common::wire_sdk_harness("reference-command-allow", &program);
+    drift::emit_program(&into, EmitOptions::default()).unwrap();
+
+    let settings = fs::read_to_string(harness.join(".claude/settings.json")).unwrap();
+    let parsed: serde_json::Value = serde_json::from_str(&settings).unwrap();
+    assert_eq!(
+        parsed["permissions"]["allow"],
+        serde_json::json!(["Bash(temper-pinned explain *)"]),
+        "{settings}"
+    );
+    assert!(
+        parsed.get("temper:command-tool").is_none(),
+        "the reserved key is consumed: {settings}"
+    );
+}
+
+#[test]
+fn emit_refuses_when_the_gate_hooks_run_different_tool_members() {
+    // The guard declares no tool — the temper package's bin — beside a session gate running
+    // `temper-pinned`: the rule could name either, so neither is picked.
+    let program = REFERENCE_COMMAND_PROGRAM.replace(", tool: TOOL", "");
+    let (_harness, into) = common::wire_sdk_harness("reference-command-disagree", &program);
+    let err = drift::emit_program(&into, EmitOptions::default())
+        .expect_err("disagreeing gate hook tools refuse");
+    assert!(
+        format!("{err:?}").contains("the gate hooks run different tools"),
+        "the refusal names the disagreement: {err:?}"
     );
 }
