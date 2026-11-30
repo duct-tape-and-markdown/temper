@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { clause, harness, maxLen, span, text } from "../src/index.js";
+import { clause, harness, maxLen, span, text, tool } from "../src/index.js";
 import { emit } from "../src/emit.js";
 import { agent } from "../src/claude-code.js";
 import { gateHooks, playbook } from "../src/patterns.js";
@@ -280,4 +280,59 @@ test("a playbook with no guard attachment records no area and no hook", () => {
 
 test("a guard attachment refuses a playbook with no trigger, since it names no paths", () => {
   assert.throws(() => playbook({ ...base, attachments: { guard: { mode: "refuse" } } }), /guard attachment .* names none/);
+});
+
+test("a precondition emits a guard hook over the area's file tools and an area row naming the skill", () => {
+  const book = playbook({ ...base, trigger: { paths: ["src/**/*.rs"] }, attachments: { precondition: {} } });
+  assert.ok(book.guard, "the precondition places the guard hook");
+  const result = emit(harness({ members: [...book.members] }));
+  const hooks = guardHooks(result);
+  assert.equal(hooks.length, 1);
+  assert.equal(hooks[0].fields.find(([key]) => key === "matcher")?.[1], "Write|Edit|MultiEdit");
+  assert.deepEqual(result.declarations.areas, [
+    { rule: "rule:rust-code", paths: ["src/**/*.rs"], precondition: "skill:rust-code" },
+  ]);
+});
+
+test("a guard and a precondition on one area share one hook and one area row", () => {
+  const result = emitted({
+    ...base,
+    trigger: { nested: "apps/web" },
+    attachments: { guard: { mode: "point" }, precondition: {} },
+  });
+  assert.equal(guardHooks(result).length, 1);
+  assert.deepEqual(result.declarations.areas, [
+    { rule: "rule:apps:web:rust-code", paths: ["apps/web/**"], mode: "point", precondition: "skill:apps:web:rust-code" },
+  ]);
+});
+
+test("a precondition refuses a playbook with no trigger, since it names no paths", () => {
+  assert.throws(() => playbook({ ...base, attachments: { precondition: {} } }), /precondition attachment .* names none/);
+});
+
+test("a precondition refuses a user-only skill the model could never load", () => {
+  assert.throws(
+    () => playbook({ ...base, invocation: "user", trigger: { paths: ["src/**"] }, attachments: { precondition: {} } }),
+    /user-only skill is withheld from the model/,
+  );
+});
+
+test("a guard and a precondition naming different tools refuse, since they ride one hook", () => {
+  const one = tool({ package: "@dtmd/temper", bin: "temper", name: "one" });
+  const two = tool({ package: "@dtmd/temper", bin: "temper", name: "two" });
+  assert.throws(
+    () =>
+      playbook({
+        ...base,
+        trigger: { paths: ["src/**"] },
+        attachments: { guard: { mode: "refuse", tool: one }, precondition: { tool: two } },
+      }),
+    /ride one hook/,
+  );
+  const book = playbook({
+    ...base,
+    trigger: { paths: ["src/**"] },
+    attachments: { guard: { mode: "refuse", tool: one }, precondition: { tool: one } },
+  });
+  assert.ok(book.guard);
 });

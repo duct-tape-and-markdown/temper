@@ -115,7 +115,7 @@ registrations: Array<RegistrationRow>,
  */
 settings: Array<SettingsRow>, 
 /**
- * The playbook areas a guard attachment binds — what `temper guard` reads an edit's
- * path against, recorded on the lock so the guard needs no program to run.
+ * The playbook areas a guard or precondition attachment binds — what `temper guard`
+ * reads an edit's path against, recorded on the lock so the guard needs no program to run.
  */
 areas: Array<AreaRow>, };

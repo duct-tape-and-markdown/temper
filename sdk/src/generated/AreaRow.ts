@@ -2,9 +2,9 @@
 import type { AreaMode } from "./AreaMode.js";
 
 /**
- * One playbook area a guard attachment binds: the globs naming the area's files, the
- * address of the rule holding its standing facts, and what `temper guard` does with an
- * edit there.
+ * One playbook area a guard or precondition attachment binds: the globs naming the area's
+ * files, the address of the rule holding its standing facts, and what `temper guard` does
+ * with an edit there. A row carries a `mode`, a `precondition`, or both.
  */
 export type AreaRow = { 
 /**
@@ -16,6 +16,12 @@ rule: string,
  */
 paths: Array<string>, 
 /**
- * Whether the guard points an edit on the area at its rule or refuses it.
+ * Whether the guard points an edit on the area at its rule or refuses it; absent when
+ * the area declares only a precondition.
  */
-mode: AreaMode, };
+mode?: AreaMode, 
+/**
+ * The address of the skill the area's file tools require in context first —
+ * `skill:<name>`; absent when the area declares no precondition.
+ */
+precondition?: string, };

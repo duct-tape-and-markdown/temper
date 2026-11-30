@@ -6101,8 +6101,8 @@ pub struct Declarations {
     /// written into this declaration table, so a lock round-trip reads none.
     #[serde(default)]
     pub settings: Vec<SettingsRow>,
-    /// The playbook areas a guard attachment binds — what `temper guard` reads an edit's
-    /// path against, recorded on the lock so the guard needs no program to run.
+    /// The playbook areas a guard or precondition attachment binds — what `temper guard`
+    /// reads an edit's path against, recorded on the lock so the guard needs no program to run.
     #[serde(default)]
     pub areas: Vec<AreaRow>,
 }
@@ -6672,17 +6672,24 @@ pub struct RunsRow {
     pub tool: String,
 }
 
-/// One playbook area a guard attachment binds: the globs naming the area's files, the
-/// address of the rule holding its standing facts, and what `temper guard` does with an
-/// edit there.
+/// One playbook area a guard or precondition attachment binds: the globs naming the area's
+/// files, the address of the rule holding its standing facts, and what `temper guard` does
+/// with an edit there. A row carries a `mode`, a `precondition`, or both.
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq, ts_rs::TS)]
+#[ts(optional_fields)]
 pub struct AreaRow {
     /// The address of the area's rule — `rule:<name>`.
     pub rule: String,
     /// The area's globs, relative to the harness root.
     pub paths: Vec<String>,
-    /// Whether the guard points an edit on the area at its rule or refuses it.
-    pub mode: AreaMode,
+    /// Whether the guard points an edit on the area at its rule or refuses it; absent when
+    /// the area declares only a precondition.
+    #[serde(default)]
+    pub mode: Option<AreaMode>,
+    /// The address of the skill the area's file tools require in context first —
+    /// `skill:<name>`; absent when the area declares no precondition.
+    #[serde(default)]
+    pub precondition: Option<String>,
 }
 
 /// What `temper guard` does with an edit on a playbook area: `point` allows it and sends
@@ -8196,21 +8203,35 @@ impl AreaRow {
         let mut table = Table::new();
         table.insert("rule", value(self.rule.clone()));
         table.insert("paths", value(string_array(&self.paths)));
-        table.insert("mode", value(self.mode.as_str()));
+        if let Some(mode) = self.mode {
+            table.insert("mode", value(mode.as_str()));
+        }
+        if let Some(skill) = &self.precondition {
+            table.insert("precondition", value(skill.clone()));
+        }
         table
     }
 
     fn from_table(table: &Table) -> Result<Self, RowError> {
-        let mode = req_str(table, "mode")?;
-        let mode = match mode.as_str() {
-            "point" => AreaMode::Point,
-            "refuse" => AreaMode::Refuse,
-            _ => return Err(RowError::vocabulary("mode", mode)),
+        let mode = match opt_str(table, "mode")? {
+            None => None,
+            Some(mode) => Some(match mode.as_str() {
+                "point" => AreaMode::Point,
+                "refuse" => AreaMode::Refuse,
+                _ => return Err(RowError::vocabulary("mode", mode)),
+            }),
         };
+        let precondition = opt_str(table, "precondition")?;
+        // An area binds an edit only through one of the two, so a row naming neither is
+        // malformed rather than an area that does nothing.
+        if mode.is_none() && precondition.is_none() {
+            return Err(RowError::missing("mode"));
+        }
         Ok(Self {
             rule: req_str(table, "rule")?,
             paths: opt_str_array(table, "paths")?.ok_or_else(|| RowError::missing("paths"))?,
             mode,
+            precondition,
         })
     }
 }

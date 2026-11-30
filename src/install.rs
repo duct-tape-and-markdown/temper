@@ -2732,11 +2732,12 @@ pub fn area_decision(
     targets: &[drift::EmitOwnedEntry],
 ) -> Option<GuardDecision> {
     let relative = harness_relative(extract_file_path(payload)?, root)?;
-    let (area, glob) = areas.iter().find_map(|area| {
+    let (area, mode, glob) = areas.iter().find_map(|area| {
+        let mode = area.mode?;
         area.paths
             .iter()
             .find(|glob| crate::glob::compile_glob(glob).is_some_and(|m| m.is_match(&*relative)))
-            .map(|glob| (area, glob))
+            .map(|glob| (area, mode, glob))
     })?;
     let rule = targets
         .iter()
@@ -2745,7 +2746,7 @@ pub fn area_decision(
             || format!("`{}`", area.rule),
             |target| format!("`{}` (`{}`)", area.rule, target.path),
         );
-    Some(match area.mode {
+    Some(match mode {
         drift::AreaMode::Point => GuardDecision {
             verdict: GuardVerdict::Warn,
             message: format!(

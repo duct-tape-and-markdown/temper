@@ -42,6 +42,7 @@ export type {
   PlaybookGuard,
   PlaybookInit,
   PlaybookInvocation,
+  PlaybookPrecondition,
   PlaybookRenderer,
   PlaybookSatisfies,
   PlaybookTopic,

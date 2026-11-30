@@ -794,7 +794,8 @@ impl GuardLock {
         self.declarations.areas.push(AreaRow {
             rule: rule.to_string(),
             paths: paths.iter().map(ToString::to_string).collect(),
-            mode,
+            mode: Some(mode),
+            precondition: None,
         });
         self
     }
@@ -917,10 +918,15 @@ fn area_table(row: &AreaRow) -> Table {
         paths.push(path.clone());
     }
     table["paths"] = value(paths);
-    table["mode"] = value(match row.mode {
-        AreaMode::Point => "point",
-        AreaMode::Refuse => "refuse",
-    });
+    if let Some(mode) = row.mode {
+        table["mode"] = value(match mode {
+            AreaMode::Point => "point",
+            AreaMode::Refuse => "refuse",
+        });
+    }
+    if let Some(skill) = &row.precondition {
+        table["precondition"] = value(skill.clone());
+    }
     table
 }
 
