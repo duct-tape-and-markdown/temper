@@ -1,0 +1,25 @@
+{
+  "tag": "gate-hooks-fail-closed-on-failure",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/drift.rs", "description": "gate hook handler render: guard rows carry onFailure \"block\", cited at the render site" },
+      { "path": "src/install.rs", "description": "a seated guard row missing onFailure reads stale, emit the remedy; re-run converges" },
+      { "path": "tests/it/gate_fail_loud.rs", "description": "the timeout/can't-start half of fail-loud" },
+      { "path": "tests/it/install.rs", "description": "stale and converge cases" }
+    ]
+  },
+  "summary": "Both guard gate hook rows render onFailure \"block\", so a guard that times out, can't start or prints bad JSON blocks instead of failing open",
+  "per": { "path": "specs/distribution.md", "section": "The placements and their enforcement modes" },
+  "acceptance": "Every rendered guard hook (PreToolUse and PostToolUse rows) carries onFailure \"block\"; check reports a represented guard row missing it as stale with emit as remedy and install's re-run converges it; the SessionStart reporter and the tap stay without it",
+  "tests": [
+    "emit renders onFailure block on the PreToolUse guard hook handler",
+    "emit renders onFailure block on the PostToolUse guard hook handler",
+    "check reports a guard hook row missing onFailure as stale with emit as the remedy",
+    "install re-run converges a guard hook row missing onFailure"
+  ],
+  "pins": [
+    "emit renders no onFailure on the SessionStart reporter or the tap handler"
+  ],
+  "notes": "Fail-loud invariant (if it cannot check, it fails loud) covers timeout/start failure; exit 2 can't reach them. Hooks page 2026-11-30: onFailure block does what exit 2 does on that event; needs Claude Code v2.1.295+; older-version handling undocumented. 0124's precondition guard (derive files it) reuses this render. Dogfood settings.json re-emits after."
+}
