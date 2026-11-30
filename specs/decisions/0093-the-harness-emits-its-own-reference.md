@@ -53,3 +53,32 @@ so a topic grows with declarations, never with documents. Only committed
 declarations render; dials, `local` members and joined locks never do.
 Any contract change re-renders it. The skill can declare `satisfies`,
 and so list itself as its domain's owner.
+
+## Amendment: who, how, when (2026-11-30)
+
+The dogfood adopted the reference on 2026-11-30, and its topics read nearly
+empty: a kind with built-in counsel and six default clauses rendered as "no
+counsel, no clauses". A blind review read the skills and memory docs and
+reshaped the design (`distribution.md`, "What ships", 3):
+
+- **Who:** the agent about to change the harness, alone. The reviewer and
+  the newcomer read it incidentally. Ordinary work is served by rules.
+- **How:** it renders the contract in force, not only what the author
+  declared. Patterns and requirements are its units, and clauses appear as
+  pointers. It is named `harness-map`, since a rarely invoked skill's
+  description is the first the listing drops.
+- **When:** before any change to the harness. A path rule over the sources
+  and projections delivers it, as a playbook, and every finding points to
+  it.
+
+Rejected:
+- **Clause reasons rendered in the map.** That is a second voice for what
+  `check` teaches at the moment of error.
+- **The `temper` name.** A brand carries no trigger once the description is
+  dropped.
+- **The description as the only trigger.** It is a judgment call, and an
+  edit to a projection rarely reads as harness work.
+
+Open: whether a skill's own `paths` loads its body or only surfaces its
+description (docs silent). A probe decides whether the routing rule could
+fold into the skill.

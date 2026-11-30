@@ -88,7 +88,19 @@ program, riding the lock or embedded in the engine — none can drift.
    embeds the same value, less the managed note, since a plugin install has
    no program to re-emit. The harness's reference is a projection of the
    harness: committed, reviewed in the diff that changes a contract, and
-   held true by drift.
+   held true by drift. Its one design reader is the agent about to change
+   the harness. It is named `harness-map`, since an infrequently invoked
+   skill loses its description first when the listing overflows and keeps
+   only its name (code.claude.com/docs/en/skills, "Skill descriptions are
+   cut short", retrieved 2026-11-30). It ships as a playbook: a path-bound
+   rule over the harness's sources and projections, which a file tool fires
+   where a description match may not, routes to it. Its map renders the
+   contract in force, built-in and authored and marked which, with
+   patterns and requirements as its units and clauses as pointers by name
+   and severity, never their reasons, which findings and `explain` own.
+   `SKILL.md` stands alone within the 5,000 tokens a compaction re-attaches
+   (same page, "Skill content lifecycle"), and growth goes to topic files.
+   Every finding points to it.
 
 **The stranger gate:** a bare `temper check` — the binary alone, judging
 against its built-in lock — gates any harness with no Node, no SDK, no
