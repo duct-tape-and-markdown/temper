@@ -22,7 +22,11 @@ fork, so exactly one question.
   footprint of one entry, Node-free forever.
 - **Yes** — this path requires Node and the workspace, checked up front and
   refused with instructions when absent; no half-scaffolded state. Install
-  installs the tool whole: it ensures the SDK dependency, converts each
+  installs the tool whole: it ensures the SDK dependency, writes the
+  workspace's own `.temper/.gitignore` (naming `node_modules/` and the tap
+  log, the per-machine files a commit must never carry; it never touches
+  the consumer's root `.gitignore`, and a re-run leaves it byte-identical),
+  converts each
   discovered artifact into a member module — every schema-declared field a
   typed property, prose module-side and byte-faithful — then runs the first
   emit (adoption is the first emit: the lock plus each artifact regenerated

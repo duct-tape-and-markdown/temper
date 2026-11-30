@@ -66,7 +66,9 @@ committed declaration row anywhere else. Two row families: **provenance** —
 per member, source path plus content hash, the byte hash of each emitted
 artifact and of each registration entry emit renders into a manifest no
 member owns, and the hash of each module in the program's closure: the
-fingerprints drift compares — and **declaration rows** — the program's
+fingerprints drift compares. A manifest the lock fingerprints that way is
+declared at its locus, so a `locus-declared` clause never flags emit's own
+output, whether or not a member owns the file — and **declaration rows** — the program's
 erased declarations and the rows emit derives from layout sources. The lock
 also names the engine version that wrote it, and a gate run by a different
 engine says so, at its clause's declared severity: the stamp tells an
@@ -126,8 +128,8 @@ as the engine resolves it, so an undeclared one and the default agree, and
 a real disagreement refuses at emit. The tap appends event records to its
 own log — the lock's category, never a member's: machine-written,
 bespoke-parsed, versioned in lockstep with the one binary that both writes
-and reads it. The log is per-machine, uncommitted, never an emit input or
-target, and an append is a single record: parallel sessions interleave lines,
+and reads it. The log is per-machine, uncommitted (install keeps it out of git,
+`adoption.md`, "Install"), never an emit input or target, and an append is a single record: parallel sessions interleave lines,
 never rewrite the file. The log homes under the harness's workspace, and in a
 git linked worktree the workspace of record is the primary checkout's — one
 machine, one repo, one evidence stream, so records outlive an ephemeral
