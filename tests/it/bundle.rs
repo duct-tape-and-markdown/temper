@@ -55,7 +55,7 @@ fn bundle_emits_the_plugin_tree_and_marketplace() {
     // Mechanics, not taste: it teaches operating the gate and challenging the
     // contract, never what a good harness is.
     assert!(skill_md.contains("temper check"));
-    assert!(skill_md.contains("Challenge the contract"));
+    assert!(skill_md.contains("**challenge the contract**"));
 
     // 2. The SessionStart hook, in its own hooks.json — the exec-form command.
     let hooks = out.join("hooks").join("hooks.json");

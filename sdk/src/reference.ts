@@ -89,7 +89,8 @@ a direct edit is drift that \`check\` and \`guard\` report.`;
 
 /**
  * The method an agent operating the gate needs, whatever the harness — run the gate,
- * read a finding, fix the member or challenge the contract. No opinion about what a good
+ * read a finding, and change the harness: what is contracted first, satisfy before add,
+ * intent before structure, a finding as feedback on the contract. No opinion about what a good
  * harness is: that lives in the contracts.
  */
 const MECHANICS = `# Operating the temper gate
@@ -139,22 +140,41 @@ it is about, and what failed. A \`required\` finding blocks; an \`advisory\` one
 recommendation. The clause id is the contract clause that fired — read it against the
 contract for that kind to see exactly what was checked.
 
-## Fix the artifact, or challenge the contract
+## Change the harness
 
-A finding is a true positive by construction — the clause is decidable, so it never
-guesses. That leaves two honest responses, never a third:
+The method, whatever the harness:
 
-- **Fix the artifact** when the finding is right — the artifact really does violate a
-  contract you stand behind.
-- **Challenge the contract** when the clause is wrong for this harness — too strict,
-  mis-scoped, or checking something you do not want gated. The contract is data: tune
-  the clause's severity, change its parameters, or drop it — through the SDK
-  program's \`expect\` overrides, compiled into the lock at \`emit\`. Do not silence a
-  finding by contorting the artifact around a clause you disagree with — change the
-  clause.
+1. **Find what is contracted near the change.** Read this map's topic for the
+   requirement, pattern or kind your change touches before touching it.
+2. **Satisfy, extend, amend — and only then add.** Fill an existing requirement
+   with a \`satisfies\` edge; failing that, extend the member that owns it; failing
+   that, amend the requirement's intent. Add a new requirement last, and write its
+   prose first.
+3. **Declare intent before structure.** Say what a member is for before choosing its
+   kind, its fields, or its edges.
+4. **Read a finding as feedback on the contract.** A finding is a true positive by
+   construction — the clause is decidable, so it never guesses. **Fix the artifact**
+   when the contract is right; **challenge the contract** when the clause is wrong for
+   this harness — tune its severity, change its parameters, or drop it, through the SDK
+   program's \`expect\` overrides, compiled into the lock at \`emit\`. A softened clause is a contract
+   change, and the diff says so out loud — never contort an artifact around a clause
+   you disagree with. Unsure which is wrong? Surface it rather than guess.
 
-Never paper over a gap. If the contract and the artifact disagree and you are unsure
-which is wrong, surface it rather than guessing which way to bend.
+### Anti-patterns
+
+- **Editing a projection.** Change the owning module or prose file and re-run
+  \`temper emit\`; a direct edit is drift.
+- **A silent second owner.** A member that does a requirement's job without a
+  \`satisfies\` edge to it splits the job with no record of who owns it.
+- **An edge read as a foreign key.** An edge carries intent — why one member points
+  at another — not only that the target exists.
+- **One fact spelled twice.** State it in one member and reference it from the rest.
+
+### Guards
+
+This map's guidance is advisory: it says what is contracted, never that the harness is
+closed, and new members are expected. The map is a projection of the program, so where
+the two disagree the source wins until \`temper emit\` refreshes the map.
 `;
 
 /** The trigger every reference description opens with, before its requirements. */

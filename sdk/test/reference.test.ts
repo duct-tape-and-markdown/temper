@@ -38,7 +38,7 @@ test("declared reference emits its SKILL.md with the mechanics, one index line p
   const skillMember = referenceOf(result);
   const body = skillMember.body;
   assert.ok(body.startsWith("# Operating the temper gate\n"), body);
-  assert.match(body, /## Fix the artifact, or challenge the contract/);
+  assert.match(body, /## Change the harness/);
   assert.match(body, /`temper check \.`/);
 
   const lines = body.split("\n");
@@ -62,6 +62,29 @@ test("declared reference emits its SKILL.md with the mechanics, one index line p
   ]);
   // The body is the method and its index — no member is listed.
   assert.doesNotMatch(body, /\brust\b/);
+});
+
+test("the emitted SKILL.md carries the method, its anti-patterns and its guards, the finding stance spelled once", () => {
+  const body = referenceOf(emit(declared(...reference().members))).body;
+  for (const step of [
+    /\*\*Find what is contracted near the change\.\*\*/,
+    /\*\*Satisfy, extend, amend — and only then add\.\*\*/,
+    /write its\s+prose first/,
+    /\*\*Declare intent before structure\.\*\*/,
+    /\*\*Read a finding as feedback on the contract\.\*\*/,
+    /A softened clause is a contract\s+change, and the diff says so out loud/,
+  ]) {
+    assert.match(body, step);
+  }
+  for (const antiPattern of ["Editing a projection.", "A silent second owner.", "An edge read as a foreign key.", "One fact spelled twice."]) {
+    assert.ok(body.includes(`- **${antiPattern}**`), `anti-pattern ${antiPattern} is named`);
+  }
+  assert.match(body, /guidance is advisory/);
+  assert.match(body, /new members are expected/);
+  assert.match(body, /the source wins until `temper emit` refreshes the map/);
+  // The finding stance folds into the method: one home, no separate section.
+  assert.doesNotMatch(body, /## Fix the artifact, or challenge the contract/);
+  assert.equal(body.match(/true positive by\s+construction/g)?.length, 1);
 });
 
 test("declared reference description names the contracted requirements", () => {

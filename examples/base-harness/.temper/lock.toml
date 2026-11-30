@@ -87,8 +87,8 @@ emit_hash = "56f40527068b867a2ab87e93bb88f4a596b971352c3ddbcdfad1c4aeaee6ad5c"
 [[skill]]
 name = "harness-map"
 source_path = ".claude/skills/harness-map/SKILL.md"
-source_hash = "8b21bb230c0ef121115c0c7a733dc7148be5a7b160ae07ff71df0be374338337"
-emit_hash = "8b21bb230c0ef121115c0c7a733dc7148be5a7b160ae07ff71df0be374338337"
+source_hash = "a335502c076872bf43ee0dcac2ef0004527b9556ff0f2311b3f1af64faad8ce1"
+emit_hash = "a335502c076872bf43ee0dcac2ef0004527b9556ff0f2311b3f1af64faad8ce1"
 
 [[superseded-decision]]
 name = "per-change-doc-duty"
