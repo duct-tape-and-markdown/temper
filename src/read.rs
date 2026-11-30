@@ -2596,6 +2596,36 @@ fn coverage_state(required: bool, satisfier_count: usize) -> String {
     }
 }
 
+/// `explain`'s **source strand** — the authored module that declares `member`, off the lock's
+/// [`MemberSourceRow`](crate::drift::MemberSourceRow)s: the file an agent edits to change the
+/// member, since its projection is `emit`'s output. Joined by the member's address under each
+/// kind carrying its id, so a name two kinds share names each declaring module.
+///
+/// Empty when the lock records no source for the member (a member no authored module
+/// constructed, or a lock written before the family existed): a strand with nothing to name
+/// is absent, never a guess.
+fn source_strand(
+    rows: &[drift::MemberSourceRow],
+    by_kind: &BTreeMap<&str, &[Features]>,
+    member: &str,
+) -> String {
+    let mut out = String::new();
+    for (kind, members) in by_kind {
+        if !members.iter().any(|features| features.id == member) {
+            continue;
+        }
+        let address = member_address::address_of(kind, member);
+        if let Some(row) = rows.iter().find(|row| row.member == address) {
+            out.push_str(&format!(
+                "Declared in `{}` — the authored source of `{address}`; change the member \
+                 there and re-run `temper emit`, never its projection.\n",
+                row.source_path
+            ));
+        }
+    }
+    out
+}
+
 /// `explain`'s **prose strand** — what a layout member's verbatim prose regions captured,
 /// off the lock's own [`LayoutProseRow`](crate::drift::LayoutProseRow)s, one line per
 /// capturing region named by its position among the layout's declared regions. A prose
@@ -3419,6 +3449,11 @@ pub fn explain_target(harness_root: &Path, target: &str) -> miette::Result<Strin
         &declarations.patterns,
         target,
     ) {
+        let source = source_strand(&declarations.member_sources, &by_kind, name);
+        if !source.is_empty() {
+            narration.push('\n');
+            narration.push_str(&source);
+        }
         let mut prose_rows = drift::layout_prose_from_doc(&lock_doc)?;
         prose_rows.extend(local_layout_prose);
         let strand = prose_strand(&prose_rows, name);

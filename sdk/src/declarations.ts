@@ -67,6 +67,7 @@ import type {
   KindFactRow,
   LayoutRegionRow,
   LayoutRow,
+  MemberSourceRow,
   MentionRow,
   NestedMemberRow,
   Payload,
@@ -1850,6 +1851,21 @@ function patternRows(harness: Harness): PatternRow[] {
     .sort((a, b) => compareStrings(a.id, b.id));
 }
 
+/** Each authored member's declaring module, one row per member sorted by address, the path
+ * absolute off the module's `file:` URL — `emit` relativizes it into the lock, and `temper
+ * explain` names it. Reads the program's own members, never the SDK-synthesized guidance
+ * rules, which no authored module declares; a member no authored frame constructed carries
+ * no {@link Member.declaredIn} and writes no row. */
+function memberSourceRows(program: Harness): MemberSourceRow[] {
+  return program.members
+    .flatMap((member): MemberSourceRow[] =>
+      member.declaredIn === undefined
+        ? []
+        : [{ member: memberAddress(member, isRootHosted), source_path: fileURLToPath(member.declaredIn) }],
+    )
+    .sort((a, b) => compareStrings(a.member, b.member));
+}
+
 /** Every requirement name a `satisfies` claim may fill — assembly `require` ∪ member `requires`. */
 export function declaredRequirements(harness: Harness): Set<string> {
   const set = new Set<string>();
@@ -1952,6 +1968,7 @@ export function compileDeclarations(
     settings: settingsRows(harness),
     areas: areaRows(harness),
     patterns: patternRows(harness),
+    member_sources: memberSourceRows(program),
   };
 }
 

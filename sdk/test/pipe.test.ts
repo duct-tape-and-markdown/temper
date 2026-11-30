@@ -3,7 +3,7 @@
  * export, compiles it and prints its seam. The program writes no plumbing of its own.
  */
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
@@ -35,7 +35,15 @@ test("a program that default-exports its harness compiles to that harness's seam
     "export default harness({ members: [rule({ name: \"rust\", prose: text`# Rust` })] });\n",
     async (entry) => {
       const expected = emit(harness({ members: [rule({ name: "rust", prose: text`# Rust` })] })).seam;
-      assert.equal(await programSeam(entry), expected);
+      // The one row that differs is each member's declaring source: the program's rule is
+      // declared in the program's module, this test's in this one.
+      const [actual, local] = [JSON.parse(await programSeam(entry)), JSON.parse(expected)];
+      assert.deepEqual(actual.declarations.member_sources, [{ member: "rule:rust", source_path: realpathSync(entry) }]);
+      assert.deepEqual(local.declarations.member_sources, [
+        { member: "rule:rust", source_path: fileURLToPath(import.meta.url) },
+      ]);
+      actual.declarations.member_sources = local.declarations.member_sources;
+      assert.deepEqual(actual, local);
     },
   );
 });

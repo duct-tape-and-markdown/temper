@@ -5,6 +5,7 @@ import type { ClauseRow } from "./ClauseRow.js";
 import type { IncludeRow } from "./IncludeRow.js";
 import type { InputRow } from "./InputRow.js";
 import type { KindFactRow } from "./KindFactRow.js";
+import type { MemberSourceRow } from "./MemberSourceRow.js";
 import type { MentionRow } from "./MentionRow.js";
 import type { NestedMemberRow } from "./NestedMemberRow.js";
 import type { PatternRow } from "./PatternRow.js";
@@ -124,4 +125,10 @@ areas: Array<AreaRow>,
  * The declared patterns — each unit a pattern constructor emitted, with the members it
  * produced — so `explain` narrates a pattern without running the program.
  */
-patterns: Array<PatternRow>, };
+patterns: Array<PatternRow>, 
+/**
+ * The authored source that declares each member — off the payload an absolute path;
+ * `emit` writes it into the lock harness-relative, so `explain` names a member's
+ * declaring module without running the program.
+ */
+member_sources: Array<MemberSourceRow>, };

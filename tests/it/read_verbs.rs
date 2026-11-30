@@ -4131,3 +4131,47 @@ fn a_relocated_built_in_declaring_no_counsel_still_projects_no_guidance_rule() {
         "no guidance rule projects for a relocation declaring no counsel: {projected:?}"
     );
 }
+
+/// A program whose rule is declared in its own module, `rules/toolchain.ts`, beside the
+/// entry that composes it.
+const SPLIT_MODULE_PROGRAM: &str = r#"
+import { harness } from "@dtmd/temper";
+import { toolchain } from "./rules/toolchain.ts";
+
+const program = harness({ members: [toolchain] });
+
+export default program;
+"#;
+
+/// The module that declares the rule [`SPLIT_MODULE_PROGRAM`] composes.
+const TOOLCHAIN_RULE_MODULE: &str = r#"
+import { text } from "@dtmd/temper";
+import { rule } from "@dtmd/temper/claude-code";
+
+export const toolchain = rule({ name: "toolchain", prose: text`Pin the toolchain.` });
+"#;
+
+#[test]
+fn explain_on_a_member_names_the_source_path_that_declares_it() {
+    let (harness, into) = common::wire_sdk_harness("explain-member-source", SPLIT_MODULE_PROGRAM);
+    std::fs::create_dir_all(into.join("rules")).unwrap();
+    std::fs::write(
+        into.join("rules").join("toolchain.ts"),
+        TOOLCHAIN_RULE_MODULE,
+    )
+    .unwrap();
+    drift::emit_program(&into, drift::EmitOptions::default()).unwrap();
+
+    for target in ["toolchain", "member:toolchain", "rule:toolchain"] {
+        let narration = common::explain_in(&harness, target);
+        assert!(
+            narration.contains("Declared in `.temper/rules/toolchain.ts`"),
+            "`explain {target}` names the module that declares the rule, not the entry \
+             composing it, got:\n{narration}"
+        );
+        assert!(
+            !narration.contains("Declared in `.temper/harness.ts`"),
+            "the composing entry is not the declaring source, got:\n{narration}"
+        );
+    }
+}

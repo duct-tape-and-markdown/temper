@@ -231,6 +231,7 @@ fn rich_declarations() -> Declarations {
         settings: Vec::new(),
         areas: Vec::new(),
         patterns: Vec::new(),
+        member_sources: Vec::new(),
     }
 }
 
@@ -4344,4 +4345,32 @@ fn a_pattern_row_round_trips_its_area_and_members_through_the_lock() {
     let (_harness, into) = emitted("pattern-rows", &payload);
     let declarations = drift::read_declarations(&into).unwrap();
     assert_eq!(declarations.patterns, patterns);
+}
+
+#[test]
+fn a_member_source_row_rides_the_lock_harness_relative() {
+    let harness = common::tmpdir("member-source-rows-src");
+    let into = harness.join(".temper");
+    fs::create_dir_all(into.join("rules")).unwrap();
+    let declaring = into.join("rules").join("rust.ts");
+    fs::write(&declaring, "export {};\n").unwrap();
+    let payload = golden_payload(Declarations {
+        member_sources: vec![drift::MemberSourceRow {
+            member: "rule:rust".to_string(),
+            source_path: fs::canonicalize(&declaring)
+                .unwrap()
+                .to_string_lossy()
+                .into_owned(),
+        }],
+        ..rich_declarations()
+    });
+    drift::emit(&payload, &into, EmitOptions::default()).unwrap();
+    let declarations = drift::read_declarations(&into).unwrap();
+    assert_eq!(
+        declarations.member_sources,
+        vec![drift::MemberSourceRow {
+            member: "rule:rust".to_string(),
+            source_path: ".temper/rules/rust.ts".to_string(),
+        }]
+    );
 }

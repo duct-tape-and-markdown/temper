@@ -506,6 +506,58 @@ key = "acme-marketplace"
 manifest = "settings.json"
 key_path = "extraKnownMarketplaces.*"
 
+[[declaration.member_source]]
+member = "charter:gate"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "decision:0001"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "guide:operate-the-gate"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "guide:operate-the-gate/spec/representation"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "handbook:operate-the-gate"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "hook:PostToolUseFailure:Write"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "hook:SessionStart"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "installed-plugin:formatter@acme-marketplace"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "known-marketplace:acme-marketplace"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "root/tool/fixture-tsc"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "rule:authoring"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "rule:conventions"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "settings:settings"
+source_path = ".temper/harness.ts"
+
 [declaration.typecheck]
 tool = "root/tool/fixture-tsc"
 project = ".temper/tsconfig.json"

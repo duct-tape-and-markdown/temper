@@ -3085,6 +3085,20 @@ pub fn emit(
                 )
             })
             .transpose()?;
+        // Each member's declaring source rides the lock harness-relative, like the typecheck.
+        declarations.member_sources = payload
+            .declarations
+            .member_sources
+            .iter()
+            .map(|row| {
+                harness_relative(&row.member, &row.source_path, &harness_root).map(|path| {
+                    MemberSourceRow {
+                        member: row.member.clone(),
+                        source_path: path.to_string(),
+                    }
+                })
+            })
+            .collect::<Result<_, _>>()?;
         stamp_clause_labels(&mut declarations);
         write_rollup(
             workspace_dir,
@@ -6118,6 +6132,11 @@ pub struct Declarations {
     /// produced — so `explain` narrates a pattern without running the program.
     #[serde(default)]
     pub patterns: Vec<PatternRow>,
+    /// The authored source that declares each member — off the payload an absolute path;
+    /// `emit` writes it into the lock harness-relative, so `explain` names a member's
+    /// declaring module without running the program.
+    #[serde(default)]
+    pub member_sources: Vec<MemberSourceRow>,
 }
 
 /// One kind's declaration row — its identity and declared runtime facts.
@@ -6735,6 +6754,15 @@ pub struct PatternMemberRow {
     pub surface: String,
 }
 
+/// The authored module that declares one member.
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq, ts_rs::TS)]
+pub struct MemberSourceRow {
+    /// The member's address — `rule:deploy`.
+    pub member: String,
+    /// The declaring module's path — absolute off the payload, harness-relative in the lock.
+    pub source_path: String,
+}
+
 /// What `temper guard` does with an edit on a playbook area: `point` allows it and sends
 /// the session to the area's rule, `refuse` denies it naming the rule.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, ts_rs::TS)]
@@ -7088,6 +7116,11 @@ impl Declarations {
             PATTERN_FAMILY,
             self.patterns.iter().map(PatternRow::to_table),
         );
+        insert_family(
+            &mut table,
+            MEMBER_SOURCE_FAMILY,
+            self.member_sources.iter().map(MemberSourceRow::to_table),
+        );
         if let Some(typecheck) = &self.typecheck {
             table.insert(TYPECHECK_FAMILY, Item::Table(typecheck.to_table()));
         }
@@ -7241,6 +7274,7 @@ pub(crate) fn declarations_from_doc(doc: &DocumentMut) -> Result<Declarations, L
         settings: Vec::new(),
         areas: family(table, AREA_FAMILY, AreaRow::from_table)?,
         patterns: family(table, PATTERN_FAMILY, PatternRow::from_table)?,
+        member_sources: family(table, MEMBER_SOURCE_FAMILY, MemberSourceRow::from_table)?,
     })
 }
 
@@ -8354,6 +8388,25 @@ impl PatternRow {
             title: req_str(table, "title")?,
             area: opt_str_array(table, "area")?.unwrap_or_default(),
             members,
+        })
+    }
+}
+
+/// The lock family carrying each member's declaring source — `[[declaration.member_source]]`.
+const MEMBER_SOURCE_FAMILY: &str = "member_source";
+
+impl MemberSourceRow {
+    fn to_table(&self) -> Table {
+        let mut table = Table::new();
+        table.insert("member", value(self.member.clone()));
+        table.insert("source_path", value(self.source_path.clone()));
+        table
+    }
+
+    fn from_table(table: &Table) -> Result<Self, RowError> {
+        Ok(Self {
+            member: req_str(table, "member")?,
+            source_path: req_str(table, "source_path")?,
         })
     }
 }

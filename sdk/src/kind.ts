@@ -628,6 +628,43 @@ export interface Member {
   readonly inputs: readonly Input[];
   /** The member's own enforcement mode, outranking its kind's and the harness's. */
   readonly mode?: EnforcementMode;
+  /**
+   * The `file:` URL of the authored module that declares the member — the first module
+   * outside this SDK on the stack that constructed it ({@link declaringModule}); absent when
+   * no such frame exists. What `temper explain` names as the member's source.
+   */
+  readonly declaredIn?: string;
+}
+
+/** This SDK's own module directory — a stack frame under it is the SDK's, never an author's. */
+const SDK_MODULE_DIR = new URL(".", import.meta.url).href;
+
+/**
+ * The `file:` URL of the first module outside this SDK on the current stack — the authored
+ * module whose code constructed a member, whatever chain of SDK constructors (a pattern, a
+ * built-in) it called through. Reads the structured V8 call sites
+ * (https://v8.dev/docs/stack-trace-api, retrieved 2026-11-30; probed on Node 22.23.5, where a
+ * type-stripped `.ts` module's frame names its own `file:` URL) with the trace depth unbounded,
+ * since SDK frames alone may pass the default limit of ten; the previous hooks are restored
+ * before it returns.
+ */
+function declaringModule(): string | undefined {
+  const prepare = Error.prepareStackTrace;
+  const limit = Error.stackTraceLimit;
+  let sites: readonly NodeJS.CallSite[] = [];
+  try {
+    Error.prepareStackTrace = (_error, callSites) => callSites;
+    Error.stackTraceLimit = Infinity;
+    sites = new Error().stack as unknown as NodeJS.CallSite[];
+  } finally {
+    Error.prepareStackTrace = prepare;
+    Error.stackTraceLimit = limit;
+  }
+  for (const site of sites) {
+    const file = site.getFileName();
+    if (file?.startsWith("file:") && !file.startsWith(SDK_MODULE_DIR)) return file;
+  }
+  return undefined;
 }
 
 /** The framework keys of a member init — everything else is a typed field (flat). */
@@ -953,6 +990,7 @@ function defineKind<T extends object>(typed: KindFacts<T>, options: DefineOption
     needs: init.needs ?? [],
     inputs: init.inputs ?? [],
     ...(init.mode === undefined ? {} : { mode: init.mode }),
+    ...withDeclaringModule(),
   });
   return Object.assign(construct, {
     facts,
@@ -960,6 +998,12 @@ function defineKind<T extends object>(typed: KindFacts<T>, options: DefineOption
     render: options.render,
     ...(body === undefined ? {} : { body }),
   });
+}
+
+/** The {@link Member.declaredIn} slot, present only when a declaring module was found. */
+function withDeclaringModule(): { readonly declaredIn?: string } {
+  const declaredIn = declaringModule();
+  return declaredIn === undefined ? {} : { declaredIn };
 }
 
 /** The `at`-locus branch of {@link KindFacts} — the one that declares a registration set

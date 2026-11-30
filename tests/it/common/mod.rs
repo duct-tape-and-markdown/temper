@@ -254,8 +254,8 @@ function __typecheckedHarness(init) {{
 }
 
 /// `lock_text` without the rows [`typechecked`]'s splice adds — the fixture tool's
-/// root-hosted member, its root runs edge and its file's input, the project's root
-/// input, and the typecheck row naming them — for a
+/// root-hosted member, its declaring source, its root runs edge and its file's input, the
+/// project's root input, and the typecheck row naming them — for a
 /// compare against a lock the splice never touched. A family left empty goes whole.
 pub fn without_fixture_typecheck_rows(lock_text: &str) -> String {
     let mut doc: DocumentMut = lock_text.parse().unwrap();
@@ -275,7 +275,10 @@ pub fn without_fixture_typecheck_rows(lock_text: &str) -> String {
     }
     let fixture_key = FIXTURE_TSC_ADDRESS.rsplit('/').next().unwrap();
     type Spliced<'a> = &'a dyn Fn(&Table) -> bool;
-    let families: [(&str, Spliced); 3] = [
+    let families: [(&str, Spliced); 4] = [
+        ("member_source", &|row| {
+            row["member"].as_str() == Some(FIXTURE_TSC_ADDRESS)
+        }),
         ("runs", &|row| {
             row["tool"].as_str() == Some(FIXTURE_TSC_ADDRESS)
         }),

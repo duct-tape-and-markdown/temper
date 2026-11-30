@@ -1191,6 +1191,186 @@ surface = "the procedure for when a change under `src/` or `TODO.md` needs confi
 member = "skill:corpus/supporting-doc/supersede-a-decision"
 surface = "the procedure for when a standing ruling under `docs/decisions/` is replaced"
 
+[[declaration.member_source]]
+member = "decision:authority-arrow"
+source_path = ".temper/docs/decisions/authority-arrow.ts"
+
+[[declaration.member_source]]
+member = "flow:summarize"
+source_path = ".temper/docs/flows/summarize.ts"
+
+[[declaration.member_source]]
+member = "glossary:glossary"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "hook:PostToolUse:Bash"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "hook:PreToolUse:Write|Edit|MultiEdit"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "hook:SessionStart"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "memory:CLAUDE"
+source_path = ".temper/memory/CLAUDE.ts"
+
+[[declaration.member_source]]
+member = "root/tool/tsc"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "rule:conduct"
+source_path = ".temper/rules/conduct.ts"
+
+[[declaration.member_source]]
+member = "rule:corpus"
+source_path = ".temper/playbooks/corpus.ts"
+
+[[declaration.member_source]]
+member = "rule:harness-map"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "settings:settings"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "skill:corpus"
+source_path = ".temper/playbooks/corpus.ts"
+
+[[declaration.member_source]]
+member = "skill:corpus/supporting-doc/supersede-a-decision"
+source_path = ".temper/playbooks/corpus.ts"
+
+[[declaration.member_source]]
+member = "skill:corpus/supporting-doc/verify-summary"
+source_path = ".temper/playbooks/corpus.ts"
+
+[[declaration.member_source]]
+member = "skill:grow-harness"
+source_path = ".temper/skills/grow-harness.ts"
+
+[[declaration.member_source]]
+member = "skill:harness-map"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-alternative"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-decision"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-flow"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-glossary"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-handler"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-hook"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-invariant"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-memory"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-rule"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-settings"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-skill"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-step"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-superseded-decision"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-supporting-doc"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-system"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kind-tool"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/kinds"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/pattern-gate-hooks"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/pattern-playbook-corpus"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/requirement-conduct"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/requirement-documented-spine"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/requirement-governance"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/requirement-operations"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/requirement-orientation"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "skill:harness-map/supporting-doc/requirement-standards"
+source_path = ".temper/[eval1]"
+
+[[declaration.member_source]]
+member = "superseded-decision:per-change-doc-duty"
+source_path = ".temper/kinds.ts"
+
+[[declaration.member_source]]
+member = "system:renderer"
+source_path = ".temper/docs/systems/renderer.ts"
+
+[[declaration.member_source]]
+member = "system:scanner"
+source_path = ".temper/docs/systems/scanner.ts"
+
 [declaration.typecheck]
 tool = "root/tool/tsc"
 project = ".temper/tsconfig.json"
