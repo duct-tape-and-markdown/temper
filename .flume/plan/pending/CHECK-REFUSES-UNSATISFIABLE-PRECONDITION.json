@@ -1,17 +1,34 @@
 {
   "tag": "CHECK-REFUSES-UNSATISFIABLE-PRECONDITION",
-  "gate": {"kind": "blockedBy", "tags": ["PLAYBOOK-PRECONDITION-DECLARES"]},
+  "gate": {
+    "kind": "open"
+  },
+  "dependsOnForks": [],
+  "kind": "work",
   "files": {
-    "edit": [
-      {"path": "src/admissibility.rs", "description": "judge each precondition area: skill invocable by the model, every gated agent can call Skill, skill paths reach the area (advisory)"},
-      {"path": "tests/it/main.rs", "description": "register the test module"}
-    ],
     "new": [
-      {"path": "tests/it/precondition_admissibility.rs", "description": "the three unsatisfiability cases"}
-    ]
+      {
+        "path": "tests/it/precondition_admissibility.rs",
+        "description": "the three unsatisfiability cases"
+      }
+    ],
+    "edit": [
+      {
+        "path": "src/admissibility.rs",
+        "description": "judge each precondition area: skill invocable by the model, every gated agent can call Skill, skill paths reach the area (advisory)"
+      },
+      {
+        "path": "tests/it/main.rs",
+        "description": "register the test module"
+      }
+    ],
+    "retire": []
   },
   "summary": "check refuses a precondition the agent could never satisfy: model invocation disabled, Skill unavailable to a gated agent, or skill paths missing the area (advisory)",
-  "per": {"path":"specs/distribution.md","section":"What ships — three channels"},
+  "per": {
+    "path": "specs/distribution.md",
+    "section": "What ships — three channels"
+  },
   "acceptance": "temper check reports each unsatisfiable precondition case of 0124 against a lock carrying one",
   "tests": [
     "a precondition whose skill disables model invocation is refused",
@@ -19,5 +36,7 @@
     "a precondition is refused where an agent's disallowed tools include Skill",
     "a precondition whose skill paths miss the area is advised"
   ],
+  "pins": [],
+  "laneTests": [],
   "notes": "The paths case is judged as trigger-agrees judges containment (src/graph.rs) and is advisory. Emit refuses where check refuses admissibility; build confirms the emit path reaches the judge."
 }
