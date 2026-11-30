@@ -67,6 +67,14 @@
       {
         "path": "tests/it/common/mod.rs",
         "description": "map-pointer helper follows the rename"
+      },
+      {
+        "path": "examples/base-harness/.claude/settings.json",
+        "description": "re-emitted: carries the derived `temper explain` allow rule"
+      },
+      {
+        "path": "examples/base-harness/.temper/lock.toml",
+        "description": "re-emitted after the skill rename"
       }
     ],
     "retire": [
@@ -106,7 +114,7 @@
     "the bundled reference byte equals the sdks memberless emit"
   ],
   "laneTests": [],
-  "notes": "Blocked on the explain entries so the map retires only once explain carries what it rendered. pattern-origin.ts stays (EXPLAIN-PATTERNS reads it). The playbook's 0124 precondition stays on this skill. The dogfood's .claude/skills/harness-map re-emits by a human chore(harness) after ship.",
+  "notes": "Retry: the allow line had no test. Derive the allow from the skill member’s `needs` (sdk/src/needs.ts `bash`), and title a cargo test with the line verbatim, e.g. reading the example harness’s re-emitted settings.json (it declares the reference). pattern-origin.ts stays (EXPLAIN-PATTERNS reads it). The 0124 precondition stays on this skill. The dogfood re-emits by a human chore(harness) after ship.",
   "observedFiles": [
     ".flume/plan/notes/SKILL-IS-PRODUCT-TEXT.md",
     "examples/base-harness/.claude/rules/temper-guidance-skill.md",

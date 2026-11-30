@@ -1,0 +1,46 @@
+{
+  "tag": "DOGFOOD-EMIT-ACCEPTANCE",
+  "gate": {
+    "kind": "blockedBy",
+    "tags": [
+      "SKILL-IS-PRODUCT-TEXT"
+    ]
+  },
+  "kind": "work",
+  "files": {
+    "new": [
+      {
+        "path": "tests/it/dogfood.rs",
+        "description": "emit the repo’s .temper program into a temp dir with the checkout’s engine and SDK; assert named facts of the output"
+      }
+    ],
+    "edit": [
+      {
+        "path": "tests/it/main.rs",
+        "description": "register the module"
+      },
+      {
+        "path": "tests/it/common/mod.rs",
+        "description": "share the temp-copy and SDK-vendoring helpers the example emit test uses, if they move"
+      },
+      {
+        "path": "tests/it/emit.rs",
+        "description": "shipped_example_copy moves to common if shared"
+      }
+    ],
+    "retire": []
+  },
+  "summary": "A test emits this repo’s dogfood program into a temp dir and asserts named facts of its output, so an entry naming the dogfood is checked without a hand re-emit",
+  "per": {
+    "path": "specs/intent.md",
+    "section": "Self-hosting"
+  },
+  "acceptance": "the dogfood’s emitted kinds include rule with its built-in clauses and its temper skill is the static product skill, asserted from a temp emit that never writes the working tree’s .claude/ or .temper/lock.toml",
+  "tests": [],
+  "pins": [
+    "the dogfood emit carries the rule kind with its built in clauses",
+    "the dogfood emit ships the temper skill as static product text"
+  ],
+  "laneTests": [],
+  "notes": "Catches output that emits but says the wrong thing; the afterMerge `emit .temper --dry-run` gate catches only a program that fails. Vendor the SDK as emit_program_runs_the_shipped_example_harness does: tick worktrees lack .temper/node_modules. An entry whose acceptance names the dogfood adds its fact here."
+}
