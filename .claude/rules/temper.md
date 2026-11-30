@@ -9,4 +9,4 @@ and the other files this rule loads on are the members that program emits. Chang
 projection through the module or prose file that owns it, then run `temper emit`;
 a direct edit is drift that `check` and `guard` report.
 
-Before adding to, restructuring, or changing this harness, use the `harness-map` skill: its map is the contract in force here, and it routes to one topic per pattern, requirement and kind.
+Before adding to, restructuring, or changing this harness, use the `temper` skill: it carries the method, and `temper explain` answers what is contracted here.
