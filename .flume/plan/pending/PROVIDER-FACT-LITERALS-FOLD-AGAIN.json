@@ -1,0 +1,18 @@
+{
+  "tag": "PROVIDER-FACT-LITERALS-FOLD-AGAIN",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/admissibility.rs", "description": "Skill tool name, skill/agent kind names, disable-model-invocation and disallowedTools keys read from the face" },
+      { "path": "src/install.rs", "description": "agent_preloads' `skills` field key read from the face" },
+      { "path": "src/tap.rs", "description": "FORK_AGENT_TYPE read from the face" },
+      { "path": "src/check.rs", "description": "the reference skill's kind name read from the face" },
+      { "path": "src/builtin_kind.rs", "description": "home for any of these facts the face does not yet expose" },
+      { "path": "sdk/src/needs.ts", "description": "SETTINGS_KIND replaced by the builtins `settings` definition's name" }
+    ]
+  },
+  "summary": "Fold the provider-fact-literal family again: Claude Code kind names, field keys and tool names spelled outside the provider face read them from the face",
+  "per": { "path": ".claude/skills/engineering/provider-face.md", "section": "The provider face is data" },
+  "acceptance": "no named site spells its Claude Code fact by hand; each reads it from builtin_kind/builtin (engine) or builtins.ts (SDK); behavior and snapshots unchanged",
+  "notes": "Filed on the family's 3rd noting since PROVIDER-FACT-LITERALS-FOLD-INTO-THE-FACE (13bc7c02, f5d62f57, this tick). Verified at 11b16120: admissibility.rs:1101,1115-1116,1130,1191; install.rs:2861; tap.rs:529; check.rs:355; needs.ts:58 (builtins.ts:2358 declares it; builtins.ts does not import needs.ts, so no cycle). Claims no new property."
+}
