@@ -25,10 +25,7 @@
     "section": "A reader refuses or reports what it consumes"
   },
   "acceptance": "an authored settings `permissions` that is not an object, or an `allow`/`ask` that is not an array, fails emit loudly when members' needs derive entries into it; well-formed authored lists still join as today",
-  "tests": [
-    "a settings permissions allow that is not an array refuses the derived permission join",
-    "a settings permissions value that is not an object refuses the derived permission join"
-  ],
+  "tests": [],
   "pins": [],
   "laneTests": [],
   "notes": "Verified sdk/src/needs.ts:61-62 (joined: non-array authored list read as []) and :80 (non-object permissions read as {}): the authored value is dropped with no finding. `permissions` is Record<string, unknown>, so a string `allow` type-checks. Only reached when needs derive a non-empty list.",
