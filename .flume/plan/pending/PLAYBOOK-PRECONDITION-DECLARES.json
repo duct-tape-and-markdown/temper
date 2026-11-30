@@ -1,0 +1,21 @@
+{
+  "tag": "PLAYBOOK-PRECONDITION-DECLARES",
+  "gate": {"kind": "open"},
+  "files": {
+    "edit": [
+      {"path": "sdk/src/playbook.ts", "description": "attachments.precondition: opt-in, one per area; emits the area's guard hook"},
+      {"path": "sdk/src/declarations.ts", "description": "the area row carries the precondition's skill"},
+      {"path": "sdk/src/generated/AreaRow.ts", "description": "seam regenerated"},
+      {"path": "src/drift.rs", "description": "AreaRow reads and writes the precondition skill"},
+      {"path": "sdk/test/playbook.test.ts", "description": "precondition emits; refusals at construction"},
+      {"path": "tests/it/lock_declaration_rows.rs", "description": "area row round-trips its precondition"}
+    ]
+  },
+  "summary": "A playbook may declare a precondition attachment, recorded on its area row in the lock with the skill it requires",
+  "per": {"path":"specs/distribution.md","section":"What ships — three channels"},
+  "acceptance": "playbook({ attachments: { precondition } }) emits a guard hook over the area's file tools and a lock area row naming the required skill",
+  "tests": [
+    "an area row reads its precondition skill from the lock"
+  ],
+  "notes": "Guard rows already render onFailure block (405ab099), so the precondition's guard fails closed by riding the guard verb. A playbook with no trigger refuses a precondition as it refuses a guard. Seam change: SDK row builder and Rust reader move together."
+}

@@ -1,0 +1,22 @@
+{
+  "tag": "HARNESS-MAP-NAMES-THE-REFERENCE",
+  "gate": {"kind": "open"},
+  "files": {
+    "edit": [
+      {"path": "sdk/src/reference.ts", "description": "REFERENCE_NAME becomes harness-map"},
+      {"path": "sdk/test/reference.test.ts", "description": "name expectations"},
+      {"path": "src/bundle.rs", "description": "bundled reference lands under skills/harness-map/"},
+      {"path": "src/bundled_reference/SKILL.md", "description": "re-emitted with the new name"},
+      {"path": "tests/it/bundle.rs", "description": "bundled reference name and location"},
+      {"path": "tests/it/snapshots/it__bundle__bundle_is_deterministic.snap", "description": "bundle listing re-blessed"}
+    ]
+  },
+  "summary": "The harness reference skill is named harness-map, in the SDK value and the plugin bundle",
+  "per": {"path":"specs/distribution.md","section":"What ships — three channels"},
+  "acceptance": "reference() emits skill:harness-map and the bundle ships skills/harness-map/SKILL.md, byte-equal to the SDK render",
+  "tests": [
+    "the bundled reference skill is named harness map",
+    "the bundled reference lands under skills harness map"
+  ],
+  "notes": "The plugin name stays temper; only the skill renames. The dogfood's .temper program and its .claude/skills/temper projection are human territory: re-emit lands in a chore(harness) commit."
+}

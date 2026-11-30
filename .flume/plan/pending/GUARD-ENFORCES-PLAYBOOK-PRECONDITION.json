@@ -1,0 +1,28 @@
+{
+  "tag": "GUARD-ENFORCES-PLAYBOOK-PRECONDITION",
+  "gate": {"kind": "blockedBy", "tags": ["TAP-RECORDS-AGENT-ID-AND-COMPACTION", "PLAYBOOK-PRECONDITION-DECLARES"]},
+  "files": {
+    "edit": [
+      {"path": "src/install.rs", "description": "area_decision refuses (exit 2, naming the skill and remedy) until the tap log holds evidence in scope"},
+      {"path": "src/tap.rs", "description": "evidence query over the log: session, agent, compaction epoch"},
+      {"path": "tests/it/main.rs", "description": "register the test module"}
+    ],
+    "new": [
+      {"path": "tests/it/precondition.rs", "description": "guard verdicts over seeded tap logs"}
+    ]
+  },
+  "summary": "temper guard refuses a file tool call on a precondition area until the playbook's skill is in this context per the tap log",
+  "per": {"path":"specs/distribution.md","section":"What ships — three channels"},
+  "acceptance": "temper guard exits 2 naming the skill for an area edit with no in-scope evidence, and admits it once a Skill record lands in the same session and agent",
+  "tests": [
+    "a precondition refuses a file tool call on its area before the skill is invoked",
+    "a precondition admits the call once the skill is invoked in the same session and agent",
+    "a typed skill expansion satisfies a precondition",
+    "a subagent whose definition preloads the skill satisfies a precondition",
+    "a subagent does not inherit its parent's skill evidence",
+    "a fork inherits the main agent's skill evidence",
+    "a compaction resets precondition evidence",
+    "a precondition with no tap recording refuses naming the tap"
+  ],
+  "notes": "0124 scope: session + agent_id (none = main), fork (agent_type fork) inherits main, compaction resets, no time limit. Preload reads the agent member's skills field. Gates file tools only; a hook-only verb, never the CLI. Register tests/it/precondition.rs in tests/it/main.rs."
+}

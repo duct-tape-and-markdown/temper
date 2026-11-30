@@ -1,0 +1,19 @@
+{
+  "tag": "HARNESS-MAP-UNITS-ARE-PATTERNS-AND-REQUIREMENTS",
+  "gate": {"kind": "blockedBy", "tags": ["HARNESS-MAP-RENDERS-THE-CONTRACT-IN-FORCE"]},
+  "files": {
+    "edit": [
+      {"path": "sdk/src/reference.ts", "description": "index units are declared patterns and requirements; SKILL.md bounded, growth to topic files"},
+      {"path": "sdk/src/patterns.ts", "description": "patterns record their provenance for the map"},
+      {"path": "sdk/src/playbook.ts", "description": "a playbook records its provenance for the map"},
+      {"path": "sdk/test/reference.test.ts", "description": "pattern units; SKILL.md budget over a large harness"},
+      {"path": "src/bundled_reference/SKILL.md", "description": "re-emitted"},
+      {"path": "tests/it/bundle.rs", "description": "byte-compare holds"}
+    ]
+  },
+  "summary": "The map's units are patterns and requirements, and SKILL.md stands alone within the 5,000-token compaction budget with growth in topic files",
+  "per": {"path":"specs/distribution.md","section":"What ships — three channels"},
+  "acceptance": "the rendered SKILL.md indexes each declared pattern and requirement and stays under the 5,000-token budget for a harness of any size",
+  "tests": [],
+  "notes": "SDK-held: the SDK gate proves it. Token count is an estimate build cites; the budget is skills docs 'Skill content lifecycle' (retrieved 2026-11-30)."
+}
