@@ -222,17 +222,18 @@ enum Command {
     /// namespaces and narrate whichever the graph `check` already computes answers it —
     /// a member's forward walk, blast radius, and neighborhood; a requirement's
     /// satisfier set, coverage, and blast radius; a kind's declared authoring
-    /// guidance/cite, narrated before any member of it exists; or a leaf's citations
-    /// (distinct from its fallout) and neighborhood. A bare name resolves a member or
+    /// guidance/cite, narrated before any member of it exists; a declared pattern's area
+    /// and the members it produces; or a leaf's citations (distinct from its fallout)
+    /// and neighborhood. A bare name resolves a member or
     /// requirement first (ambiguous, and erroring with each match's qualified spelling,
     /// when it names both); absent either, it falls back to a kind name — a qualified
-    /// prefix (`member:`/`requirement:`/`kind:`/`address:`) always wins outright. A
+    /// prefix (`member:`/`requirement:`/`kind:`/`pattern:`/`address:`) always wins outright. A
     /// read, never a gate: exits zero on every input.
     Explain {
         /// A member id, a requirement name, a kind name, a leaf address
         /// (`<member>/<kind>/<key>/<child-path>`), or one qualified as
         /// `member:<name>` / `requirement:<name>` / `kind:<name>` /
-        /// `address:<leaf-address>`.
+        /// `pattern:<id>` / `address:<leaf-address>`.
         target: String,
     },
 }

@@ -92,6 +92,7 @@ fn explain_over_log(
         &[],
         tap_records,
         tap_older_version,
+        &[],
         target,
         &BTreeMap::new(),
         &BTreeMap::new(),
@@ -411,7 +412,7 @@ fn a_deep_member_address_is_explained_at_member_grain_never_as_a_leaf() {
     let refusal = explain(&[], &by_kind, &roster, ghost);
     assert!(
         refusal.contains(&format!(
-            "No member, requirement, kind, or leaf address named `{ghost}`"
+            "No member, requirement, kind, pattern, or leaf address named `{ghost}`"
         )),
         "a member address no member bears refuses at member grain: {refusal}"
     );
@@ -486,7 +487,7 @@ fn an_unrecognized_target_is_a_clean_read_naming_no_namespace() {
 
     let out = explain(&[], &by_kind, &roster, "ghost");
     assert!(
-        out.contains("No member, requirement, kind, or leaf address named `ghost`"),
+        out.contains("No member, requirement, kind, pattern, or leaf address named `ghost`"),
         "{out}"
     );
 }
@@ -998,6 +999,7 @@ fn explain_narrates_kind_guidance_in_governing_contract() {
         &[],
         &[],
         0,
+        &[],
         "myspec",
         &BTreeMap::new(),
         &Default::default(),
@@ -1072,6 +1074,7 @@ fn explain_lists_a_when_bodys_address_under_its_host_clauses() {
         &[],
         &[],
         0,
+        &[],
         "myspec",
         &BTreeMap::new(),
         &Default::default(),
@@ -1131,6 +1134,7 @@ fn explain_omits_governing_contract_guidance_when_absent() {
         &[],
         &[],
         0,
+        &[],
         "myspec",
         &BTreeMap::new(),
         &Default::default(),
@@ -1186,6 +1190,7 @@ fn explain_narrates_a_bare_kinds_guidance_with_no_member_of_it_in_the_corpus() {
         &[],
         &[],
         0,
+        &[],
         "decision",
         &BTreeMap::new(),
         &Default::default(),
@@ -1240,6 +1245,7 @@ fn explain_kind(
         &[],
         &[],
         0,
+        &[],
         target,
         &BTreeMap::new(),
         &BTreeMap::new(),
@@ -1257,7 +1263,9 @@ fn a_kind_qualified_name_no_kind_declares_is_not_found() {
 
     let missing = explain_kind(&kinds, &by_kind, "kind:frobnicate");
     assert!(
-        missing.contains("No member, requirement, kind, or leaf address named `kind:frobnicate`"),
+        missing.contains(
+            "No member, requirement, kind, pattern, or leaf address named `kind:frobnicate`"
+        ),
         "a qualified name no kind declares is NotFound: {missing}"
     );
     assert!(
@@ -1273,7 +1281,7 @@ fn a_kind_qualified_name_no_kind_declares_is_not_found() {
         "the declared-but-unguided kind still narrates under the same spelling: {declared}"
     );
     assert!(
-        !declared.contains("No member, requirement, kind, or leaf address named"),
+        !declared.contains("No member, requirement, kind, pattern, or leaf address named"),
         "and is never the NotFound the undeclared name gets: {declared}"
     );
 }
@@ -1657,6 +1665,7 @@ fn explain_narrates_a_kind_absent_guidance_cleanly() {
         &[],
         &[],
         0,
+        &[],
         "decision",
         &BTreeMap::new(),
         &Default::default(),
@@ -2180,6 +2189,7 @@ fn a_nested_instructions_loaded_record_joins_to_its_placement_folded_member_id()
         &[],
         &readout.records,
         readout.older_version,
+        &[],
         "subdir:CLAUDE",
         &path_to_id,
         &Default::default(),
@@ -2228,6 +2238,7 @@ fn an_unmapped_instructions_loaded_record_joins_to_its_flat_member_by_bare_stem(
         &[],
         &readout.records,
         readout.older_version,
+        &[],
         "rust",
         &path_to_id,
         &Default::default(),
@@ -2271,7 +2282,9 @@ fn an_undeclared_kind_in_qualified_form_is_not_found() {
 
     let out = explain(&[], &by_kind, &roster, "unknown:CLAUDE");
     assert!(
-        out.contains("No member, requirement, kind, or leaf address named `unknown:CLAUDE`"),
+        out.contains(
+            "No member, requirement, kind, pattern, or leaf address named `unknown:CLAUDE`"
+        ),
         "an undeclared kind in qualified form is NotFound: {out}"
     );
 }
@@ -3336,6 +3349,7 @@ fn claude_field_strand_beside_a_user_scope_load() -> String {
         &[],
         &readout.records,
         readout.older_version,
+        &[],
         "CLAUDE",
         &path_to_id,
         &BTreeMap::new(),
@@ -3408,6 +3422,7 @@ fn field_strand_under(member: &str, condition: LoadCondition, records: &[TapReco
         &[],
         &readout.records,
         readout.older_version,
+        &[],
         member,
         &path_to_id,
         &load_conditions,
@@ -3827,5 +3842,113 @@ fn a_provider_face_finding_names_the_fact_its_kind_cites() {
     assert!(
         uncited.contains("The `rule` kind cites no fact for its load model."),
         "a kind with no cite says so: {uncited}"
+    );
+}
+
+/// A playbook-shaped pattern row: its area lines and the three surfaces it produced.
+fn deploy_pattern() -> drift::PatternRow {
+    let member = |member: &str, surface: &str| drift::PatternMemberRow {
+        member: member.to_string(),
+        surface: surface.to_string(),
+    };
+    drift::PatternRow {
+        id: "playbook-deploy".to_string(),
+        title: "the `deploy` playbook".to_string(),
+        area: vec![
+            "Its rule loads on a read of `infra/**`; its skill is listed always.".to_string(),
+            "Both the model and the user may invoke its skill.".to_string(),
+        ],
+        members: vec![
+            member("rule:deploy", "the rule — the area's standing facts"),
+            member("skill:deploy", "the skill — the router to its procedures"),
+            member(
+                "skill:deploy/supporting-doc/rollback",
+                "the procedure for when a release must be undone",
+            ),
+        ],
+    }
+}
+
+/// Call `read::explain` over an empty corpus with `patterns` declared on the lock.
+fn explain_patterns(patterns: &[drift::PatternRow], target: &str) -> String {
+    read::explain(
+        &[],
+        &BTreeMap::new(),
+        &BTreeMap::new(),
+        &[],
+        &BTreeMap::new(),
+        &[],
+        &[],
+        &BTreeMap::new(),
+        &[],
+        &Default::default(),
+        &[],
+        &[],
+        &[],
+        0,
+        patterns,
+        target,
+        &BTreeMap::new(),
+        &BTreeMap::new(),
+    )
+}
+
+#[test]
+fn explain_on_a_pattern_narrates_its_area_and_the_members_it_produces() {
+    let out = explain_patterns(&[deploy_pattern()], "pattern:playbook-deploy");
+    assert!(
+        out.contains("Pattern `playbook-deploy` — the `deploy` playbook."),
+        "the pattern is named as a unit: {out}"
+    );
+    assert!(
+        out.contains("Its area:\n  • Its rule loads on a read of `infra/**`")
+            && out.contains("  • Both the model and the user may invoke its skill."),
+        "every area line narrates: {out}"
+    );
+    for line in [
+        "  • `rule:deploy` — the rule — the area's standing facts",
+        "  • `skill:deploy` — the skill — the router to its procedures",
+        "  • `skill:deploy/supporting-doc/rollback` — the procedure for when a release must be undone",
+    ] {
+        assert!(
+            out.contains(line),
+            "each member narrates with its surface ({line}): {out}"
+        );
+    }
+    assert!(
+        out.contains("It produces 3 members"),
+        "the member count: {out}"
+    );
+
+    let bare = drift::PatternRow {
+        id: "gate-hooks".to_string(),
+        title: "the gate hooks".to_string(),
+        area: Vec::new(),
+        members: vec![drift::PatternMemberRow {
+            member: "hook:SessionStart".to_string(),
+            surface: "the advisory report at session start".to_string(),
+        }],
+    };
+    let out = explain_patterns(&[bare], "pattern:gate-hooks");
+    assert!(
+        out.contains("It declares no area") && out.contains("It produces 1 member,"),
+        "a pattern with no area says so: {out}"
+    );
+}
+
+#[test]
+fn a_pattern_qualified_target_resolves_to_the_pattern() {
+    let patterns = [deploy_pattern()];
+    let out = explain_patterns(&patterns, "pattern:playbook-deploy");
+    assert!(
+        out.starts_with("Pattern `playbook-deploy`"),
+        "the qualified spelling resolves to the pattern: {out}"
+    );
+    let missing = explain_patterns(&patterns, "pattern:playbook-ghost");
+    assert!(
+        missing.contains(
+            "No member, requirement, kind, pattern, or leaf address named `pattern:playbook-ghost`"
+        ),
+        "a pattern the lock does not declare is not found: {missing}"
     );
 }

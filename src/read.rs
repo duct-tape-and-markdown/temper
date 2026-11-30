@@ -193,6 +193,9 @@ enum Species<'a> {
     /// guidance/cite, the pre-member counterpart to a member's own governing-contract
     /// narration (`why`'s `narrate_governing_contract`, unchanged).
     Kind(&'a str),
+    /// A declared pattern, by its `pattern:<id>` spelling — dispatches to
+    /// [`narrate_pattern`]: its area and the members it produces.
+    Pattern(&'a drift::PatternRow),
     /// A leaf address (`<member>/<kind>/<key>/<child-path>`) — dispatches to
     /// [`impact_leaf`] and [`context_leaf`] at leaf grain (citations vs. fallout, and the
     /// leaf's neighborhood).
@@ -225,6 +228,7 @@ fn resolve<'a>(
     by_kind: &BTreeMap<&str, &'a [Features]>,
     roster: &BTreeMap<String, Requirement>,
     contracts: &BTreeMap<String, Contract>,
+    patterns: &'a [drift::PatternRow],
     target: &'a str,
 ) -> Species<'a> {
     if let Some(name) = target.strip_prefix("member:") {
@@ -248,6 +252,12 @@ fn resolve<'a>(
     }
     if let Some(address) = target.strip_prefix("address:") {
         return Species::Leaf(address);
+    }
+    if let Some(id) = target.strip_prefix("pattern:") {
+        return patterns
+            .iter()
+            .find(|pattern| pattern.id == id)
+            .map_or(Species::NotFound(target), Species::Pattern);
     }
 
     // A nested member's own address is its identity, so it resolves by equality against
@@ -403,11 +413,12 @@ pub fn explain(
     citations: &[Citation],
     tap_records: &[TapRecord],
     tap_older_version: usize,
+    patterns: &[drift::PatternRow],
     target: &str,
     path_to_id: &BTreeMap<String, String>,
     load_conditions: &telemetry::LoadConditions,
 ) -> String {
-    match resolve(by_kind, roster, contracts, target) {
+    match resolve(by_kind, roster, contracts, patterns, target) {
         Species::Member(name) => {
             let member_index = build_member_index(by_kind);
             let mut out = why_impl(
@@ -475,6 +486,7 @@ pub fn explain(
             path_to_id,
         ),
         Species::Kind(name) => narrate_kind(name, contracts, kind_facts, by_kind),
+        Species::Pattern(pattern) => narrate_pattern(pattern),
         Species::Leaf(address) => {
             let member_index = build_member_index(by_kind);
             let mut out = impact_leaf(by_kind, citations, address);
@@ -492,12 +504,36 @@ pub fn explain(
                 .join("\n")
         ),
         Species::NotFound(name) => format!(
-            "No member, requirement, kind, or leaf address named `{name}` is in the \
-             surface. `explain` reads the authored surface's members, its requirement \
-             roster, its kind set, and leaf-grain addresses \
-             (`<member>/<kind>/<key>/<child-path>`); check the name.\n"
+            "No member, requirement, kind, pattern, or leaf address named `{name}` is in \
+             the surface. `explain` reads the authored surface's members, its requirement \
+             roster, its kind set, its declared patterns (`pattern:<id>`), and leaf-grain \
+             addresses (`<member>/<kind>/<key>/<child-path>`); check the name.\n"
         ),
     }
+}
+
+/// Narrate a declared pattern as a unit: what it is, the area it declares, and each member
+/// it produces with the surface that member fills.
+fn narrate_pattern(pattern: &drift::PatternRow) -> String {
+    let mut out = format!("Pattern `{}` — {}.\n\n", pattern.id, pattern.title);
+    if pattern.area.is_empty() {
+        out.push_str("It declares no area: its members are the whole of it.\n");
+    } else {
+        out.push_str("Its area:\n");
+        for line in &pattern.area {
+            out.push_str(&format!("  • {line}\n"));
+        }
+    }
+    let count = pattern.members.len();
+    out.push_str(&format!(
+        "\nIt produces {count} member{}, each filling its surface:\n",
+        if count == 1 { "" } else { "s" }
+    ));
+    for row in &pattern.members {
+        out.push_str(&format!("  • `{}` — {}\n", row.member, row.surface));
+    }
+    out.push_str("\nAsk `temper explain <member>` for what holds any one of them in place.\n");
+    out
 }
 
 /// `explain`'s **why** strand — narrate everything that holds `member` in place: the
@@ -3222,6 +3258,7 @@ pub fn explain_target(harness_root: &Path, target: &str) -> miette::Result<Strin
         &citations,
         &readout.records,
         readout.older_version,
+        &declarations.patterns,
         target,
         &path_to_id,
         &load_conditions,
@@ -3236,7 +3273,13 @@ pub fn explain_target(harness_root: &Path, target: &str) -> miette::Result<Strin
     // reach here only on the family's own read ([`compose::LockFamily::local_layout_prose`]).
     // One narration over the two, so an author asking about a member is told what its
     // document captured regardless of which face its kind is committed under.
-    if let Species::Member(name) = resolve(&by_kind, &roster, &contracts, target) {
+    if let Species::Member(name) = resolve(
+        &by_kind,
+        &roster,
+        &contracts,
+        &declarations.patterns,
+        target,
+    ) {
         let mut prose_rows = drift::layout_prose_from_doc(&lock_doc)?;
         prose_rows.extend(local_layout_prose);
         let strand = prose_strand(&prose_rows, name);

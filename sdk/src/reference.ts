@@ -43,8 +43,8 @@ import {
 import type { ContractedRequirement, EdgeIntent } from "./declarations.js";
 import { readLockfile } from "./lockfile.js";
 import { memberAddress, nestedAddress } from "./member-address.js";
-import { patternOf } from "./pattern-origin.js";
-import type { PatternOrigin } from "./pattern-origin.js";
+import { patternUnits } from "./pattern-origin.js";
+import type { PatternUnit } from "./pattern-origin.js";
 import type { Playbook } from "./playbook.js";
 import { blocks, joined, linked, linkedText, mentionOf, span } from "./prose.js";
 import type { Linked, Mentionable, Text } from "./prose.js";
@@ -466,23 +466,9 @@ const OVERFLOW_TOPIC = "index";
 /** The kinds topic: one line per kind in play, each to its kind topic. */
 const KINDS_TOPIC = "kinds";
 
-/** One declared pattern as the map renders it: its origin and its members in the view, with their surfaces. */
-interface PatternUnit {
-  readonly origin: PatternOrigin;
-  readonly members: readonly { readonly member: Member; readonly surface: string }[];
-}
-
-/** The declared patterns over the view's members, grouped by the pattern that emitted them, in topic order. */
-function patternUnits(view: Harness): PatternUnit[] {
-  const units = new Map<string, { origin: PatternOrigin; members: { member: Member; surface: string }[] }>();
-  for (const member of view.members) {
-    const provenance = patternOf(member);
-    if (provenance === undefined) continue;
-    const unit = units.get(provenance.origin.id) ?? { origin: provenance.origin, members: [] };
-    unit.members.push({ member, surface: provenance.surface });
-    units.set(provenance.origin.id, unit);
-  }
-  return [...units.values()].sort((a, b) => compareStrings(a.origin.id, b.origin.id));
+/** The declared patterns over the view's members, in topic order. */
+function viewPatterns(view: Harness): PatternUnit[] {
+  return patternUnits(view.members).sort((a, b) => compareStrings(a.origin.id, b.origin.id));
 }
 
 /** The body of a pattern's topic — its axes, its members as the surfaces they fill, and the requirements they fill. */
@@ -567,7 +553,7 @@ export function renderReference(
   const inPlay = kindsInPlay(view);
   const kinds = inPlay.filter(committed).sort((a, b) => compareStrings(a.name, b.name));
   const requirements = contractedRequirements(view);
-  const patterns = patternUnits(view);
+  const patterns = viewPatterns(view);
   const description = describe(
     trigger,
     requirements.map((requirement) => requirement.name),

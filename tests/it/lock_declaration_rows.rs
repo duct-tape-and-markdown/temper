@@ -230,6 +230,7 @@ fn rich_declarations() -> Declarations {
         registrations: Vec::new(),
         settings: Vec::new(),
         areas: Vec::new(),
+        patterns: Vec::new(),
     }
 }
 
@@ -4311,4 +4312,36 @@ fn an_area_row_naming_neither_a_mode_nor_a_precondition_is_refused() {
     )
     .unwrap();
     assert!(drift::read_declarations(&into).is_err());
+}
+
+#[test]
+fn a_pattern_row_round_trips_its_area_and_members_through_the_lock() {
+    let member = |member: &str, surface: &str| drift::PatternMemberRow {
+        member: member.to_string(),
+        surface: surface.to_string(),
+    };
+    let patterns = vec![
+        drift::PatternRow {
+            id: "gate-hooks".to_string(),
+            title: "the gate hooks".to_string(),
+            area: Vec::new(),
+            members: vec![member("hook:SessionStart", "the advisory report")],
+        },
+        drift::PatternRow {
+            id: "playbook-deploy".to_string(),
+            title: "the `deploy` playbook".to_string(),
+            area: vec!["Its rule loads at launch.".to_string()],
+            members: vec![
+                member("rule:deploy", "the rule"),
+                member("skill:deploy", "the skill"),
+            ],
+        },
+    ];
+    let payload = golden_payload(Declarations {
+        patterns: patterns.clone(),
+        ..rich_declarations()
+    });
+    let (_harness, into) = emitted("pattern-rows", &payload);
+    let declarations = drift::read_declarations(&into).unwrap();
+    assert_eq!(declarations.patterns, patterns);
 }

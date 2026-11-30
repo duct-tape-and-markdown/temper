@@ -24,9 +24,9 @@ use temper::drift::{
     AbsenceGateRow, AreaMode, AreaRow, AssemblyFactRow, BoundRow, CedeRow, CharsetRow, ClauseRow,
     CollectionAddressRow, CollectionEntryRow, CollectionEntryWire, CountBoundRow, Declarations,
     DegreeBoundRow, EdgeBoundRow, IncludeRow, InputRow, KindFactRow, LayoutRegionRow, LayoutRow,
-    MentionRow, NestedMemberRow, Payload, PayloadMember, RangeBoundRow, RegistrationRow,
-    RequirementRow, RunsRow, SatisfiesRow, SectionContainsRow, SettingsRow, TemplateRow,
-    TypecheckRow,
+    MentionRow, NestedMemberRow, PatternMemberRow, PatternRow, Payload, PayloadMember,
+    RangeBoundRow, RegistrationRow, RequirementRow, RunsRow, SatisfiesRow, SectionContainsRow,
+    SettingsRow, TemplateRow, TypecheckRow,
 };
 use temper::extract::{
     EmbeddedMember, EmbeddedMemberCollectionEntry, FeatureValue, Features, FencedBlock, Section,
@@ -198,6 +198,8 @@ fn fresh_bindings() -> BTreeMap<String, String> {
         RegistrationRow,
         SettingsRow,
         AreaRow,
+        PatternRow,
+        PatternMemberRow,
         AreaMode,
         AssemblyFactRow,
     );

@@ -1,7 +1,7 @@
 /**
- * Which pattern emitted a member — the provenance the harness map indexes a harness by.
- * A pattern constructor records each member it emits, as the surface it fills; the map
- * groups the members of one declared pattern into one unit with its own topic.
+ * Which pattern emitted a member. A pattern constructor records each member it emits, as
+ * the surface it fills; {@link patternUnits} groups the members of one declared pattern into
+ * one unit — what the lock's pattern rows and the harness map both read.
  */
 
 import type { Member } from "./kind.js";
@@ -17,7 +17,7 @@ export interface PatternOrigin {
 }
 
 /** A member's provenance: the pattern that emitted it, and the surface it fills there. */
-export interface PatternProvenance {
+interface PatternProvenance {
   readonly origin: PatternOrigin;
   readonly surface: string;
 }
@@ -29,7 +29,21 @@ export function recordPattern(origin: PatternOrigin, members: readonly (readonly
   for (const [member, surface] of members) PROVENANCE.set(member, { origin, surface });
 }
 
-/** The pattern that emitted `member`, or `undefined` for a member authored on its own. */
-export function patternOf(member: Member): PatternProvenance | undefined {
-  return PROVENANCE.get(member);
+/** One declared pattern over a set of members: its origin and the members it emitted, with their surfaces. */
+export interface PatternUnit {
+  readonly origin: PatternOrigin;
+  readonly members: readonly { readonly member: Member; readonly surface: string }[];
+}
+
+/** The declared patterns over `members`, grouped by the pattern that emitted them, in first-emitted order. */
+export function patternUnits(members: readonly Member[]): PatternUnit[] {
+  const units = new Map<string, { origin: PatternOrigin; members: { member: Member; surface: string }[] }>();
+  for (const member of members) {
+    const provenance = PROVENANCE.get(member);
+    if (provenance === undefined) continue;
+    const unit = units.get(provenance.origin.id) ?? { origin: provenance.origin, members: [] };
+    unit.members.push({ member, surface: provenance.surface });
+    units.set(provenance.origin.id, unit);
+  }
+  return [...units.values()];
 }

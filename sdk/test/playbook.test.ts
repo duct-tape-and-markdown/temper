@@ -336,3 +336,32 @@ test("a guard and a precondition naming different tools refuse, since they ride 
   });
   assert.ok(book.guard);
 });
+
+test("a playbook's provenance reaches the lock as one pattern row: its area and the members it produced", () => {
+  const book = playbook({ ...base, trigger: { paths: ["src/**"] } });
+  const result = emit(harness({ members: [...gateHooks(), ...book.members] }));
+  const patterns = result.declarations.patterns;
+  assert.deepEqual(
+    patterns.map((pattern) => pattern.id),
+    ["gate-hooks", "playbook-rust-code"],
+  );
+  const row = patterns[1];
+  assert.equal(row.title, "the `rust-code` playbook");
+  assert.ok(row.area.some((line) => line.includes("`src/**`")), "the area names the trigger's paths");
+  assert.deepEqual(
+    row.members.map(({ member }) => member),
+    [
+      "rule:rust-code",
+      "skill:rust-code",
+      "skill:rust-code/supporting-doc/adding-a-module",
+      "skill:rust-code/supporting-doc/writing-a-test",
+    ],
+  );
+  assert.equal(row.members[0].surface, "the rule — the area's standing facts");
+  assert.deepEqual(patterns[0].area, [], "the gate hooks declare no area");
+});
+
+test("a member authored on its own records no pattern row", () => {
+  const result = emit(harness({ members: [tool({ package: "typescript", bin: "tsc" })] }));
+  assert.deepEqual(result.declarations.patterns, []);
+});

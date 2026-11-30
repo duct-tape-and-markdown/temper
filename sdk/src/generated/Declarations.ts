@@ -7,6 +7,7 @@ import type { InputRow } from "./InputRow.js";
 import type { KindFactRow } from "./KindFactRow.js";
 import type { MentionRow } from "./MentionRow.js";
 import type { NestedMemberRow } from "./NestedMemberRow.js";
+import type { PatternRow } from "./PatternRow.js";
 import type { RegistrationRow } from "./RegistrationRow.js";
 import type { RequirementRow } from "./RequirementRow.js";
 import type { RunsRow } from "./RunsRow.js";
@@ -118,4 +119,9 @@ settings: Array<SettingsRow>,
  * The playbook areas a guard or precondition attachment binds — what `temper guard`
  * reads an edit's path against, recorded on the lock so the guard needs no program to run.
  */
-areas: Array<AreaRow>, };
+areas: Array<AreaRow>, 
+/**
+ * The declared patterns — each unit a pattern constructor emitted, with the members it
+ * produced — so `explain` narrates a pattern without running the program.
+ */
+patterns: Array<PatternRow>, };

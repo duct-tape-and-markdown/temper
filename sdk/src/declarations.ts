@@ -53,6 +53,7 @@ import {
   tool,
 } from "./builtins.js";
 import { ROOT_ADDRESS, leafAddress, memberAddress, nestedAddress } from "./member-address.js";
+import { patternUnits } from "./pattern-origin.js";
 import { playbookArea } from "./playbook.js";
 
 import type {
@@ -69,6 +70,7 @@ import type {
   MentionRow,
   NestedMemberRow,
   Payload,
+  PatternRow,
   RegistrationRow,
   RequirementRow,
   RunsRow,
@@ -1825,6 +1827,19 @@ function areaRows(harness: Harness): AreaRow[] {
   });
 }
 
+/** The declared patterns, one row per pattern sorted by id, each member in emission order
+ * with the surface it fills — what `temper explain pattern:<id>` narrates. */
+function patternRows(harness: Harness): PatternRow[] {
+  return patternUnits(harness.members)
+    .map(({ origin, members }): PatternRow => ({
+      id: origin.id,
+      title: origin.title,
+      area: [...origin.axes],
+      members: members.map(({ member, surface }) => ({ member: memberAddress(member, isRootHosted), surface })),
+    }))
+    .sort((a, b) => compareStrings(a.id, b.id));
+}
+
 /** Every requirement name a `satisfies` claim may fill — assembly `require` ∪ member `requires`. */
 export function declaredRequirements(harness: Harness): Set<string> {
   const set = new Set<string>();
@@ -1926,6 +1941,7 @@ export function compileDeclarations(
     registrations: mergedRegistrationRows(harness),
     settings: settingsRows(harness),
     areas: areaRows(harness),
+    patterns: patternRows(harness),
   };
 }
 

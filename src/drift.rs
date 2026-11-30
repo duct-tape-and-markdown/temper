@@ -6114,6 +6114,10 @@ pub struct Declarations {
     /// reads an edit's path against, recorded on the lock so the guard needs no program to run.
     #[serde(default)]
     pub areas: Vec<AreaRow>,
+    /// The declared patterns — each unit a pattern constructor emitted, with the members it
+    /// produced — so `explain` narrates a pattern without running the program.
+    #[serde(default)]
+    pub patterns: Vec<PatternRow>,
 }
 
 /// One kind's declaration row — its identity and declared runtime facts.
@@ -6701,6 +6705,31 @@ pub struct AreaRow {
     pub precondition: Option<String>,
 }
 
+/// One declared pattern: its identity, its area, and the members it produced, each with the
+/// surface it fills there.
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq, ts_rs::TS)]
+#[ts(optional_fields)]
+pub struct PatternRow {
+    /// The pattern's identity — `playbook-deploy`, `gate-hooks`.
+    pub id: String,
+    /// How a reader names it — "the `deploy` playbook".
+    pub title: String,
+    /// The pattern's declared area, one line per axis; empty when it declares none.
+    #[serde(default)]
+    pub area: Vec<String>,
+    /// The members it produced, in the order the pattern emitted them.
+    pub members: Vec<PatternMemberRow>,
+}
+
+/// One member a pattern produced, and the surface it fills there.
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq, ts_rs::TS)]
+pub struct PatternMemberRow {
+    /// The member's address — `rule:deploy`.
+    pub member: String,
+    /// The surface it fills — "the rule — the area's standing facts".
+    pub surface: String,
+}
+
 /// What `temper guard` does with an edit on a playbook area: `point` allows it and sends
 /// the session to the area's rule, `refuse` denies it naming the rule.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, ts_rs::TS)]
@@ -7049,6 +7078,11 @@ impl Declarations {
             AREA_FAMILY,
             self.areas.iter().map(AreaRow::to_table),
         );
+        insert_family(
+            &mut table,
+            PATTERN_FAMILY,
+            self.patterns.iter().map(PatternRow::to_table),
+        );
         if let Some(typecheck) = &self.typecheck {
             table.insert(TYPECHECK_FAMILY, Item::Table(typecheck.to_table()));
         }
@@ -7201,6 +7235,7 @@ pub(crate) fn declarations_from_doc(doc: &DocumentMut) -> Result<Declarations, L
         // at emit, never written into this declaration table, so a lock round-trip reads none.
         settings: Vec::new(),
         areas: family(table, AREA_FAMILY, AreaRow::from_table)?,
+        patterns: family(table, PATTERN_FAMILY, PatternRow::from_table)?,
     })
 }
 
@@ -8241,6 +8276,51 @@ impl AreaRow {
             paths: opt_str_array(table, "paths")?.ok_or_else(|| RowError::missing("paths"))?,
             mode,
             precondition,
+        })
+    }
+}
+
+/// The lock family carrying the declared patterns — `[[declaration.pattern]]`.
+const PATTERN_FAMILY: &str = "pattern";
+
+impl PatternRow {
+    fn to_table(&self) -> Table {
+        let mut table = Table::new();
+        table.insert("id", value(self.id.clone()));
+        table.insert("title", value(self.title.clone()));
+        if !self.area.is_empty() {
+            table.insert("area", value(string_array(&self.area)));
+        }
+        let mut members = ArrayOfTables::new();
+        for row in &self.members {
+            let mut member = Table::new();
+            member.insert("member", value(row.member.clone()));
+            member.insert("surface", value(row.surface.clone()));
+            members.push(member);
+        }
+        table.insert("members", Item::ArrayOfTables(members));
+        table
+    }
+
+    fn from_table(table: &Table) -> Result<Self, RowError> {
+        let members = table
+            .get("members")
+            .ok_or_else(|| RowError::missing("members"))?
+            .as_array_of_tables()
+            .ok_or_else(|| RowError::wrong("members", "array of tables"))?
+            .iter()
+            .map(|member| {
+                Ok(PatternMemberRow {
+                    member: req_str(member, "member")?,
+                    surface: req_str(member, "surface")?,
+                })
+            })
+            .collect::<Result<Vec<_>, RowError>>()?;
+        Ok(Self {
+            id: req_str(table, "id")?,
+            title: req_str(table, "title")?,
+            area: opt_str_array(table, "area")?.unwrap_or_default(),
+            members,
         })
     }
 }

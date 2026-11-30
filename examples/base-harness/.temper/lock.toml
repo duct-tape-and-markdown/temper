@@ -1154,6 +1154,43 @@ key = "SessionStart"
 manifest = "settings.json"
 key_path = "hooks.<Event>"
 
+[[declaration.pattern]]
+id = "gate-hooks"
+title = "the gate hooks"
+
+[[declaration.pattern.members]]
+member = "hook:SessionStart"
+surface = "the advisory report at session start"
+
+[[declaration.pattern.members]]
+member = "hook:PreToolUse:Write|Edit|MultiEdit"
+surface = "the guard over every file write"
+
+[[declaration.pattern.members]]
+member = "hook:PostToolUse:Bash"
+surface = "the guard's shell edge, judging the tree a `Bash` call left"
+
+[[declaration.pattern]]
+id = "playbook-corpus"
+title = "the `corpus` playbook"
+area = ["Its rule loads on a read of `docs/**`, `src/**`, `TODO.md`; its skill is listed always.", "Both the model and the user may invoke its skill."]
+
+[[declaration.pattern.members]]
+member = "rule:corpus"
+surface = "the rule — the area's standing facts"
+
+[[declaration.pattern.members]]
+member = "skill:corpus"
+surface = "the skill — the router to its procedures"
+
+[[declaration.pattern.members]]
+member = "skill:corpus/supporting-doc/verify-summary"
+surface = "the procedure for when a change under `src/` or `TODO.md` needs confirming"
+
+[[declaration.pattern.members]]
+member = "skill:corpus/supporting-doc/supersede-a-decision"
+surface = "the procedure for when a standing ruling under `docs/decisions/` is replaced"
+
 [declaration.typecheck]
 tool = "root/tool/tsc"
 project = ".temper/tsconfig.json"

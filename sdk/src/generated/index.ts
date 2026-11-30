@@ -26,6 +26,8 @@ export type { LayoutRegionRow } from "./LayoutRegionRow.js";
 export type { LayoutRow } from "./LayoutRow.js";
 export type { MentionRow } from "./MentionRow.js";
 export type { NestedMemberRow } from "./NestedMemberRow.js";
+export type { PatternMemberRow } from "./PatternMemberRow.js";
+export type { PatternRow } from "./PatternRow.js";
 export type { Payload } from "./Payload.js";
 export type { PayloadMember } from "./PayloadMember.js";
 export type { RangeBoundRow } from "./RangeBoundRow.js";
