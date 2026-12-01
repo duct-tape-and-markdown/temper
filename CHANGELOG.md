@@ -9,6 +9,75 @@ breaking changes. Releases are small and frequent.
 
 ## [Unreleased]
 
+## [0.0.28] — 2026-11-30
+
+### Upgrading from 0.0.27
+
+Each line is what a 0.0.27 harness may see first, then what to do.
+[`docs/MIGRATING-0.0.28.md`](docs/MIGRATING-0.0.28.md) walks each one.
+
+- **`tsc` refuses `members: [reference()]`.** `reference()` now returns a
+  playbook. Spread it: `members: [...reference().members]`.
+- **`check` reports your gate hooks as stale.** Re-emit: the guard and
+  post-tool-use gate hooks now carry `onFailure: "block"`.
+- **`emit` reaps the reference skill's topic files.** That's expected: the
+  `temper` skill is one file now, and `temper explain` answers what the
+  topics carried.
+
+### Breaking
+
+- **The harness reference is a playbook, and `explain` is the harness's
+  representation.** `reference()` emits a routing rule over the harness's
+  sources and projections, plus a static `temper` skill: the method, the
+  anti-patterns, and how to ask `explain`. The generated per-kind and
+  per-requirement topic files are gone. The rule names the harness's own
+  temper command (the one its gate hooks run), and a harness with a
+  settings member allows that command's `explain`, so a query never
+  prompts.
+- **A gate hook that times out or can't start blocks the call.** Claude
+  Code lets a failed `PreToolUse` hook through unless it sets
+  `onFailure: "block"`, which the guard hooks now do. That field needs
+  Claude Code v2.1.295 or later. The tap and the session-start reporter
+  stay non-blocking.
+
+### Added
+
+- **`temper explain` with no target** lists the harness's requirements,
+  patterns and kinds, each naming the query to ask next, and ends with how
+  long ago the tap last recorded each population of sessions.
+- **`explain` narrates more.** A kind's counsel and the clauses in force,
+  each marked built-in or authored. A pattern as a unit. A member opening
+  with the source file that declares it.
+- **Load conformance.** `explain`'s field strand judges the harness's half
+  of each load condition from the tap's record. A launch member is checked
+  in every session the tap provably recorded, a path rule's loads against
+  its globs, and a load the provider face doesn't admit is reported as a
+  finding about the face. It is narration only; `check` never reads the tap.
+- **A playbook precondition.** An area's file tools refuse until the
+  playbook's skill is in the session's context, whether invoked, typed or
+  preloaded, scoped to one agent and one compaction epoch. `check` refuses
+  a precondition the agent could never satisfy.
+- **The user level joins as a layer.** `check --layer <user-level lock>`
+  reports a requirement declared in both scopes, and a same-name skill or
+  subagent with the side that wins under Claude Code's per-kind precedence.
+  `explain --layer` narrates both scopes side by side.
+- **`install --yes` writes `.temper/.gitignore`**, keeping the workspace's
+  `node_modules/` and tap log out of git.
+
+### Fixed
+
+- **The tap records paths relative to the repo again**, and the field join
+  never counts a load from outside the project, such as `~/.claude/CLAUDE.md`,
+  as a project member.
+- **A fresh install's own `settings.json` no longer reads as undeclared.** A
+  manifest the lock fingerprints is declared at its locus.
+- **An install re-run converges** over the pre-0.0.25 unanchored gate
+  rendering and folds duplicate session-start gate handlers.
+- **Derived permissions refuse a malformed authored `permissions` value**,
+  and treat an undefined one as absent.
+- **The skill kind's counsel** says to lead a description with its trigger,
+  since the listing truncates and drops the least-used descriptions first.
+
 ## [0.0.27] — 2026-11-27
 
 ### Upgrading from 0.0.26
