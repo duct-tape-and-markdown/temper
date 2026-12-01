@@ -238,13 +238,13 @@ fn engine_skew_lead(lock_engine: &str) -> String {
 ///   `{path} is not valid UTF-8` names the file and nothing about the decode — and
 ///   `Display` alone drops every one of them.
 /// - `lock_engine` is the committed lock's engine stamp as the caller read it, and where
-///   it disagrees with [`crate::ENGINE_STAMP`] the message leads with
+///   this engine does not read it as its own ([`crate::engine_agrees`]) the message leads with
 ///   [`engine_skew_lead`]: a rejection of rows a *different* compiler wrote is a
 ///   different diagnosis from a rejection of this engine's own, and the author cannot
 ///   tell them apart from a closed-vocabulary complaint alone. `None` is **unknown**, never
 ///   a verdict — an absent lock, a stamp-less older lock, and a workspace that would not
 ///   resolve all reach it, and each keeps the bare detail chain, exactly as the
-///   `engine-matches` clause stays silent on absent evidence. A same-stamp lock is the
+///   `engine-matches` clause stays silent on absent evidence. An agreeing lock is the
 ///   ordinary case and reads identically to `None`.
 ///
 /// The peer of `compose::frontmatter_fault_diagnostic`, which lowers three *named*
@@ -264,7 +264,7 @@ pub fn load_fault(
         .map_or_else(|| LOAD_FAULT_RULE.to_string(), |code| code.to_string());
     let detail: Vec<String> = report.chain().map(ToString::to_string).collect();
     let fault = format!("{LOAD_FAULT_MESSAGE}: {}", detail.join(": "));
-    let message = match lock_engine.filter(|stamp| *stamp != crate::ENGINE_STAMP) {
+    let message = match lock_engine.filter(|stamp| !crate::engine_agrees(stamp)) {
         Some(stamp) => format!("{}: {fault}", engine_skew_lead(stamp)),
         None => fault,
     };

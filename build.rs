@@ -28,6 +28,7 @@ use std::path::Path;
 use std::process::Command;
 
 #[path = "src/engine_stamp.rs"]
+#[allow(dead_code)] // the stamp-agreement predicate serves the engine, not the build
 mod engine_stamp;
 
 /// The embedded built-in facts an unreleased stamp digests.

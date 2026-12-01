@@ -15,6 +15,14 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// any other ([`engine_stamp::engine_stamp`]).
 pub const ENGINE_STAMP: &str = env!("TEMPER_ENGINE_STAMP");
 
+/// Whether this engine reads a lock stamped `recorded` as its own — every stamp
+/// comparison goes through here ([`engine_stamp::stamp_agrees`] over [`ENGINE_STAMP`]
+/// and the built-in facts this binary embeds).
+#[must_use]
+pub fn engine_agrees(recorded: &str) -> bool {
+    engine_stamp::stamp_agrees(ENGINE_STAMP, recorded, builtin_lock::FACTS.as_bytes())
+}
+
 /// Directory name of the surface workspace — the authored SDK modules and the
 /// committed lock — that `install` scaffolds beside the harness root it governs.
 /// `pub`, not `pub(crate)`: the CLI binary is a separate crate consuming this lib.

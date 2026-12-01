@@ -1626,7 +1626,7 @@ pub fn gate_in(
     if let Some(clause) = engine::root_clause(&selections, &contract::Predicate::EngineMatches)
         .filter(|_| represented)
         && let Some(recorded) = lock_engine.as_deref()
-        && recorded != crate::ENGINE_STAMP
+        && !crate::engine_agrees(recorded)
     {
         diagnostics.push(crate::check::Diagnostic::from_clause(
             clause,

@@ -2325,7 +2325,8 @@ pub fn read_committed_declarations(workspace_dir: &Path) -> miette::Result<drift
 /// redeclaration: its format, unit shape, registration, guidance and cite — facts a
 /// relocation never respells — are replaced by the embedded row's before any overlay or partition reads it, so the row reads
 /// as the embedded built-in and an authored relocation (locus, exclusions) still rides
-/// it until the re-emit. Under this engine's own stamp, or an unknown one, nothing is
+/// it until the re-emit. Under a stamp this engine reads as its own
+/// ([`crate::engine_agrees`]), or an unknown one, nothing is
 /// retired and the collision stands.
 ///
 /// # Errors
@@ -2337,7 +2338,7 @@ fn retire_stale_builtin_rows(
     lock_engine: Option<&str>,
     builtin_defs: &BTreeMap<String, CustomKind>,
 ) -> Result<Vec<String>, drift::LockRowError> {
-    if lock_engine.is_none_or(|stamp| stamp == crate::ENGINE_STAMP) {
+    if lock_engine.is_none_or(crate::engine_agrees) {
         return Ok(Vec::new());
     }
     let (_, collisions) = partition_kind_rows(declarations, builtin_defs)?;

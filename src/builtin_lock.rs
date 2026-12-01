@@ -16,7 +16,9 @@ use crate::drift::{Declarations, parse_declarations};
 
 /// The embedded built-in lock's raw TOML bytes — generated data (see the file's own
 /// header for how to regenerate it), never hand-edited.
-const BUILTIN_LOCK_TOML: &str = include_str!("builtin_lock.toml");
+/// The embedded built-in facts, verbatim — the bytes an unreleased stamp digests.
+pub(crate) const FACTS: &str = include_str!("builtin_lock.toml");
+const BUILTIN_LOCK_TOML: &str = FACTS;
 
 /// Parsed once, on first use — the embedded bytes never change at runtime, so
 /// re-parsing per call would only repeat identical work.

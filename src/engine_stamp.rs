@@ -43,3 +43,16 @@ pub fn engine_stamp(release: &str, released: bool, builtin_facts: &[u8]) -> Stri
         )
     }
 }
+
+/// Whether an engine stamped `running`, embedding `builtin_facts`, reads a lock stamped
+/// `recorded` as its own: the stamps are equal, or `running` is a release and `recorded`
+/// is the stamp that release's own unreleased build writes — its line plus the
+/// [`builtin_digest`] of these same built-in facts. Equal digests mean the lock's
+/// built-in snapshot is this engine's, which is all a stamp comparison exists to ask.
+/// The converse is not granted: an unreleased build reads a release-stamped lock as
+/// another engine's.
+pub fn stamp_agrees(running: &str, recorded: &str, builtin_facts: &[u8]) -> bool {
+    recorded == running
+        || (!running.contains(UNRELEASED_MARK)
+            && recorded == engine_stamp(running, false, builtin_facts))
+}

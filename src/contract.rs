@@ -634,7 +634,7 @@ pub enum Predicate {
     /// file itself is never patched.
     ///
     /// Carries **no field argument**, exactly as [`Predicate::LocusDeclared`] carries
-    /// none: its argument is the lock's own stamp compared against [`crate::ENGINE_STAMP`],
+    /// none: its argument is the lock's own stamp read through [`crate::engine_agrees`],
     /// never a column of the clause.
     ///
     /// Judged in [`crate::gate`] off the already-parsed lock document, offline and

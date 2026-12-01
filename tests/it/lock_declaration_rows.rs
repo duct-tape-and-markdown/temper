@@ -4390,3 +4390,42 @@ fn a_member_source_row_rides_the_lock_harness_relative() {
         }]
     );
 }
+
+#[test]
+fn a_release_stamp_agrees_with_its_unreleased_stamp_carrying_the_same_built_in_digest() {
+    let facts = include_bytes!("../../src/builtin_lock.toml");
+    let unreleased = temper::engine_stamp::engine_stamp("1.4.0", false, facts);
+    assert!(temper::engine_stamp::stamp_agrees(
+        "1.4.0",
+        &unreleased,
+        facts
+    ));
+    assert!(temper::engine_stamp::stamp_agrees("1.4.0", "1.4.0", facts));
+    // The converse direction is not ruled, so it stays a mismatch.
+    assert!(!temper::engine_stamp::stamp_agrees(
+        &unreleased,
+        "1.4.0",
+        facts
+    ));
+    // This checkout build reads its own stamp as its own.
+    assert!(temper::engine_agrees(temper::ENGINE_STAMP));
+}
+
+#[test]
+fn a_release_stamp_disagrees_with_its_unreleased_stamp_carrying_another_built_in_digest() {
+    let facts = include_bytes!("../../src/builtin_lock.toml");
+    let other = temper::engine_stamp::engine_stamp("1.4.0", false, b"other built-in facts");
+    assert!(!temper::engine_stamp::stamp_agrees("1.4.0", &other, facts));
+}
+
+#[test]
+fn a_release_stamp_disagrees_with_another_release_lines_unreleased_stamp() {
+    let facts = include_bytes!("../../src/builtin_lock.toml");
+    let other_line = temper::engine_stamp::engine_stamp("1.3.0", false, facts);
+    assert!(!temper::engine_stamp::stamp_agrees(
+        "1.4.0",
+        &other_line,
+        facts
+    ));
+    assert!(!temper::engine_stamp::stamp_agrees("1.4.0", "1.3.0", facts));
+}
