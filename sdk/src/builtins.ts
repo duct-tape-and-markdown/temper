@@ -136,14 +136,15 @@ export interface Skill {
    * list removes the skill from *every* invocation channel — the `/` listing,
    * model invocation, and description-trigger invocation — until a file tool
    * (read, edit, write) touches a matching path, and the read joins it to the
-   * listing; an absent one lists it from session start. A shell read of the
-   * same path, or a search tool's, opens no path gate, so a session that works
-   * inside the gate through the shell alone never loads the skill. Distinct
+   * listing; an absent one lists it from session start. A simple single-file
+   * shell read of the same path (`cat <path>`, `sed -n <range> <path>`) opens
+   * it too, while a pipeline (`cat <path> | head`) and a search open none.
+   * Distinct
    * from a rule's `paths`, which registers `paths-match` — the rule's body
    * loads on the read; here the read registers the listing, and the body still
    * loads only on invocation (code.claude.com/docs/en/skills, retrieved
-   * 2026-07-15; verified against 2.1.210; shell and search reads open no path
-   * gate, probed on Claude Code 2.1.281, 2026-09-24; the listing, not the
+   * 2026-07-15; verified against 2.1.210; the shell forms probed on Claude
+   * Code 2.1.333, 2026-12-01, one probe per form; the listing, not the
    * body, is what the gate holds, probed on Claude Code 2.1.332, 2026-11-26).
    */
   readonly paths?: readonly string[];
@@ -2486,13 +2487,13 @@ export const mcp: KindDefinition<Mcp> = kind<Mcp>({
 export const mcpDefaultContract: readonly Clause[] = [];
 
 /**
- * The cite behind {@link pathsGateGuidance} — one doc page and three dated probes: the
- * gating hard-error, and the two negative findings that a shell read and a search read
- * open no path gate. Dated facts go stale together, so they live in one place: a re-probe
+ * The cite behind {@link pathsGateGuidance} — one doc page and two dated probes: the
+ * gating hard-error, and which shell reads open a path gate (a simple single-file read)
+ * and which open none (a pipeline, a search). Dated facts go stale together, so they live in one place: a re-probe
  * re-dates this const and every clause reading it moves with it.
  */
 const PATHS_GATE_CITE =
-  "https://code.claude.com/docs/en/skills (retrieved 2026-07-16; gating hard-error verified against 2.1.211; shell and search reads open no path gate, probed on Claude Code 2.1.281, 2026-09-24)";
+  "https://code.claude.com/docs/en/skills (retrieved 2026-07-16; gating hard-error verified against 2.1.211; a simple single-file shell read (`cat <path>`, `sed -n <range> <path>`) opens a path gate while a pipeline (`cat <path> | head`) and a search (`grep`) open none, probed on Claude Code 2.1.333, 2026-12-01, one probe per form)";
 
 /**
  * The `mentionReachable("paths", "paths")` clause's guidance, for a member kind that
@@ -2503,9 +2504,9 @@ const PATHS_GATE_CITE =
  */
 function pathsGateGuidance(member: "skill" | "rule"): string {
   return (
-    "A mention of a gated member is actionable only where that member can be invoked. A `paths` gate removes its member from every invocation channel until a file tool (read, edit, write) touches a matching path, and invoking a gated member from outside its gate hard-errors (`Unknown skill`) — the harness then tells the user it doesn't exist. " +
+    "A mention of a gated member is actionable only where that member can be invoked. A `paths` gate removes its member from every invocation channel until a matching path is read, and invoking a gated member from outside its gate hard-errors (`Unknown skill`) — the harness then tells the user it doesn't exist. " +
     `So a ${member} that loads where its target cannot be invoked hands Claude an obligation it cannot act on. Two remedies: scope this ${member}'s \`paths\` to the target's gate, or ungate the target. ` +
-    "Advisory because containment is judged over sample paths each glob here matches, not decided, so a verdict can be wrong; retune or drop this clause in your own contract when it is. The judgment is over the gates, not over how they open: only a file tool (read, edit, write) opens a path gate — a shell read of a matching path, or a search tool's, opens none — so a session that works inside the gate through the shell alone loads neither member, and nothing static can see that."
+    "Advisory because containment is judged over sample paths each glob here matches, not decided, so a verdict can be wrong; retune or drop this clause in your own contract when it is. The judgment is over the gates, not over how they open. A file tool (read, edit, write) opens a path gate, and so does a simple shell read of one matching file (`cat <path>`, `sed -n <range> <path>`); a pipeline (`cat <path> | head`) and a search (`grep … <path>`) open none. Those shell forms were each probed once, so where the line between them falls is unknown, and this judgment cannot see reads made any other way: a session that reaches the gate's files only through such reads may load neither member."
   );
 }
 
@@ -2768,9 +2769,10 @@ const ON_DEMAND_SIZE_LIMIT_CITE =
  * `paths` is the one documented frontmatter key for rules: glob patterns
  * (brace expansion supported) that scope the rule to matching paths. Rules
  * without it load at launch with the same priority as CLAUDE.md; path-scoped
- * rules load when a file tool (read, edit, write) touches a matching path — a
- * shell or search read of that path opens nothing (probed on Claude Code
- * 2.1.281, 2026-09-24; decision 0061). Note skills now take a
+ * rules load when a file tool (read, edit, write) touches a matching path, or
+ * a simple single-file shell read of it does (`cat <path>`, `sed -n <range>
+ * <path>`), while a pipeline or a search read opens nothing (probed on Claude
+ * Code 2.1.333, 2026-12-01; decision 0061). Note skills now take a
  * `paths` key too — the two schemas are separate. (Guidance only: an
  * optional field asserts nothing decidable, so it carries no clause of its
  * own: `required` is the one

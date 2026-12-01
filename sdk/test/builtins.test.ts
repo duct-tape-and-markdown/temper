@@ -225,6 +225,35 @@ test("an exclude-only relocation of skill fences the fixture tree its any-depth 
   assert.deepEqual(row.exclude, ["tests/fixtures/extract_equivalence"]);
 });
 
+test("the mention reachable paths guidance names a simple shell read as opening a path gate", () => {
+  const clauses = [skillDefaultContract, ruleDefaultContract].map((contract) =>
+    contract.find((c) => c.predicate.key === "mention-reachable"),
+  );
+  for (const c of clauses) {
+    const guidance = c?.guidance ?? "";
+    // The probed forms that open a gate, the probed forms that open none, and the
+    // blind spot — never a generalized rule, and never the retired "opens none" claim.
+    assert.match(guidance, /so does a simple shell read of one matching file \(`cat <path>`, `sed -n <range> <path>`\)/);
+    assert.match(guidance, /a pipeline \(`cat <path> \| head`\) and a search \(`grep … <path>`\) open none/);
+    assert.match(guidance, /cannot see reads made any other way/);
+    assert.doesNotMatch(guidance, /shell read of a matching path, or a search tool's, opens none/);
+  }
+});
+
+test("the paths gate cite carries the 2.1.333 shell read probe", () => {
+  const cites = [skillDefaultContract, ruleDefaultContract].flatMap((contract) =>
+    contract
+      .filter((c) => c.predicate.key === "mention-reachable" || c.predicate.key === "trigger-agrees")
+      .map((c) => c.cite ?? ""),
+  );
+  assert.equal(cites.length, 3);
+  for (const cite of cites) {
+    assert.match(cite, /simple single-file shell read .* opens a path gate/);
+    assert.match(cite, /probed on Claude Code 2\.1\.333, 2026-12-01/);
+    assert.doesNotMatch(cite, /2\.1\.281/);
+  }
+});
+
 test("ruleDefaultContract forbids Cursor keys, validates path globs, budgets body size, and gates mentions", () => {
   assert.deepEqual(
     ruleDefaultContract.map((c) => c.predicate.key),
