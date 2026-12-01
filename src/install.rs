@@ -1967,7 +1967,7 @@ fn container_kinds(
 }
 
 /// Every governed locus `temper guard` binds — one [`GuardedLocus`] per kind whose
-/// members `check` asks the lock's provenance rows about, whether an embedded built-in
+/// members `check` looks up among the lock's emit-owned paths, whether an embedded built-in
 /// ([`builtin_kind::definitions`], overlaid with the lock's relocations), a lock-declared
 /// custom kind, or a subkind, whose locus its base cedes.
 ///
@@ -2218,8 +2218,8 @@ fn decide_by_mode<T>(
     GuardDecision { verdict, message }
 }
 
-/// Every document on disk at a locus `loci` names, as the site shape the locus judge asks
-/// the lock's provenance rows about. The post edge's answer to having no path in its
+/// Every document on disk at a locus `loci` names, as the site shape the locus judge looks
+/// up among the lock's emit-owned paths. The post edge's answer to having no path in its
 /// payload: the pending-write edge tests one `file_path` against the patterns
 /// ([`matches_governed_locus`]), so here each locus root is enumerated instead
 /// ([`locus_files`], off the run's tree index) and every file under it matched against

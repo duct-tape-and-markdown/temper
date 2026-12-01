@@ -574,7 +574,7 @@ pub fn verdict_in(
             (diagnostics, announcement)
         }
         Err(report) => {
-            // A load fault is a finding like any other, so it points at the map the
+            // A load fault is a finding like any other, so it points at the temper skill the
             // committed lock declares — read off the same document the skew lead is.
             let lock_doc = drift::read_lock_document(workspace).ok();
             let lock_engine = lock_doc.as_ref().and_then(drift::engine_from_doc);

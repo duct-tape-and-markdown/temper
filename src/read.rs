@@ -534,9 +534,9 @@ pub struct JoinedScopes<'a> {
     pub patterns: &'a [compose::JoinedPattern],
     /// The joined locks' top-level members, each marked by its layer.
     pub members: &'a [compose::JoinedMember],
-    /// The host's own top-level members, as `(kind, name)` — the discovered corpus the
-    /// gate's same-name finding reads, so the two never disagree about what the host
-    /// carries.
+    /// The host's own top-level members, as `(kind, name)`: the built-in and custom kinds'
+    /// discovered members, embedded ones excluded, as a joined lock's member rows are its
+    /// top-level ones.
     pub host_members: &'a [(String, String)],
 }
 

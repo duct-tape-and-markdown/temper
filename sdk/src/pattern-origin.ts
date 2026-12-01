@@ -1,18 +1,18 @@
 /**
  * Which pattern emitted a member. A pattern constructor records each member it emits, as
  * the surface it fills; {@link patternUnits} groups the members of one declared pattern into
- * one unit — what the lock's pattern rows and the harness map both read.
+ * one unit — what the lock's pattern rows read.
  */
 
 import type { Member } from "./kind.js";
 
-/** One declared pattern, as the map names it. */
+/** One declared pattern, as the lock's pattern row names it. */
 export interface PatternOrigin {
-  /** The unit's identity and topic stem, after `pattern-` — `playbook-deploy`, `gate-hooks`. */
+  /** The unit's identity, as `temper explain pattern:<id>` addresses it — `playbook-deploy`, `gate-hooks`. */
   readonly id: string;
-  /** How the map's index line names it — "the `deploy` playbook". */
+  /** How the pattern row titles it — "the `deploy` playbook". */
   readonly title: string;
-  /** The pattern's declared axes, one line each, as its topic states them. */
+  /** The pattern's declared axes, one line each — the pattern row's `area`. */
   readonly axes: readonly string[];
 }
 

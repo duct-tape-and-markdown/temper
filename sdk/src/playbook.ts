@@ -414,7 +414,7 @@ function taskNeeds(name: string, tasks: readonly string[]): Capability[] {
   });
 }
 
-/** The playbook's axes as the harness map states them, one line each: its trigger, invocation and attachments. */
+/** The playbook's axes, one line each: its trigger, invocation and attachments. */
 function playbookAxes(
   trigger: PlaybookTrigger | undefined,
   invocation: PlaybookInvocation,
