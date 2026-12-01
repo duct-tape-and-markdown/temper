@@ -211,10 +211,12 @@ ordinary declared fields. A declared field may also gate the member's
 channels outright: a skill's path scope removes it from every channel — the
 listing, model invocation, user invocation — until a file tool (read, edit,
 write) touches a matching path (code.claude.com/docs/en/skills, retrieved
-2026-07-15; verified against 2.1.210). A shell read of the same path, or a
-search tool's, opens no path gate, a skill's or a rule's (probed on 2.1.281,
-2026-09-24), so a reach judgment over a path gate states that it cannot see
-reads made any other way. The gate is the field's documented semantics,
+2026-07-15; verified against 2.1.210). A simple single-file shell read of the
+same path (`cat <path>`, `sed -n <range> <path>`) also opens it, while a
+pipeline (`cat <path> | head`) and a search (`grep … <path>`) open none
+(probed on 2.1.333, 2026-12-01, one probe per form, so the boundary between
+them is UNVERIFIED; on 2.1.281 no shell read opened one). A reach judgment
+over a path gate states that it cannot see reads made any other way. The gate is the field's documented semantics,
 carried with the field, never a channel entry. A gate may also be a
 document's absence: an `AGENTS.md` opens its channels only where the
 `CLAUDE.md` the runtime would load instead is absent, a gate carried with

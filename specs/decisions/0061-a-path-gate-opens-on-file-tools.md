@@ -40,3 +40,13 @@ The `mention-reachable.paths` guidance and the rule kind's `paths`
 guidance take the file-tool wording (code, the built-in lock's source).
 The adopter's evidence is the kind of observation the tap exists to
 surface; the tap's own gap is 0062.
+
+## Amended — 2026-12-01
+
+On Claude Code 2.1.333, a simple single-file shell read (`cat <path>`,
+`sed -n <range> <path>`) opens a path gate too. A pipeline and a search still
+open none. Probed with temper's InstructionsLoaded tap, one probe per form,
+and confirmed in the field: Bash-only build ticks loaded `rust.md` and
+`engineering.md` with a `src/` trigger. `builtins.md` states the probed forms
+only and marks the boundary UNVERIFIED. The rest of this decision stands:
+temper judges reach and does not deliver.
