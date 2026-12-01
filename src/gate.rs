@@ -636,6 +636,7 @@ pub fn gate_in(
         declarations,
         joined_clauses,
         joined_requirements,
+        joined_members,
         joined_locks,
         local_members,
         // The gate has no prose consumer — `explain` is the reader — but the destructure
@@ -1086,6 +1087,7 @@ pub fn gate_in(
         &committed.requirements,
         &joined_requirements,
     ));
+    diagnostics.extend(same_name_members_across_scopes(&by_kind, &joined_members));
 
     // The one requirement namespace: the assembly's declared `[requirement.*]`
     // roster. A custom-kind member has no channel of its own to publish a
@@ -1790,6 +1792,64 @@ fn requirements_in_both_scopes(
                     layers.join(", ")
                 ),
             )
+        })
+        .collect()
+}
+
+/// The finding label for a skill or subagent name the host and a joined layer both carry.
+const SAME_NAME_ACROSS_SCOPES_RULE: &str = "layer.same-name-across-scopes";
+
+/// One advisory finding per member of a precedence-resolved kind
+/// ([`builtin_kind::SAME_NAME_PRECEDENCE`]) whose name this corpus and a joined layer both
+/// carry, naming the side the runtime loads.
+///
+/// The joined layer stands as the personal scope and this corpus as the project. A kind
+/// whose same-name members both load is never reported: nothing is shadowed.
+fn same_name_members_across_scopes(
+    by_kind: &BTreeMap<&str, &[extract::Features]>,
+    joined: &[compose::JoinedMember],
+) -> Vec<check::Diagnostic> {
+    let mut shared: BTreeMap<(&str, &str), BTreeSet<&str>> = BTreeMap::new();
+    for member in joined {
+        let kind = member.row.kind.as_str();
+        let name = member.row.name.as_str();
+        let host_carries = by_kind
+            .get(kind)
+            .is_some_and(|features| features.iter().any(|f| f.id == name));
+        if host_carries {
+            shared
+                .entry((kind, name))
+                .or_default()
+                .insert(member.layer.as_str());
+        }
+    }
+    shared
+        .into_iter()
+        .filter_map(|((kind, name), layers)| {
+            let winner = builtin_kind::SAME_NAME_PRECEDENCE
+                .iter()
+                .find(|(k, _)| *k == kind)
+                .map(|(_, winner)| *winner)?;
+            let layers: Vec<String> = layers.iter().map(|layer| format!("`{layer}`")).collect();
+            let layers = layers.join(", ");
+            let outcome = match winner {
+                builtin_kind::SameNameWinner::Personal => format!(
+                    "same-name {kind} members resolve personal over project, so the joined \
+                     layer's {kind} wins and this harness's is shadowed"
+                ),
+                builtin_kind::SameNameWinner::Project => format!(
+                    "same-name {kind} members resolve project over personal, so this \
+                     harness's {kind} wins and the joined layer's is shadowed"
+                ),
+            };
+            Some(check::Diagnostic::warn(
+                SAME_NAME_ACROSS_SCOPES_RULE,
+                member_address::address_of(kind, name),
+                format!(
+                    "{kind} `{name}` is defined by this harness and by the joined layer \
+                     {layers}: {outcome}; rename one or keep a single home for it"
+                ),
+            ))
         })
         .collect()
 }

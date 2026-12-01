@@ -7296,13 +7296,61 @@ pub(crate) fn engine_from_doc(doc: &DocumentMut) -> Option<String> {
 /// Returns a [`DriftError::LockParse`] if `text` is not valid TOML, or a
 /// [`DriftError::LockRow`] if a present declaration row is malformed.
 pub fn parse_declarations(path: &Path, text: &str) -> Result<Declarations, DriftError> {
-    let doc = text
-        .parse::<DocumentMut>()
+    Ok(declarations_from_doc(&parse_lock_text(path, text)?)?)
+}
+
+/// One top-level member a lock records: its kind and name, the identity a same-name
+/// collision across two scopes is read on.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LockMemberRow {
+    /// The member's bare kind name.
+    pub kind: String,
+    /// The member's name within its kind.
+    pub name: String,
+}
+
+/// Parse a lock off already-read `text` into its declaration rows and its top-level
+/// member rows — the read a joined layer takes, whose members stand beside the host's.
+/// A nested child is left out: its identity is its host's, never a name of its own.
+///
+/// # Errors
+///
+/// As [`parse_declarations`], and a [`DriftError::LockRow`] for a member row with no
+/// string `name`: a joined layer that cannot be read whole refuses rather than
+/// reporting on part of itself.
+pub fn parse_lock(
+    path: &Path,
+    text: &str,
+) -> Result<(Declarations, Vec<LockMemberRow>), DriftError> {
+    let doc = parse_lock_text(path, text)?;
+    let declarations = declarations_from_doc(&doc)?;
+    let mut members = Vec::new();
+    for row in walk_lock_rows_from_doc(&doc) {
+        if row.host.is_some() {
+            continue;
+        }
+        let Some(name) = row.name else {
+            return Err(LockRowError::MissingColumn {
+                family: row.kind,
+                column: "name".to_string(),
+            }
+            .into());
+        };
+        members.push(LockMemberRow {
+            kind: row.kind,
+            name,
+        });
+    }
+    Ok((declarations, members))
+}
+
+/// Parse lock `text` as TOML, labelling a failure with `path`.
+fn parse_lock_text(path: &Path, text: &str) -> Result<DocumentMut, DriftError> {
+    text.parse::<DocumentMut>()
         .map_err(|source| DriftError::LockParse {
             path: path.to_path_buf(),
             source,
-        })?;
-    Ok(declarations_from_doc(&doc)?)
+        })
 }
 
 /// Extract the declaration families off a parsed lock's `[declaration]` table. A

@@ -21,7 +21,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use temper::drift::{BoundRow, ClauseRow, Declarations};
+use temper::drift::{self, BoundRow, ClauseRow, Declarations, EmitOptions, Payload, PayloadMember};
 
 use crate::common;
 
@@ -557,5 +557,126 @@ fn a_joined_layer_sharing_no_requirement_with_the_host_adds_no_requirement_findi
         requirement_findings(&findings),
         requirement_findings(&alone),
         "the join adds no requirement finding: {alone:?} vs {findings:?}"
+    );
+}
+
+/// A user-level corpus whose emitted lock records one member per `(kind, name)` — the
+/// real writer's `[[<kind>]]` rows, projected under the corpus's own root.
+fn carrying_members(slug: &str, members: &[(&str, &str)]) -> PathBuf {
+    let root = common::tmpdir(slug);
+    let payload = Payload {
+        version: drift::SEAM_VERSION,
+        declarations: Declarations {
+            kinds: members
+                .iter()
+                .map(|(kind, _)| *kind)
+                .collect::<std::collections::BTreeSet<_>>()
+                .into_iter()
+                .map(common::builtin_kind_row)
+                .collect(),
+            ..Default::default()
+        },
+        members: members
+            .iter()
+            .map(|(kind, name)| PayloadMember {
+                kind: (*kind).to_string(),
+                name: (*name).to_string(),
+                host: None,
+                location: None,
+                fields: vec![
+                    ("name".to_string(), serde_json::json!(name)),
+                    (
+                        "description".to_string(),
+                        serde_json::json!(format!("Use when {name} is the task at hand.")),
+                    ),
+                ],
+                body: format!("# {name}\n\nBody.\n"),
+                source_path: None,
+            })
+            .collect(),
+    };
+    drift::emit(&payload, &root.join(".temper"), EmitOptions::default()).unwrap();
+    root
+}
+
+/// Write a subagent at its real Claude Code locus, identified by its frontmatter `name`.
+fn write_agent(root: &Path, name: &str) {
+    let path = root
+        .join(".claude")
+        .join("agents")
+        .join(format!("{name}.md"));
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(
+        &path,
+        format!(
+            "---\nname: {name}\ndescription: Use when reviewing a pull request for correctness.\n---\n# {name}\n\nReview the diff.\n"
+        ),
+    )
+    .unwrap();
+}
+
+const SAME_NAME: &str = "layer.same-name-across-scopes";
+
+#[test]
+fn a_same_name_skill_in_a_joined_layer_reports_the_personal_side_as_the_winner() {
+    let harness = host("layer-same-skill");
+    let user = carrying_members(
+        "layer-same-skill-user",
+        &[("skill", "packing"), ("skill", "user-only")],
+    );
+    let layer = lock_of(&user);
+
+    let (findings, ok) = check_joining(&harness, &[&layer]);
+
+    assert!(ok, "a shadowed skill is advisory: {findings:?}");
+    let shared = common::findings_for(&findings, SAME_NAME);
+    assert_eq!(shared.len(), 1, "reported once: {findings:?}");
+    assert!(
+        shared[0].starts_with("::warning"),
+        "at advisory severity: {shared:?}"
+    );
+    assert!(
+        shared[0].contains("packing") && shared[0].contains(&layer.display().to_string()),
+        "naming the skill and the joined layer: {shared:?}"
+    );
+    assert!(
+        shared[0].contains("joined layer's skill wins"),
+        "the personal side wins a same-name skill: {shared:?}"
+    );
+    assert!(
+        !shared[0].contains("user-only"),
+        "a name only one scope carries is no collision: {shared:?}"
+    );
+}
+
+#[test]
+fn a_same_name_subagent_in_a_joined_layer_reports_the_project_side_as_the_winner() {
+    let harness = host("layer-same-agent");
+    write_agent(&harness, "reviewer");
+    let user = carrying_members("layer-same-agent-user", &[("agent", "reviewer")]);
+
+    let (findings, ok) = check_joining(&harness, &[&lock_of(&user)]);
+
+    assert!(ok, "a shadowed subagent is advisory: {findings:?}");
+    let shared = common::findings_for(&findings, SAME_NAME);
+    assert_eq!(shared.len(), 1, "reported once: {findings:?}");
+    assert!(
+        shared[0].contains("reviewer") && shared[0].contains("this harness's agent wins"),
+        "the project side wins a same-name subagent: {shared:?}"
+    );
+}
+
+#[test]
+fn a_same_name_rule_in_a_joined_layer_reports_no_collision() {
+    let harness = host("layer-same-rule");
+    common::write_rule(&harness, "deploy");
+    let user = carrying_members("layer-same-rule-user", &[("rule", "deploy")]);
+
+    let (findings, ok) = check_joining(&harness, &[&lock_of(&user)]);
+
+    assert!(ok, "the join gates green: {findings:?}");
+    assert!(
+        common::findings_for(&findings, SAME_NAME).is_empty(),
+        "both rules load, so a shared name shadows nothing: {findings:?}"
     );
 }

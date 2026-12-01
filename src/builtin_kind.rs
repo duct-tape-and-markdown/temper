@@ -100,6 +100,27 @@ pub fn off_tree_scopes(kind: &str) -> &'static [&'static str] {
         .map_or(&[], |(_, scopes)| scopes)
 }
 
+/// The scope whose member the runtime loads when the personal (`~/.claude`) and project
+/// scopes both carry a member of one name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SameNameWinner {
+    /// The personal (user-level) member wins; the project's is shadowed.
+    Personal,
+    /// The project member wins; the personal one is shadowed.
+    Project,
+}
+
+/// The kinds whose same-name members across the personal and project scopes resolve to
+/// one winner, each with the scope that wins. A kind absent here co-resides: both members
+/// load, so a shared name is no collision. External facts: skills resolve personal over
+/// project (code.claude.com/docs/en/skills, "Resolve skills that share a name"); subagents
+/// project over personal (code.claude.com/docs/en/sub-agents, location priority); both
+/// retrieved 2026-11-30.
+pub const SAME_NAME_PRECEDENCE: &[(&str, SameNameWinner)] = &[
+    (SKILL, SameNameWinner::Personal),
+    (AGENT, SameNameWinner::Project),
+];
+
 /// The curated exclusion list for the coverage note's stray-entry scan: each entry is a
 /// documented Claude Code path directly under `.claude/` (verified against the settings
 /// docs, code.claude.com/docs/en/settings, retrieved 2026-07-16 — an external fact cited
