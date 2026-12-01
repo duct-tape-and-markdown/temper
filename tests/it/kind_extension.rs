@@ -201,15 +201,16 @@ fn a_by_kind_selection_of_the_base_counts_its_subkinds_members() {
     );
 }
 
-#[test]
-fn a_kind_narrowing_to_a_base_admits_its_subkinds_members() {
-    let root = common::tmpdir("subkind-narrowing");
+/// A check of one decision member filling `review-coverage`, the requirement narrowed
+/// to `kind`.
+fn check_decision_satisfying(name: &str, kind: &str) -> common::CheckRun {
+    let root = common::tmpdir(name);
     write_rule(&root, ".claude/rules/decisions/0001-adopt.md");
     common::write_lock(
         &root,
         Declarations {
             kinds: vec![decision(".claude/rules/decisions", "*.md")],
-            requirements: vec![common::requirement("review-coverage", true, Some("rule"))],
+            requirements: vec![common::requirement("review-coverage", true, Some(kind))],
             satisfies: vec![SatisfiesRow {
                 member: "decision:0001-adopt".to_string(),
                 requirement: "review-coverage".to_string(),
@@ -218,9 +219,26 @@ fn a_kind_narrowing_to_a_base_admits_its_subkinds_members() {
         },
         Vec::new(),
     );
-    let run = common::check_in(&root, &[], Some("github"));
+    common::check_in(&root, &[], Some("github"))
+}
+
+#[test]
+fn a_kind_narrowing_to_a_base_admits_its_subkinds_members() {
+    // A refused satisfier stays in the kind-blind set, so the count holds and only
+    // the kind clause can name the refusal.
+    let refused = check_decision_satisfying("subkind-narrowing-refused", "skill");
     assert!(
-        !run.output.contains("title=requirement.count"),
+        refused.output.lines().any(|line| {
+            line.contains("title=requirement.review-coverage.kind::review-coverage:")
+                && line.contains("`0001-adopt` is kind `decision`")
+        }),
+        "the kind clause judges the decision satisfier, so a narrowing it misses names it, got:\n{}",
+        refused.output
+    );
+    let run = check_decision_satisfying("subkind-narrowing", "rule");
+    assert!(
+        !run.output
+            .contains("title=requirement.review-coverage.kind"),
         "a decision is a rule, so it satisfies the rule-narrowed requirement, got:\n{}",
         run.output
     );
