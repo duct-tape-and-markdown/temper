@@ -56,7 +56,8 @@ fn a_required_requirement_with_no_satisfying_artifact_fires_unfilled() {
         "dev-standards",
         &common::clean_skill("dev-standards"),
     );
-    // No `satisfies` authored: nothing opts into the requirement.
+    // No `satisfies` authored: nothing opts into the requirement. It carries no `prose`
+    // either (`prose` is optional): coverage keys off `required`, never `prose`.
     common::write_requirements(
         &root,
         vec![common::requirement("dev-standards", true, None)],
@@ -235,35 +236,6 @@ fn a_kind_blind_required_requirement_with_no_satisfier_still_fires_unfilled() {
     assert!(
         !run.ok,
         "an unfilled required requirement must block ⇒ non-zero, got:\n{}",
-        run.output
-    );
-    assert!(
-        run.output.contains("requirement.count"),
-        "the finding names the unfilled rule, got:\n{}",
-        run.output
-    );
-}
-
-#[test]
-fn a_prose_less_required_requirement_still_gates() {
-    let root = common::tmpdir("prose-less");
-    common::write_skill(
-        &root,
-        "dev-standards",
-        &common::clean_skill("dev-standards"),
-    );
-    // The unified requirement makes `prose` optional, but coverage keys off `required`, not
-    // `prose`: a `required` requirement with no `prose` and nothing opting in still
-    // fires UNFILLED and blocks the run.
-    common::write_requirements(
-        &root,
-        vec![common::requirement("dev-standards", true, None)],
-    );
-
-    let run = common::check_in(&root, &[], None);
-    assert!(
-        !run.ok,
-        "a prose-less required requirement left unfilled must block ⇒ non-zero, got:\n{}",
         run.output
     );
     assert!(

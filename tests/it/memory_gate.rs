@@ -94,41 +94,11 @@ fn the_two_step_check_path_backs_a_real_repo_root_import() {
 }
 
 #[test]
-fn an_unbacked_at_import_in_a_claude_md_fires_one_unbacked_pointer_finding() {
-    let harness = common::tmpdir("unbacked-import");
-    // A clean skill so the run is not empty, and a CLAUDE.md importing a path that backs
-    // no member and no repo file — an unbacked pointer the memory member's directives
-    // must reach.
-    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
-    write_claude_md_importing(&harness, "@docs/missing.md");
-
-    let findings = check_harness(&harness).0;
-    let unbacked = common::findings_for(&findings, "root.import-backed");
-
-    // Exactly one unbacked-pointer finding, on the memory member — the wedge path now
-    // collects the CLAUDE.md's `at-import` targets and classes them.
-    assert_eq!(
-        unbacked.len(),
-        1,
-        "expected exactly one unbacked-pointer finding on the memory member, got: {findings:#?}"
-    );
-    let finding = unbacked[0];
-    assert!(
-        finding.contains("::CLAUDE:"),
-        "the finding names the CLAUDE memory member, got: {finding}"
-    );
-    assert!(
-        finding.contains("docs/missing.md"),
-        "the finding names the unbacked target, got: {finding}"
-    );
-}
-
-#[test]
 fn a_claude_md_import_resolving_to_a_member_fires_no_unbacked_finding() {
     let harness = common::tmpdir("backed-import");
     // The CLAUDE.md imports the coordinate skill member by its provenance locus — a
     // resolving member→member edge, not an unbacked pointer. The wedge collects the
-    // directive and classes it as backed, so nothing fires.
+    // directive and classes it as backed, so nothing fires, even with zero config.
     common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     write_claude_md_importing(&harness, "@.claude/skills/coordinate/SKILL.md");
 
@@ -153,7 +123,8 @@ fn an_unbacked_at_import_fires_a_non_gating_advisory_with_zero_config() {
     let findings = check_harness(&harness).0;
     let unbacked = common::findings_for(&findings, "root.import-backed");
 
-    // Exactly one unbacked-pointer finding, on the memory member, drawn with zero config.
+    // Exactly one unbacked-pointer finding, on the memory member, drawn with zero config:
+    // the wedge path collects the CLAUDE.md's `at-import` targets and classes them.
     assert_eq!(
         unbacked.len(),
         1,
@@ -171,23 +142,6 @@ fn an_unbacked_at_import_fires_a_non_gating_advisory_with_zero_config() {
     assert!(
         finding.contains("docs/missing.md"),
         "the finding names the unbacked target, got: {finding}"
-    );
-}
-
-#[test]
-fn a_backed_at_import_fires_nothing_with_zero_config() {
-    let harness = common::tmpdir("floor-backed-import");
-    // The floor tier states only the fact: a CLAUDE.md whose `@path` resolves to a real repo
-    // file (the coordinate skill's on-disk member) is a backed boundary edge, not an unbacked
-    // pointer — so it draws no finding even with zero config. Pairs the fired case above.
-    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
-    write_claude_md_importing(&harness, "@.claude/skills/coordinate/SKILL.md");
-
-    let findings = check_harness(&harness).0;
-
-    assert!(
-        common::findings_for(&findings, "root.import-backed").is_empty(),
-        "a backed `@import` fires no unbacked-pointer finding on the floor, got: {findings:#?}"
     );
 }
 

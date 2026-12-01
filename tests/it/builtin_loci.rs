@@ -232,6 +232,25 @@ fn every_built_in_kind_glob_is_a_placement_template() {
             assert_eq!(lifted.governs, spelled.governs, "{}: governs", row.name);
         }
     }
+    // Each spelled definition's every glob loads as a template on its own, whether or not
+    // the embedded lock carries a row for it.
+    let mut seen = 0;
+    for (name, kind) in &population {
+        let Some(governs) = &kind.governs else {
+            continue;
+        };
+        seen += 1;
+        for glob in &governs.globs {
+            let row = common::kind_facts(name, &governs.root, glob);
+            CustomKind::from_kind_fact_row(&row).unwrap_or_else(|err| {
+                panic!("built-in `{name}`'s glob `{glob}` loads as a template: {err}")
+            });
+        }
+    }
+    assert!(
+        seen > 0,
+        "the built-in population governs at least one locus"
+    );
 }
 
 /// The embedded lock's own `skill` row with `edit` applied, overlaid onto the built-in

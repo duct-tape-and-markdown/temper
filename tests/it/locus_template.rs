@@ -114,28 +114,6 @@ fn two_nested_rules_whose_spans_join_alike_are_refused_naming_both_paths() {
     }
 }
 
-#[test]
-fn every_built_in_kind_glob_is_a_placement_template() {
-    let definitions = temper::builtin_kind::definitions();
-    let mut seen = 0;
-    for (name, kind) in &definitions {
-        let Some(governs) = &kind.governs else {
-            continue;
-        };
-        seen += 1;
-        for glob in &governs.globs {
-            let row = common::kind_facts(name, &governs.root, glob);
-            CustomKind::from_kind_fact_row(&row).unwrap_or_else(|err| {
-                panic!("built-in `{name}`'s glob `{glob}` loads as a template: {err}")
-            });
-        }
-    }
-    assert!(
-        seen > 0,
-        "the built-in population governs at least one locus"
-    );
-}
-
 /// A `domain` kind at `domains` + `*.md` excluding `domains/README.md`.
 fn domain_excluding_readme() -> KindFactRow {
     KindFactRow {

@@ -116,8 +116,10 @@ fn a_well_formed_catalog_carrying_every_documented_source_form_passes_the_gate_c
 
     let (findings, ok) = check_harness(&harness);
     assert!(ok, "a documented catalog gates clean: {findings:?}");
-    // Each of the five documented `source` forms resolves: the contract gates what the
-    // format decides, never what it merely allows.
+    // Each of the five documented `source` forms resolves, and the paths that fire on a
+    // broken catalog (`owner.name`, every entry's `name`/`source`) are silent here: the
+    // contract gates what the format decides, never what it merely allows, and the
+    // each-grain is a gate, not a tax on a correct catalog.
     assert!(
         findings.iter().all(|f| !f.starts_with("::error")),
         "{findings:?}"
@@ -293,22 +295,6 @@ fn the_documented_rules_below_the_top_level_fail_through_the_real_gate() {
     assert!(
         !findings.iter().any(|f| f.contains("plugins[2]")),
         "the third entry names both fields; only its source *form* is unchecked: {findings:?}"
-    );
-}
-
-#[test]
-fn a_well_formed_catalog_passes_every_addressing_clause() {
-    // The real-shaped catalog above fills `owner.name` and every entry's `name`/`source`,
-    // so the paths that fire on the broken one are silent here: the each-grain is a gate,
-    // not a tax on a correct catalog.
-    let harness = common::tmpdir("marketplace-clean");
-    write_marketplace_json(&harness, MARKETPLACE_JSON);
-
-    let (findings, ok) = check_harness(&harness);
-    assert!(ok, "a documented-shape catalog is clean: {findings:?}");
-    assert!(
-        findings.iter().any(|f| f.contains("marketplace (1)")),
-        "the catalog is read and checked, not skipped: {findings:?}"
     );
 }
 
