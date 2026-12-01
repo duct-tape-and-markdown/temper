@@ -562,28 +562,6 @@ fn root_engine_matches(severity: &str) -> ClauseRow {
     common::clause("engine-matches", severity)
 }
 
-/// Rewrite the engine stamp on the lock `common::write_lock` just emitted — `Some` to
-/// record `recorded`, `None` to drop the key entirely (the lock written before the stamp
-/// existed). The only way to stand a checkout written by a *different* engine up
-/// offline, and it edits the emitted file rather than authoring one beside it, so the
-/// judge still reads a lock the pipeline really produced.
-fn restamp_engine(root: &Path, recorded: Option<&str>) {
-    let path = root.join(".temper").join(temper::LOCK_FILENAME);
-    let text = std::fs::read_to_string(&path).unwrap();
-    let (first, rest) = text
-        .split_once('\n')
-        .expect("the emitted lock opens with its engine stamp");
-    assert!(
-        first.starts_with("engine = "),
-        "the stamp is the lock's first line, got: {first}"
-    );
-    let head = match recorded {
-        Some(version) => format!("engine = \"{version}\"\n"),
-        None => String::new(),
-    };
-    std::fs::write(&path, format!("{head}{rest}")).unwrap();
-}
-
 #[test]
 fn a_root_engine_matches_clause_reports_a_lock_another_engine_wrote_and_stays_silent_otherwise() {
     // The mismatch: a committed lock recording a version this binary is not. The finding
@@ -598,7 +576,7 @@ fn a_root_engine_matches_clause_reports_a_lock_another_engine_wrote_and_stays_si
         },
         Vec::new(),
     );
-    restamp_engine(&root, Some("0.0.1"));
+    common::restamp_lock(&root, "0.0.1");
 
     let (findings, ok) = common::check_harness(&root);
     let reported = common::findings_for(&findings, "root.engine-matches");
@@ -650,7 +628,7 @@ fn a_root_engine_matches_clause_reports_a_lock_another_engine_wrote_and_stays_si
         },
         Vec::new(),
     );
-    restamp_engine(&unstamped, None);
+    common::drop_lock_stamp(&unstamped);
     let (findings, ok) = common::check_harness(&unstamped);
     assert!(
         common::findings_for(&findings, "root.engine-matches").is_empty(),

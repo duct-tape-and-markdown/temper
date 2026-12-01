@@ -1980,6 +1980,17 @@ pub const ANOTHER_ENGINE: &str = "0.0.0-elsewhere";
 /// Rewrite the engine stamp on `root`'s emitted lock to `stamp`, the way a lock another
 /// engine wrote reads: the rows the pipeline produced, under someone else's stamp.
 pub fn restamp_lock(root: &Path, stamp: &str) {
+    rewrite_lock_stamp(root, &format!("engine = \"{stamp}\"\n"));
+}
+
+/// Drop the engine stamp from `root`'s emitted lock entirely — the lock written before
+/// the stamp existed: the rows the pipeline produced, under no stamp at all.
+pub fn drop_lock_stamp(root: &Path) {
+    rewrite_lock_stamp(root, "");
+}
+
+/// Replace the emitted lock's opening `engine = ` line with `head`.
+fn rewrite_lock_stamp(root: &Path, head: &str) {
     let path = root.join(temper::WORKSPACE_DIR).join(temper::LOCK_FILENAME);
     let text = fs::read_to_string(&path).unwrap();
     let (first, rest) = text.split_once('\n').unwrap();
@@ -1987,7 +1998,7 @@ pub fn restamp_lock(root: &Path, stamp: &str) {
         first.starts_with("engine = "),
         "the stamp is the first line: {first}"
     );
-    fs::write(&path, format!("engine = \"{stamp}\"\n{rest}")).unwrap();
+    fs::write(&path, format!("{head}{rest}")).unwrap();
 }
 
 /// Restamp `root`'s emitted lock with the bare unreleased mark on this release line —

@@ -4359,16 +4359,6 @@ fn emit_refuses_a_placement_inside_a_subkind_locus() {
     assert!(!harness.join("notes/draft-plan.md").exists());
 }
 
-/// The built-in lock's own row for `kind`.
-fn builtin_row(kind: &str) -> KindFactRow {
-    temper::builtin_lock::declarations()
-        .kinds
-        .iter()
-        .find(|row| row.name == kind)
-        .unwrap_or_else(|| panic!("the built-in lock declares `{kind}`"))
-        .clone()
-}
-
 #[test]
 fn emit_places_a_member_at_its_declared_location_rather_than_a_path_parsed_from_its_name() {
     let (harness, into) = workspace("placement-from-location");
@@ -4382,7 +4372,7 @@ fn emit_places_a_member_at_its_declared_location_rather_than_a_path_parsed_from_
     let payload = Payload {
         version: drift::SEAM_VERSION,
         declarations: Declarations {
-            kinds: vec![builtin_row("output-style")],
+            kinds: vec![common::builtin_kind_row("output-style")],
             ..Default::default()
         },
         members: vec![member],
@@ -4412,7 +4402,7 @@ fn a_member_no_template_can_place_whole_without_a_declared_location_is_refused()
     let payload = Payload {
         version: drift::SEAM_VERSION,
         declarations: Declarations {
-            kinds: vec![builtin_row("memory")],
+            kinds: vec![common::builtin_kind_row("memory")],
             ..Default::default()
         },
         members: vec![plain_member("memory", "apps:web:CLAUDE")],
@@ -4435,7 +4425,7 @@ fn emit_refuses_a_location_that_disagrees_with_the_names_prefix() {
     let payload = Payload {
         version: drift::SEAM_VERSION,
         declarations: Declarations {
-            kinds: vec![builtin_row("memory")],
+            kinds: vec![common::builtin_kind_row("memory")],
             ..Default::default()
         },
         members: vec![located_member(

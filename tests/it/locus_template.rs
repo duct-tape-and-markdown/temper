@@ -202,10 +202,7 @@ fn the_guard_binds_nothing_for_a_write_at_an_excluded_path() {
 
     // The shell edge enumerates the locus instead of testing one path: the stray is named,
     // the README is not.
-    let post = "{\"session_id\":\"s\",\"hook_event_name\":\"PostToolUse\",\
-                \"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"true\"},\
-                \"tool_response\":{\"stdout\":\"\",\"stderr\":\"\",\"interrupted\":false}}";
-    let (_, output) = common::run_guard(&root, post);
+    let (_, output) = common::run_guard(&root, common::POST_TOOL_USE_BASH_PAYLOAD);
     assert!(
         output.contains("domains/stray.md"),
         "the shell edge names the stray, got: {output}"

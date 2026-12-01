@@ -25,8 +25,6 @@
 
 use crate::common;
 
-use std::process::Command;
-
 use temper::check::{Announcement, Diagnostic};
 use temper::drift::Declarations;
 use temper::reporter;
@@ -351,11 +349,6 @@ fn a_run_judged_by_the_committed_harness_alone_announces_nothing() {
 
 // ---- One identity, printed on both faces ---------
 
-/// The `temper` binary, located by Cargo at compile time — `explain` has no
-/// library-level driver here, so this suite reaches it over the process boundary the
-/// way `tests/it/cli.rs` does.
-const BIN: &str = env!("CARGO_BIN_EXE_temper");
-
 #[test]
 fn a_clause_finding_prints_its_label_and_explain_narrates_the_same_one() {
     // The whole point of the address: read the annoying finding, read its label, and
@@ -376,12 +369,7 @@ fn a_clause_finding_prints_its_label_and_explain_narrates_the_same_one() {
          predicate key, got: {charset}"
     );
 
-    let explained = Command::new(BIN)
-        .current_dir(&harness)
-        .args(["explain", "coordinate"])
-        .output()
-        .unwrap();
-    let narration = String::from_utf8_lossy(&explained.stdout).into_owned();
+    let narration = common::explain_in(&harness, "coordinate");
     assert!(
         narration.contains("skill.allowed-chars.name"),
         "`explain` narrates the governing contract's clauses by the same address the \

@@ -192,12 +192,7 @@ fn a_claude_md_under_claude_outside_the_loader_folders_stays_memory() {
 #[test]
 fn a_committed_lock_rows_exclude_overlays_the_built_in_kinds() {
     let builtin = builtin_kind::definition("memory").expect("memory is built in");
-    let mut row = temper::builtin_lock::declarations()
-        .kinds
-        .iter()
-        .find(|row| row.name == "memory")
-        .expect("the embedded lock carries memory")
-        .clone();
+    let mut row = common::builtin_kind_row("memory");
     row.exclude = vec!["vendor".to_string()];
     let declarations = Declarations {
         kinds: vec![row],
