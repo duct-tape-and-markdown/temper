@@ -74,7 +74,11 @@ also names the engine version that wrote it, and a gate run by a different
 engine says so, at its clause's declared severity: the stamp tells an
 unreleased build from the release it follows, and from another unreleased
 build whose built-in facts differ, by carrying a digest of those facts, so
-it moves exactly when a snapshot goes stale; and an engine reads the stamp
+it moves exactly when a snapshot goes stale. So a release reads a lock its own
+unreleased build wrote as its own: `X+unreleased.<d>` matches engine `X`
+exactly when `X`'s built-in facts digest is `d` (0128), since the finding
+exists to name a lock whose built-in snapshot this engine does not share,
+and equal digests mean it does. And an engine reads the stamp
 before any row, so a lock it cannot read is reported as written by another
 engine, never as a malformed row. A built-in's row snapshotted by another
 engine is stale, never a collision: the gate reads the embedded built-in and
