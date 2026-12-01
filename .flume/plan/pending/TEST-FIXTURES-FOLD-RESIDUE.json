@@ -1,0 +1,117 @@
+{
+  "tag": "TEST-FIXTURES-FOLD-RESIDUE",
+  "gate": {
+    "kind": "open"
+  },
+  "files": {
+    "edit": [
+      {
+        "path": "tests/it/common/mod.rs",
+        "description": "write_lock (:1275) takes the payload's members instead of hard-coding Vec::new(); the one read::explain builder with empty defaults lands here"
+      },
+      {
+        "path": "tests/it/read_verbs.rs",
+        "description": "explain (:59), explain_over_log (:71), explain_kind (:1213), explain_patterns (:3854) spell read::explain's empty inputs by hand; ride the common builder. Its Payload literal rides write_lock"
+      },
+      {
+        "path": "tests/it/nested_member.rs",
+        "description": "explain (:1095) spells read::explain's empty inputs by hand; ride the common builder. Its Payload literals ride write_lock"
+      },
+      {
+        "path": "tests/it/layout_edge_slot.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/declared_input.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/coverage_note.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/locus_template.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/memory_contract.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/memory_gate.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/lock_declaration_rows.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/acceptance.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/layout_kind.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/check_cost.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/local_locus.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/hook_kind.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/layout_prose_import.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/settings_local_kind.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/prose_include.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/toml_document.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/json_document_format.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/memory_local_kind.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/kind_extension.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/install.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/reporters.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      },
+      {
+        "path": "tests/it/layer_join.rs",
+        "description": "Payload{..} + drift::emit literals that only set up a lock ride common::write_lock"
+      }
+    ]
+  },
+  "summary": "Fold the residue TEST-FIXTURES-FOLD-INTO-COMMON cut: lock-setup Payload+drift::emit spellings ride a members-taking write_lock, and per-file read::explain wrappers ride one common builder",
+  "per": {
+    "path": ".claude/skills/engineering/one-job-one-home.md",
+    "section": "One job, one home"
+  },
+  "acceptance": "Outside emit.rs (whose emit tests drive drift::emit as their subject), no test spells Payload{..}+drift::emit only to set up a lock, and no file outside common defines a read::explain wrapper; cargo test stays green",
+  "notes": "test-fixture-outside-common family (filed at its 3rd noting in f8369d30); the filed entry left these two named sites out and its ship note re-noted them. Claims no property. A Payload literal that is a test's subject stays as is; say which in the commit body."
+}
