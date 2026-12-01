@@ -71,7 +71,7 @@
       "Bash(cargo test:*)",
       "Bash(cargo clippy:*)",
       "Bash(cargo fmt:*)",
-      "Bash(temper explain *)"
+      "Bash(./.temper/node_modules/.bin/temper explain *)"
     ]
   },
   "worktree": {

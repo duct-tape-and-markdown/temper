@@ -119,10 +119,12 @@ Gates (`cargo fmt`, `cargo clippy -D warnings`, `cargo test`) validate every tic
   `collaboration` rule carries this, and the investigation and search-first
   discipline with it — it is already in context, so it is not restated here.
 
-## Session ledger
+## Working context
 
-`docs/ledger.md` is the cross-session parking lot — parked threads, queued
-human halves, standing flume-loop discipline. It is deliberately **not
-imported**: read it at session open to pick the session's one focus, and
-again only when parked work resumes. Interactive sessions maintain it; no
-autonomous phase reads or writes it.
+The session ledger (parked threads, queued human halves, standing flume-loop
+discipline) and the board live outside this public repo, in a private
+working-context repo. A machine-local `CLAUDE.local.md` (ignored by git)
+names where. Read the board and ledger at session open to pick the session's
+one focus. Operational and personal material goes there, never into this
+repo. Interactive sessions maintain it; no autonomous phase reads or writes
+it.

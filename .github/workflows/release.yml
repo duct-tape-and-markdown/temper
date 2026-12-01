@@ -5,7 +5,7 @@
 # re-running converges (the install verb's own bar, held here too).
 #
 # First cut ships linux-x64 + win32-x64. darwin waits on the Apple
-# notarizing decision (docs/ledger.md, "On John"); channel 3 (the plugin +
+# notarizing decision (the working-context ledger, "On John"); channel 3 (the plugin +
 # marketplace.json) is deliberately not here yet.
 #
 # The version is sdk/package.json's, overridable by dispatch input — the

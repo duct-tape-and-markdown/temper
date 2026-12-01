@@ -10,7 +10,7 @@ for; the design skill holds its procedure.
 - Before a new surface, name the existing surfaces that might already do its job
   (verbs, kinds, patterns, hooks). A second home for one job is the defect a
   design most often ships.
-- A design that opens a deeper layer parks the paused thread in the ledger,
+- A design that opens a deeper layer parks the paused thread in the working-context ledger,
   naming what it still owes, before following the new one.
 - A ruling carries every point its design conversation settled: list them and
   check each against the spec text before committing.

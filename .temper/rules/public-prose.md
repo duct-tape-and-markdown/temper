@@ -1,7 +1,7 @@
 # Public-facing prose: reader first
 
 Path-scoped to the surfaces a visitor reads: the READMEs, `CHANGELOG.md`,
-`docs/`, and `.github/`. Inside `docs/`, `ledger.md`, `horizons.md`, and
+`docs/`, and `.github/`. Inside `docs/`, `horizons.md` and
 `market-formats.md` are internal working documents, exempt from this
 register.
 

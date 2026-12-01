@@ -1,4 +1,4 @@
-engine = "0.0.27+unreleased.9f67fc89302f"
+engine = "0.0.27+unreleased.948a3555c6cd"
 
 [[memory]]
 name = "AGENTS"
@@ -9,8 +9,8 @@ emit_hash = "7ec119b0d678f6d3d9869b7631043bd880f6432c13f9a3fb8f2f9dabf2bb6ea9"
 [[memory]]
 name = "CLAUDE"
 source_path = "CLAUDE.md"
-source_hash = "4bd63c4c5566de7d55d23b1533ccf2bfc7a605a95167e14da6eaa4f99e66725d"
-emit_hash = "4bd63c4c5566de7d55d23b1533ccf2bfc7a605a95167e14da6eaa4f99e66725d"
+source_hash = "2639377a8f792a18c78cc6754393a70a588d95ce9052e26cbe5aa643e6375d8f"
+emit_hash = "2639377a8f792a18c78cc6754393a70a588d95ce9052e26cbe5aa643e6375d8f"
 
 [[rule]]
 name = "collaboration"
@@ -21,8 +21,8 @@ emit_hash = "5d24a47a49da7ffb03ec10782f580b0b95568c9b2b8d2b885a3e254eb927055b"
 [[rule]]
 name = "design"
 source_path = ".claude/rules/design.md"
-source_hash = "75315bf15998820f5e0c148767fb16934d3ee59d57e0a5e0b2d0056d34744c80"
-emit_hash = "75315bf15998820f5e0c148767fb16934d3ee59d57e0a5e0b2d0056d34744c80"
+source_hash = "24633f98f89f8c85943e4e96c82da0d4ef096c64c54ab9aa7d98ea9d2bd4cf98"
+emit_hash = "24633f98f89f8c85943e4e96c82da0d4ef096c64c54ab9aa7d98ea9d2bd4cf98"
 
 [[rule]]
 name = "engineering"
@@ -33,8 +33,8 @@ emit_hash = "823275d39bab777afb2d7a00ca4842f11f7593ad4554f1fae39ca852ec5739d7"
 [[rule]]
 name = "public-prose"
 source_path = ".claude/rules/public-prose.md"
-source_hash = "a9ff49b47ff62d221ccda83a21406bc7ce2ec97c74cd8f97c46048ee4114148a"
-emit_hash = "a9ff49b47ff62d221ccda83a21406bc7ce2ec97c74cd8f97c46048ee4114148a"
+source_hash = "f2d0237074092304b23be5df951fb79609ab6260b26f5df25e8066ddb9ae0068"
+emit_hash = "f2d0237074092304b23be5df951fb79609ab6260b26f5df25e8066ddb9ae0068"
 
 [[rule]]
 name = "release"
@@ -57,8 +57,8 @@ emit_hash = "971ad3b86dacb4fea6ed18ca1cbc4e83aaa26008b36a9c0590f9d60b0004a99a"
 [[rule]]
 name = "temper"
 source_path = ".claude/rules/temper.md"
-source_hash = "904cff33db74d6a393a635305dab2a4e7e46eb379903b0312ded0c584a7286c2"
-emit_hash = "904cff33db74d6a393a635305dab2a4e7e46eb379903b0312ded0c584a7286c2"
+source_hash = "d16b9283bacdd59857bf188546f2f55faa78c97b93379c2f1ecfc3f25e9637c6"
+emit_hash = "d16b9283bacdd59857bf188546f2f55faa78c97b93379c2f1ecfc3f25e9637c6"
 
 [[rule]]
 name = "temper-guidance-skill"
@@ -75,8 +75,8 @@ emit_hash = "5337e06350ac4eb9572687f9e87392c43decc60ded60cec35bd31e8731e59f63"
 [[settings]]
 name = "settings"
 source_path = ".claude/settings.json"
-source_hash = "fdbd7b46c57ad7ae193b700bc95e61e38dba1bcab179978607e0a06866a6fa02"
-emit_hash = "fdbd7b46c57ad7ae193b700bc95e61e38dba1bcab179978607e0a06866a6fa02"
+source_hash = "b426369e1c651d9a03a4ee3f8f9396fa21b75f97d5f5f1fa3af1d17f96a44677"
+emit_hash = "b426369e1c651d9a03a4ee3f8f9396fa21b75f97d5f5f1fa3af1d17f96a44677"
 
 [[skill]]
 name = "blind-review"
@@ -105,8 +105,8 @@ emit_hash = "00284f7a23a4f04a810936a66d2f6c7071c50bb68e20eae700b5aa8a1999efa4"
 [[skill]]
 name = "temper"
 source_path = ".claude/skills/temper/SKILL.md"
-source_hash = "ac8c614ec8c40b3a4e4ee456edf04b91ed7b1835309a729879d62f108e632270"
-emit_hash = "ac8c614ec8c40b3a4e4ee456edf04b91ed7b1835309a729879d62f108e632270"
+source_hash = "33b26fb858baefe4b1dd306ab8c28bea5949742c0efb1f4b9669bf29b5a47f94"
+emit_hash = "33b26fb858baefe4b1dd306ab8c28bea5949742c0efb1f4b9669bf29b5a47f94"
 
 [[supporting-doc]]
 name = "check-the-neighbors"
@@ -203,8 +203,8 @@ emit_hash = "6d3880431332e1087122acdbabd495cd04830c05591df93091eb7107c2999859"
 name = "park-a-thread"
 host = "skill:design"
 source_path = ".claude/skills/design/park-a-thread.md"
-source_hash = "04893100b566cd2fe89f68b033efe6b84943ea6d4198a3052a36277da2c61260"
-emit_hash = "04893100b566cd2fe89f68b033efe6b84943ea6d4198a3052a36277da2c61260"
+source_hash = "bb6bbbffc21adc474abc051a2b82415c5a691c380a18dde7be2a0c9109e5a402"
+emit_hash = "bb6bbbffc21adc474abc051a2b82415c5a691c380a18dde7be2a0c9109e5a402"
 
 [[supporting-doc]]
 name = "provider-face"
@@ -843,7 +843,7 @@ import_hash = "038edfa3535d7fbb0a3994189a9c08544b194da8b6d1db10a78a0aa77cc95623"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/design.ts"
-import_hash = "e6cdf35eda9160d4426000a9dfb4929367c3ec7631e3256cd080d7c36f5f5123"
+import_hash = "f68cad3516999c2f8d1ff9dba97f02a194b146a02cbc11b0e64a0ca23d842494"
 
 [[declaration.module]]
 member = "root"

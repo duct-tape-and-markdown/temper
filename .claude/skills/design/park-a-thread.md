@@ -7,7 +7,7 @@ missing layer under it, and following that layer is the right move. Keep the
 way back.
 
 1. Before following the new layer, add an entry under "Parked" in
-   `docs/ledger.md`: the paused thread's decision or spec section, what it
+   the working-context ledger (outside this repo; `CLAUDE.local.md` names where): the paused thread's decision or spec section, what it
    still owes (named points, not "finish it"), and the condition that resumes
    it.
 2. Follow the new layer.
