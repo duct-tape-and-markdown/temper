@@ -74,6 +74,7 @@ fn harness_at_mode(label: &str, mode: &str, skill: &str) -> std::path::PathBuf {
             }],
             ..Default::default()
         },
+        Vec::new(),
     );
     harness
 }
@@ -217,7 +218,7 @@ fn softened_pair_at_modes(label: &str, mode: &str, member_mode: &str) -> std::pa
         provided: None,
         member: Some("skill:coordinate".to_string()),
     });
-    common::write_lock(&harness, declarations);
+    common::write_lock(&harness, declarations, Vec::new());
     write_dial(
         &harness,
         &dial_entry("skill.required.description", "advisory"),
@@ -371,6 +372,7 @@ fn a_requirements_own_clause_dials_by_the_address_it_reports_under() {
             }],
             ..drift::read_declarations(&harness.join(".temper")).unwrap()
         },
+        Vec::new(),
     );
 
     let (before, ok) = common::check_harness(&harness);
@@ -503,6 +505,7 @@ fn a_lock_relocating_the_dial_kind_governs_is_honored() {
             }],
             ..Default::default()
         },
+        Vec::new(),
     );
 
     // Write the dial at the relocated path and soften the finding.
@@ -570,7 +573,7 @@ fn a_requirement_member_grain_clause_over_a_satisfier_declaring_block_is_not_sof
             requirement: "review-coverage".to_string(),
         })
         .collect();
-    common::write_lock(&harness, declarations);
+    common::write_lock(&harness, declarations, Vec::new());
     let rule = "requirement.review-coverage.required.zz_missing_field";
     write_dial(&harness, &dial_entry(rule, "advisory"));
 
@@ -613,7 +616,7 @@ fn an_input_source_dependency_finding_resolves_its_members_own_mode() {
         member: "skill:coordinate".to_string(),
         source_path: input.to_string_lossy().into_owned(),
     }];
-    common::write_lock(&harness, declarations);
+    common::write_lock(&harness, declarations, Vec::new());
     write_dial(&harness, &dial_entry("root.fresh", "advisory"));
     fs::write(&input, "def handle(request):\n    pass\n").unwrap();
 

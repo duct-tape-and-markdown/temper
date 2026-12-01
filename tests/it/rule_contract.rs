@@ -301,6 +301,7 @@ fn bare_harness_run(
             mentions: vec![common::mention("rule:style", "skill:standards")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     common::check_in(&root, &[], None)
@@ -413,7 +414,7 @@ fn sized_rule_run(slug: &str, paths: Option<&str>, chars: usize) -> common::Chec
         ".claude/rules/big.md",
         &format!("---\n{scope}---\n# Big\n\n{body}"),
     );
-    common::write_lock(&root, Declarations::default());
+    common::write_lock(&root, Declarations::default(), Vec::new());
     common::check_in(&root, &[], None)
 }
 
@@ -462,7 +463,7 @@ fn long_rule_run(slug: &str, path: &str, paths: Option<&str>, lines: usize) -> c
     let scope = paths.map_or_else(String::new, |glob| format!("paths: [\"{glob}\"]\n"));
     let body = "- an instruction\n".repeat(lines);
     common::write_sibling(&root, path, &format!("---\n{scope}---\n# Long\n\n{body}"));
-    common::write_lock(&root, Declarations::default());
+    common::write_lock(&root, Declarations::default(), Vec::new());
     common::check_in(&root, &[], None)
 }
 

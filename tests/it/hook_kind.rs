@@ -883,6 +883,7 @@ fn two_kinds_at_the_same_collection_address_trip_collision_loud() {
             ],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let (findings, ok) = check_harness(&harness);

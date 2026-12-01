@@ -24,6 +24,7 @@ fn assert_refused_at_load(case: &str, glob: &str) {
             kinds: vec![common::kind_facts("domain", "docs", glob)],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let run = common::check_in(&root, &[], Some("github"));
     assert!(
@@ -184,6 +185,7 @@ fn an_excluded_path_draws_no_locus_declared_finding() {
             clauses: vec![common::clause("locus-declared", "required")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let run = common::check_in(&root, &[], Some("github"));
     assert!(
@@ -379,6 +381,7 @@ fn an_excluded_directory_leaves_every_path_beneath_it_ungoverned() {
             clauses: vec![common::clause("locus-declared", "required")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let run = common::check_in(&root, &[], Some("github"));
     assert!(

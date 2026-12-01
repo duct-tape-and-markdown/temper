@@ -39,6 +39,7 @@ fn a_governs_none_kind_declaring_a_non_empty_registration_is_a_fault() {
             kinds: vec![kind],
             ..Default::default()
         },
+        Vec::new(),
     );
 
     let (findings, ok) = common::check_harness(&harness);
@@ -70,6 +71,7 @@ fn a_governs_none_kind_with_empty_registration_is_clean() {
             kinds: vec![kind],
             ..Default::default()
         },
+        Vec::new(),
     );
 
     let (findings, ok) = common::check_harness(&harness);
@@ -98,6 +100,7 @@ fn every_shipped_builtin_stays_clean_under_the_new_gate() {
         Declarations {
             ..Default::default()
         },
+        Vec::new(),
     );
 
     let (findings, ok) = common::check_harness(&harness);

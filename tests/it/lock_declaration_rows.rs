@@ -480,6 +480,7 @@ fn a_requirements_prose_reaches_explains_narration_through_the_engine() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::author_satisfies(&root, "skills", "governance-doc", &["governance"]);
 
@@ -1178,6 +1179,7 @@ fn check_rejects_a_lock_clause_row_the_closed_vocabulary_cannot_admit() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let (ok, output) = check_in(&root);
@@ -1218,6 +1220,7 @@ fn check_rejects_a_lock_when_row_naming_when_as_its_own_guard() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let (ok, output) = check_in(&root);
@@ -1261,6 +1264,7 @@ fn a_nested_guard_is_refused() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let (ok, output) = check_in(&root);
@@ -2416,6 +2420,7 @@ fn check_rejects_a_lock_kind_row_with_an_out_of_vocabulary_format_label() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let (ok, output) = check_in(&root);
@@ -2473,6 +2478,7 @@ fn check_walks_the_locks_declared_governs_locus_not_the_kinds_embedded_default()
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let (ok, output) = check_in(&root);
@@ -2509,6 +2515,7 @@ fn a_bare_satisfies_label_qualifies_where_unambiguous_and_a_cross_kind_collision
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let (ok, output) = check_in(&unambiguous);
     assert!(
@@ -2534,6 +2541,7 @@ fn a_bare_satisfies_label_qualifies_where_unambiguous_and_a_cross_kind_collision
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let (ok, output) = check_in(&collision);
     assert!(
@@ -2601,6 +2609,7 @@ fn a_lock_declared_nested_member_row_folds_a_builtin_hosts_embedded_member() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let out = common::explain_in(&root, "uses-directive");
@@ -2679,6 +2688,7 @@ fn a_requirement_rows_kind_sources_the_each_grain_kind_clause() {
             requirements: vec![common::requirement("gate", false, Some("skill"))],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::author_satisfies(&root, "skills", "coordinate", &["gate"]);
     common::author_satisfies(&root, "rules", "style", &["gate"]);
@@ -2935,6 +2945,7 @@ fn a_mention_binds_the_graph_so_degree_counts_it_and_explain_narrates_it() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     // `why`'s member listing reads the lock's `satisfies` rows, not raw harness
     // disk — author one for `coordinate` too (no `satisfies` claims of its own) so
@@ -2984,6 +2995,7 @@ fn a_mention_with_no_clause_ranging_over_it_is_obligation_free() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let (ok, output) = check_in(&root);
@@ -3010,6 +3022,7 @@ fn an_edge_facts_target_set_round_trips_the_lock_as_an_array() {
             ],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     assert!(
@@ -3048,6 +3061,7 @@ fn a_legacy_bare_string_target_reads_as_the_one_element_set_unpatched() {
             assembly: vec![common::edge_to_set("rule", "routes_to", &["skill"])],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     // Rewrite the emitted row into the pre-set spelling a committed lock carries.
@@ -3087,6 +3101,7 @@ fn an_edge_facts_target_column_that_is_neither_string_nor_string_array_refuses_l
             assembly: vec![common::edge_to_set("spec", "source", &["spec"])],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     // A `to` of a type no emit could have produced — the robust legacy read stays narrow,
@@ -3144,6 +3159,7 @@ fn one_edge_row_per_slot_resolves_and_the_run_is_clean() {
             assembly: vec![common::edge_to_set("rule", "routes_to", &["skill"])],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let (ok, output) = check_in(&root);
@@ -3166,6 +3182,7 @@ fn two_edge_rows_for_one_slot_refuse_once_with_no_dangling_route_noise() {
             ],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let (ok, output) = check_in(&root);
@@ -3207,6 +3224,7 @@ fn two_byte_identical_edge_rows_refuse_the_same_way() {
             ],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     assert_eq!(
@@ -3297,6 +3315,7 @@ fn every_emitted_clause_row_carries_a_deterministic_human_legible_label() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let labels: Vec<String> = drift::read_declarations(&root.join(".temper"))
@@ -3357,7 +3376,7 @@ fn the_same_program_emits_the_same_clause_labels() {
     };
     let labels_of = |slug: &str| -> Vec<String> {
         let root = common::tmpdir(slug);
-        common::write_lock(&root, declarations());
+        common::write_lock(&root, declarations(), Vec::new());
         drift::read_declarations(&root.join(".temper"))
             .unwrap()
             .clauses
@@ -3492,6 +3511,7 @@ fn a_lock_carrying_two_rows_under_one_label_fails_admissibility_loud() {
             ],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let (ok, output) = check_in(&root);
@@ -3529,6 +3549,7 @@ fn two_body_rows_under_one_guard_sharing_one_label_fail_admissibility_loud() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let (ok, output) = check_in(&root);
@@ -3704,6 +3725,7 @@ fn a_kind_named_for_a_reserved_lock_root_key_is_refused_and_any_other_name_is_no
                 kinds: vec![common::kind_facts(reserved, "docs", "*.md")],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
 
         let (ok, output) = check_in(&root);
@@ -3729,6 +3751,7 @@ fn a_kind_named_for_a_reserved_lock_root_key_is_refused_and_any_other_name_is_no
             kinds: vec![common::kind_facts("declarations", "docs", "*.md")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let (ok, output) = check_in(&root);
     assert!(
@@ -3798,6 +3821,7 @@ fn a_collection_address_row_carries_no_manifest() {
             kinds: vec![hook_kind_facts()],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let lock = fs::read_to_string(root.join(".temper").join("lock.toml")).unwrap();
     let line = lock
@@ -4048,6 +4072,7 @@ fn diverging_memory_row_harness(label: &str) -> PathBuf {
             clauses: vec![common::clause("engine-matches", "advisory")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     root
 }
@@ -4110,6 +4135,7 @@ fn a_stale_built_in_row_keeps_the_authors_relocation_until_the_re_emit() {
             clauses: vec![common::clause("engine-matches", "advisory")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::restamp_lock(&root, common::ANOTHER_ENGINE);
 
@@ -4191,6 +4217,7 @@ fn a_lock_this_engine_cannot_read_is_reported_as_written_by_another_engine() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::restamp_lock(&root, temper::VERSION);
 
@@ -4237,7 +4264,7 @@ fn an_unreleased_build_stamps_its_lock_distinctly_from_the_release_it_follows() 
 
     // This checkout build is unreleased, and the lock it emits says so.
     let root = common::tmpdir("unreleased-stamp");
-    common::write_lock(&root, Declarations::default());
+    common::write_lock(&root, Declarations::default(), Vec::new());
     assert_eq!(
         drift::read_engine(&root.join(temper::WORKSPACE_DIR))
             .unwrap()

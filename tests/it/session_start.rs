@@ -164,6 +164,7 @@ fn an_authored_surface_resolves_its_satisfies_fill_with_no_blocking_findings() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let (ok, payload) = run_session_start(&harness);
@@ -212,6 +213,7 @@ fn a_custom_kind_synthesized_from_the_lock_resolves_its_requirement_with_no_fals
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     // The real member on disk, at the lock-declared `governs` locus — the gate walks
@@ -254,6 +256,7 @@ fn a_custom_kinds_required_floor_clause_blocks_a_violating_member() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     // The on-disk member never declares `owner` — a real violation of the lock's own
@@ -298,6 +301,7 @@ fn the_install_wired_session_start_command_gates_the_full_declared_model() {
             )],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     // Drive the exact command `install` wires into the SessionStart hook, from the

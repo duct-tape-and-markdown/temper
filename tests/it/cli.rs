@@ -285,7 +285,7 @@ fn check_announces_the_harness_root_it_resolved_and_stays_quiet_when_it_did_not_
     // harness resolves to itself: the common run is the quiet one.
     let harness = common::tmpdir("announce-resolved-root");
     common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
-    common::write_lock(&harness, Declarations::default());
+    common::write_lock(&harness, Declarations::default(), Vec::new());
     let workspace = harness.join(".temper");
 
     let rerooted = common::check_in(

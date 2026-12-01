@@ -309,6 +309,7 @@ fn the_declared_format_decides_which_adapter_reads_the_artifact() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_harness_in(&dir, Some("github"));
@@ -350,6 +351,7 @@ fn the_dispatch_still_judges_a_json_document_that_omits_a_required_field() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_harness_in(&dir, Some("github"));

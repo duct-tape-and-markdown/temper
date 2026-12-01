@@ -43,18 +43,17 @@ fn an_import_region_resolves_to_its_target_and_is_fingerprinted_in_the_lock() {
     .unwrap();
     fs::write(harness.join("specs/included.md"), "shared prose.\n").unwrap();
 
-    let payload = Payload {
-        version: drift::SEAM_VERSION,
-        declarations: Declarations {
+    common::write_lock(
+        &harness,
+        Declarations {
             kinds: vec![common::layout_kind_facts(
                 "guide",
                 vec![import_region("included.md"), field_region("intent")],
             )],
             ..Default::default()
         },
-        members: vec![layout_member("guide")],
-    };
-    drift::emit(&payload, &into, EmitOptions::default()).unwrap();
+        vec![layout_member("guide")],
+    );
 
     // The import reached the lock as a fingerprinted content dependency: the host member,
     // the resolved target path, and a non-empty hash of its bytes. The target is a plain
@@ -101,18 +100,17 @@ fn a_crlf_import_target_is_fresh_against_its_own_baseline() {
     )
     .unwrap();
 
-    let payload = Payload {
-        version: drift::SEAM_VERSION,
-        declarations: Declarations {
+    common::write_lock(
+        &harness,
+        Declarations {
             kinds: vec![common::layout_kind_facts(
                 "guide",
                 vec![import_region("included.md"), field_region("intent")],
             )],
             ..Default::default()
         },
-        members: vec![layout_member("guide")],
-    };
-    drift::emit(&payload, &into, EmitOptions::default()).unwrap();
+        vec![layout_member("guide")],
+    );
 
     // The baseline speaks the comparator's EOL-blind vocabulary, so the target reads fresh
     // immediately after emit — nothing on disk moved between the write and the read.
@@ -201,9 +199,9 @@ fn an_import_edge_joins_the_resolved_enumeration_and_narrates() {
     )
     .unwrap();
 
-    let payload = Payload {
-        version: drift::SEAM_VERSION,
-        declarations: Declarations {
+    common::write_lock(
+        &harness,
+        Declarations {
             kinds: vec![
                 common::layout_kind_facts(
                     "guide",
@@ -213,9 +211,8 @@ fn an_import_edge_joins_the_resolved_enumeration_and_narrates() {
             ],
             ..Default::default()
         },
-        members: vec![layout_member("guide"), layout_member("intent")],
-    };
-    drift::emit(&payload, &into, EmitOptions::default()).unwrap();
+        vec![layout_member("guide"), layout_member("intent")],
+    );
 
     // The import resolved to the `intent` member: the lock names the member edge.
     let imports = drift::layout_imports(&into).unwrap();
@@ -272,18 +269,17 @@ fn crlf_import_target_reads_clean_for_source_dep_stale() {
     fs::write(harness.join("specs/guide.md"), "# Intent\n").unwrap();
     fs::write(harness.join("specs/included.md"), IMPORTED).unwrap();
 
-    let payload = Payload {
-        version: drift::SEAM_VERSION,
-        declarations: Declarations {
+    common::write_lock(
+        &harness,
+        Declarations {
             kinds: vec![common::layout_kind_facts(
                 "guide",
                 vec![import_region("included.md"), field_region("intent")],
             )],
             ..Default::default()
         },
-        members: vec![layout_member("guide")],
-    };
-    drift::emit(&payload, &into, EmitOptions::default()).unwrap();
+        vec![layout_member("guide")],
+    );
 
     // Verify the import is in the lock with an LF-based fingerprint.
     let imports = drift::layout_imports(&into).unwrap();
@@ -349,18 +345,17 @@ fn a_respelled_source_dep_row_judges_in_the_one_harness_relative_spelling() {
     fs::write(harness.join("specs/guide.md"), "# Intent\n").unwrap();
     fs::write(harness.join("specs/included.md"), IMPORTED).unwrap();
 
-    let payload = Payload {
-        version: drift::SEAM_VERSION,
-        declarations: Declarations {
+    common::write_lock(
+        &harness,
+        Declarations {
             kinds: vec![common::layout_kind_facts(
                 "guide",
                 vec![import_region("included.md"), field_region("intent")],
             )],
             ..Default::default()
         },
-        members: vec![layout_member("guide")],
-    };
-    drift::emit(&payload, &into, EmitOptions::default()).unwrap();
+        vec![layout_member("guide")],
+    );
 
     // Non-vacuity: the emit wrote the one row every assertion below judges, in the bare
     // spelling the respellings are measured against.

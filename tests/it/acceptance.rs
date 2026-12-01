@@ -226,6 +226,7 @@ fn builtin_skill_declared_rows_are_the_whole_contract() {
             ],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_in(&corpus, &[], None);
@@ -263,6 +264,7 @@ fn builtin_skill_out_of_vocabulary_row_is_a_load_error() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_in(&corpus, &[], None);
@@ -301,6 +303,7 @@ fn author_custom_kind_lock(corpus: &Path, name: &str, locus_root: &str) {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 }
 

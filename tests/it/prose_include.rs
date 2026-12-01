@@ -33,9 +33,9 @@ fn an_include_lands_byte_identical_and_is_fingerprinted() {
 
     // A host rule whose body carries one include slot between two literal chunks.
     let host_body = format!("Intro.\n{INCLUDE_SLOT}Outro.\n");
-    let payload = Payload {
-        version: drift::SEAM_VERSION,
-        declarations: Declarations {
+    common::write_lock(
+        &harness,
+        Declarations {
             kinds: vec![common::bare_rule_kind_facts()],
             includes: vec![IncludeRow {
                 member: "rule:host".to_string(),
@@ -43,9 +43,8 @@ fn an_include_lands_byte_identical_and_is_fingerprinted() {
             }],
             ..Default::default()
         },
-        members: vec![common::rule_member("host", None, &host_body)],
-    };
-    drift::emit(&payload, &into, EmitOptions::default()).unwrap();
+        vec![common::rule_member("host", None, &host_body)],
+    );
 
     // The target's bytes landed verbatim inside the host's emitted artifact, at the slot,
     // under the managed-projection banner emit heads every frontmatterless markdown
@@ -92,9 +91,9 @@ fn a_crlf_include_target_is_fresh_against_its_own_baseline() {
     .unwrap();
 
     let host_body = format!("Intro.\n{INCLUDE_SLOT}Outro.\n");
-    let payload = Payload {
-        version: drift::SEAM_VERSION,
-        declarations: Declarations {
+    common::write_lock(
+        &harness,
+        Declarations {
             kinds: vec![common::bare_rule_kind_facts()],
             includes: vec![IncludeRow {
                 member: "rule:host".to_string(),
@@ -102,9 +101,8 @@ fn a_crlf_include_target_is_fresh_against_its_own_baseline() {
             }],
             ..Default::default()
         },
-        members: vec![common::rule_member("host", None, &host_body)],
-    };
-    drift::emit(&payload, &into, EmitOptions::default()).unwrap();
+        vec![common::rule_member("host", None, &host_body)],
+    );
 
     // The baseline speaks the comparator's EOL-blind vocabulary, so the target reads fresh
     // immediately after emit — nothing on disk moved between the write and the read.
@@ -185,9 +183,9 @@ fn an_include_edge_joins_the_resolved_enumeration_and_narrates() {
     fs::write(harness.join(".claude/rules/shared.md"), "shared prose.\n").unwrap();
 
     let host_body = format!("Intro.\n{INCLUDE_SLOT}Outro.\n");
-    let payload = Payload {
-        version: drift::SEAM_VERSION,
-        declarations: Declarations {
+    common::write_lock(
+        &harness,
+        Declarations {
             kinds: vec![common::bare_rule_kind_facts()],
             includes: vec![IncludeRow {
                 member: "rule:host".to_string(),
@@ -198,12 +196,11 @@ fn an_include_edge_joins_the_resolved_enumeration_and_narrates() {
             }],
             ..Default::default()
         },
-        members: vec![
+        vec![
             common::rule_member("host", None, &host_body),
             common::rule_member("shared", None, "shared prose.\n"),
         ],
-    };
-    drift::emit(&payload, &into, EmitOptions::default()).unwrap();
+    );
 
     // The include resolved to the `shared` member: the lock names the member edge.
     let includes = drift::includes(&into).unwrap();

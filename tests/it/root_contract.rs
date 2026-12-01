@@ -129,6 +129,7 @@ fn a_root_reachable_clause_reports_a_dead_registration_under_its_own_label() {
             clauses: vec![root_reachable("advisory")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let label = locked_root_label(&root);
@@ -171,6 +172,7 @@ fn a_root_reachable_clause_gates_at_the_severity_its_author_declared() {
             clauses: vec![root_reachable("required")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let (findings, ok) = common::check_harness(&root);
@@ -195,6 +197,7 @@ fn the_dial_reaches_a_root_clause_by_its_label() {
             clauses: vec![root_reachable("required")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::write_sibling(
         &root,
@@ -234,6 +237,7 @@ fn a_root_reachable_finding_teaches_through_the_guidance_its_clause_declared() {
             clauses: vec![root_reachable_with_guidance("advisory")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_harness_in(&root, None);
@@ -259,6 +263,7 @@ fn a_root_reachable_finding_teaches_through_the_guidance_its_clause_declared() {
             clauses: vec![root_reachable("advisory")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let bare_run = common::check_harness_in(&bare, None);
     assert!(
@@ -375,6 +380,7 @@ fn a_harness_declaring_no_root_reachable_clause_asks_the_graph_nothing() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let (findings, _) = common::check_harness(&root);
@@ -469,7 +475,7 @@ fn the_shipped_root_default_binds_the_eight_root_clauses_and_rides_a_harness_tha
     // End to end: the same dead registration the opt-in case above silences now reports,
     // because the harness inherited the shipped clause by declaring nothing.
     let root = dead_registration_harness("root-default-ships");
-    common::write_lock(&root, Declarations::default());
+    common::write_lock(&root, Declarations::default(), Vec::new());
 
     let (findings, ok) = common::check_harness(&root);
     let reported = common::findings_for(&findings, "root.reachable");
@@ -504,6 +510,7 @@ fn a_member_grain_root_clause_is_refused_at_admissibility_while_reachable_is_adm
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let (findings, ok) = common::check_harness(&root);
@@ -531,6 +538,7 @@ fn a_member_grain_root_clause_is_refused_at_admissibility_while_reachable_is_adm
             clauses: vec![root_reachable("advisory")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let (findings, _) = common::check_harness(&admitted);
     assert!(
@@ -582,6 +590,7 @@ fn a_root_engine_matches_clause_reports_a_lock_another_engine_wrote_and_stays_si
             clauses: vec![root_engine_matches("advisory")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     restamp_engine(&root, Some("0.0.1"));
 
@@ -614,6 +623,7 @@ fn a_root_engine_matches_clause_reports_a_lock_another_engine_wrote_and_stays_si
             clauses: vec![root_engine_matches("required")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let (findings, ok) = common::check_harness(&matching);
     assert!(
@@ -632,6 +642,7 @@ fn a_root_engine_matches_clause_reports_a_lock_another_engine_wrote_and_stays_si
             clauses: vec![root_engine_matches("required")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     restamp_engine(&unstamped, None);
     let (findings, ok) = common::check_harness(&unstamped);
@@ -710,6 +721,7 @@ fn a_resolves_clause_bound_at_the_skill_kind_is_refused_as_a_vacuous_clause() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let (findings, ok) = common::check_harness(&root);

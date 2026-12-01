@@ -293,7 +293,7 @@ fn a_run_announces_every_local_member_dialed_clause_and_joined_lock() {
     // three announced inputs here are all there is to read.
     let harness = common::tmpdir("announce-all-three");
     common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
-    common::write_lock(&harness, Declarations::default());
+    common::write_lock(&harness, Declarations::default(), Vec::new());
     // The dial document is both thirds this machine contributes: a local member of the
     // shipped `dial` kind, and the source of the dialed clause.
     common::write_sibling(&harness, ".temper/dial.toml", DIAL);
@@ -302,7 +302,7 @@ fn a_run_announces_every_local_member_dialed_clause_and_joined_lock() {
     // the announcement names the lock that was joined, never the clauses it carried, and
     // an empty one joined the run just the same.
     let org = common::tmpdir("announce-org");
-    common::write_lock(&org, Declarations::default());
+    common::write_lock(&org, Declarations::default(), Vec::new());
     let layer = org.join(".temper").join("lock.toml");
 
     let run = common::check_in(
@@ -337,7 +337,7 @@ fn a_run_announces_every_local_member_dialed_clause_and_joined_lock() {
 fn a_run_judged_by_the_committed_harness_alone_announces_nothing() {
     let harness = common::tmpdir("announce-nothing");
     common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
-    common::write_lock(&harness, Declarations::default());
+    common::write_lock(&harness, Declarations::default(), Vec::new());
 
     let run = common::check_harness_in(&harness, Some("github"));
 
@@ -363,7 +363,7 @@ fn a_clause_finding_prints_its_label_and_explain_narrates_the_same_one() {
     // table in between. So the two faces must print one string, not two spellings.
     let harness = common::tmpdir("clause-label-faces");
     common::write_skill(&harness, "coordinate", ERROR_SKILL);
-    common::write_lock(&harness, temper::drift::Declarations::default());
+    common::write_lock(&harness, temper::drift::Declarations::default(), Vec::new());
 
     let findings = common::check_in(&harness, &[], Some("github")).findings();
     let charset = findings
@@ -588,21 +588,15 @@ fn failing_harness(label: &str, map: bool) -> std::path::PathBuf {
     } else {
         Vec::new()
     };
-    let payload = temper::drift::Payload {
-        version: temper::drift::SEAM_VERSION,
-        // The skill kind's fact rides both fixtures, so the two differ by the map alone.
-        declarations: Declarations {
+    // The skill kind's fact rides both fixtures, so the two differ by the map alone.
+    common::write_lock(
+        &harness,
+        Declarations {
             kinds: vec![common::skill_kind_facts(None, &[])],
             ..Declarations::default()
         },
         members,
-    };
-    temper::drift::emit(
-        &payload,
-        &harness.join(".temper"),
-        temper::drift::EmitOptions::default(),
-    )
-    .unwrap();
+    );
     harness
 }
 

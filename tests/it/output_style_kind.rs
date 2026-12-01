@@ -131,7 +131,11 @@ fn a_claude_md_inside_the_output_styles_folder_is_never_memory() {
 /// no member: the shipped lock's declaration rows, committed. The gate reads its edges off
 /// the committed lock, so this is the lock an `emit` of a memberless program writes.
 fn adopt_builtins(harness: &Path) {
-    common::write_lock(harness, temper::builtin_lock::declarations().clone());
+    common::write_lock(
+        harness,
+        temper::builtin_lock::declarations().clone(),
+        Vec::new(),
+    );
 }
 
 /// The findings of rule `rule` a `check --harness` run over `harness` reports.

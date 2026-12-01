@@ -21,7 +21,7 @@ use crate::common;
 use crate::common::check_harness;
 
 use temper::coverage_note;
-use temper::drift::{self, Declarations, EmitOptions, KindFactRow, Payload};
+use temper::drift::{self, Declarations, EmitOptions, KindFactRow};
 use temper::kind::CustomKind;
 
 /// Write a clean one-skill surface at `<root>/.claude/skills/<name>/SKILL.md` — the
@@ -59,15 +59,14 @@ fn widget_kind_facts(locus_root: &str, locus_glob: &str) -> KindFactRow {
 /// its one member at `.claude/widgets/panel.json`. The member's body is a valid-JSON `{}`
 /// so the projection stays a well-formed document of the format its locus implies.
 fn lock_widget_kind(root: &Path) {
-    let payload = Payload {
-        version: drift::SEAM_VERSION,
-        declarations: Declarations {
+    common::write_lock(
+        root,
+        Declarations {
             kinds: vec![widget_kind_facts(".claude/widgets", "*.json")],
             ..Declarations::default()
         },
-        members: vec![common::payload_member("widget", "panel", None, "{}\n")],
-    };
-    drift::emit(&payload, &root.join(".temper"), EmitOptions::default()).unwrap();
+        vec![common::payload_member("widget", "panel", None, "{}\n")],
+    );
 }
 
 #[test]
@@ -233,6 +232,7 @@ fn an_embedded_kind_with_nested_members_renders_a_nonzero_embedded_marked_count(
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let (findings, _success) = check_harness(&harness);
@@ -272,18 +272,17 @@ fn an_embedded_kind_with_nested_members_renders_a_nonzero_embedded_marked_count(
 /// projecting one member per name through it — a *represented* harness whose
 /// `.claude/rules/` locus carries exactly the members the lock's provenance rows name.
 fn lock_rules(root: &Path, names: &[&str]) {
-    let payload = Payload {
-        version: drift::SEAM_VERSION,
-        declarations: Declarations {
+    common::write_lock(
+        root,
+        Declarations {
             kinds: vec![common::rule_kind_facts(None, &[])],
             ..Declarations::default()
         },
-        members: names
+        names
             .iter()
             .map(|name| common::rule_member(name, None, &format!("# {name}\n\nBody.\n")))
             .collect(),
-    };
-    drift::emit(&payload, &root.join(".temper"), EmitOptions::default()).unwrap();
+    );
 }
 
 #[test]
@@ -446,9 +445,9 @@ fn a_manifest_emit_writes_with_no_owning_member_draws_no_locus_declared_finding(
             emit_hash: None,
         })
         .collect();
-    let payload = Payload {
-        version: drift::SEAM_VERSION,
-        declarations: Declarations {
+    common::write_lock(
+        &harness,
+        Declarations {
             kinds: vec![
                 common::rule_kind_facts(None, &[]),
                 common::hook_kind_facts(),
@@ -457,13 +456,12 @@ fn a_manifest_emit_writes_with_no_owning_member_draws_no_locus_declared_finding(
             registrations,
             ..Declarations::default()
         },
-        members: vec![common::rule_member(
+        vec![common::rule_member(
             "declared",
             None,
             "# declared\n\nBody.\n",
         )],
-    };
-    drift::emit(&payload, &harness.join(".temper"), EmitOptions::default()).unwrap();
+    );
     assert!(
         harness.join(".claude").join("settings.json").is_file(),
         "emit wrote the ownerless manifest"
@@ -578,21 +576,20 @@ fn an_unrepresented_harness_reports_no_undeclared_member_however_many_it_finds()
 /// with one projected member — the two-kind represented harness the loader-claim arms
 /// need, since the claim's discriminator is whose kind governs the locus.
 fn lock_widget_and_rule(root: &Path) {
-    let payload = Payload {
-        version: drift::SEAM_VERSION,
-        declarations: Declarations {
+    common::write_lock(
+        root,
+        Declarations {
             kinds: vec![
                 widget_kind_facts(".claude/widgets", "*.json"),
                 common::rule_kind_facts(None, &[]),
             ],
             ..Declarations::default()
         },
-        members: vec![
+        vec![
             common::payload_member("widget", "panel", None, "{}\n"),
             common::rule_member("declared", None, "# declared\n\nBody.\n"),
         ],
-    };
-    drift::emit(&payload, &root.join(".temper"), EmitOptions::default()).unwrap();
+    );
 }
 
 /// The stray-at-a-governed-locus finding asserts only what temper knows about who reads
@@ -653,22 +650,21 @@ fn a_custom_kinds_locus_stray_names_no_loader_while_a_built_ins_does() {
 /// project one member through it — the one locus `rule` governs on this run, reachable
 /// only through the overlay the lock's row carries, never the kind's embedded root.
 fn lock_relocated_rule(root: &Path, name: &str) {
-    let payload = Payload {
-        version: drift::SEAM_VERSION,
-        declarations: Declarations {
+    common::write_lock(
+        root,
+        Declarations {
             kinds: vec![KindFactRow {
                 locus_root: Some(".claude/policies".to_string()),
                 ..common::rule_kind_facts(None, &[])
             }],
             ..Declarations::default()
         },
-        members: vec![common::rule_member(
+        vec![common::rule_member(
             name,
             None,
             &format!("# {name}\n\nBody.\n"),
         )],
-    };
-    drift::emit(&payload, &root.join(".temper"), EmitOptions::default()).unwrap();
+    );
 }
 
 #[test]

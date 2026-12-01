@@ -216,6 +216,7 @@ fn a_kind_narrowing_to_a_base_admits_its_subkinds_members() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let run = common::check_in(&root, &[], Some("github"));
     assert!(
@@ -296,6 +297,7 @@ fn schema_for_a_subkind_includes_its_bases_clauses() {
             clauses: vec![rule_requires_owner(), decision_requires_status()],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let output = std::process::Command::new(env!("CARGO_BIN_EXE_temper"))
         .current_dir(&root)
@@ -350,6 +352,7 @@ fn the_guard_judges_a_write_in_a_subkinds_locus_as_the_subkind_alone() {
             clauses: vec![common::clause("locus-declared", "required")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let (code, output) = common::run_guard(

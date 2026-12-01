@@ -245,6 +245,7 @@ fn a_kind_contract_naming_a_judge_less_predicate_fails_loud() {
             }],
             ..temper::drift::Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_in(&root, &["."], None);
@@ -281,6 +282,7 @@ fn a_count_floor_bound_to_a_kinds_own_selection_is_judged_not_fenced() {
             }],
             ..temper::drift::Declarations::default()
         },
+        Vec::new(),
     );
 
     let (findings, success) = check_in(&root, &["."]);
@@ -356,6 +358,7 @@ fn write_embedded_citation_harness(
             .collect(),
             ..temper::drift::Declarations::default()
         },
+        Vec::new(),
     );
 }
 
@@ -559,6 +562,7 @@ fn write_unliftable_lock(root: &Path) -> std::path::PathBuf {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     root.join(temper::WORKSPACE_DIR).join(temper::LOCK_FILENAME)
 }

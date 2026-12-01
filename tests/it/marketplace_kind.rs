@@ -458,6 +458,7 @@ fn an_advisory_body_clause_under_a_required_guard_reports_advisory() {
             }],
             ..Default::default()
         },
+        Vec::new(),
     );
 
     let (findings, ok) = check_harness(&harness);

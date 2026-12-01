@@ -321,6 +321,7 @@ fn a_kind_name_colliding_with_a_built_in_fires_an_admissibility_diagnostic() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_in(&root, &[], Some("github"));
@@ -360,6 +361,7 @@ fn a_kind_row_relocating_a_built_ins_governs_fires_no_collision_diagnostic() {
             kinds: vec![common::kind_facts("rule", "custom-locus/rules", "*.md")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_in(&root, &[], Some("github"));
@@ -395,6 +397,7 @@ fn a_kind_row_relocating_a_built_in_with_declared_templates_fires_no_collision_d
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_in(&root, &[], Some("github"));
@@ -430,6 +433,7 @@ fn two_custom_kinds_sharing_a_locus_glob_fire_the_locus_collision_diagnostic() {
             ],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_in(&root, &[], Some("github"));
@@ -476,6 +480,7 @@ fn custom_kinds_on_disjoint_locus_globs_fire_no_locus_collision_diagnostic() {
             ],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_in(&root, &[], Some("github"));
@@ -501,6 +506,7 @@ fn a_kind_row_relocating_a_built_ins_governs_fires_no_locus_collision_diagnostic
             kinds: vec![common::kind_facts("rule", "custom-locus/rules", "*.md")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_in(&root, &[], Some("github"));

@@ -21,7 +21,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use temper::drift::{self, BoundRow, ClauseRow, Declarations, EmitOptions, Payload, PayloadMember};
+use temper::drift::{BoundRow, ClauseRow, Declarations, PayloadMember};
 
 use crate::common;
 
@@ -31,7 +31,7 @@ use crate::common;
 fn host(slug: &str) -> PathBuf {
     let harness = common::tmpdir(slug);
     common::write_skill(&harness, "packing", &common::clean_skill("packing"));
-    common::write_lock(&harness, Declarations::default());
+    common::write_lock(&harness, Declarations::default(), Vec::new());
     harness
 }
 
@@ -45,6 +45,7 @@ fn org(slug: &str, clauses: Vec<ClauseRow>) -> PathBuf {
             clauses,
             ..Default::default()
         },
+        Vec::new(),
     );
     org
 }
@@ -149,6 +150,7 @@ fn a_joined_clause_that_would_soften_the_hosts_gate_is_inert_and_still_visible()
             clauses: vec![description_bound("required")],
             ..Default::default()
         },
+        Vec::new(),
     );
     let org = org("layer-soften-org", vec![description_bound("advisory")]);
 
@@ -324,6 +326,7 @@ fn a_joined_clause_binds_to_a_custom_kind_by_name() {
             kinds: vec![common::kind_facts("playbook", ".claude/playbooks", "*.md")],
             ..Default::default()
         },
+        Vec::new(),
     );
     let org = org(
         "layer-custom-kind-org",
@@ -447,6 +450,7 @@ fn a_joined_guard_the_host_already_declares_joins_clean() {
             clauses: vec![description_guard(vec![description_bound_body()])],
             ..Default::default()
         },
+        Vec::new(),
     );
     let org = org(
         "layer-body-same-org",
@@ -489,6 +493,7 @@ fn declaring_requirements(slug: &str, names: &[&str]) -> PathBuf {
                 .collect(),
             ..Default::default()
         },
+        Vec::new(),
     );
     root
 }
@@ -505,6 +510,7 @@ fn a_requirement_declared_in_both_the_host_and_a_joined_layer_is_reported() {
             ],
             ..Default::default()
         },
+        Vec::new(),
     );
     let user = declaring_requirements("layer-req-both-user", &["dev-standards", "user-only"]);
     let layer = lock_of(&user);
@@ -537,6 +543,7 @@ fn a_joined_layer_sharing_no_requirement_with_the_host_adds_no_requirement_findi
             requirements: vec![common::requirement("host-only", false, None)],
             ..Default::default()
         },
+        Vec::new(),
     );
     let (alone, _) = check_joining(&harness, &[]);
     let user = declaring_requirements("layer-req-disjoint-user", &["user-only"]);
@@ -564,9 +571,9 @@ fn a_joined_layer_sharing_no_requirement_with_the_host_adds_no_requirement_findi
 /// real writer's `[[<kind>]]` rows, projected under the corpus's own root.
 fn carrying_members(slug: &str, members: &[(&str, &str)]) -> PathBuf {
     let root = common::tmpdir(slug);
-    let payload = Payload {
-        version: drift::SEAM_VERSION,
-        declarations: Declarations {
+    common::write_lock(
+        &root,
+        Declarations {
             kinds: members
                 .iter()
                 .map(|(kind, _)| *kind)
@@ -576,7 +583,7 @@ fn carrying_members(slug: &str, members: &[(&str, &str)]) -> PathBuf {
                 .collect(),
             ..Default::default()
         },
-        members: members
+        members
             .iter()
             .map(|(kind, name)| PayloadMember {
                 kind: (*kind).to_string(),
@@ -594,8 +601,7 @@ fn carrying_members(slug: &str, members: &[(&str, &str)]) -> PathBuf {
                 source_path: None,
             })
             .collect(),
-    };
-    drift::emit(&payload, &root.join(".temper"), EmitOptions::default()).unwrap();
+    );
     root
 }
 

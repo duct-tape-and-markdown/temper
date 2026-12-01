@@ -34,6 +34,7 @@ fn guard_lock(root: &Path, kind: &str, moment: &str) {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 }
 
@@ -120,6 +121,7 @@ fn a_load_moment_guard_as_a_clause_of_its_own_is_inadmissible() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let (findings, ok) = check_harness(&harness);
     assert!(!ok, "a bare `loads` clause decides nothing: {findings:#?}");
@@ -166,6 +168,7 @@ fn a_loads_on_demand_guard_binds_over_a_custom_kind_registering_always_behind_an
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let (findings, _) = check_harness(&harness);
     let fired = common::findings_for(&findings, "notes.when.loads=on-demand.extent");
@@ -258,7 +261,7 @@ fn style_guard_lock(root: &Path, moment: &str) {
         }]),
         ..common::clause("when", "advisory")
     });
-    common::write_lock(root, declarations);
+    common::write_lock(root, declarations, Vec::new());
 }
 
 /// Two output styles past the guarded body's budget, `terse` and `verbose`, with a
@@ -328,7 +331,7 @@ fn supporting_doc_guard_lock(root: &Path, moment: &str) {
         }]),
         ..common::clause("when", "advisory")
     });
-    common::write_lock(root, declarations);
+    common::write_lock(root, declarations, Vec::new());
 }
 
 /// A skill whose body points at its `reference.md`, a supporting doc past the guarded
@@ -384,7 +387,11 @@ fn a_loads_launch_guard_is_silent_on_a_supporting_doc() {
 fn explain_narrates_a_supporting_doc_as_loading_when_its_skill_directs_a_read() {
     let harness = common::tmpdir("load-moment-supporting-doc-explain");
     write_skill_with_reference(&harness);
-    common::write_lock(&harness, temper::builtin_lock::declarations().clone());
+    common::write_lock(
+        &harness,
+        temper::builtin_lock::declarations().clone(),
+        Vec::new(),
+    );
     let narration = common::explain_in(&harness, "skill:review/supporting-doc/reference");
     assert!(
         narration
@@ -402,7 +409,11 @@ fn a_supporting_doc_no_skill_body_references_is_still_reported_unreachable() {
         "---\nname: review\ndescription: Reviews a change.\n---\n# Review\n",
     );
     write_sibling(&harness, ".claude/skills/review/orphan.md", THREE_LINES);
-    common::write_lock(&harness, temper::builtin_lock::declarations().clone());
+    common::write_lock(
+        &harness,
+        temper::builtin_lock::declarations().clone(),
+        Vec::new(),
+    );
     let (findings, _) = check_harness(&harness);
     let unreached = common::findings_for(&findings, "supporting-doc.degree");
     assert_eq!(unreached.len(), 1, "{findings:#?}");
@@ -466,6 +477,7 @@ fn a_loads_guard_over_a_kind_registering_only_content_less_channels_is_inadmissi
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let (findings, ok) = check_harness(&harness);
     assert!(!ok, "{findings:#?}");
@@ -500,6 +512,7 @@ fn a_loads_guard_over_a_kind_with_an_empty_registration_is_inadmissible() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let (findings, ok) = check_harness(&harness);
     assert!(

@@ -48,7 +48,7 @@ fn scaffold(slug: &str, lock: Declarations) -> std::path::PathBuf {
     let harness = common::tmpdir(slug);
     fs::create_dir_all(harness.join(".temper")).unwrap();
     common::write_sibling(&harness, ".claude/local/knob.md", common::KNOB_DOC);
-    common::write_lock(&harness, lock);
+    common::write_lock(&harness, lock, Vec::new());
     harness
 }
 
@@ -448,6 +448,7 @@ fn a_local_kind_governing_under_the_workspace_is_discovered_though_the_walk_skip
             }],
             ..Default::default()
         },
+        Vec::new(),
     );
     common::write_sibling(
         &harness,
@@ -650,6 +651,7 @@ fn an_at_locus_under_the_workspace_refuses_at_emit_and_check() {
             }],
             ..Default::default()
         },
+        Vec::new(),
     );
     let run = common::check_harness_in(&harness, None);
     assert!(

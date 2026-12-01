@@ -18,18 +18,23 @@ use toml_edit::{ArrayOfTables, DocumentMut, Item, Table, value};
 
 use temper::builtin_kind;
 use temper::check::Diagnostic;
+use temper::compose::Requirement;
 use temper::compose::{self, EnforcementMode};
+use temper::contract::Contract;
 use temper::drift::{
     self, AreaMode, AreaRow, AssemblyFactRow, ClauseRow, CountBoundRow, Declarations,
-    DegreeBoundRow, EmitOptions, KindFactRow, LayoutRegionRow, LayoutRow, MentionRow, Payload,
-    PayloadMember, RegistrationRow, RequirementRow, SatisfiesRow,
+    DegreeBoundRow, EmitOptions, KindFactRow, LayoutRegionRow, LayoutRow, MentionRow, PatternRow,
+    Payload, PayloadMember, RegistrationRow, RequirementRow, SatisfiesRow,
 };
 use temper::extract::Features;
 use temper::frontmatter::Member;
+use temper::graph::AbsenceGated;
 use temper::import;
 use temper::json_manifest::Manifest;
-use temper::kind::{CustomKind, Unit};
+use temper::kind::{CustomKind, Registration, Unit};
+use temper::read::{self, CustomMember};
 use temper::tap::{TapEvent, TapRecord};
+use temper::telemetry::LoadConditions;
 
 /// The fixed prefix every test binary's per-run fixture parent is named under, so
 /// a sweep of all fixture debris this suite ever wrote is one `rm -rf
@@ -1086,7 +1091,7 @@ fn run_guard_spawned_in(
 fn merge_lock(root: &Path, patch: impl FnOnce(&mut Declarations)) {
     let mut declarations = drift::read_declarations(&root.join(".temper")).unwrap();
     patch(&mut declarations);
-    write_lock(root, declarations);
+    write_lock(root, declarations, Vec::new());
 }
 
 /// Author a member's `satisfies` links directly on the harness's lock
@@ -1268,15 +1273,16 @@ pub fn write_requirements(root: &Path, requirements: Vec<RequirementRow>) {
     });
 }
 
-/// Compile a golden lock at `<root>/.temper/lock.toml` carrying just `declarations` —
-/// the SDK-emitted fixture standing in for `import::run`'s scratch projection of a
-/// manifest's `[[kind.<name>.relationships]]`/`[requirement.*]` table: the gate
-/// sources edges and requirements from the lock, never a re-imported assembly.
-pub fn write_lock(root: &Path, declarations: Declarations) {
+/// Compile a golden lock at `<root>/.temper/lock.toml` carrying `declarations` and
+/// projecting `members` — the SDK-emitted fixture standing in for a real `emit`: the
+/// gate sources edges, requirements and member rows from the lock, never a re-imported
+/// assembly. The one spelling of a lock a test sets up rather than tests; a case whose
+/// subject is `drift::emit` itself (its report, its refusal) drives it directly.
+pub fn write_lock(root: &Path, declarations: Declarations, members: Vec<PayloadMember>) {
     let payload = Payload {
         version: drift::SEAM_VERSION,
         declarations,
-        members: Vec::new(),
+        members,
     };
     drift::emit(&payload, &root.join(".temper"), EmitOptions::default()).unwrap();
 }
@@ -2073,6 +2079,7 @@ pub fn check_with_clauses(
             clauses,
             ..Declarations::default()
         },
+        Vec::new(),
     );
     check_in(root, &[], Some("github"))
 }
@@ -2187,4 +2194,77 @@ pub fn linked_worktree(label: &str) -> (PathBuf, PathBuf) {
         "a linked worktree's .git is a file"
     );
     (primary, worktree)
+}
+
+static NO_ROSTER: BTreeMap<String, Requirement> = BTreeMap::new();
+static NO_CONTRACTS: BTreeMap<String, Contract> = BTreeMap::new();
+static NO_MEMBERS: BTreeMap<&str, &[Features]> = BTreeMap::new();
+static NO_REGISTRATIONS: BTreeMap<&str, Vec<Registration>> = BTreeMap::new();
+static NO_GATES: AbsenceGated = BTreeMap::new();
+static NO_PATHS: BTreeMap<String, String> = BTreeMap::new();
+static NO_LOAD_CONDITIONS: LoadConditions = BTreeMap::new();
+
+/// `read::explain`'s inputs, each empty by default — the one builder every suite
+/// driving the verb in-process spells, so a case names only the inputs it varies via
+/// struct update (`common::Explain { by_kind: &by_kind, ..Default::default() }`) and
+/// [`Explain::run`]s it for a target. A new `read::explain` input lands here once.
+pub struct Explain<'a> {
+    pub custom: &'a [CustomMember],
+    pub roster: &'a BTreeMap<String, Requirement>,
+    pub contracts: &'a BTreeMap<String, Contract>,
+    pub kind_facts: &'a [KindFactRow],
+    pub by_kind: &'a BTreeMap<&'a str, &'a [Features]>,
+    pub registrations: &'a BTreeMap<&'a str, Vec<Registration>>,
+    pub gated: &'a AbsenceGated,
+    pub tap_records: &'a [TapRecord],
+    pub tap_older_version: usize,
+    pub patterns: &'a [PatternRow],
+    pub path_to_id: &'a BTreeMap<String, String>,
+    pub load_conditions: &'a LoadConditions,
+}
+
+impl Default for Explain<'_> {
+    fn default() -> Self {
+        Explain {
+            custom: &[],
+            roster: &NO_ROSTER,
+            contracts: &NO_CONTRACTS,
+            kind_facts: &[],
+            by_kind: &NO_MEMBERS,
+            registrations: &NO_REGISTRATIONS,
+            gated: &NO_GATES,
+            tap_records: &[],
+            tap_older_version: 0,
+            patterns: &[],
+            path_to_id: &NO_PATHS,
+            load_conditions: &NO_LOAD_CONDITIONS,
+        }
+    }
+}
+
+impl Explain<'_> {
+    /// Narrate `target` over these inputs. The edge, mention, directive, citation and
+    /// repo-file inputs no in-process case varies are passed empty.
+    pub fn run(&self, target: &str) -> String {
+        read::explain(
+            self.custom,
+            self.roster,
+            self.contracts,
+            self.kind_facts,
+            self.by_kind,
+            &[],
+            &[],
+            self.registrations,
+            &[],
+            self.gated,
+            &[],
+            &[],
+            self.tap_records,
+            self.tap_older_version,
+            self.patterns,
+            target,
+            self.path_to_id,
+            self.load_conditions,
+        )
+    }
 }

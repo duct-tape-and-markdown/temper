@@ -1089,32 +1089,6 @@ mod host_qualified_addresses {
         (result.resolved, dangling)
     }
 
-    /// `explain <target>` over a by-kind corpus alone — every strand this module's reads
-    /// exercise resolves off it, so the remaining inputs (custom members, roster,
-    /// contracts, registrations, tap log) are the empty ones.
-    fn explain(by_kind: &BTreeMap<&str, &[Features]>, target: &str) -> String {
-        read::explain(
-            &[],
-            &BTreeMap::new(),
-            &BTreeMap::new(),
-            &[],
-            by_kind,
-            &[],
-            &[],
-            &BTreeMap::new(),
-            &[],
-            &Default::default(),
-            &[],
-            &[],
-            &[],
-            0,
-            &[],
-            target,
-            &BTreeMap::new(),
-            &BTreeMap::new(),
-        )
-    }
-
     #[test]
     fn a_host_qualified_target_resolves_to_the_member_under_that_host() {
         let (resolved, dangling) = resolve("service:beta/domain/common");
@@ -1322,7 +1296,11 @@ mod host_qualified_addresses {
         )]);
         let by_kind = compose::assemble_by_kind(&hosts, &[], &embedded);
 
-        let ambiguous = explain(&by_kind, "common");
+        let ambiguous = common::Explain {
+            by_kind: &by_kind,
+            ..Default::default()
+        }
+        .run("common");
         assert!(
             ambiguous.contains("names more than one thing"),
             "the ambiguous key is refused, got: {ambiguous}"
@@ -1340,7 +1318,11 @@ mod host_qualified_addresses {
         // reader that re-read it as a malformed four-segment leaf would append the
         // refusal below to an otherwise correct narration.
         for carrier in ["service:alpha/domain/common", "service:beta/domain/common"] {
-            let qualified = explain(&by_kind, carrier);
+            let qualified = common::Explain {
+                by_kind: &by_kind,
+                ..Default::default()
+            }
+            .run(carrier);
             assert!(
                 !qualified.contains("names more than one thing")
                     && !qualified.contains("No member"),
@@ -1354,7 +1336,11 @@ mod host_qualified_addresses {
 
         // Non-vacuity: the same read over the key only `gamma` carries resolves to that
         // member rather than refusing.
-        let resolved = explain(&by_kind, "billing");
+        let resolved = common::Explain {
+            by_kind: &by_kind,
+            ..Default::default()
+        }
+        .run("billing");
         assert!(
             !resolved.contains("names more than one thing"),
             "a key one host carries is no ambiguity, got: {resolved}"
@@ -1380,7 +1366,11 @@ mod host_qualified_addresses {
         let by_kind = compose::assemble_by_kind(&hosts, &[], &embedded);
 
         let address = "service:alpha/domain/common";
-        let narration = explain(&by_kind, address);
+        let narration = common::Explain {
+            by_kind: &by_kind,
+            ..Default::default()
+        }
+        .run(address);
         for strand in [
             "everything that holds it in place",
             "the blast radius if it is removed or renamed",
@@ -1478,7 +1468,7 @@ mod host_keyed_file_children {
     /// The whole live corpus, composed the way `check` composes it: the committed lock's
     /// rows assembled, then every built-in kind's members resolved off harness disk.
     fn compose_corpus(harness: &Path) -> BTreeMap<String, compose::KindUnitsAndFeatures> {
-        common::write_lock(harness, drift::Declarations::default());
+        common::write_lock(harness, drift::Declarations::default(), Vec::new());
         let committed = drift::read_declarations(&harness.join(temper::WORKSPACE_DIR)).unwrap();
         let disc = import::Discovery::new(harness);
         let cache: compose::ManifestCache = BTreeMap::new();

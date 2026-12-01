@@ -51,54 +51,6 @@ fn req(name: &str, required: bool) -> Requirement {
     }
 }
 
-/// Call `read::explain` over the given custom members (`why`/`requirements`'s own
-/// member listing), and the given by-kind corpus + roster (`impact`/`context`'s
-/// corpus, and the species-resolution existence check) — every scenario below only
-/// needs those to drive target-species resolution. The two must agree, so the caller
-/// threads matching ids into both by hand.
-fn explain(
-    custom: &[CustomMember],
-    by_kind: &BTreeMap<&str, &[Features]>,
-    roster: &BTreeMap<String, Requirement>,
-    target: &str,
-) -> String {
-    explain_over_log(custom, by_kind, roster, &[], 0, target)
-}
-
-/// Call `read::explain` with a tap-log readout threaded in — the field strand's inputs.
-/// The bare [`explain`] helper is this with an absent log (empty records, no older
-/// records), the no-field-strand case every non-telemetry scenario reads against.
-fn explain_over_log(
-    custom: &[CustomMember],
-    by_kind: &BTreeMap<&str, &[Features]>,
-    roster: &BTreeMap<String, Requirement>,
-    tap_records: &[TapRecord],
-    tap_older_version: usize,
-    target: &str,
-) -> String {
-    let registrations = BTreeMap::new();
-    read::explain(
-        custom,
-        roster,
-        &BTreeMap::new(),
-        &[],
-        by_kind,
-        &[],
-        &[],
-        &registrations,
-        &[],
-        &Default::default(),
-        &[],
-        &[],
-        tap_records,
-        tap_older_version,
-        &[],
-        target,
-        &BTreeMap::new(),
-        &BTreeMap::new(),
-    )
-}
-
 #[test]
 fn a_member_target_walks_why_impact_and_context() {
     // `solo` names no requirement, so it resolves unambiguously as a member and its
@@ -115,7 +67,13 @@ fn a_member_target_walks_why_impact_and_context() {
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::from([("spec", &members[..])]);
     let roster: BTreeMap<String, Requirement> = BTreeMap::new();
 
-    let out = explain(&custom, &by_kind, &roster, "solo");
+    let out = common::Explain {
+        custom: &custom,
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("solo");
     assert!(
         out.contains("everything that holds it in place"),
         "the member species includes why's forward walk: {out}"
@@ -144,7 +102,13 @@ fn a_requirement_target_walks_the_reverse_roster() {
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::new();
     let roster = BTreeMap::from([("only-req".to_string(), req("only-req", true))]);
 
-    let out = explain(&custom, &by_kind, &roster, "only-req");
+    let out = common::Explain {
+        custom: &custom,
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("only-req");
     assert!(out.contains("Requirement `only-req`:"), "{out}");
     assert!(out.contains("Satisfied by:"), "{out}");
     assert!(out.contains("`filler`"), "{out}");
@@ -171,7 +135,13 @@ fn a_requirement_targets_authored_prose_narrates_verbatim() {
         },
     )]);
 
-    let out = explain(&custom, &by_kind, &roster, "only-req");
+    let out = common::Explain {
+        custom: &custom,
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("only-req");
     assert!(
         out.contains("the corpus carries a north-star intent spec"),
         "explain must narrate the requirement's authored prose verbatim: {out}"
@@ -197,7 +167,12 @@ fn a_requirements_kind_facet_never_narrows_its_satisfier_set() {
         },
     )]);
 
-    let out = explain(&[], &by_kind, &roster, "requirement:rules-documented");
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("requirement:rules-documented");
     assert!(
         out.contains("required, filled by 1 member(s)"),
         "the wrong-kind opt-in fills the requirement, exactly as the gate counts it: {out}"
@@ -235,7 +210,12 @@ fn a_member_known_only_to_by_kind_resolves_without_a_spurious_not_found() {
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::from([("spec", &members[..])]);
     let roster: BTreeMap<String, Requirement> = BTreeMap::new();
 
-    let out = explain(&[], &by_kind, &roster, "live");
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("live");
     assert!(
         !out.contains("No member named `live`"),
         "a member `by_kind` already resolved is never reported not-found: {out}"
@@ -260,7 +240,12 @@ fn a_requirement_satisfied_only_in_by_kind_reports_filled_agreeing_with_the_gate
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::from([("spec", &members[..])]);
     let roster = BTreeMap::from([("req".to_string(), req("req", true))]);
 
-    let out = explain(&[], &by_kind, &roster, "req");
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("req");
     assert!(out.contains("Requirement `req`:"), "{out}");
     assert!(
         out.contains("required, filled by 1 member(s)"),
@@ -295,7 +280,12 @@ fn a_leaf_address_walks_impact_and_context_at_leaf_grain_and_discloses_coverage(
         "spec:20-surface/decision/surface-authority/chosen",
         "20-surface/decision/surface-authority/chosen",
     ] {
-        let out = explain(&[], &by_kind, &roster, target);
+        let out = common::Explain {
+            by_kind: &by_kind,
+            roster: &roster,
+            ..Default::default()
+        }
+        .run(target);
         assert!(
             out.contains("leaf grain:"),
             "impact's leaf-grain header for `{target}`: {out}"
@@ -314,12 +304,12 @@ fn a_leaf_address_walks_impact_and_context_at_leaf_grain_and_discloses_coverage(
     // Non-vacuity beside the two that resolve: a leaf address whose head names a member
     // under the wrong kind resolves to nothing, so the assertions above are not passing on
     // a head the resolver ignores.
-    let foreign = explain(
-        &[],
-        &by_kind,
-        &roster,
-        "rule:20-surface/decision/surface-authority/chosen",
-    );
+    let foreign = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("rule:20-surface/decision/surface-authority/chosen");
     assert!(
         foreign.contains("No leaf"),
         "a host-qualified head naming the wrong kind resolves to no leaf: {foreign}"
@@ -343,7 +333,12 @@ fn an_address_qualified_target_is_read_at_leaf_grain_however_it_is_spelled() {
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::from([("spec", &members[..])]);
     let roster: BTreeMap<String, Requirement> = BTreeMap::new();
 
-    let malformed = explain(&[], &by_kind, &roster, "address:chosen");
+    let malformed = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("address:chosen");
     assert!(
         malformed.contains("`chosen` is not a well-formed leaf address"),
         "a slashless `address:` target reads the leaf grammar's refusal: {malformed}"
@@ -359,12 +354,12 @@ fn an_address_qualified_target_is_read_at_leaf_grain_however_it_is_spelled() {
 
     // Non-vacuity at the other side of the same qualifier: a well-formed `address:`
     // target still resolves against the corpus above and narrates the leaf whole.
-    let resolved = explain(
-        &[],
-        &by_kind,
-        &roster,
-        "address:20-surface/decision/surface-authority/chosen",
-    );
+    let resolved = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("address:20-surface/decision/surface-authority/chosen");
     assert!(
         resolved.contains("Authored value: \"the surface is canonical\""),
         "a well-formed `address:` target narrates the leaf's value: {resolved}"
@@ -390,7 +385,12 @@ fn a_deep_member_address_is_explained_at_member_grain_never_as_a_leaf() {
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::from([("decision", &members[..])]);
     let roster: BTreeMap<String, Requirement> = BTreeMap::new();
 
-    let out = explain(&[], &by_kind, &roster, deep);
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run(deep);
     for strand in [
         "everything that holds it in place",
         "the blast radius if it is removed or renamed",
@@ -409,7 +409,12 @@ fn a_deep_member_address_is_explained_at_member_grain_never_as_a_leaf() {
     // The refusal is the member grain's too: a five-segment address no member bears is
     // not found, never narrated as a missing leaf.
     let ghost = "service:alpha/domain/common/decision/ghost";
-    let refusal = explain(&[], &by_kind, &roster, ghost);
+    let refusal = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run(ghost);
     assert!(
         refusal.contains(&format!(
             "No member, requirement, kind, pattern, or leaf address named `{ghost}`"
@@ -423,12 +428,12 @@ fn a_deep_member_address_is_explained_at_member_grain_never_as_a_leaf() {
 
     // Non-vacuity at the other parity: one segment shorter is a leaf address, read
     // against the serialized leaves exactly as it always was.
-    let leaf = explain(
-        &[],
-        &by_kind,
-        &roster,
-        "service:alpha/domain/common/purpose",
-    );
+    let leaf = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("service:alpha/domain/common/purpose");
     assert!(
         leaf.contains("No leaf `service:alpha/domain/common/purpose`"),
         "an even count is leaf grain: {leaf}"
@@ -444,7 +449,12 @@ fn a_member_vs_requirement_collision_errors_with_both_qualified_spellings() {
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::from([("skill", &members[..])]);
     let roster = BTreeMap::from([("shared".to_string(), req("shared", false))]);
 
-    let out = explain(&[], &by_kind, &roster, "shared");
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("shared");
     assert!(
         out.contains("names more than one thing"),
         "the collision is reported, never silently resolved: {out}"
@@ -467,13 +477,25 @@ fn a_qualified_prefix_resolves_directly_even_when_ambiguous() {
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::from([("spec", &members[..])]);
     let roster = BTreeMap::from([("shared".to_string(), req("shared", false))]);
 
-    let as_member = explain(&custom, &by_kind, &roster, "member:shared");
+    let as_member = common::Explain {
+        custom: &custom,
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("member:shared");
     assert!(
         as_member.contains("everything that holds it in place"),
         "an explicit `member:` spelling resolves as a member, no collision error: {as_member}"
     );
 
-    let as_requirement = explain(&custom, &by_kind, &roster, "requirement:shared");
+    let as_requirement = common::Explain {
+        custom: &custom,
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("requirement:shared");
     assert!(
         as_requirement.contains("Requirement `shared`:"),
         "an explicit `requirement:` spelling resolves as a requirement: {as_requirement}"
@@ -485,7 +507,12 @@ fn an_unrecognized_target_is_a_clean_read_naming_no_namespace() {
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::new();
     let roster: BTreeMap<String, Requirement> = BTreeMap::new();
 
-    let out = explain(&[], &by_kind, &roster, "ghost");
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("ghost");
     assert!(
         out.contains("No member, requirement, kind, pattern, or leaf address named `ghost`"),
         "{out}"
@@ -584,14 +611,14 @@ fn a_member_target_narrates_its_tap_event_counts_and_denominators() {
         common::tap_record(TAP_RECORD_VERSION, TapEvent::ToolUse, "Bash"),
     ]);
 
-    let out = explain_over_log(
-        &[],
-        &by_kind,
-        &roster,
-        &readout.records,
-        readout.older_version,
-        "deploy",
-    );
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        tap_records: &readout.records,
+        tap_older_version: readout.older_version,
+        ..Default::default()
+    }
+    .run("deploy");
     assert!(
         out.contains("its local telemetry"),
         "the member target carries a field strand: {out}"
@@ -628,14 +655,14 @@ fn an_older_version_record_surfaces_as_a_count_never_a_silent_skip() {
         "the reader counts the older record: {readout:?}"
     );
 
-    let out = explain_over_log(
-        &[],
-        &by_kind,
-        &roster,
-        &readout.records,
-        readout.older_version,
-        "deploy",
-    );
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        tap_records: &readout.records,
+        tap_older_version: readout.older_version,
+        ..Default::default()
+    }
+    .run("deploy");
     assert!(
         out.contains("Older records: 1 line an older tap wrote"),
         "the older record surfaces as a counted line: {out}"
@@ -657,7 +684,12 @@ fn an_absent_log_narrates_no_field_strand_and_explain_still_reads() {
     let roster: BTreeMap<String, Requirement> = BTreeMap::new();
 
     // The bare `explain` helper threads an absent log (an empty readout).
-    let out = explain(&[], &by_kind, &roster, "deploy");
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("deploy");
     assert!(
         !out.contains("its local telemetry"),
         "an absent log narrates no field strand at all: {out}"
@@ -684,7 +716,12 @@ fn declared_tap_wiring_against_an_empty_log_states_absence_for_each_population()
     )]);
 
     // The bare `explain` helper threads an absent log (an empty readout).
-    let out = explain(&[], &by_kind, &roster, "deploy");
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("deploy");
     assert!(
         out.contains("its local telemetry"),
         "an absent log with declared telemetry narrates the field strand: {out}"
@@ -983,27 +1020,14 @@ fn explain_narrates_kind_guidance_in_governing_contract() {
     governing.guidance = Some("A spec documents the harness's shape.".to_string());
     contracts.insert("spec".to_string(), governing);
 
-    let registrations = BTreeMap::new();
-    let out = temper::read::explain(
-        &custom,
-        &roster,
-        &contracts,
-        &[],
-        &by_kind,
-        &[],
-        &[],
-        &registrations,
-        &[],
-        &Default::default(),
-        &[],
-        &[],
-        &[],
-        0,
-        &[],
-        "myspec",
-        &BTreeMap::new(),
-        &Default::default(),
-    );
+    let out = common::Explain {
+        custom: &custom,
+        roster: &roster,
+        contracts: &contracts,
+        by_kind: &by_kind,
+        ..Default::default()
+    }
+    .run("myspec");
     assert!(
         out.contains("A spec documents the harness's shape."),
         "guidance appears in the governing contract narration: {out}"
@@ -1058,27 +1082,14 @@ fn explain_lists_a_when_bodys_address_under_its_host_clauses() {
         },
     );
 
-    let registrations = BTreeMap::new();
-    let out = temper::read::explain(
-        &custom,
-        &roster,
-        &contracts,
-        &[],
-        &by_kind,
-        &[],
-        &[],
-        &registrations,
-        &[],
-        &Default::default(),
-        &[],
-        &[],
-        &[],
-        0,
-        &[],
-        "myspec",
-        &BTreeMap::new(),
-        &Default::default(),
-    );
+    let out = common::Explain {
+        custom: &custom,
+        roster: &roster,
+        contracts: &contracts,
+        by_kind: &by_kind,
+        ..Default::default()
+    }
+    .run("myspec");
 
     assert!(
         out.contains("  • `spec.when.source=github`"),
@@ -1118,27 +1129,14 @@ fn explain_omits_governing_contract_guidance_when_absent() {
         ),
     );
 
-    let registrations = BTreeMap::new();
-    let out = temper::read::explain(
-        &custom,
-        &roster,
-        &contracts,
-        &[],
-        &by_kind,
-        &[],
-        &[],
-        &registrations,
-        &[],
-        &Default::default(),
-        &[],
-        &[],
-        &[],
-        0,
-        &[],
-        "myspec",
-        &BTreeMap::new(),
-        &Default::default(),
-    );
+    let out = common::Explain {
+        custom: &custom,
+        roster: &roster,
+        contracts: &contracts,
+        by_kind: &by_kind,
+        ..Default::default()
+    }
+    .run("myspec");
     // Guidance narration marker (‣) should not appear.
     assert!(
         !out.contains("‣"),
@@ -1174,27 +1172,14 @@ fn explain_narrates_a_bare_kinds_guidance_with_no_member_of_it_in_the_corpus() {
         ..common::kind_facts("decision", "decisions", "*.md")
     }];
 
-    let registrations = BTreeMap::new();
-    let out = temper::read::explain(
-        &[],
-        &roster,
-        &contracts,
-        &kinds,
-        &by_kind,
-        &[],
-        &[],
-        &registrations,
-        &[],
-        &Default::default(),
-        &[],
-        &[],
-        &[],
-        0,
-        &[],
-        "decision",
-        &BTreeMap::new(),
-        &Default::default(),
-    );
+    let out = common::Explain {
+        roster: &roster,
+        contracts: &contracts,
+        kind_facts: &kinds,
+        by_kind: &by_kind,
+        ..Default::default()
+    }
+    .run("decision");
     assert!(
         out.contains("State the decision's rationale, not just its verdict."),
         "a bare kind name narrates its declared guidance with no member of it present: {out}"
@@ -1205,51 +1190,22 @@ fn explain_narrates_a_bare_kinds_guidance_with_no_member_of_it_in_the_corpus() {
     );
 }
 
-/// Call `read::explain` for a kind target over the kind-fact rows and the by-kind
-/// corpus the bare-kind narration reads — its declared layout and nesting off the rows,
-/// an admitted embedded kind's leaves off the corpus. Every row's kind is threaded into
-/// `contracts` too, since that map is the existence oracle both kind spellings resolve
-/// against.
-fn explain_kind(
-    kinds: &[drift::KindFactRow],
-    by_kind: &BTreeMap<&str, &[Features]>,
-    target: &str,
-) -> String {
-    use temper::contract::Contract;
-    let contracts: BTreeMap<String, Contract> = kinds
+/// The contract map naming every row's kind — the existence oracle both kind
+/// spellings resolve against, so a kind target's case threads it beside `kinds`.
+fn kind_contracts(kinds: &[drift::KindFactRow]) -> BTreeMap<String, temper::contract::Contract> {
+    kinds
         .iter()
         .map(|row| {
             (
                 row.name.clone(),
-                Contract {
+                temper::contract::Contract {
                     name: row.name.clone(),
                     guidance: None,
                     clauses: Vec::new(),
                 },
             )
         })
-        .collect();
-    let registrations = BTreeMap::new();
-    temper::read::explain(
-        &[],
-        &BTreeMap::new(),
-        &contracts,
-        kinds,
-        by_kind,
-        &[],
-        &[],
-        &registrations,
-        &[],
-        &Default::default(),
-        &[],
-        &[],
-        &[],
-        0,
-        &[],
-        target,
-        &BTreeMap::new(),
-        &BTreeMap::new(),
-    )
+        .collect()
 }
 
 #[test]
@@ -1261,7 +1217,13 @@ fn a_kind_qualified_name_no_kind_declares_is_not_found() {
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::new();
     let kinds = [common::kind_facts("decision", "decisions", "*.md")];
 
-    let missing = explain_kind(&kinds, &by_kind, "kind:frobnicate");
+    let missing = common::Explain {
+        contracts: &kind_contracts(&kinds),
+        kind_facts: &kinds,
+        by_kind: &by_kind,
+        ..Default::default()
+    }
+    .run("kind:frobnicate");
     assert!(
         missing.contains(
             "No member, requirement, kind, pattern, or leaf address named `kind:frobnicate`"
@@ -1275,7 +1237,13 @@ fn a_kind_qualified_name_no_kind_declares_is_not_found() {
 
     // The declared kind narrates under the same spelling: unguided, but its row still
     // says where a member of it lands and how a reference to one is spelled.
-    let declared = explain_kind(&kinds, &by_kind, "kind:decision");
+    let declared = common::Explain {
+        contracts: &kind_contracts(&kinds),
+        kind_facts: &kinds,
+        by_kind: &by_kind,
+        ..Default::default()
+    }
+    .run("kind:decision");
     assert!(
         declared.contains("Kind `decision`") && declared.contains("`decision:<name>`"),
         "the declared-but-unguided kind still narrates under the same spelling: {declared}"
@@ -1297,7 +1265,13 @@ fn a_layout_kind_narrates_its_regions_in_order_and_a_document_that_fits_them() {
     }];
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::new();
 
-    let out = explain_kind(&kinds, &by_kind, "kind:intent");
+    let out = common::Explain {
+        contracts: &kind_contracts(&kinds),
+        kind_facts: &kinds,
+        by_kind: &by_kind,
+        ..Default::default()
+    }
+    .run("kind:intent");
     let region_lines: Vec<&str> = out
         .lines()
         .filter(|line| {
@@ -1369,7 +1343,13 @@ fn a_layouts_trailing_prose_region_still_leads_the_skeleton() {
     }];
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::new();
 
-    let out = explain_kind(&kinds, &by_kind, "kind:intent");
+    let out = common::Explain {
+        contracts: &kind_contracts(&kinds),
+        kind_facts: &kinds,
+        by_kind: &by_kind,
+        ..Default::default()
+    }
+    .run("kind:intent");
     let skeleton = out
         .split("A document that fits it:")
         .nth(1)
@@ -1421,7 +1401,13 @@ fn a_composed_kind_narrates_the_embedded_kinds_it_admits_and_their_leaves() {
     let by_kind: BTreeMap<&str, &[Features]> =
         BTreeMap::from([("decision", &decisions[..]), ("invariant", &invariants[..])]);
 
-    let out = explain_kind(&kinds, &by_kind, "kind:spec");
+    let out = common::Explain {
+        contracts: &kind_contracts(&kinds),
+        kind_facts: &kinds,
+        by_kind: &by_kind,
+        ..Default::default()
+    }
+    .run("kind:spec");
     assert!(
         out.contains("• `decision` — the leaves its members carry today: `because`, `chosen`"),
         "an admitted embedded kind narrates the leaves its members carry: {out}"
@@ -1473,7 +1459,13 @@ fn a_hosted_kinds_declared_leaf_set_renders_with_no_member_of_it_present() {
     let by_kind: BTreeMap<&str, &[Features]> =
         BTreeMap::from([("decision", &decisions[..]), ("invariant", &invariants[..])]);
 
-    let out = explain_kind(&kinds, &by_kind, "kind:spec");
+    let out = common::Explain {
+        contracts: &kind_contracts(&kinds),
+        kind_facts: &kinds,
+        by_kind: &by_kind,
+        ..Default::default()
+    }
+    .run("kind:spec");
     assert!(
         out.contains("• `decision` — the leaves a member of it carries: `chosen`, `because`"),
         "the declared set renders in declaration order with no member of the kind present: {out}"
@@ -1509,7 +1501,13 @@ fn a_vowel_initial_hosting_kind_narrates_both_hosted_strands_with_no_article_bef
     }];
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::new();
 
-    let out = explain_kind(&kinds, &by_kind, "kind:intent");
+    let out = common::Explain {
+        contracts: &kind_contracts(&kinds),
+        kind_facts: &kinds,
+        by_kind: &by_kind,
+        ..Default::default()
+    }
+    .run("kind:intent");
     assert!(
         out.contains("Kinds it hosts in its own body — a member of `intent` admits these"),
         "the embedded strand names the kind without an article before it: {out}"
@@ -1546,7 +1544,13 @@ fn a_registration_kinds_locus_and_address_form_render_with_no_member_of_it_prese
     }];
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::new();
 
-    let out = explain_kind(&kinds, &by_kind, "kind:hook");
+    let out = common::Explain {
+        contracts: &kind_contracts(&kinds),
+        kind_facts: &kinds,
+        by_kind: &by_kind,
+        ..Default::default()
+    }
+    .run("kind:hook");
     assert!(
         out.contains("`hooks.<Event>`") && out.contains("`settings.json` manifest"),
         "the collection address names which manifest and which key path a member keys at: {out}"
@@ -1591,7 +1595,13 @@ fn a_hosted_kind_spells_the_host_qualified_address_form_and_names_the_kinds_that
     ];
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::new();
 
-    let top_level = explain_kind(&kinds, &by_kind, "kind:rule");
+    let top_level = common::Explain {
+        contracts: &kind_contracts(&kinds),
+        kind_facts: &kinds,
+        by_kind: &by_kind,
+        ..Default::default()
+    }
+    .run("kind:rule");
     let rule_glob = &common::builtin_kind_row("rule").locus_glob[0];
     assert!(
         top_level.contains(&format!("discovered at `{rule_glob}`")),
@@ -1606,7 +1616,13 @@ fn a_hosted_kind_spells_the_host_qualified_address_form_and_names_the_kinds_that
         "no kind hosts `rule`, so it grows no hosting strand: {top_level}"
     );
 
-    let hosted = explain_kind(&kinds, &by_kind, "kind:supporting-doc");
+    let hosted = common::Explain {
+        contracts: &kind_contracts(&kinds),
+        kind_facts: &kinds,
+        by_kind: &by_kind,
+        ..Default::default()
+    }
+    .run("kind:supporting-doc");
     assert!(
         hosted.contains("`skill` — as a file child, at `*.md`"),
         "a file child names the kind that hosts it and the path under the host's unit: {hosted}"
@@ -1620,7 +1636,13 @@ fn a_hosted_kind_spells_the_host_qualified_address_form_and_names_the_kinds_that
         "and never the top-level form, which no locus of its own would back: {hosted}"
     );
 
-    let bare = explain_kind(&kinds, &by_kind, "kind:orphan");
+    let bare = common::Explain {
+        contracts: &kind_contracts(&kinds),
+        kind_facts: &kinds,
+        by_kind: &by_kind,
+        ..Default::default()
+    }
+    .run("kind:orphan");
     assert!(
         bare.contains("No authoring guidance is declared"),
         "a kind declaring nothing at all still narrates cleanly: {bare}"
@@ -1649,27 +1671,13 @@ fn explain_narrates_a_kind_absent_guidance_cleanly() {
         },
     );
 
-    let registrations = BTreeMap::new();
-    let out = temper::read::explain(
-        &[],
-        &roster,
-        &contracts,
-        &[],
-        &by_kind,
-        &[],
-        &[],
-        &registrations,
-        &[],
-        &Default::default(),
-        &[],
-        &[],
-        &[],
-        0,
-        &[],
-        "decision",
-        &BTreeMap::new(),
-        &Default::default(),
-    );
+    let out = common::Explain {
+        roster: &roster,
+        contracts: &contracts,
+        by_kind: &by_kind,
+        ..Default::default()
+    }
+    .run("decision");
     assert!(
         out.contains("No authoring guidance is declared"),
         "an absent-guidance kind still narrates cleanly rather than silently: {out}"
@@ -1806,7 +1814,7 @@ fn explain_narrates_a_builtin_kinds_floor_facts_on_a_harness_carrying_no_member_
     // exists for (contract.md, "Read verbs"). The embedded built-in lock's own rows lie
     // underneath the committed ones, so the floor answers where the harness is silent.
     let harness = common::scaffold("explain-builtin-kind-floor-facts");
-    common::write_lock(&harness, drift::Declarations::default());
+    common::write_lock(&harness, drift::Declarations::default(), Vec::new());
 
     let out = common::explain_in(&harness, "kind:agent");
     assert!(
@@ -1841,6 +1849,7 @@ fn a_committed_kind_row_for_a_builtin_kind_wins_over_the_embedded_one() {
             kinds: vec![common::kind_facts("agent", "docs/agents", "*.md")],
             ..drift::Declarations::default()
         },
+        Vec::new(),
     );
 
     let out = common::explain_in(&harness, "kind:agent");
@@ -1885,14 +1894,14 @@ fn a_requirement_with_a_telemetry_verifier_narrates_the_field_strand() {
         common::tap_record(TAP_RECORD_VERSION, TapEvent::SkillInvoked, "skill-b"),
     ]);
 
-    let out = explain_over_log(
-        &[],
-        &by_kind,
-        &roster,
-        &readout.records,
-        readout.older_version,
-        "requirement:telemetry-req",
-    );
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        tap_records: &readout.records,
+        tap_older_version: readout.older_version,
+        ..Default::default()
+    }
+    .run("requirement:telemetry-req");
     assert!(
         out.contains("its local telemetry"),
         "a requirement target carries a field strand when the verifier is Telemetry: {out}"
@@ -1931,14 +1940,14 @@ fn a_requirement_with_no_telemetry_verifier_gets_no_field_strand() {
         "skill-a",
     )]);
 
-    let out = explain_over_log(
-        &[],
-        &by_kind,
-        &roster,
-        &readout.records,
-        readout.older_version,
-        "requirement:script-req",
-    );
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        tap_records: &readout.records,
+        tap_older_version: readout.older_version,
+        ..Default::default()
+    }
+    .run("requirement:script-req");
     assert!(
         !out.contains("its local telemetry"),
         "a requirement with a script verifier carries no field strand: {out}"
@@ -1979,14 +1988,14 @@ fn a_requirement_telemetry_field_strand_shows_event_counts_per_satisfier() {
         common::tap_record(TAP_RECORD_VERSION, TapEvent::ToolUse, "skill-b"),
     ]);
 
-    let out = explain_over_log(
-        &[],
-        &by_kind,
-        &roster,
-        &readout.records,
-        readout.older_version,
-        "requirement:telemetry-req",
-    );
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        tap_records: &readout.records,
+        tap_older_version: readout.older_version,
+        ..Default::default()
+    }
+    .run("requirement:telemetry-req");
     assert!(
         out.contains("`SkillInvoked` — 3 record"),
         "all declared events' counts are narrated: {out}"
@@ -2028,14 +2037,14 @@ fn a_requirement_telemetry_field_strand_names_zero_hit_satisfiers() {
         common::tap_record(TAP_RECORD_VERSION, TapEvent::SkillInvoked, "skill-b"),
     ]);
 
-    let out = explain_over_log(
-        &[],
-        &by_kind,
-        &roster,
-        &readout.records,
-        readout.older_version,
-        "requirement:telemetry-req",
-    );
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        tap_records: &readout.records,
+        tap_older_version: readout.older_version,
+        ..Default::default()
+    }
+    .run("requirement:telemetry-req");
     assert!(
         out.contains("Satisfiers with zero records"),
         "zero-hit satisfiers are named: {out}"
@@ -2071,14 +2080,14 @@ fn an_unfilled_telemetry_requirement_with_an_empty_log_narrates_the_field_strand
 
     let readout = tap_readout(&[]);
 
-    let out = explain_over_log(
-        &[],
-        &by_kind,
-        &roster,
-        &readout.records,
-        readout.older_version,
-        "requirement:unfilled-telemetry-req",
-    );
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        tap_records: &readout.records,
+        tap_older_version: readout.older_version,
+        ..Default::default()
+    }
+    .run("requirement:unfilled-telemetry-req");
     assert!(
         out.contains("No member satisfies it."),
         "the requirement is narrated as unfilled: {out}"
@@ -2116,14 +2125,14 @@ fn an_unfilled_telemetry_requirement_narrates_records_against_the_declared_membe
         common::tap_record(TAP_RECORD_VERSION, TapEvent::SkillInvoked, "skill-b"),
     ]);
 
-    let out = explain_over_log(
-        &[],
-        &by_kind,
-        &roster,
-        &readout.records,
-        readout.older_version,
-        "requirement:unfilled-telemetry-req",
-    );
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        tap_records: &readout.records,
+        tap_older_version: readout.older_version,
+        ..Default::default()
+    }
+    .run("requirement:unfilled-telemetry-req");
     assert!(
         out.contains("No member satisfies it."),
         "the requirement is narrated as unfilled: {out}"
@@ -2173,27 +2182,15 @@ fn a_nested_instructions_loaded_record_joins_to_its_placement_folded_member_id()
         "subdir:CLAUDE".to_string(),
     );
 
-    let registrations = BTreeMap::new();
-    let out = read::explain(
-        &[],
-        &roster,
-        &BTreeMap::new(),
-        &[],
-        &by_kind,
-        &[],
-        &[],
-        &registrations,
-        &[],
-        &Default::default(),
-        &[],
-        &[],
-        &readout.records,
-        readout.older_version,
-        &[],
-        "subdir:CLAUDE",
-        &path_to_id,
-        &Default::default(),
-    );
+    let out = common::Explain {
+        roster: &roster,
+        by_kind: &by_kind,
+        tap_records: &readout.records,
+        tap_older_version: readout.older_version,
+        path_to_id: &path_to_id,
+        ..Default::default()
+    }
+    .run("subdir:CLAUDE");
     assert!(
         out.contains("its local telemetry"),
         "the nested member's field strand narrates telemetry: {out}"
@@ -2222,27 +2219,15 @@ fn an_unmapped_instructions_loaded_record_joins_to_its_flat_member_by_bare_stem(
     // Deliberately empty: this is the fallback path, with nothing to look the path up in.
     let path_to_id: BTreeMap<String, String> = BTreeMap::new();
 
-    let registrations = BTreeMap::new();
-    let out = read::explain(
-        &[],
-        &roster,
-        &BTreeMap::new(),
-        &[],
-        &by_kind,
-        &[],
-        &[],
-        &registrations,
-        &[],
-        &Default::default(),
-        &[],
-        &[],
-        &readout.records,
-        readout.older_version,
-        &[],
-        "rust",
-        &path_to_id,
-        &Default::default(),
-    );
+    let out = common::Explain {
+        roster: &roster,
+        by_kind: &by_kind,
+        tap_records: &readout.records,
+        tap_older_version: readout.older_version,
+        path_to_id: &path_to_id,
+        ..Default::default()
+    }
+    .run("rust");
     assert!(
         out.contains("its local telemetry"),
         "the flat member's field strand narrates telemetry: {out}"
@@ -2264,7 +2249,13 @@ fn a_kind_qualified_member_address_resolves_as_member() {
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::from([("memory", &members[..])]);
     let roster: BTreeMap<String, Requirement> = BTreeMap::new();
 
-    let out = explain(&custom, &by_kind, &roster, "memory:CLAUDE");
+    let out = common::Explain {
+        custom: &custom,
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("memory:CLAUDE");
     assert!(
         out.contains("everything that holds it in place"),
         "a kind-qualified member address resolves as a member and narrates why: {out}"
@@ -2280,7 +2271,12 @@ fn an_undeclared_kind_in_qualified_form_is_not_found() {
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::new();
     let roster: BTreeMap<String, Requirement> = BTreeMap::new();
 
-    let out = explain(&[], &by_kind, &roster, "unknown:CLAUDE");
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("unknown:CLAUDE");
     assert!(
         out.contains(
             "No member, requirement, kind, pattern, or leaf address named `unknown:CLAUDE`"
@@ -2309,7 +2305,13 @@ fn a_bare_name_in_multiple_kinds_is_ambiguous() {
         BTreeMap::from([("skill", &skills[..]), ("rule", &rules[..])]);
     let roster: BTreeMap<String, Requirement> = BTreeMap::new();
 
-    let out = explain(&custom, &by_kind, &roster, "shared");
+    let out = common::Explain {
+        custom: &custom,
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("shared");
     assert!(
         out.contains("names more than one thing"),
         "a bare name in multiple kinds is ambiguous: {out}"
@@ -2546,7 +2548,12 @@ fn explain_names_a_review_held_requirements_reader() {
         },
     )]);
 
-    let out = explain(&[], &by_kind, &roster, "requirement:reviewed-req");
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("requirement:reviewed-req");
     assert!(
         out.contains("Held by review: \"a maintainer reads the diff\"."),
         "a review verifier narrates its reader's prose verbatim: {out}"
@@ -2565,7 +2572,12 @@ fn explain_names_a_requirement_with_no_verifier_as_unheld() {
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::new();
     let roster = BTreeMap::from([("bare-req".to_string(), req("bare-req", false))]);
 
-    let out = explain(&[], &by_kind, &roster, "requirement:bare-req");
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("requirement:bare-req");
     assert!(
         out.contains("Unheld — no verifier is declared"),
         "a requirement declaring no verifier narrates as unheld: {out}"
@@ -2608,12 +2620,22 @@ fn explain_names_script_and_telemetry_verifiers() {
         ),
     ]);
 
-    let script = explain(&[], &by_kind, &roster, "requirement:script-req");
+    let script = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("requirement:script-req");
     assert!(
         script.contains("Held by script: `tests/verify.sh`."),
         "{script}"
     );
-    let tap = explain(&[], &by_kind, &roster, "requirement:tap-req");
+    let tap = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        ..Default::default()
+    }
+    .run("requirement:tap-req");
     assert!(
         tap.contains("Held by telemetry over `SkillInvoked`."),
         "{tap}"
@@ -2662,6 +2684,7 @@ mod impact_reachability_parity {
                 }],
                 ..Default::default()
             },
+            Vec::new(),
         );
 
         let out = common::explain_in(&harness, "CLAUDE");
@@ -2700,6 +2723,7 @@ mod impact_reachability_parity {
                 assembly: vec![common::edge("rule", "routes_to", "rule")],
                 ..Default::default()
             },
+            Vec::new(),
         );
 
         let out = common::explain_in(&harness, "hub");
@@ -3289,6 +3313,7 @@ fn stale_builtin_memory_lock() -> std::path::PathBuf {
             }],
             ..drift::Declarations::default()
         },
+        Vec::new(),
     );
     common::restamp_lock(&root, common::ANOTHER_ENGINE);
     root
@@ -3314,27 +3339,15 @@ fn claude_field_strand_beside_a_user_scope_load() -> String {
         ),
     ]);
     let path_to_id = BTreeMap::from([("CLAUDE.md".to_string(), "CLAUDE".to_string())]);
-    let registrations = BTreeMap::new();
-    read::explain(
-        &[],
-        &roster,
-        &BTreeMap::new(),
-        &[],
-        &by_kind,
-        &[],
-        &[],
-        &registrations,
-        &[],
-        &Default::default(),
-        &[],
-        &[],
-        &readout.records,
-        readout.older_version,
-        &[],
-        "CLAUDE",
-        &path_to_id,
-        &BTreeMap::new(),
-    )
+    common::Explain {
+        roster: &roster,
+        by_kind: &by_kind,
+        tap_records: &readout.records,
+        tap_older_version: readout.older_version,
+        path_to_id: &path_to_id,
+        ..Default::default()
+    }
+    .run("CLAUDE")
 }
 
 #[test]
@@ -3388,26 +3401,15 @@ fn field_strand_under(member: &str, condition: LoadCondition, records: &[TapReco
         (".claude/rules/rust.md".to_string(), "rust".to_string()),
     ]);
     let load_conditions = BTreeMap::from([(member.to_string(), condition)]);
-    read::explain(
-        &[],
-        &BTreeMap::new(),
-        &BTreeMap::new(),
-        &[],
-        &by_kind,
-        &[],
-        &[],
-        &BTreeMap::new(),
-        &[],
-        &Default::default(),
-        &[],
-        &[],
-        &readout.records,
-        readout.older_version,
-        &[],
-        member,
-        &path_to_id,
-        &load_conditions,
-    )
+    common::Explain {
+        by_kind: &by_kind,
+        tap_records: &readout.records,
+        tap_older_version: readout.older_version,
+        path_to_id: &path_to_id,
+        load_conditions: &load_conditions,
+        ..Default::default()
+    }
+    .run(member)
 }
 
 #[test]
@@ -3642,7 +3644,7 @@ fn an_on_demand_members_load_reports_its_trigger_path_as_coverage() {
 fn a_tap_log_naming_a_missing_launch_load_leaves_the_check_verdict_unchanged() {
     let root = common::tmpdir("field-strand-check-hermetic");
     std::fs::write(root.join("CLAUDE.md"), "# Project\n\nBuild with cargo.\n").unwrap();
-    common::write_lock(&root, drift::Declarations::default());
+    common::write_lock(&root, drift::Declarations::default(), Vec::new());
     let before = common::check_harness_in(&root, None);
 
     // A live session that never loads the project memory: `explain` judges the miss.
@@ -3782,7 +3784,7 @@ fn a_provider_face_finding_names_the_fact_its_kind_cites() {
     .unwrap();
     std::fs::create_dir_all(root.join("src")).unwrap();
     std::fs::write(root.join("src/lib.rs"), "").unwrap();
-    common::write_lock(&root, drift::Declarations::default());
+    common::write_lock(&root, drift::Declarations::default(), Vec::new());
     let workspace = root.join(temper::WORKSPACE_DIR);
     tap::append(
         &workspace,
@@ -3850,33 +3852,13 @@ fn deploy_pattern() -> drift::PatternRow {
     }
 }
 
-/// Call `read::explain` over an empty corpus with `patterns` declared on the lock.
-fn explain_patterns(patterns: &[drift::PatternRow], target: &str) -> String {
-    read::explain(
-        &[],
-        &BTreeMap::new(),
-        &BTreeMap::new(),
-        &[],
-        &BTreeMap::new(),
-        &[],
-        &[],
-        &BTreeMap::new(),
-        &[],
-        &Default::default(),
-        &[],
-        &[],
-        &[],
-        0,
-        patterns,
-        target,
-        &BTreeMap::new(),
-        &BTreeMap::new(),
-    )
-}
-
 #[test]
 fn explain_on_a_pattern_narrates_its_area_and_the_members_it_produces() {
-    let out = explain_patterns(&[deploy_pattern()], "pattern:playbook-deploy");
+    let out = common::Explain {
+        patterns: &[deploy_pattern()],
+        ..Default::default()
+    }
+    .run("pattern:playbook-deploy");
     assert!(
         out.contains("Pattern `playbook-deploy` — the `deploy` playbook."),
         "the pattern is named as a unit: {out}"
@@ -3910,7 +3892,11 @@ fn explain_on_a_pattern_narrates_its_area_and_the_members_it_produces() {
             surface: "the advisory report at session start".to_string(),
         }],
     };
-    let out = explain_patterns(&[bare], "pattern:gate-hooks");
+    let out = common::Explain {
+        patterns: &[bare],
+        ..Default::default()
+    }
+    .run("pattern:gate-hooks");
     assert!(
         out.contains("It declares no area") && out.contains("It produces 1 member,"),
         "a pattern with no area says so: {out}"
@@ -3920,12 +3906,20 @@ fn explain_on_a_pattern_narrates_its_area_and_the_members_it_produces() {
 #[test]
 fn a_pattern_qualified_target_resolves_to_the_pattern() {
     let patterns = [deploy_pattern()];
-    let out = explain_patterns(&patterns, "pattern:playbook-deploy");
+    let out = common::Explain {
+        patterns: &patterns,
+        ..Default::default()
+    }
+    .run("pattern:playbook-deploy");
     assert!(
         out.starts_with("Pattern `playbook-deploy`"),
         "the qualified spelling resolves to the pattern: {out}"
     );
-    let missing = explain_patterns(&patterns, "pattern:playbook-ghost");
+    let missing = common::Explain {
+        patterns: &patterns,
+        ..Default::default()
+    }
+    .run("pattern:playbook-ghost");
     assert!(
         missing.contains(
             "No member, requirement, kind, pattern, or leaf address named `pattern:playbook-ghost`"
@@ -4384,7 +4378,14 @@ fn a_silent_linked_worktree_population_is_stated_with_its_last_record_age_while_
         common::tap_record(TAP_RECORD_VERSION - 1, TapEvent::SkillInvoked, "deploy"),
     ];
 
-    let out = explain_over_log(&[], &by_kind, &roster, &records, 1, "deploy");
+    let out = common::Explain {
+        by_kind: &by_kind,
+        roster: &roster,
+        tap_records: &records,
+        tap_older_version: 1,
+        ..Default::default()
+    }
+    .run("deploy");
     let line = |label: &str| {
         out.lines()
             .find(|line| line.starts_with(&format!("  • {label} — ")))
@@ -4452,6 +4453,7 @@ fn joined_scope_host(slug: &str) -> std::path::PathBuf {
             patterns: vec![one_member_pattern("host-pattern")],
             ..Default::default()
         },
+        Vec::new(),
     );
     harness
 }
@@ -4475,9 +4477,9 @@ fn joined_scope_user(slug: &str) -> std::path::PathBuf {
         body: format!("# {name}\n\nBody.\n"),
         source_path: None,
     };
-    let payload = drift::Payload {
-        version: drift::SEAM_VERSION,
-        declarations: drift::Declarations {
+    common::write_lock(
+        &root,
+        drift::Declarations {
             kinds: vec![
                 common::builtin_kind_row("rule"),
                 common::builtin_kind_row("skill"),
@@ -4489,14 +4491,8 @@ fn joined_scope_user(slug: &str) -> std::path::PathBuf {
             patterns: vec![one_member_pattern("user-pattern")],
             ..Default::default()
         },
-        members: vec![member("skill", "journaling"), member("rule", "posture")],
-    };
-    drift::emit(
-        &payload,
-        &root.join(".temper"),
-        drift::EmitOptions::default(),
-    )
-    .unwrap();
+        vec![member("skill", "journaling"), member("rule", "posture")],
+    );
     root.join(".temper").join("lock.toml")
 }
 

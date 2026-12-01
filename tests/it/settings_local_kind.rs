@@ -259,7 +259,11 @@ fn a_settings_local_output_style_naming_an_output_style_member_resolves_to_it() 
     );
     // Adopted over the built-in kinds alone: the gate reads its edges off the committed
     // lock, and the machine's overlay is read in place beside it.
-    common::write_lock(&harness, temper::builtin_lock::declarations().clone());
+    common::write_lock(
+        &harness,
+        temper::builtin_lock::declarations().clone(),
+        Vec::new(),
+    );
 
     let narration = common::explain_in(&harness, "settings-local:settings.local");
     assert!(

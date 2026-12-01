@@ -561,6 +561,7 @@ fn check_reads_a_relocated_builtin_document_under_its_declared_layout() {
             kinds: vec![relocated_rule_with_layout()],
             ..Default::default()
         },
+        Vec::new(),
     );
     let decisions = root.join("decisions");
     fs::create_dir_all(&decisions).unwrap();
@@ -590,6 +591,7 @@ fn check_refuses_a_non_fitting_relocated_builtin_layout_document() {
             kinds: vec![relocated_rule_with_layout()],
             ..Default::default()
         },
+        Vec::new(),
     );
     let decisions = root.join("decisions");
     fs::create_dir_all(&decisions).unwrap();
@@ -625,6 +627,7 @@ fn a_layout_document_that_is_not_utf8_refuses_in_the_layout_vocabulary() {
             kinds: vec![relocated_rule_with_layout()],
             ..Default::default()
         },
+        Vec::new(),
     );
     let decisions = root.join("decisions");
     fs::create_dir_all(&decisions).unwrap();
@@ -910,6 +913,7 @@ fn check_refuses_a_layout_declaring_two_verbatim_prose_regions() {
             }],
             ..Default::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_in(&root, &[], None);
@@ -966,6 +970,7 @@ fn slot_floor_run(label: &str, doc: &str) -> common::CheckRun {
             }],
             ..Default::default()
         },
+        Vec::new(),
     );
     let specs = root.join("specs");
     fs::create_dir_all(&specs).unwrap();
@@ -1143,6 +1148,7 @@ fn a_discovered_layout_document_the_lock_declares_no_member_for_surfaces_an_advi
             kinds: vec![intent_kind_facts()],
             ..Default::default()
         },
+        Vec::new(),
     );
     let specs = root.join("specs");
     fs::create_dir_all(&specs).unwrap();
@@ -1187,12 +1193,8 @@ fn a_declared_layout_member_draws_no_undeclared_finding() {
     // into the lock's declaration rows, so the gate finds its member declared.
     let harness = common::scaffold("layout-declared-member");
     fs::write(harness.join("specs").join("intent.md"), INTENT_DOC).unwrap();
-    drift::emit(
-        &intent_payload(),
-        &harness.join(".temper"),
-        EmitOptions::default(),
-    )
-    .unwrap();
+    let payload = intent_payload();
+    common::write_lock(&harness, payload.declarations, payload.members);
 
     let run = common::check_in(&harness, &[], None);
     assert!(
@@ -1228,17 +1230,17 @@ fn a_declared_field_only_layout_member_draws_no_undeclared_finding() {
         }),
         ..common::kind_facts("intent", "specs", "intent.md")
     };
-    let payload = Payload {
-        declarations: Declarations {
-            kinds: vec![field_only_kind],
-            ..Default::default()
-        },
-        ..intent_payload()
-    };
 
     let harness = common::scaffold("layout-field-only-member");
     fs::write(harness.join("specs").join("intent.md"), FIELD_ONLY_DOC).unwrap();
-    drift::emit(&payload, &harness.join(".temper"), EmitOptions::default()).unwrap();
+    common::write_lock(
+        &harness,
+        Declarations {
+            kinds: vec![field_only_kind],
+            ..Default::default()
+        },
+        intent_payload().members,
+    );
 
     // Non-vacuity twice over: the lowering really does yield nothing, and the run really
     // did discover and judge the member whose silence is asserted below.
@@ -1294,13 +1296,6 @@ fn a_declared_layout_member_whose_document_lowers_to_nothing_draws_no_undeclared
         }),
         ..common::kind_facts("intent", "specs", "intent.md")
     };
-    let payload = Payload {
-        declarations: Declarations {
-            kinds: vec![empty_collection_kind],
-            ..Default::default()
-        },
-        ..intent_payload()
-    };
 
     let harness = common::scaffold("layout-empty-collection-member");
     fs::write(
@@ -1308,7 +1303,14 @@ fn a_declared_layout_member_whose_document_lowers_to_nothing_draws_no_undeclared
         EMPTY_COLLECTION_DOC,
     )
     .unwrap();
-    drift::emit(&payload, &harness.join(".temper"), EmitOptions::default()).unwrap();
+    common::write_lock(
+        &harness,
+        Declarations {
+            kinds: vec![empty_collection_kind],
+            ..Default::default()
+        },
+        intent_payload().members,
+    );
 
     let into = harness.join(".temper");
     assert!(
@@ -1352,6 +1354,7 @@ fn frontmatter_floor_run(label: &str, doc: &str) -> common::CheckRun {
             }],
             ..Default::default()
         },
+        Vec::new(),
     );
     let specs = root.join("specs");
     fs::create_dir_all(&specs).unwrap();
@@ -1424,16 +1427,15 @@ fn a_layout_documents_identity_follows_its_kinds_unit_shape() {
          ## Loud or nothing\nA gate never fabricates absence.\n",
     )
     .unwrap();
-    let payload = Payload {
-        version: drift::SEAM_VERSION,
-        declarations: Declarations {
+    let into = harness.join(".temper");
+    common::write_lock(
+        &harness,
+        Declarations {
             kinds: vec![named_field_spec_kind()],
             ..Default::default()
         },
-        members: vec![common::payload_member("spec", "model", None, "")],
-    };
-    let into = harness.join(".temper");
-    drift::emit(&payload, &into, EmitOptions::default()).unwrap();
+        vec![common::payload_member("spec", "model", None, "")],
+    );
 
     let hosts: Vec<String> = drift::read_declarations(&into)
         .unwrap()
@@ -1530,6 +1532,7 @@ fn a_layout_kind_with_a_json_document_format_refuses_at_load() {
                 kinds: vec![row],
                 ..Default::default()
             },
+            Vec::new(),
         );
         let run = common::check_in(&root, &[], None);
         assert!(
@@ -1657,9 +1660,9 @@ fn check_drops_a_satisfies_edge_removed_from_a_committed_layout_host_without_a_r
     let authored = "# Purpose\nA guide that fills two requirements.\n\
                     \n# Satisfies\n- dev-standards\n- layout-edge-slot\n";
     fs::write(&doc, authored).unwrap();
-    let payload = Payload {
-        version: drift::SEAM_VERSION,
-        declarations: Declarations {
+    common::write_lock(
+        &root,
+        Declarations {
             kinds: vec![common::layout_kind_facts(
                 "guide",
                 vec![
@@ -1672,9 +1675,8 @@ fn check_drops_a_satisfies_edge_removed_from_a_committed_layout_host_without_a_r
                 .to_vec(),
             ..Default::default()
         },
-        members: vec![common::layout_member("guide")],
-    };
-    drift::emit(&payload, &root.join(".temper"), EmitOptions::default()).unwrap();
+        vec![common::layout_member("guide")],
+    );
     let before = common::check_in(&root, &[], None);
     assert!(
         before.ok,

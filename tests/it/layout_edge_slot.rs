@@ -15,7 +15,7 @@ use std::fs;
 use temper::check::Severity;
 use temper::compose::Requirement;
 use temper::coverage;
-use temper::drift::{self, Declarations, EmitOptions, Payload};
+use temper::drift::{self, Declarations};
 use temper::extract::Features;
 use temper::read;
 
@@ -68,18 +68,17 @@ fn a_satisfies_edge_slot_derives_fill_rows_the_gate_and_read_verbs_range_over() 
     )
     .unwrap();
 
-    let payload = Payload {
-        version: drift::SEAM_VERSION,
-        declarations: Declarations {
+    common::write_lock(
+        &harness,
+        Declarations {
             kinds: vec![common::layout_kind_facts(
                 "guide",
                 vec![field_region("purpose"), field_region("satisfies")],
             )],
             ..Default::default()
         },
-        members: vec![layout_member("guide")],
-    };
-    drift::emit(&payload, &into, EmitOptions::default()).unwrap();
+        vec![layout_member("guide")],
+    );
 
     // The edge slot's entries derived into ordinary `satisfies` fill-edge rows in the
     // lock, keyed by the host's `kind:name` address, in document order.
@@ -136,21 +135,20 @@ fn a_dangling_satisfies_edge_slot_entry_refuses_through_the_existing_coverage_re
     )
     .unwrap();
 
-    let payload = Payload {
-        version: drift::SEAM_VERSION,
-        declarations: Declarations {
+    // Emit derives the fill row unconditionally — a dangling target is the gate's finding,
+    // not an emit-time refusal (a `satisfies` fill names a requirement, resolved by the
+    // roster the gate reads, never a byte on disk).
+    common::write_lock(
+        &harness,
+        Declarations {
             kinds: vec![common::layout_kind_facts(
                 "guide",
                 vec![field_region("purpose"), field_region("satisfies")],
             )],
             ..Default::default()
         },
-        members: vec![layout_member("guide")],
-    };
-    // Emit derives the fill row unconditionally — a dangling target is the gate's finding,
-    // not an emit-time refusal (a `satisfies` fill names a requirement, resolved by the
-    // roster the gate reads, never a byte on disk).
-    drift::emit(&payload, &into, EmitOptions::default()).unwrap();
+        vec![layout_member("guide")],
+    );
     assert_eq!(guide_fills(&into), vec!["no-such-requirement"]);
 
     // The derived row flows into the gate's existing dangling refusal — no new one: an
@@ -195,6 +193,7 @@ fn a_declared_relationship_edge_slots_entries_reach_the_gate_and_read_verbs() {
             assembly: vec![common::edge("guide", "routes_to", "skill")],
             ..Default::default()
         },
+        Vec::new(),
     );
 
     // The gate ranges over the resolved edge: the entry names a real skill, so the graph
@@ -236,6 +235,7 @@ fn a_dangling_relationship_edge_entry_is_a_route_finding_never_a_silent_drop() {
             assembly: vec![common::edge("guide", "routes_to", "skill")],
             ..Default::default()
         },
+        Vec::new(),
     );
 
     // The dangling address is the gate's route-resolution finding — never silently

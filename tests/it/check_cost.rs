@@ -506,6 +506,7 @@ fn gate_reads_and_parses_the_lock_once() {
             kinds: vec![common::skill_kind_facts(None, &[])],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     // Represented: a stub program is enough, since `represented_by` only asks whether the
     // entry file is there. The lock carries no provenance rows, so the represented branch
@@ -588,6 +589,7 @@ fn coverage_note_scans_over_the_runs_effective_kind_set() {
             }],
             ..drift::Declarations::default()
         },
+        Vec::new(),
     );
 
     // The stray scan's exclusion comes from the one effective kind set the caller holds —
@@ -663,6 +665,7 @@ fn write_routing_harness(label: &str, target: &str) -> std::path::PathBuf {
             assembly: vec![common::edge("rule", "routes_to", "skill")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     root
 }
@@ -807,6 +810,7 @@ fn gate_derives_the_containment_family_once_per_run() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     // Authored after the lock: `author_rule_satisfies` edits what `write_lock` wrote.
     for name in ["style", "voice", "terse"] {
@@ -1190,6 +1194,7 @@ fn a_full_check_run_walks_the_directive_backing_set_only_where_a_root_clause_bin
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let before = compose::repo_file_set_count();
@@ -1228,6 +1233,7 @@ fn a_full_check_run_walks_the_directive_backing_set_only_where_a_root_clause_bin
             clauses: vec![common::clause("reachable", "advisory")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let before = compose::repo_file_set_count();
@@ -1275,6 +1281,7 @@ fn resolve_kind_units_runs_once_per_kind_not_twice() {
             kinds: vec![common::kind_facts("custom-kind", ".custom", "*.md")],
             ..drift::Declarations::default()
         },
+        Vec::new(),
     );
     let custom_dir = harness.join(".custom");
     std::fs::create_dir_all(&custom_dir).unwrap();
@@ -1509,6 +1516,7 @@ fn gate_reachability_closure_runs_once_per_invocation_and_only_when_a_root_claus
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let before = graph::live_members_count();
     gate::gate(&harness.join(".temper"), &harness, &[]).unwrap();
@@ -1529,6 +1537,7 @@ fn gate_reachability_closure_runs_once_per_invocation_and_only_when_a_root_claus
             clauses: vec![common::clause("reachable", "advisory")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let before = graph::live_members_count();
     let (diagnostics, _) = gate::gate(&opted_in.join(".temper"), &opted_in, &[]).unwrap();
@@ -1600,6 +1609,7 @@ fn guard_at_the_shell_edge_builds_one_tree_index_per_run_whatever_its_locus_coun
             ],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let payload: serde_json::Value =
         serde_json::from_str(common::POST_TOOL_USE_BASH_PAYLOAD).unwrap();
@@ -1658,6 +1668,7 @@ fn a_local_layout_members_document_is_read_once_per_assembly_pass() {
             kinds: vec![common::knob_kind_facts()],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let workspace = harness.join(".temper");
@@ -1717,6 +1728,7 @@ fn a_local_layout_members_document_is_parsed_once_per_assembly_pass() {
             kinds: vec![common::knob_kind_facts()],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let workspace = harness.join(".temper");
@@ -1871,26 +1883,13 @@ fn explain_builds_the_member_index_only_for_a_telemetry_verified_requirement() {
     let registrations: BTreeMap<&str, Vec<Registration>> = BTreeMap::new();
 
     let narrate = |target: &str| {
-        read::explain(
-            &[],
-            &roster,
-            &BTreeMap::new(),
-            &[],
-            &by_kind,
-            &[],
-            &[],
-            &registrations,
-            &[],
-            &Default::default(),
-            &[],
-            &[],
-            &[],
-            0,
-            &[],
-            target,
-            &BTreeMap::new(),
-            &Default::default(),
-        )
+        common::Explain {
+            roster: &roster,
+            by_kind: &by_kind,
+            registrations: &registrations,
+            ..Default::default()
+        }
+        .run(target)
     };
 
     let before = read::build_member_index_count();
@@ -1956,6 +1955,7 @@ fn guard_lock_parse_harness(label: &str) -> std::path::PathBuf {
             ],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     let rules = harness.join(".claude").join("rules");
     fs::create_dir_all(&rules).unwrap();
@@ -2025,6 +2025,7 @@ fn explain_parses_the_lock_once() {
             kinds: vec![common::skill_kind_facts(None, &[])],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let before = drift::lock_parse_count();
@@ -2180,13 +2181,8 @@ fn check_compiles_each_distinct_glob_once() {
 fn represented_projection_harness(label: &str) -> std::path::PathBuf {
     let harness = tmpdir(label);
     let into = harness.join(".temper");
-    fs::create_dir_all(&into).unwrap();
-    drift::emit(
-        &represented_projection_payload(),
-        &into,
-        EmitOptions::default(),
-    )
-    .unwrap();
+    let payload = represented_projection_payload();
+    common::write_lock(&harness, payload.declarations, payload.members);
     fs::write(into.join("harness.ts"), "export default {};\n").unwrap();
 
     let admin = harness
@@ -2204,7 +2200,8 @@ fn represented_projection_harness(label: &str) -> std::path::PathBuf {
     harness
 }
 
-/// The skill + rule payload `represented_projection_harness` emits.
+/// The skill + rule payload `represented_projection_harness` locks, and
+/// `emit_opens_each_file_at_most_once_per_run` re-emits as its subject.
 fn represented_projection_payload() -> Payload {
     Payload {
         version: drift::SEAM_VERSION,
@@ -2430,6 +2427,7 @@ fn a_check_reads_nothing_under_a_large_ignored_tree_outside_every_resolved_glob_
             clauses: vec![common::clause("reachable", "advisory")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let unreachable_rule = |diagnostics: &[temper::check::Diagnostic]| {

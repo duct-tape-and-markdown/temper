@@ -5806,9 +5806,9 @@ fn emit_guide_layout(harness: &Path, members: Vec<drift::PayloadMember>) {
     )
     .unwrap();
     fs::write(harness.join("specs/included.md"), "shared prose.\n").unwrap();
-    let payload = drift::Payload {
-        version: drift::SEAM_VERSION,
-        declarations: drift::Declarations {
+    common::write_lock(
+        harness,
+        drift::Declarations {
             kinds: vec![common::layout_kind_facts(
                 "guide",
                 vec![
@@ -5825,13 +5825,7 @@ fn emit_guide_layout(harness: &Path, members: Vec<drift::PayloadMember>) {
             ..Default::default()
         },
         members,
-    };
-    drift::emit(
-        &payload,
-        &harness.join(".temper"),
-        drift::EmitOptions::default(),
-    )
-    .unwrap();
+    );
 }
 
 /// A declared layout document is a declared member — its lock evidence is the
@@ -5910,6 +5904,7 @@ fn the_guard_s_locus_walk_honours_ignore_rules() {
             clauses: vec![common::clause("locus-declared", "required")],
             ..drift::Declarations::default()
         },
+        Vec::new(),
     );
 
     let (findings, _) = common::check_harness(&harness);
@@ -5980,9 +5975,9 @@ fn undeclared_layout_member_harness(label: &str) -> PathBuf {
         "# Intent\nThe gate is check.\n",
     )
     .unwrap();
-    let payload = drift::Payload {
-        version: drift::SEAM_VERSION,
-        declarations: drift::Declarations {
+    common::write_lock(
+        &harness,
+        drift::Declarations {
             kinds: vec![drift::KindFactRow {
                 content: Some(drift::LayoutRow {
                     regions: vec![common::field_region("intent")],
@@ -5991,14 +5986,8 @@ fn undeclared_layout_member_harness(label: &str) -> PathBuf {
             }],
             ..Default::default()
         },
-        members: vec![common::layout_member("charter")],
-    };
-    drift::emit(
-        &payload,
-        &harness.join(".temper"),
-        drift::EmitOptions::default(),
-    )
-    .unwrap();
+        vec![common::layout_member("charter")],
+    );
     harness
 }
 
@@ -6083,9 +6072,9 @@ fn nested_layout_child_harness(label: &str) -> PathBuf {
     let unit = harness.join("docs/guides/operate");
     fs::create_dir_all(&unit).unwrap();
     fs::write(unit.join("representation.md"), NESTED_SPEC_DOC).unwrap();
-    let payload = drift::Payload {
-        version: drift::SEAM_VERSION,
-        declarations: drift::Declarations {
+    common::write_lock(
+        &harness,
+        drift::Declarations {
             kinds: vec![
                 KindFactRow {
                     unit_shape: Some("directory".to_string()),
@@ -6107,17 +6096,11 @@ fn nested_layout_child_harness(label: &str) -> PathBuf {
             ],
             ..Default::default()
         },
-        members: vec![
+        vec![
             common::payload_member("guide", "operate", None, "# Operate\n"),
             common::payload_member("spec", "representation", Some("guide:operate"), ""),
         ],
-    };
-    drift::emit(
-        &payload,
-        &harness.join(".temper"),
-        drift::EmitOptions::default(),
-    )
-    .unwrap();
+    );
     harness
 }
 
@@ -6284,9 +6267,9 @@ fn named_field_layout_member_harness(label: &str) -> PathBuf {
         "---\ntitle: charter\n---\n# Intent\nThe gate is check.\n",
     )
     .unwrap();
-    let payload = drift::Payload {
-        version: drift::SEAM_VERSION,
-        declarations: drift::Declarations {
+    common::write_lock(
+        &harness,
+        drift::Declarations {
             kinds: vec![drift::KindFactRow {
                 format: Some("yaml-frontmatter".to_string()),
                 unit_shape: Some("named-field(title)".to_string()),
@@ -6297,14 +6280,8 @@ fn named_field_layout_member_harness(label: &str) -> PathBuf {
             }],
             ..Default::default()
         },
-        members: vec![common::layout_member("charter")],
-    };
-    drift::emit(
-        &payload,
-        &harness.join(".temper"),
-        drift::EmitOptions::default(),
-    )
-    .unwrap();
+        vec![common::layout_member("charter")],
+    );
     harness
 }
 
@@ -6359,9 +6336,9 @@ fn local_host_harness(label: &str, gitignore: &str, child: &str) -> PathBuf {
     fs::create_dir_all(&unit).unwrap();
     fs::write(unit.join("GUIDE.md"), "# Operate\n").unwrap();
     fs::write(harness.join(".gitignore"), gitignore).unwrap();
-    let payload = drift::Payload {
-        version: drift::SEAM_VERSION,
-        declarations: drift::Declarations {
+    common::write_lock(
+        &harness,
+        drift::Declarations {
             kinds: vec![
                 KindFactRow {
                     commitment: Some("local".to_string()),
@@ -6384,14 +6361,8 @@ fn local_host_harness(label: &str, gitignore: &str, child: &str) -> PathBuf {
             ],
             ..Default::default()
         },
-        members: Vec::new(),
-    };
-    drift::emit(
-        &payload,
-        &harness.join(".temper"),
-        drift::EmitOptions::default(),
-    )
-    .unwrap();
+        Vec::new(),
+    );
     harness
 }
 

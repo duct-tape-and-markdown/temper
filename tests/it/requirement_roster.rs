@@ -48,6 +48,7 @@ fn write_clauses(root: &Path, clauses: Vec<ClauseRow>) {
             clauses,
             ..Declarations::default()
         },
+        Vec::new(),
     );
 }
 
@@ -877,6 +878,7 @@ fn a_lock_declared_satisfies_row_fills_a_requirement_with_no_surface_overlay_aut
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_in(&root, &[], None);
@@ -925,6 +927,7 @@ fn a_lock_declared_satisfies_row_fills_a_custom_kind_member_in_explain_with_no_f
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     // Gate's verdict: filled, per fe2b22c's union into `unit.satisfies`.
@@ -1018,6 +1021,7 @@ fn a_memory_members_satisfies_row_fills_a_memory_narrowed_requirement() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     // A `by_kind` carrying only `skill`/`rule` would read a `memory`-narrowed
@@ -1085,6 +1089,7 @@ fn a_memory_narrowed_degree_bound_fires_over_a_memory_satisfier() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_in(&root, &[], None);
@@ -1129,6 +1134,7 @@ fn a_skill_kind_requirement_filled_by_installed_plugin_is_a_kind_mismatch() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     // The gate must fail because the installed-plugin does not match the skill kind
@@ -1404,6 +1410,7 @@ fn coverage_harness(
             requirements,
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::author_satisfies(&root, "skills", "coordinate", satisfies);
     root

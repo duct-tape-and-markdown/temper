@@ -52,7 +52,7 @@ fn joint_listing_run(slug: &str, skills: &[Listed], commands: &[Listed]) -> comm
             &listed_md(&name, command),
         );
     }
-    common::write_lock(&root, Declarations::default());
+    common::write_lock(&root, Declarations::default(), Vec::new());
     common::check_in(&root, &[], None)
 }
 
@@ -183,7 +183,7 @@ fn oversized(heading: &str, chars: usize) -> String {
 fn oversized_run(slug: &str, path: &str) -> common::CheckRun {
     let root = common::tmpdir(slug);
     common::write_sibling(&root, path, &oversized("Big", 40_001));
-    common::write_lock(&root, Declarations::default());
+    common::write_lock(&root, Declarations::default(), Vec::new());
     common::check_in(&root, &[], None)
 }
 
@@ -262,7 +262,7 @@ fn oversized_import_run(slug: &str, importer: &str) -> common::CheckRun {
         format!("{dir}/notes/big.md")
     };
     common::write_sibling(&root, &target, &oversized("Notes", 40_001));
-    common::write_lock(&root, Declarations::default());
+    common::write_lock(&root, Declarations::default(), Vec::new());
     common::check_in(&root, &[], None)
 }
 

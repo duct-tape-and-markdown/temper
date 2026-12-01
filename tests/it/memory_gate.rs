@@ -485,20 +485,19 @@ fn a_claude_md_importing_agents_md_reaches_it_through_the_import_edge() {
 /// Commit a lock declaring one rule member — a *represented* harness, so the root
 /// `locus-declared` clause asks the lock about every memory document on disk.
 fn represent_with_one_rule(root: &Path) {
-    use temper::drift::{self, Declarations, EmitOptions, Payload};
-    let payload = Payload {
-        version: drift::SEAM_VERSION,
-        declarations: Declarations {
+    use temper::drift::Declarations;
+    common::write_lock(
+        root,
+        Declarations {
             kinds: vec![common::rule_kind_facts(None, &[])],
             ..Declarations::default()
         },
-        members: vec![common::rule_member(
+        vec![common::rule_member(
             "declared",
             None,
             "# declared\n\nBody.\n",
         )],
-    };
-    drift::emit(&payload, &root.join(".temper"), EmitOptions::default()).unwrap();
+    );
 }
 
 /// The `locus-declared` finding naming `path`, out of `findings`.

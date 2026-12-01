@@ -93,6 +93,7 @@ fn a_resolving_route_is_clean() {
             assembly: routes_to_edge(),
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_in(&root, &[], None);
@@ -121,6 +122,7 @@ fn a_dangling_route_fails_the_run_with_a_route_resolution_finding() {
             assembly: routes_to_edge(),
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_in(&root, &[], None);
@@ -212,7 +214,7 @@ fn a_relocated_builtins_added_edge_field_resolves_a_real_route() {
     // assembly `edge` keyed by its `from` kind — so the engine resolves it against the
     // relocated kind's members with no change of its own.
     write_relocated_rule_harness(&root, "standards");
-    common::write_lock(&root, relocated_rule_lock());
+    common::write_lock(&root, relocated_rule_lock(), Vec::new());
 
     let run = common::check_in(&root, &[], None);
     assert!(
@@ -231,7 +233,7 @@ fn a_relocated_builtins_added_edge_field_still_catches_a_dangling_route() {
     // only do if the document at the relocated locus was read as a `rule` and its
     // `routes_to` field folded onto the graph.
     write_relocated_rule_harness(&root, "absent");
-    common::write_lock(&root, relocated_rule_lock());
+    common::write_lock(&root, relocated_rule_lock(), Vec::new());
 
     let run = common::check_in(&root, &[], None);
     assert!(
@@ -266,6 +268,7 @@ fn an_acyclic_reference_graph_passes() {
             assembly: mutual_routes_edges(),
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_in(&root, &[], None);
@@ -296,6 +299,7 @@ fn a_cyclic_field_reference_graph_passes() {
             assembly: mutual_routes_edges(),
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_in(&root, &[], None);
@@ -387,6 +391,7 @@ fn a_self_registering_degree_bound_fires_when_the_node_is_pointed_at() {
             )],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::author_satisfies(&root, "skills", "standards", &["gate"]);
 
@@ -433,6 +438,7 @@ fn a_self_registering_degree_bound_passes_when_the_node_is_not_pointed_at() {
             )],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::author_satisfies(&root, "rules", "style", &["gate"]);
 
@@ -471,6 +477,7 @@ fn a_routed_degree_bound_passes_when_the_node_is_reachable() {
             )],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::author_satisfies(&root, "skills", "standards", &["gate"]);
 
@@ -510,6 +517,7 @@ fn a_routed_degree_bound_fires_when_the_node_is_unreachable() {
             )],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::author_satisfies(&root, "rules", "style", &["gate"]);
 
@@ -556,6 +564,7 @@ fn a_kind_blind_degree_bound_ranges_over_the_opt_in_satisfier_instead_of_being_s
             )],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::author_satisfies(&root, "rules", "style", &["gate"]);
 
@@ -627,6 +636,7 @@ fn a_filtered_degree_bound_ignores_another_fields_arcs() {
             )],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::author_satisfies(&root, "skills", "standards", &["gate"]);
 
@@ -674,6 +684,7 @@ fn a_filter_naming_two_fields_counts_both_edges_to_one_target() {
             )],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::author_satisfies(&root, "skills", "standards", &["gate"]);
 
@@ -777,6 +788,7 @@ fn a_reached_from_clause_fires_on_the_member_outside_the_closure() {
             clauses: vec![reached_from_clause(Some(&["routes_to"]))],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::author_satisfies(&root, "skills", "a", &["entrypoint"]);
 
@@ -823,6 +835,7 @@ fn a_one_hop_degree_floor_fires_on_the_root_the_closure_holds() {
             }],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::author_satisfies(&root, "skills", "a", &["entrypoint"]);
 
@@ -850,6 +863,7 @@ fn a_cycle_inside_the_closure_terminates_and_moves_no_verdict() {
             clauses: vec![reached_from_clause(Some(&["routes_to"]))],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::author_satisfies(&root, "skills", "a", &["entrypoint"]);
 
@@ -880,7 +894,7 @@ fn a_via_set_naming_one_field_ignores_another_fields_arcs() {
         clauses: vec![reached_from_clause(Some(&["routes_to"]))],
         ..Declarations::default()
     };
-    common::write_lock(&root, declarations.clone());
+    common::write_lock(&root, declarations.clone(), Vec::new());
     common::author_satisfies(&root, "skills", "a", &["entrypoint"]);
 
     let run = common::check_in(&root, &[], Some("github"));
@@ -903,6 +917,7 @@ fn a_via_set_naming_one_field_ignores_another_fields_arcs() {
             clauses: vec![reached_from_clause(Some(&["cites"]))],
             ..declarations
         },
+        Vec::new(),
     );
     common::author_satisfies(&named, "skills", "a", &["entrypoint"]);
 
@@ -930,7 +945,7 @@ fn a_mention_carries_the_closure_only_where_the_via_set_names_it() {
         clauses: vec![reached_from_clause(Some(&["routes_to"]))],
         ..Declarations::default()
     };
-    common::write_lock(&root, declarations.clone());
+    common::write_lock(&root, declarations.clone(), Vec::new());
     common::author_satisfies(&root, "skills", "a", &["entrypoint"]);
 
     let run = common::check_in(&root, &[], Some("github"));
@@ -952,6 +967,7 @@ fn a_mention_carries_the_closure_only_where_the_via_set_names_it() {
             clauses: vec![reached_from_clause(Some(&["mention"]))],
             ..declarations
         },
+        Vec::new(),
     );
     common::author_satisfies(&named, "skills", "a", &["entrypoint"]);
 
@@ -976,6 +992,7 @@ fn a_selection_with_no_reached_from_clause_produces_no_finding() {
             requirements: vec![entrypoint_requirement()],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::author_satisfies(&root, "skills", "a", &["entrypoint"]);
 
@@ -1033,6 +1050,7 @@ fn mention_reachable_run(
             requirements: vec![mention_reachable_requirement()],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::author_satisfies(&root, "rules", "style", &["gate"]);
 
@@ -1147,6 +1165,7 @@ fn a_mention_riding_a_field_edge_is_judged() {
             requirements: vec![mention_reachable_requirement()],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::author_satisfies(&root, "rules", "style", &["gate"]);
 
@@ -1195,6 +1214,7 @@ fn a_deferred_mention_resolves_against_a_discovered_member_at_check() {
             )],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::author_satisfies(&root, "skills", "standards", &["gate"]);
 
@@ -1235,6 +1255,7 @@ fn a_mention_naming_no_discovered_member_leaves_the_target_unreached() {
             )],
             ..Declarations::default()
         },
+        Vec::new(),
     );
     common::author_satisfies(&root, "skills", "standards", &["gate"]);
 
@@ -1273,6 +1294,7 @@ fn a_deferred_mention_to_an_absent_member_fires_a_route_finding() {
             mentions: vec![common::mention("rule:style", "skill:ghost")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_in(&root, &[], None);
@@ -1360,6 +1382,7 @@ fn a_mention_to_a_declared_requirement_stays_clean() {
             requirements: vec![common::requirement("gate", false, None)],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_in(&root, &[], None);
@@ -1389,6 +1412,7 @@ fn a_mention_to_an_undeclared_requirement_fires_a_route_finding() {
             mentions: vec![common::mention("rule:style", "gate")],
             ..Declarations::default()
         },
+        Vec::new(),
     );
 
     let run = common::check_in(&root, &[], None);
@@ -1476,6 +1500,7 @@ mod embedded_edge_targets {
                 nested_members: vec![domain_row("billing")],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
 
         let run = common::check_in(&root, &[], None);
@@ -1500,6 +1525,7 @@ mod embedded_edge_targets {
                 nested_members: vec![domain_row("billing")],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
 
         let run = common::check_in(&root, &[], None);
@@ -1532,6 +1558,7 @@ mod embedded_edge_targets {
                 nested_members: vec![domain_row("billing")],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
 
         let run = common::check_in(&root, &[], None);
@@ -1571,6 +1598,7 @@ mod embedded_edge_targets {
                 nested_members: vec![domain_row("billing")],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
 
         let run = common::check_in(&root, &[], None);
@@ -1599,6 +1627,7 @@ mod embedded_edge_targets {
                 assembly: vec![common::edge("service", "serves", "domain")],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
 
         let run = common::check_in(&root, &[], None);
@@ -1658,6 +1687,7 @@ mod embedded_edge_targets {
                 ],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
 
         let run = common::check_in(&root, &[], None);
@@ -1711,6 +1741,7 @@ mod embedded_edge_targets {
                 ],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
 
         // The github reporter, so the refusal is scraped as one whole finding line.
@@ -1783,6 +1814,7 @@ mod embedded_edge_targets {
                 ],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
 
         let run = common::check_in(&root, &[], None);
@@ -1826,6 +1858,7 @@ mod embedded_edge_targets {
                 requirements: vec![mention_reachable_requirement()],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
         common::author_satisfies(&root, "rules", "style", &["gate"]);
 
@@ -1876,6 +1909,7 @@ mod embedded_edge_targets {
                 mentions: vec![common::mention(BILLING, "skill:ghost")],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
 
         let run = common::check_in(&root, &[], Some("github"));
@@ -1925,6 +1959,7 @@ mod embedded_edge_targets {
                 mentions: vec![common::mention(BILLING, &ghost)],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
 
         let run = common::check_in(&root, &[], Some("github"));
@@ -2026,6 +2061,7 @@ mod embedded_edge_sources {
                 )],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
         common::author_satisfies(root, "skills", "data-access", &["gate"]);
     }
@@ -2067,6 +2103,7 @@ mod embedded_edge_sources {
                 nested_members: vec![citation_row("skill:ghost")],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
 
         let run = common::check_in(&root, &[], None);
@@ -2195,6 +2232,7 @@ mod embedded_edge_source_scope {
                 }],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
     }
 
@@ -2749,6 +2787,7 @@ mod target_set {
                 assembly: vec![common::edge_to_set("rule", "routes_to", &["skill", "rule"])],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
 
         let run = common::check_in(&root, &[], None);
@@ -2771,6 +2810,7 @@ mod target_set {
                 assembly: vec![common::edge_to_set("rule", "routes_to", &["skill", "rule"])],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
 
         let run = common::check_in(&root, &[], None);
@@ -2795,6 +2835,7 @@ mod target_set {
                 assembly: vec![common::edge_to_set("rule", "routes_to", &["skill", "rule"])],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
 
         let run = common::check_in(&root, &[], None);
@@ -2814,6 +2855,7 @@ mod target_set {
                 assembly: vec![common::edge_to_set("rule", "routes_to", &["skill"])],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
 
         let run = common::check_in(&root, &[], None);
@@ -2837,6 +2879,7 @@ mod target_set {
                 )],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
 
         let run = common::check_in(&root, &[], None);
@@ -2913,6 +2956,7 @@ mod target_set {
                     nested_members: vec![requirement_row("my-req", "some value")],
                     ..Declarations::default()
                 },
+                Vec::new(),
             );
 
             let run = common::check_in(&root, &[], None);
@@ -2950,6 +2994,7 @@ mod target_set {
                     nested_members: vec![requirement_row("my-req", "some value")],
                     ..Declarations::default()
                 },
+                Vec::new(),
             );
 
             let run = common::check_in(&root, &[], None);
@@ -2989,6 +3034,7 @@ mod target_set {
                     nested_members: vec![requirement_row("my-req", "some value")],
                     ..Declarations::default()
                 },
+                Vec::new(),
             );
 
             let run = common::check_in(&root, &[], None);
@@ -3023,6 +3069,7 @@ mod target_set {
                     nested_members: vec![requirement_row("my-req", "some value")],
                     ..Declarations::default()
                 },
+                Vec::new(),
             );
 
             let run = common::check_in(&root, &[], None);
@@ -3065,6 +3112,7 @@ mod target_set {
                     nested_members: vec![requirement_row("my-req", "some value")],
                     ..Declarations::default()
                 },
+                Vec::new(),
             );
 
             let run = common::check_in(&root, &[], None);
@@ -3098,6 +3146,7 @@ mod target_set {
                     nested_members: vec![requirement_row("my-req", "some value")],
                     ..Declarations::default()
                 },
+                Vec::new(),
             );
 
             let run = common::check_in(&root, &[], None);
@@ -3258,6 +3307,7 @@ mod containment_incidence {
                 )],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
 
         opt_three_rules_in(&root);
@@ -3316,6 +3366,7 @@ mod containment_incidence {
                 )],
                 ..Declarations::default()
             },
+            Vec::new(),
         );
 
         opt_three_rules_in(&root);
@@ -3426,6 +3477,7 @@ fn dangling_route_harness(label: &str) -> std::path::PathBuf {
             assembly: routes_to_edge(),
             ..Declarations::default()
         },
+        Vec::new(),
     );
     root
 }
