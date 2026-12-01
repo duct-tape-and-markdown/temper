@@ -1,0 +1,26 @@
+{
+  "tag": "VACUITY-PINS-FOLD",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "tests/it/gate_fail_loud.rs", "description": "a_correctly_rooted_check_that_resolves_members_stays_silent (:109)" },
+      { "path": "tests/it/cli.rs", "description": "check_is_clean_for_a_well_formed_skill (:86)" },
+      { "path": "tests/it/context_cost.rs", "description": "root-memory and root-import no-advisory cases (:226, :294)" },
+      { "path": "tests/it/settings_local_kind.rs", "description": "a_locally_registered_hook_stays_opaque_residue_never_a_modeled_member (:131)" },
+      { "path": "tests/it/marketplace_kind.rs", "description": "this_repo_authors_no_marketplace_so_the_kind_counts_zero_members (:482): spell the zero count" },
+      { "path": "tests/it/rule_contract.rs", "description": "silent mention and no-extent cases (:337, :352, :394, :450, :482, :496)" },
+      { "path": "tests/it/output_style_kind.rs", "description": "a_claude_md_in_a_nested_output_styles_folder_draws_no_locus_collision (:404)" },
+      { "path": "tests/it/root_contract.rs", "description": ":386 no-reachable case; :752 shipped-contracts `.all` over a possibly empty set" },
+      { "path": "tests/it/layer_join.rs", "description": "a_same_name_rule_in_a_joined_layer_reports_no_collision (:676)" },
+      { "path": "tests/it/memory_gate.rs", "description": "a_nested_agents_md_under_only_a_root_claude_md_is_loaded_on_demand (:406)" },
+      { "path": "tests/it/locus_collision.rs", "description": "a_document_excluded_from_one_of_two_overlapping_kinds_draws_no_locus_collision (:73)" },
+      { "path": "tests/it/json_document_format.rs", "description": "the_declared_format_decides_which_adapter_reads_the_artifact (:314 block)" },
+      { "path": "tests/it/load_moment_guard.rs", "description": "a_load_moment_guard_is_silent_on_a_member_that_loads_at_launch (:74): `.all` over a possibly empty set" },
+      { "path": "tests/it/precondition_admissibility.rs", "description": "clean precondition verdicts (:61, :101)" }
+    ]
+  },
+  "summary": "Clean verdicts that never pin their judged set populated get a populated-set assertion (coverage census count or the firing finding) before the verdict",
+  "per": { "path": ".claude/skills/engineering/non-vacuous.md", "section": "A green verdict is proven non-vacuous" },
+  "acceptance": "each named clean verdict asserts n > 0 of its subject (the coverage.checked kind count or the expected finding) before its absence assertion; suite green",
+  "notes": "Family vacuity-pin-missing, third noting (83585180, 6c1b1c86, this tick): files once, claims no property. Sites verified on disk this tick; each has a firing sibling, so none hides a defect today. 83585180's other sites (requirement_roster, coverage, directive_classing, graph, ...) were not re-verified and stay out."
+}

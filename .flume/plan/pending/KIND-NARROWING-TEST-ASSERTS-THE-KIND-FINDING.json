@@ -1,0 +1,14 @@
+{
+  "tag": "KIND-NARROWING-TEST-ASSERTS-THE-KIND-FINDING",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "tests/it/kind_extension.rs", "description": "a_kind_narrowing_to_a_base_admits_its_subkinds_members (:204): assert absence of the requirement's kind finding, not requirement.count, behind a populated-set pin" }
+    ]
+  },
+  "summary": "The subkind-narrowing test asserts no requirement.count, but a rejected satisfier reports as requirement.review-coverage.kind, so the test passes over the regression it names",
+  "per": { "path": ".claude/skills/engineering/non-vacuous.md", "section": "A green verdict is proven non-vacuous" },
+  "acceptance": "the test fails when a rule-narrowed requirement refuses a decision satisfier (kind finding fires) and pins that the decision member was judged",
+  "pins": [ "a kind narrowing to a base admits its subkinds members" ],
+  "notes": "1ee841e6 swapped `title=requirement.review-coverage` (a prefix that matched the `.kind` finding) for `title=requirement.count`. A wrong-kind opt-in stays in the kind-blind set (roster.rs selections; a_wrong_kind_opt_in_fires_a_kind_finding_never_a_silent_exclusion), so count holds and only the kind clause fires. dial_kind.rs:379 shows the id."
+}
