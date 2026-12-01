@@ -1,0 +1,13 @@
+{
+  "tag": "GRAPH-RUSTDOC-WARNINGS-FOLD",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/graph.rs", "description": "doc at :705 and :2657: drop the redundant explicit target from [`embedded_source_host`](crate::member_address::embedded_source_host) (bring the name into scope or path the label); doc at :2423: escape or code-span the `<id>` rustdoc reads as an unclosed HTML tag" }
+    ]
+  },
+  "summary": "Fold the non-private rustdoc warnings in src/graph.rs: two redundant explicit link targets and one unclosed HTML tag",
+  "per": { "path": ".claude/skills/engineering/narration.md", "section": "Narration is the ladder's bottom rung" },
+  "acceptance": "`cargo doc --no-deps --document-private-items` reports no redundant_explicit_links or invalid_html_tags warning; the private_intra_doc_links warnings PROTOCOL keeps advisory are untouched",
+  "notes": "3rd noting of the graph.rs warnings (42969155, b6c1ece3, NARRATION-DRIFT-FOLDS-FOURTH note). Reproduced at 6bd87c24. Doc-only: claims no property. Out of scope: the advisory private-link warnings (PROTOCOL, stale-cites ruling)."
+}
