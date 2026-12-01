@@ -323,6 +323,52 @@ fn check_announces_the_harness_root_it_resolved_and_stays_quiet_when_it_did_not_
     );
 }
 
+/// A governed root nested one directory below `parent`, whose lock declares the one
+/// rule it carries — so a judged member site keyed against anything but the named root
+/// reads that rule as an undeclared document at a governed locus.
+fn nested_governed_root(label: &str) -> (std::path::PathBuf, &'static str) {
+    let parent = common::tmpdir(label);
+    let inner = "inner";
+    let root = parent.join(inner);
+    common::write_sibling(&root, ".claude/rules/rust.md", PROJECTION);
+    let hash = sha256_hex(PROJECTION.as_bytes());
+    common::GuardLock::declaring("warn")
+        .member("rule", "rust", ".claude/rules/rust.md", &hash, &hash)
+        .write(&root);
+    (parent, inner)
+}
+
+#[test]
+fn check_of_a_nested_governed_root_named_from_its_parent_reports_no_declared_member_as_undeclared()
+{
+    let (parent, inner) = nested_governed_root("nested-root-from-parent");
+    let run = common::check_in(&parent, &[inner], None);
+    assert!(
+        !run.output.contains("locus-declared"),
+        "the lock declares `.claude/rules/rust.md` root-relative, so a check named from \
+         the parent must key the site against the named root; got:\n{}",
+        run.output
+    );
+}
+
+#[test]
+fn check_of_a_nested_roots_workspace_directory_named_from_its_parent_matches_check_run_inside_the_root()
+ {
+    let (parent, inner) = nested_governed_root("nested-workspace-from-parent");
+    let root = parent.join(inner);
+    let workspace = format!("{inner}/.temper");
+    let from_parent = common::check_in(&parent, &[&workspace], None);
+    let inside = common::check_in(&root, &["."], None);
+    assert_eq!(from_parent.ok, inside.ok);
+    assert!(
+        !from_parent.output.contains("locus-declared") && !inside.output.contains("locus-declared"),
+        "neither spelling may read the declared rule as undeclared; from the parent:\n{}\n\
+         inside:\n{}",
+        from_parent.output,
+        inside.output
+    );
+}
+
 #[test]
 fn self_host_check_is_clean_over_tempers_own_surface() {
     // The bootstrap proof: `temper check` over temper's

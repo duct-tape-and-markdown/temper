@@ -268,10 +268,7 @@ fn kind_absence_gate_states(
     uaf.units
         .iter()
         .filter_map(|unit| {
-            let source_path = crate::path::relativize_against_root(
-                &unit.source_path.to_string_lossy(),
-                harness_root,
-            )?;
+            let source_path = crate::path::relativize_walked(&unit.source_path, harness_root)?;
             let state = kind.absence_gate(&source_path, |candidate| {
                 harness_root.join(candidate).is_file()
             })?;
@@ -320,10 +317,7 @@ fn kind_read_beneath_homes(
     uaf.units
         .iter()
         .filter_map(|unit| {
-            let source_path = crate::path::relativize_against_root(
-                &unit.source_path.to_string_lossy(),
-                harness_root,
-            )?;
+            let source_path = crate::path::relativize_walked(&unit.source_path, harness_root)?;
             let home = kind::member_home(&source_path)?;
             Some((
                 unit.id.clone(),
@@ -507,10 +501,8 @@ fn committed_member_sites(
             continue;
         };
         for unit in &uaf.units {
-            let Some(source_path) = crate::path::relativize_against_root(
-                &unit.source_path.to_string_lossy(),
-                harness_root,
-            ) else {
+            let Some(source_path) = crate::path::relativize_walked(&unit.source_path, harness_root)
+            else {
                 continue;
             };
             match class {

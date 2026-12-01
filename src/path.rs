@@ -115,7 +115,7 @@ pub fn relativize_against_root(file_path: &str, root: &Path) -> Option<HarnessRe
         return Some(file_path_relative);
     }
 
-    let root_absolute = absolute_root(root)?;
+    let root_absolute = absolute_normalized(root)?;
 
     file_path_buf
         .strip_prefix(&root_absolute)
@@ -123,16 +123,32 @@ pub fn relativize_against_root(file_path: &str, root: &Path) -> Option<HarnessRe
         .map(HarnessRelativePath::from_path)
 }
 
-/// The harness root as an absolute, lexically normalized path. A relative root — `.`, the
-/// form the installed guard hook command carries — is joined onto the working directory
-/// first: [`normalize_path`] erases a lone `.` entirely, and stripping that empty prefix
+/// Relativize a path a discovery walk under `root` yielded. Unlike
+/// [`relativize_against_root`], a relative `walked` path is working-directory-relative —
+/// the walk joins each entry onto `root` as spelled, so a root named `inner` yields
+/// `inner/CLAUDE.md` — and is resolved against the working directory before the root is
+/// stripped, never taken as already root-relative.
+///
+/// Returns `None` if the path is not under the root, or if either side cannot be resolved
+/// against the working directory.
+#[must_use]
+pub fn relativize_walked(walked: &Path, root: &Path) -> Option<HarnessRelativePath> {
+    absolute_normalized(walked)?
+        .strip_prefix(absolute_normalized(root)?)
+        .ok()
+        .map(HarnessRelativePath::from_path)
+}
+
+/// `path` — a harness root or a member path — as an absolute, lexically normalized path.
+/// A relative one (`.`, the root the installed guard hook command carries) is joined onto
+/// the working directory first: [`normalize_path`] erases a lone `.` entirely, and stripping that empty prefix
 /// succeeds against *every* absolute path, leaving it unrelativized. Disk is never touched,
 /// so a root that does not exist resolves the same way any other does.
-fn absolute_root(root: &Path) -> Option<PathBuf> {
-    let absolute = if root.is_absolute() {
-        root.to_path_buf()
+fn absolute_normalized(path: &Path) -> Option<PathBuf> {
+    let absolute = if path.is_absolute() {
+        path.to_path_buf()
     } else {
-        std::env::current_dir().ok()?.join(root)
+        std::env::current_dir().ok()?.join(path)
     };
     Some(normalize_path(&absolute))
 }
