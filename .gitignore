@@ -38,3 +38,6 @@ sdk/node_modules/
 .flume/run-end.json
 .flume/sessions/
 .flume/friction/
+
+# Machine-local memory: a personal pointer that never belongs in this public repo.
+/CLAUDE.local.md
