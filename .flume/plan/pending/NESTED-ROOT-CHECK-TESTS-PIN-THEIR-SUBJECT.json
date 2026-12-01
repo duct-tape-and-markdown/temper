@@ -1,0 +1,13 @@
+{
+  "tag": "NESTED-ROOT-CHECK-TESTS-PIN-THEIR-SUBJECT",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "tests/it/cli.rs", "description": "the two nested-governed-root check tests (:342, :355) pin the declared rule was judged (`rule (1)` in the census, run.ok) before asserting no locus-declared finding" }
+    ]
+  },
+  "summary": "The nested-root check regression tests assert only an absent finding, so a run that judged nothing (a load fault, an empty walk) passes: each gains its populated-set pin",
+  "per": { "path": ".claude/skills/engineering/non-vacuous.md", "section": "A green verdict is proven non-vacuous" },
+  "acceptance": "both tests assert the nested root's one rule was discovered and judged before the locus-declared verdict, and go red when the fixture's rule is removed or the root fails to load",
+  "notes": "Verified this tick: test 1 never reads run.ok; test 2's ok==ok holds when both spellings fault alike. A probe run of test 1 prints `checked 1 member ... rule (1)`, so the pin holds today. Same shape as the shipped LOAD-BEARING-VERDICTS-PIN-THEIR-SUBJECT."
+}
