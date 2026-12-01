@@ -1,10 +1,7 @@
 {
   "tag": "EXPLAIN-NARRATES-JOINED-SCOPES",
   "gate": {
-    "kind": "blockedBy",
-    "tags": [
-      "LAYER-JOIN-REPORTS-SAME-NAME-SKILL-OR-AGENT"
-    ]
+    "kind": "open"
   },
   "dependsOnForks": [],
   "kind": "work",
