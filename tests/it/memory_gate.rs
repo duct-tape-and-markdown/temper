@@ -366,6 +366,12 @@ fn a_nested_agents_md_under_only_a_root_claude_md_is_loaded_on_demand() {
 
     let findings = check_harness(&harness).0;
     assert!(
+        common::findings_for(&findings, "coverage.checked")
+            .iter()
+            .any(|line| line.contains("memory (2)") && line.contains("memory-local (1)")),
+        "the root CLAUDE.md, the nested AGENTS.md and the local memory are all checked, got: {findings:#?}"
+    );
+    assert!(
         common::findings_for(&findings, "root.reachable").is_empty(),
         "a subdirectory's AGENTS.md opens on demand past every CLAUDE.md above it, got: {findings:#?}"
     );

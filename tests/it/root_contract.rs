@@ -385,6 +385,12 @@ fn a_harness_declaring_no_root_reachable_clause_asks_the_graph_nothing() {
 
     let (findings, _) = common::check_harness(&root);
     assert!(
+        common::findings_for(&findings, "coverage.checked")
+            .iter()
+            .any(|line| line.contains("rule (1)") && line.contains("skill (1)")),
+        "the dead registration's members are checked before its silence counts, got:\n{findings:#?}"
+    );
+    assert!(
         common::findings_for(&findings, "root.reachable").is_empty(),
         "and the gate reports nothing under the root label, got:\n{findings:#?}"
     );
@@ -750,6 +756,12 @@ fn the_shipped_root_and_requirement_contracts_are_admitted() {
     // the other root predicates at the root alone: none of them is a vacuous binding.
     let root = dead_registration_harness("root-family-shipped-admitted");
     let (findings, _) = common::check_harness(&root);
+    // The shipped root contract was judged, not skipped: its `reachable` clause speaks on
+    // the dead registration, so the admissions below range over a bound family.
+    assert!(
+        !common::findings_for(&findings, "root.reachable").is_empty(),
+        "the shipped root contract judges the harness, got:\n{findings:#?}"
+    );
     assert!(
         !findings
             .iter()

@@ -57,6 +57,17 @@ fn findings(root: &std::path::Path, rule: &str) -> (Vec<String>, bool) {
     (matched, ok)
 }
 
+/// The vacuity pin of a clean precondition verdict: the run checked the area's skill and
+/// the agent the precondition is judged against, so its silence ranged over both.
+fn assert_skill_and_agent_checked(all: &[String]) {
+    assert!(
+        common::findings_for(all, "coverage.checked")
+            .iter()
+            .any(|line| line.contains("skill (1") && line.contains("agent (1")),
+        "the skill and the agent are checked before the silence counts: {all:#?}"
+    );
+}
+
 #[test]
 fn a_satisfiable_precondition_draws_no_finding() {
     let root = harness(
@@ -65,6 +76,7 @@ fn a_satisfiable_precondition_draws_no_finding() {
         Some("tools: Read, Edit, Skill\n"),
     );
     let (all, _) = common::check_harness(&root);
+    assert_skill_and_agent_checked(&all);
     assert!(
         all.iter().all(|line| !line.contains("title=precondition.")),
         "{all:#?}"
@@ -103,8 +115,12 @@ fn a_precondition_is_refused_where_an_agents_tools_omit_skill() {
         "",
         Some("tools: Read, Grep\n"),
     );
-    let (refused, _) = findings(&read_only, "precondition.admissibility");
-    assert!(refused.is_empty(), "{refused:#?}");
+    let (all, _) = common::check_harness(&read_only);
+    assert_skill_and_agent_checked(&all);
+    assert!(
+        common::findings_for(&all, "precondition.admissibility").is_empty(),
+        "{all:#?}"
+    );
 }
 
 #[test]

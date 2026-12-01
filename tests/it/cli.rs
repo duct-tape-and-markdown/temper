@@ -87,9 +87,15 @@ fn check_is_clean_for_a_well_formed_skill() {
     let harness = common::tmpdir("clean-src");
     common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
 
+    let (findings, ok) = common::check_harness(&harness);
+    let checked = common::findings_for(&findings, "coverage.checked");
     assert!(
-        check_harness_succeeds(&harness),
-        "a clean skill must exit zero (no error-severity diagnostics)"
+        checked.iter().any(|f| f.contains("skill (1)")),
+        "the skill must be checked before its clean exit counts, got: {findings:#?}"
+    );
+    assert!(
+        ok,
+        "a clean skill must exit zero (no error-severity diagnostics), got: {findings:#?}"
     );
 }
 

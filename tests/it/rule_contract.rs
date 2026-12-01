@@ -286,6 +286,7 @@ fn bare_harness_run(
     slug: &str,
     rule_paths: Option<&str>,
     skill_paths: Option<&str>,
+    reporter: Option<&str>,
 ) -> common::CheckRun {
     let root = common::tmpdir(slug);
     common::write_rule_skill_harness(
@@ -304,7 +305,7 @@ fn bare_harness_run(
         Vec::new(),
     );
 
-    common::check_in(&root, &[], None)
+    common::check_in(&root, &[], reporter)
 }
 
 /// The shipped floor's `mention-reachable` clause fires on a rule whose `paths` sit
@@ -315,7 +316,7 @@ fn bare_harness_run(
 /// not fail a run (0028; intent.md invariant 5 leaves escalation to the corpus).
 #[test]
 fn the_rule_floor_flags_a_mention_of_a_gated_skill_with_zero_opt_in() {
-    let run = bare_harness_run("rule-floor-mr", Some("src/**"), Some("docs/**"));
+    let run = bare_harness_run("rule-floor-mr", Some("src/**"), Some("docs/**"), None);
     assert!(
         run.output.contains("mention-reachable") && run.output.contains("standards"),
         "the shipped rule floor alone must flag the unreachable mention, got:\n{}",
@@ -335,7 +336,13 @@ fn the_rule_floor_flags_a_mention_of_a_gated_skill_with_zero_opt_in() {
 /// harness that mentions a gated skill.
 #[test]
 fn the_rule_floor_is_silent_when_the_mention_sits_inside_the_targets_gate() {
-    let run = bare_harness_run("rule-floor-mr-clean", Some("docs/**"), Some("docs/**"));
+    let run = bare_harness_run(
+        "rule-floor-mr-clean",
+        Some("docs/**"),
+        Some("docs/**"),
+        Some("github"),
+    );
+    assert_checked(&run, &["rule (1", "skill (1"]);
     assert!(
         !run.output.contains("mention-reachable"),
         "a scope literally contained in the gate is no finding, got:\n{}",
@@ -354,7 +361,9 @@ fn the_rule_floor_is_silent_when_the_scope_is_a_structural_subset_of_the_gate() 
         "rule-floor-mr-subset",
         Some("database/x/**/*.sql"),
         Some("**/*.sql"),
+        Some("github"),
     );
+    assert_checked(&run, &["rule (1", "skill (1"]);
     assert!(
         !run.output.contains("mention-reachable"),
         "a scope glob that is a structural subset of the gate glob is no finding, got:\n{}",
@@ -370,7 +379,7 @@ fn the_rule_floor_is_silent_when_the_scope_is_a_structural_subset_of_the_gate() 
 #[test]
 fn a_rule_whose_globs_are_narrower_than_its_mentioned_skills_paths_draws_the_trigger_agreement_advisory()
  {
-    let run = bare_harness_run("rule-floor-ta", Some("src/core/**"), Some("src/**"));
+    let run = bare_harness_run("rule-floor-ta", Some("src/core/**"), Some("src/**"), None);
     assert_eq!(
         run.output.matches("trigger-agrees").count(),
         1,
@@ -392,7 +401,13 @@ fn a_rule_whose_globs_are_narrower_than_its_mentioned_skills_paths_draws_the_tri
 /// Equal glob sets are one trigger: neither half of the gate check fires.
 #[test]
 fn a_rule_whose_globs_equal_its_mentioned_skills_paths_draws_no_trigger_agreement_advisory() {
-    let run = bare_harness_run("rule-floor-ta-equal", Some("src/**"), Some("src/**"));
+    let run = bare_harness_run(
+        "rule-floor-ta-equal",
+        Some("src/**"),
+        Some("src/**"),
+        Some("github"),
+    );
+    assert_checked(&run, &["rule (1", "skill (1"]);
     assert!(
         !run.output.contains("trigger-agrees") && !run.output.contains("mention-reachable"),
         "equal sets are silent, got:\n{}",
@@ -402,7 +417,12 @@ fn a_rule_whose_globs_equal_its_mentioned_skills_paths_draws_no_trigger_agreemen
 }
 
 /// A rule whose body runs past `chars` characters, scoped by `paths` or not.
-fn sized_rule_run(slug: &str, paths: Option<&str>, chars: usize) -> common::CheckRun {
+fn sized_rule_run(
+    slug: &str,
+    paths: Option<&str>,
+    chars: usize,
+    reporter: Option<&str>,
+) -> common::CheckRun {
     let root = common::tmpdir(slug);
     let scope = paths.map_or_else(String::new, |glob| format!("paths: [\"{glob}\"]\n"));
     // Few long lines, so the 200-line advisory stays silent and only the size limit can
@@ -415,7 +435,7 @@ fn sized_rule_run(slug: &str, paths: Option<&str>, chars: usize) -> common::Chec
         &format!("---\n{scope}---\n# Big\n\n{body}"),
     );
     common::write_lock(&root, Declarations::default(), Vec::new());
-    common::check_in(&root, &[], None)
+    common::check_in(&root, &[], reporter)
 }
 
 /// A path-scoped rule loads on demand, and the runtime cuts an on-demand file past its
@@ -423,7 +443,7 @@ fn sized_rule_run(slug: &str, paths: Option<&str>, chars: usize) -> common::Chec
 /// the floor draws one advisory naming the truncation — advisory, so the run stays zero.
 #[test]
 fn a_path_scoped_rule_past_the_on_demand_size_limit_draws_the_rule_size_advisory() {
-    let run = sized_rule_run("rule-size-scoped", Some("src/**"), 40_001);
+    let run = sized_rule_run("rule-size-scoped", Some("src/**"), 40_001, None);
     assert_eq!(
         run.output
             .matches("rule.when.loads=on-demand.extent")
@@ -448,7 +468,8 @@ fn a_path_scoped_rule_past_the_on_demand_size_limit_draws_the_rule_size_advisory
 /// size advisory: the guard holds only where the rule loads on demand.
 #[test]
 fn an_unscoped_rule_past_the_on_demand_size_limit_draws_no_rule_size_advisory() {
-    let run = sized_rule_run("rule-size-unscoped", None, 40_001);
+    let run = sized_rule_run("rule-size-unscoped", None, 40_001, Some("github"));
+    assert_checked(&run, &["rule (1"]);
     assert!(
         !run.output.contains("rule.when.loads=on-demand"),
         "a launch-loaded rule is not cut, so no size advisory, got:\n{}",
@@ -458,13 +479,19 @@ fn an_unscoped_rule_past_the_on_demand_size_limit_draws_no_rule_size_advisory() 
 }
 
 /// A rule of `lines` short lines at `path`, its frontmatter scoped by `paths` or not.
-fn long_rule_run(slug: &str, path: &str, paths: Option<&str>, lines: usize) -> common::CheckRun {
+fn long_rule_run(
+    slug: &str,
+    path: &str,
+    paths: Option<&str>,
+    lines: usize,
+    reporter: Option<&str>,
+) -> common::CheckRun {
     let root = common::tmpdir(slug);
     let scope = paths.map_or_else(String::new, |glob| format!("paths: [\"{glob}\"]\n"));
     let body = "- an instruction\n".repeat(lines);
     common::write_sibling(&root, path, &format!("---\n{scope}---\n# Long\n\n{body}"));
     common::write_lock(&root, Declarations::default(), Vec::new());
-    common::check_in(&root, &[], None)
+    common::check_in(&root, &[], reporter)
 }
 
 /// The findings a run drew against the 200-line size target, whatever label the clause
@@ -476,6 +503,20 @@ fn line_budget_findings(run: &common::CheckRun) -> usize {
         .count()
 }
 
+/// The vacuity pin of a github-reported run: its `coverage.checked` census counts each of
+/// `counts` (e.g. `"rule (1"`), so a silent verdict after it ranged over a real member.
+fn assert_checked(run: &common::CheckRun, counts: &[&str]) {
+    let findings = run.findings();
+    let checked = common::findings_for(&findings, "coverage.checked");
+    assert!(
+        checked
+            .iter()
+            .any(|line| counts.iter().all(|count| line.contains(count))),
+        "the run must check {counts:?} before its silence counts, got:\n{}",
+        run.output
+    );
+}
+
 /// A path-scoped rule loads on demand, paid only where it registers, so the launch line
 /// budget does not judge it.
 #[test]
@@ -485,7 +526,9 @@ fn a_paths_scoped_rule_past_two_hundred_lines_raises_no_extent_lines_finding() {
         ".claude/rules/long.md",
         Some("src/**"),
         250,
+        Some("github"),
     );
+    assert_checked(&run, &["rule (1"]);
     assert_eq!(line_budget_findings(&run), 0, "got:\n{}", run.output);
     assert!(run.ok, "got:\n{}", run.output);
 }
@@ -500,7 +543,9 @@ fn a_rule_under_a_subdirectory_rules_directory_past_two_hundred_lines_raises_no_
         "apps/web/.claude/rules/long.md",
         None,
         250,
+        Some("github"),
     );
+    assert_checked(&run, &["rule (1"]);
     assert_eq!(line_budget_findings(&run), 0, "got:\n{}", run.output);
     assert!(run.ok, "got:\n{}", run.output);
 }
@@ -509,7 +554,7 @@ fn a_rule_under_a_subdirectory_rules_directory_past_two_hundred_lines_raises_no_
 /// budget judges it — one advisory, and the run stays zero.
 #[test]
 fn a_root_rule_without_paths_past_two_hundred_lines_raises_an_extent_lines_finding() {
-    let run = long_rule_run("rule-lines-root", ".claude/rules/long.md", None, 250);
+    let run = long_rule_run("rule-lines-root", ".claude/rules/long.md", None, 250, None);
     assert_eq!(line_budget_findings(&run), 1, "got:\n{}", run.output);
     assert!(run.ok, "advisory ⇒ zero, got:\n{}", run.output);
 }

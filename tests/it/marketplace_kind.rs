@@ -472,6 +472,12 @@ fn this_repo_authors_no_marketplace_so_the_kind_counts_zero_members() {
     fs::create_dir_all(harness.join(".claude")).unwrap();
 
     let (findings, ok) = check_harness(&harness);
+    // Vacuous by design, spelled: the census names the kind and counts it empty.
+    let checked = common::findings_for(&findings, "coverage.checked");
+    assert!(
+        checked.iter().any(|f| f.contains(" marketplace (0)")),
+        "the marketplace kind is counted, and counts zero members: {findings:?}"
+    );
     assert!(ok, "no catalog is no finding: {findings:?}");
     assert!(
         common::findings_for(&findings, "marketplace.required.owner").is_empty()

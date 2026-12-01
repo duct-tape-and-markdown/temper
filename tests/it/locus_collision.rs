@@ -81,6 +81,14 @@ fn a_document_excluded_from_one_of_two_overlapping_kinds_draws_no_locus_collisio
             ..common::kind_facts("guide", "docs", "*.md")
         }],
     );
+    let findings = run.findings();
+    assert!(
+        common::findings_for(&findings, "coverage.checked")
+            .iter()
+            .any(|line| line.contains("guide (1") && line.contains("memory (1")),
+        "both overlapping kinds hold a member, the excluded document memory's, got:\n{}",
+        run.output
+    );
     assert!(
         !run.output.contains("kind.locus-collision"),
         "the exclude answers the collision, got:\n{}",

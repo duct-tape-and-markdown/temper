@@ -676,13 +676,23 @@ fn a_same_name_subagent_in_a_joined_layer_reports_the_project_side_as_the_winner
 fn a_same_name_rule_in_a_joined_layer_reports_no_collision() {
     let harness = host("layer-same-rule");
     common::write_rule(&harness, "deploy");
-    let user = carrying_members("layer-same-rule-user", &[("rule", "deploy")]);
+    // The layer also shares the host's skill `packing`, so the same-name judge provably
+    // ranges over this join: the skill draws its finding and the rule draws none.
+    let user = carrying_members(
+        "layer-same-rule-user",
+        &[("rule", "deploy"), ("skill", "packing")],
+    );
 
     let (findings, ok) = check_joining(&harness, &[&lock_of(&user)]);
 
     assert!(ok, "the join gates green: {findings:?}");
+    let shared = common::findings_for(&findings, SAME_NAME);
     assert!(
-        common::findings_for(&findings, SAME_NAME).is_empty(),
+        shared.iter().any(|finding| finding.contains("packing")),
+        "the same-name judge runs over the join, firing on the shared skill: {findings:?}"
+    );
+    assert!(
+        shared.iter().all(|finding| !finding.contains("deploy")),
         "both rules load, so a shared name shadows nothing: {findings:?}"
     );
 }

@@ -73,8 +73,14 @@ fn a_load_moment_guard_binds_its_body_on_a_member_that_loads_on_demand() {
 #[test]
 fn a_load_moment_guard_is_silent_on_a_member_that_loads_at_launch() {
     let findings = memory_harness("load-moment-launch-silent", "on-demand");
+    let fired = guarded(&findings, "on-demand");
+    assert_eq!(
+        fired.len(),
+        1,
+        "the guard judges the harness, binding its one on-demand member: {findings:#?}"
+    );
     assert!(
-        guarded(&findings, "on-demand")
+        fired
             .iter()
             .all(|finding| finding.contains("::apps:web:CLAUDE:")),
         "the root `CLAUDE.md` loads at launch, so the guard is silent on it: {findings:#?}"

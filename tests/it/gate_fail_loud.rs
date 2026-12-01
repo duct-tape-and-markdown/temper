@@ -120,6 +120,11 @@ fn a_correctly_rooted_check_that_resolves_members_stays_silent() {
 
     let (findings, success) = check_in(&root, &[]);
 
+    let checked = common::findings_for(&findings, "coverage.checked");
+    assert!(
+        checked.iter().any(|f| f.contains("skill (1")),
+        "the check must resolve the authored skill before its silence counts, got: {findings:#?}"
+    );
     assert!(
         success,
         "the correctly-rooted, resolving check must exit zero, got: {findings:#?}"
@@ -218,7 +223,7 @@ fn a_harness_with_one_malformed_member_still_checks_clean_members() {
     );
     // Should report "checked 1 members ... skill (1)" indicating the clean skill was found.
     assert!(
-        coverage_findings[0].contains("skill (1)"),
+        coverage_findings[0].contains("skill (1"),
         "the clean skill must still be discovered, got: {}",
         coverage_findings[0]
     );
@@ -771,7 +776,7 @@ fn unparseable_skill_frontmatter_draws_the_non_portable_yaml_advisory() {
     );
     let coverage = common::findings_for(&findings, "coverage.checked");
     assert!(
-        coverage.iter().any(|line| line.contains("skill (1)")),
+        coverage.iter().any(|line| line.contains("skill (1")),
         "the skill is a checked member: {coverage:#?}"
     );
 }

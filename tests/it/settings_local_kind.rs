@@ -141,6 +141,13 @@ fn a_locally_registered_hook_stays_opaque_residue_never_a_modeled_member() {
     );
 
     let (findings, ok) = check_harness(&harness);
+    let checked = common::findings_for(&findings, "coverage.checked");
+    assert!(
+        checked
+            .iter()
+            .any(|f| f.contains("settings-local (1)") && f.contains("hook (0)")),
+        "the overlay is checked as a settings-local member and derives no hook: {findings:?}"
+    );
     assert!(ok, "the overlay's hooks object gates clean: {findings:?}");
     assert!(
         common::findings_for(&findings, "hook.enum.event").is_empty(),

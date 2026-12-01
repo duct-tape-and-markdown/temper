@@ -180,18 +180,18 @@ fn oversized(heading: &str, chars: usize) -> String {
 }
 
 /// Check a harness carrying one oversized file at `path`.
-fn oversized_run(slug: &str, path: &str) -> common::CheckRun {
+fn oversized_run(slug: &str, path: &str, reporter: Option<&str>) -> common::CheckRun {
     let root = common::tmpdir(slug);
     common::write_sibling(&root, path, &oversized("Big", 40_001));
     common::write_lock(&root, Declarations::default(), Vec::new());
-    common::check_in(&root, &[], None)
+    common::check_in(&root, &[], reporter)
 }
 
 /// A subdirectory's `CLAUDE.md` loads on demand, so the runtime cuts it past the
 /// per-file limit: one advisory, and the run stays zero.
 #[test]
 fn a_subdirectory_memory_past_the_per_file_limit_draws_the_size_advisory() {
-    let run = oversized_run("size-subdirectory-memory", "apps/web/CLAUDE.md");
+    let run = oversized_run("size-subdirectory-memory", "apps/web/CLAUDE.md", None);
     assert_eq!(
         run.output
             .matches("memory.when.loads=on-demand.extent")
@@ -208,7 +208,7 @@ fn a_subdirectory_memory_past_the_per_file_limit_draws_the_size_advisory() {
 /// on demand and judged against the per-file limit.
 #[test]
 fn a_nested_rule_without_paths_past_the_per_file_limit_draws_the_size_advisory() {
-    let run = oversized_run("size-nested-rule", "apps/web/.claude/rules/x.md");
+    let run = oversized_run("size-nested-rule", "apps/web/.claude/rules/x.md", None);
     assert_eq!(
         run.output
             .matches("rule.when.loads=on-demand.extent")
@@ -224,7 +224,15 @@ fn a_nested_rule_without_paths_past_the_per_file_limit_draws_the_size_advisory()
 /// per-file advisory.
 #[test]
 fn a_root_memory_past_the_per_file_limit_draws_no_size_advisory() {
-    let run = oversized_run("size-root-memory", "CLAUDE.md");
+    let run = oversized_run("size-root-memory", "CLAUDE.md", Some("github"));
+    let findings = run.findings();
+    assert!(
+        common::findings_for(&findings, "coverage.checked")
+            .iter()
+            .any(|f| f.contains("memory (1")),
+        "the root memory must be checked before its silence counts, got:\n{}",
+        run.output
+    );
     assert!(
         !run.output.contains("memory.when.loads=on-demand"),
         "a launch-loaded memory is not cut, got:\n{}",
@@ -237,7 +245,11 @@ fn a_root_memory_past_the_per_file_limit_draws_no_size_advisory() {
 /// runtime cuts it past the per-file limit: one advisory, and the run stays zero.
 #[test]
 fn a_subdirectory_claude_local_md_past_the_per_file_limit_draws_the_size_advisory() {
-    let run = oversized_run("size-subdirectory-local-memory", "apps/web/CLAUDE.local.md");
+    let run = oversized_run(
+        "size-subdirectory-local-memory",
+        "apps/web/CLAUDE.local.md",
+        None,
+    );
     assert_eq!(
         run.output
             .matches("memory-local.when.loads=on-demand.extent")
@@ -250,7 +262,7 @@ fn a_subdirectory_claude_local_md_past_the_per_file_limit_draws_the_size_advisor
 }
 
 /// Check a harness whose memory at `importer` imports one oversized file no kind claims.
-fn oversized_import_run(slug: &str, importer: &str) -> common::CheckRun {
+fn oversized_import_run(slug: &str, importer: &str, reporter: Option<&str>) -> common::CheckRun {
     let root = common::tmpdir(slug);
     common::write_sibling(&root, importer, "# Memory\n\nSee @notes/big.md\n");
     let dir = std::path::Path::new(importer)
@@ -263,7 +275,7 @@ fn oversized_import_run(slug: &str, importer: &str) -> common::CheckRun {
     };
     common::write_sibling(&root, &target, &oversized("Notes", 40_001));
     common::write_lock(&root, Declarations::default(), Vec::new());
-    common::check_in(&root, &[], None)
+    common::check_in(&root, &[], reporter)
 }
 
 /// A file no kind claims, imported by a subdirectory's `CLAUDE.md`, loads with it on
@@ -271,7 +283,7 @@ fn oversized_import_run(slug: &str, importer: &str) -> common::CheckRun {
 #[test]
 fn an_unclaimed_import_target_of_a_subdirectory_memory_past_the_per_file_limit_draws_the_size_advisory()
  {
-    let run = oversized_import_run("size-unclaimed-import", "apps/web/CLAUDE.md");
+    let run = oversized_import_run("size-unclaimed-import", "apps/web/CLAUDE.md", None);
     assert_eq!(
         run.output
             .matches("root.when.loads=on-demand.extent")
@@ -292,7 +304,15 @@ fn an_unclaimed_import_target_of_a_subdirectory_memory_past_the_per_file_limit_d
 /// no per-file advisory.
 #[test]
 fn an_unclaimed_import_target_of_the_root_memory_draws_no_size_advisory() {
-    let run = oversized_import_run("size-root-import", "CLAUDE.md");
+    let run = oversized_import_run("size-root-import", "CLAUDE.md", Some("github"));
+    let findings = run.findings();
+    assert!(
+        common::findings_for(&findings, "coverage.checked")
+            .iter()
+            .any(|f| f.contains("memory (1")),
+        "the importing root memory must be checked before its silence counts, got:\n{}",
+        run.output
+    );
     assert!(
         !run.output.contains("root.when.loads=on-demand"),
         "a launch-loaded import is not cut, got:\n{}",

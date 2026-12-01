@@ -313,6 +313,14 @@ fn the_declared_format_decides_which_adapter_reads_the_artifact() {
     );
 
     let run = common::check_harness_in(&dir, Some("github"));
+    let findings = run.findings();
+    assert!(
+        common::findings_for(&findings, "coverage.checked")
+            .iter()
+            .any(|line| line.contains("plugin-manifest (1")),
+        "the manifest is checked as a member before its silence counts: {}",
+        run.output
+    );
     assert!(
         run.ok,
         "a conforming plugin manifest gates clean: {}",
@@ -322,7 +330,7 @@ fn the_declared_format_decides_which_adapter_reads_the_artifact() {
     // declares this kind and no member of it, so the root `locus-declared` clause names the
     // manifest too — a second rule over the same artifact, and not this claim's business.
     assert!(
-        common::findings_for(&run.findings(), "plugin-manifest.required.description").is_empty(),
+        common::findings_for(&findings, "plugin-manifest.required.description").is_empty(),
         "no finding over a field the document carries: {}",
         run.output
     );

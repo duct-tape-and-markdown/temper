@@ -408,6 +408,12 @@ fn a_claude_md_in_a_nested_output_styles_folder_draws_no_locus_collision() {
 
     let (findings, success) = common::check_harness(&harness);
 
+    assert!(
+        common::findings_for(&findings, "coverage.checked")
+            .iter()
+            .any(|line| line.contains("output-style (1") && line.contains("memory (1")),
+        "the nested style and the root memory are both checked: {findings:#?}"
+    );
     assert_eq!(
         common::findings_for(&findings, "kind.locus-collision"),
         Vec::<&String>::new()
