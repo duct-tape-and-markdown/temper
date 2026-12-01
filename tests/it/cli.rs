@@ -343,6 +343,13 @@ fn check_of_a_nested_governed_root_named_from_its_parent_reports_no_declared_mem
 {
     let (parent, inner) = nested_governed_root("nested-root-from-parent");
     let run = common::check_in(&parent, &[inner], None);
+    // Vacuity pin: the root loaded and its one declared rule was judged, so the absent
+    // finding below speaks about that rule rather than about a run that judged nothing.
+    assert!(
+        run.ok && run.output.contains("rule (1)"),
+        "the nested root must load and judge its one declared rule; got:\n{}",
+        run.output
+    );
     assert!(
         !run.output.contains("locus-declared"),
         "the lock declares `.claude/rules/rust.md` root-relative, so a check named from \
@@ -359,7 +366,16 @@ fn check_of_a_nested_roots_workspace_directory_named_from_its_parent_matches_che
     let workspace = format!("{inner}/.temper");
     let from_parent = common::check_in(&parent, &[&workspace], None);
     let inside = common::check_in(&root, &["."], None);
-    assert_eq!(from_parent.ok, inside.ok);
+    // Vacuity pin: both spellings loaded the root and judged its one declared rule, so
+    // the agreement below is not two runs that faulted alike.
+    for (spelling, run) in [("from the parent", &from_parent), ("inside", &inside)] {
+        assert!(
+            run.ok && run.output.contains("rule (1)"),
+            "the check {spelling} must load the root and judge its one declared rule; \
+             got:\n{}",
+            run.output
+        );
+    }
     assert!(
         !from_parent.output.contains("locus-declared") && !inside.output.contains("locus-declared"),
         "neither spelling may read the declared rule as undeclared; from the parent:\n{}\n\
