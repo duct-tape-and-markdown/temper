@@ -103,6 +103,34 @@ recipe is `.claude/rules/release.md` (path-scoped to the version homes and
 the changelog; read it before starting); the policy is
 `specs/distribution.md`, "Versioning".
 
+## Operating the loop
+
+For interactive sessions that run the loop or land its work by hand. Stops,
+relaunches and commits during a run follow the `operate-flume-loop` playbook
+and `.flume/PROTOCOL.md`.
+
+- Launch with `pnpm loop`: it carries `CARGO_BUILD_JOBS=4`. The cap is
+  load-bearing; uncapped cargo linking the test binaries beside another loop
+  exhausts the host's memory. For the same reason, a loop that is mid-wave
+  holds the host: don't launch beside another project's running wave.
+- Hand-landing a build commit runs the chain's full afterMerge list from
+  `.flume/declaration.ts`, never a subset, and says in the commit body that it
+  was merged by hand. After an engine change lands, `cargo install --path .`.
+- After a ship that touches emit or a renderer (`sdk/src/**`, `src/emit*`,
+  `src/read.rs`), re-emit the dogfood with the checkout's engine
+  (`cargo run -- emit .temper`), read the diff against the entry's acceptance,
+  and file an inbox record when they differ. Green fixtures are not
+  acceptance, and the afterMerge dry-run emit catches only a program that no
+  longer compiles.
+- After a loop run, confirm its tick sessions reached the tap
+  (`.temper/tap.jsonl` gains worktree records). A worktree without
+  `.temper/node_modules` leaves its ticks untapped, and nothing reports it.
+- The dogfood's hooks run the released engine, so a feature is unfelt here
+  until a cut. When a cluster lands that the dogfood should feel, propose the
+  cut.
+- At session open, prune `.flume/prior-attempts/` of re-scoped or shipped
+  entries, and `.flume/sessions/` when it swells.
+
 ## Quality standard
 
 Engineering: **correct, clear, well-tested.** Member files are tiny, but
@@ -119,10 +147,10 @@ Gates (`cargo fmt`, `cargo clippy -D warnings`, `cargo test`) validate every tic
 
 ## Working context
 
-The session ledger (parked threads, queued human halves, standing flume-loop
-discipline) and the board live outside this public repo, in a private
+The session ledger (parked threads, queued human halves) and the board live outside this public repo, in a private
 working-context repo. A machine-local `CLAUDE.local.md` (ignored by git)
 names where. Read the board and ledger at session open to pick the session's
 one focus. Operational and personal material goes there, never into this
 repo. Interactive sessions maintain it; no autonomous phase reads or writes
-it.
+it. It orients and never governs: a rule a session or tick must follow lives
+in this repo's harness.

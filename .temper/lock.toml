@@ -1,4 +1,4 @@
-engine = "0.0.28+unreleased.948a3555c6cd"
+engine = "0.0.28"
 
 [[memory]]
 name = "AGENTS"
@@ -9,8 +9,8 @@ emit_hash = "7ec119b0d678f6d3d9869b7631043bd880f6432c13f9a3fb8f2f9dabf2bb6ea9"
 [[memory]]
 name = "CLAUDE"
 source_path = "CLAUDE.md"
-source_hash = "2639377a8f792a18c78cc6754393a70a588d95ce9052e26cbe5aa643e6375d8f"
-emit_hash = "2639377a8f792a18c78cc6754393a70a588d95ce9052e26cbe5aa643e6375d8f"
+source_hash = "86ce563a37270e0a7554e1befe915236bd98cb103539c00778de1fa50288c172"
+emit_hash = "86ce563a37270e0a7554e1befe915236bd98cb103539c00778de1fa50288c172"
 
 [[rule]]
 name = "collaboration"
