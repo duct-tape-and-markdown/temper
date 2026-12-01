@@ -597,6 +597,9 @@ pub struct LockFamily {
     /// layer that carried it — read only beside the host's own members, never as members
     /// of this corpus.
     pub joined_members: Vec<JoinedMember>,
+    /// The patterns the locks this invocation joins declare, each marked by the layer that
+    /// declared it — narrated beside the host's own, never resolved as this corpus's.
+    pub joined_patterns: Vec<JoinedPattern>,
     /// Every lock this invocation joined, as `--layer` spelled it — the locks the rows
     /// above came off, kept beside them because a lock that carried no clause joined the
     /// run just the same and the announcement names the lock, never its contents.
@@ -1900,8 +1903,17 @@ pub struct JoinedMember {
     pub row: drift::LockMemberRow,
 }
 
-/// The locks an invocation joined, and the clause, requirement and member rows they
-/// carried.
+/// One pattern a joined lock declares, with the layer that carried it.
+#[derive(Debug, Clone)]
+pub struct JoinedPattern {
+    /// The joined lock, as `--layer` spelled it.
+    pub layer: String,
+    /// The pattern row as the joined lock declares it.
+    pub row: drift::PatternRow,
+}
+
+/// The locks an invocation joined, and the clause, requirement, member and pattern rows
+/// they carried.
 struct JoinedLayers {
     /// Each joined lock, as the invocation spelled it — the same spelling every clause
     /// below is addressed under, and deduped on the same identity, so a lock named twice
@@ -1913,10 +1925,13 @@ struct JoinedLayers {
     requirements: Vec<JoinedRequirement>,
     /// Every joined member row, marked by the layer that carried it.
     members: Vec<JoinedMember>,
+    /// Every joined pattern row, marked by the layer that carried it.
+    patterns: Vec<JoinedPattern>,
 }
 
-/// The clause, requirement and member rows of every lock `layers` names, each marked by
-/// the layer that carried it, with the locks themselves.
+/// The clause, requirement, member and pattern rows of every lock `layers` names, each
+/// marked by the layer that carried it, with the locks themselves — the one layer read
+/// `check` and `explain` both take.
 ///
 /// A joined clause judges this corpus; a joined requirement only stands beside this
 /// corpus's own, never in its roster. The rows that say what this corpus is — its kinds,
@@ -1937,6 +1952,7 @@ fn read_layers(layers: &[PathBuf]) -> miette::Result<JoinedLayers> {
         clauses: Vec::new(),
         requirements: Vec::new(),
         members: Vec::new(),
+        patterns: Vec::new(),
     };
     let mut seen: BTreeSet<PathBuf> = BTreeSet::new();
     for layer in layers {
@@ -1962,6 +1978,12 @@ fn read_layers(layers: &[PathBuf]) -> miette::Result<JoinedLayers> {
         for row in declarations.clauses {
             joined.clauses.push(qualify_layer_label(row, &spelling));
         }
+        joined
+            .patterns
+            .extend(declarations.patterns.into_iter().map(|row| JoinedPattern {
+                layer: spelling.clone(),
+                row,
+            }));
         joined
             .requirements
             .extend(
@@ -2128,6 +2150,7 @@ pub fn assemble_lock_family(
         joined_clauses: joined.clauses,
         joined_requirements: joined.requirements,
         joined_members: joined.members,
+        joined_patterns: joined.patterns,
         joined_locks: joined.locks,
         local_members: local_members.into_iter().collect(),
         local_layout_prose,

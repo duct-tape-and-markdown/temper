@@ -45,7 +45,7 @@
 use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_json::Value as JsonValue;
 
@@ -519,8 +519,44 @@ pub fn declares_telemetry(roster: &BTreeMap<String, Requirement>) -> bool {
         .any(|req| matches!(req.verifier, Some(compose::Verifier::Telemetry { .. })))
 }
 
+/// The scopes an `explain` invocation joined beside the host, as the overview narrates
+/// them: each joined lock's requirements, patterns and members, and the host's own
+/// top-level members to stand beside them.
+///
+/// Read, never judged: whether two differently named domains overlap is review (0127),
+/// so the overview sets both scopes side by side and decides nothing about them.
+pub struct JoinedScopes<'a> {
+    /// Every lock the invocation joined, as `--layer` spelled it.
+    pub locks: &'a [String],
+    /// The joined locks' requirement rows, each marked by its layer.
+    pub requirements: &'a [compose::JoinedRequirement],
+    /// The joined locks' pattern rows, each marked by its layer.
+    pub patterns: &'a [compose::JoinedPattern],
+    /// The joined locks' top-level members, each marked by its layer.
+    pub members: &'a [compose::JoinedMember],
+    /// The host's own top-level members, as `(kind, name)` — the discovered corpus the
+    /// gate's same-name finding reads, so the two never disagree about what the host
+    /// carries.
+    pub host_members: &'a [(String, String)],
+}
+
+/// The scope mark a joined line carries.
+fn layer_mark(layer: &str) -> String {
+    format!("[layer `{layer}`]")
+}
+
+/// The scope mark a host line carries when a layer is joined.
+const HOST_MARK: &str = "[host]";
+
 /// `explain`'s no-target answer: the harness's requirements, patterns and kinds, one line
-/// each, every line naming the qualified target that narrates it. Kinds with members come
+/// each, every line naming the qualified target that narrates it.
+///
+/// With `joined` scopes, the requirements and patterns of both scopes stand side by side,
+/// each line marked by its scope, and a context-members section lists both scopes'
+/// members the same way. Lines sort by name before scope, so a name both scopes carry
+/// reads as adjacent lines. A joined line names no target: `explain` resolves targets in
+/// the host's corpus alone. Without `joined`, the overview narrates the host alone,
+/// unmarked. Kinds with members come
 /// first; the memberless ones share one line naming each `kind:<k>` target. It ends with
 /// `freshness`, each tap population's last-record age ([`telemetry::freshness`]). A kind is every one
 /// `contracts` carries — the same set `kind:` resolves against, so a line never names a
@@ -533,37 +569,140 @@ pub fn overview(
     patterns: &[drift::PatternRow],
     by_kind: &BTreeMap<&str, &[Features]>,
     freshness: &str,
+    joined: Option<&JoinedScopes<'_>>,
 ) -> String {
     fn plural(count: usize, noun: &str) -> String {
         format!("{count} {noun}{}", if count == 1 { "" } else { "s" })
     }
-    let mut out = String::from(
-        "The harness's surface. Each line names the `temper explain` target that narrates it.\n",
-    );
-    let _ = writeln!(out, "\nRequirements ({}):", roster.len());
-    if roster.is_empty() {
-        out.push_str("  (none declared)\n");
+    /// Write a section's sorted lines under its heading, or the empty marker.
+    fn section(out: &mut String, heading: &str, mut lines: Vec<(String, u8, String, String)>) {
+        let _ = writeln!(out, "\n{heading} ({}):", lines.len());
+        if lines.is_empty() {
+            out.push_str("  (none declared)\n");
+        }
+        // By name, then host before any layer, then layer by spelling.
+        lines.sort();
+        for (_, _, _, line) in lines {
+            let _ = writeln!(out, "  • {line}");
+        }
     }
-    for (name, requirement) in roster {
-        let state = coverage_state(requirement.required, count_satisfiers(by_kind, name));
-        let _ = writeln!(
-            out,
-            "  • `{name}` — {state}; ask `temper explain requirement:{name}`"
-        );
+    // The host's scope mark, present only when another scope stands beside it.
+    let host_mark = if joined.is_some() {
+        format!("{HOST_MARK} ")
+    } else {
+        String::new()
+    };
+    let mut out = match joined {
+        None => String::from(
+            "The harness's surface. Each line names the `temper explain` target that \
+             narrates it.\n",
+        ),
+        Some(scopes) => format!(
+            "The harness's surface beside the joined {} {}. Each line is marked by its \
+             scope — `{HOST_MARK}` for this harness, `[layer …]` for a joined lock — and a \
+             host line names the `temper explain` target that narrates it. Whether two \
+             scopes' differently named entries overlap is for review to read.\n",
+            if scopes.locks.len() == 1 {
+                "layer"
+            } else {
+                "layers"
+            },
+            backticked(scopes.locks)
+        ),
+    };
+
+    let mut requirement_lines: Vec<(String, u8, String, String)> = roster
+        .iter()
+        .map(|(name, requirement)| {
+            let state = coverage_state(requirement.required, count_satisfiers(by_kind, name));
+            (
+                name.clone(),
+                0,
+                String::new(),
+                format!("{host_mark}`{name}` — {state}; ask `temper explain requirement:{name}`"),
+            )
+        })
+        .collect();
+    let mut pattern_lines: Vec<(String, u8, String, String)> = patterns
+        .iter()
+        .map(|pattern| {
+            (
+                pattern.id.clone(),
+                0,
+                String::new(),
+                format!(
+                    "{host_mark}`{}` — {}, producing {}; ask `temper explain pattern:{}`",
+                    pattern.id,
+                    pattern.title,
+                    plural(pattern.members.len(), "member"),
+                    pattern.id
+                ),
+            )
+        })
+        .collect();
+    if let Some(scopes) = joined {
+        requirement_lines.extend(scopes.requirements.iter().map(|joined| {
+            let posture = if joined.row.required {
+                "required"
+            } else {
+                "advisory"
+            };
+            (
+                joined.row.name.clone(),
+                1,
+                joined.layer.clone(),
+                format!(
+                    "{} `{}` — {posture} in the joined layer, whose own gate judges its fill",
+                    layer_mark(&joined.layer),
+                    joined.row.name
+                ),
+            )
+        }));
+        pattern_lines.extend(scopes.patterns.iter().map(|joined| {
+            (
+                joined.row.id.clone(),
+                1,
+                joined.layer.clone(),
+                format!(
+                    "{} `{}` — {}, producing {}",
+                    layer_mark(&joined.layer),
+                    joined.row.id,
+                    joined.row.title,
+                    plural(joined.row.members.len(), "member")
+                ),
+            )
+        }));
     }
-    let _ = writeln!(out, "\nPatterns ({}):", patterns.len());
-    if patterns.is_empty() {
-        out.push_str("  (none declared)\n");
-    }
-    for pattern in patterns {
-        let _ = writeln!(
-            out,
-            "  • `{}` — {}, producing {}; ask `temper explain pattern:{}`",
-            pattern.id,
-            pattern.title,
-            plural(pattern.members.len(), "member"),
-            pattern.id
-        );
+    section(&mut out, "Requirements", requirement_lines);
+    section(&mut out, "Patterns", pattern_lines);
+    if let Some(scopes) = joined {
+        // Keyed `<kind> <name>` so one kind's members of both scopes read together.
+        let mut member_lines: Vec<(String, u8, String, String)> = scopes
+            .host_members
+            .iter()
+            .map(|(kind, name)| {
+                (
+                    format!("{kind} {name}"),
+                    0,
+                    String::new(),
+                    format!("{HOST_MARK} {kind} `{name}`; ask `temper explain member:{name}`"),
+                )
+            })
+            .collect();
+        member_lines.extend(scopes.members.iter().map(|joined| {
+            (
+                format!("{} {}", joined.row.kind, joined.row.name),
+                1,
+                joined.layer.clone(),
+                format!(
+                    "{} {} `{}`",
+                    layer_mark(&joined.layer),
+                    joined.row.kind,
+                    joined.row.name
+                ),
+            )
+        }));
+        section(&mut out, "Context members", member_lines);
     }
     let _ = writeln!(out, "\nKinds ({}):", contracts.len());
     let mut memberless = Vec::new();
@@ -3277,10 +3416,20 @@ fn narrate_gate(state: &AbsenceGateState) -> String {
 /// answers the [`overview`] instead, before the edge and reachability reads it never uses.
 /// A read, never a gate — the caller prints the result and exits zero on every input.
 ///
+/// `layers` are the locks the invocation joins, read through the same layer read `check`
+/// takes: the overview narrates their requirements, patterns and members beside the
+/// host's, each marked by scope. They never enter the corpus a target resolves in, so a
+/// targeted read narrates the host alone.
+///
 /// # Errors
 ///
-/// Propagates filesystem and corpus-assembly errors.
-pub fn explain_target(harness_root: &Path, target: Option<&str>) -> miette::Result<String> {
+/// Propagates filesystem and corpus-assembly errors, and a named layer that cannot be
+/// read whole.
+pub fn explain_target(
+    harness_root: &Path,
+    target: Option<&str>,
+    layers: &[PathBuf],
+) -> miette::Result<String> {
     let workspace = harness_root.join(crate::WORKSPACE_DIR);
     // The read's one tree index owner, shared by every kind and nested host it discovers
     // ([`crate::import::Discovery`]).
@@ -3288,8 +3437,8 @@ pub fn explain_target(harness_root: &Path, target: Option<&str>) -> miette::Resu
 
     // The assembly's own declared facts, read first: the corpus below walks each
     // kind's governs locus off *this*.
-    // No layers: `explain` narrates what this corpus declares. A policy layer is the
-    // invocation's own, and the invocation here is a read.
+    // A joined layer stands beside this corpus, never in it: its rows reach the overview
+    // alone, and every target still resolves against what this corpus declares.
     // The one parsed lock every strand below reads, never the disk.
     let lock_doc = drift::read_lock_document(&workspace)?;
     // Empty cache for early assembly; will build a proper cache after lock_family returns.
@@ -3299,11 +3448,15 @@ pub fn explain_target(harness_root: &Path, target: Option<&str>) -> miette::Resu
         overlaid_builtin_kinds,
         declared_kinds,
         local_layout_prose,
+        joined_requirements,
+        joined_members,
+        joined_patterns,
+        joined_locks,
         ..
     } = compose::assemble_lock_family(
         &discovery,
         &compose::committed_declarations_from_doc(&lock_doc)?.0,
-        &[],
+        layers,
         &empty_cache,
     )?;
 
@@ -3412,6 +3565,26 @@ pub fn explain_target(harness_root: &Path, target: Option<&str>) -> miette::Resu
     // wrote absolute joins, and what stays absolute reads as outside the project.
     tap::relativize_against(&mut readout.records, harness_root);
     let Some(target) = target else {
+        // The host's top-level members — the built-in and custom kinds' own discovered
+        // members, before the embedded ones fold in, as a joined lock's member rows are
+        // its top-level ones.
+        let host_members: Vec<(String, String)> = builtin_features
+            .iter()
+            .flat_map(|(kind, features)| features.iter().map(move |f| (kind, f)))
+            .chain(
+                custom_kinds
+                    .iter()
+                    .flat_map(|(kind, features)| features.iter().map(move |f| (&kind.name, f))),
+            )
+            .map(|(kind, feature)| (kind.clone(), feature.id.clone()))
+            .collect();
+        let scopes = JoinedScopes {
+            locks: &joined_locks,
+            requirements: &joined_requirements,
+            patterns: &joined_patterns,
+            members: &joined_members,
+            host_members: &host_members,
+        };
         return Ok(overview(
             &contracts,
             &roster,
@@ -3422,6 +3595,7 @@ pub fn explain_target(harness_root: &Path, target: Option<&str>) -> miette::Resu
                 declares_telemetry(&roster),
                 std::time::SystemTime::now(),
             ),
+            (!joined_locks.is_empty()).then_some(&scopes),
         ));
     };
     let assembly_edges =

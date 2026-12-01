@@ -637,6 +637,9 @@ pub fn gate_in(
         joined_clauses,
         joined_requirements,
         joined_members,
+        // Patterns are review's to read beside the host's — `explain` narrates them, and
+        // no gate rule judges a pattern across scopes.
+        joined_patterns: _,
         joined_locks,
         local_members,
         // The gate has no prose consumer — `explain` is the reader — but the destructure

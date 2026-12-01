@@ -238,6 +238,12 @@ enum Command {
         /// `pattern:<id>` / `address:<leaf-address>`. Omitted, `explain` lists
         /// the harness's surface instead.
         target: Option<String>,
+        /// A lock to narrate beside this harness, named as `check --layer` names one (the
+        /// lock file, or a directory holding one) — repeatable. The overview lists each
+        /// joined lock's requirements, patterns and members beside this harness's own, every
+        /// line marked by scope. Never joined by default.
+        #[arg(long = "layer", value_name = "PATH")]
+        layers: Vec<PathBuf>,
     },
 }
 
@@ -547,10 +553,10 @@ fn main() -> miette::Result<ExitCode> {
             print!("{}", bundle::render(&report));
             Ok(ExitCode::SUCCESS)
         }
-        Command::Explain { target } => {
+        Command::Explain { target, layers } => {
             print!(
                 "{}",
-                read::explain_target(Path::new("."), target.as_deref())?
+                read::explain_target(Path::new("."), target.as_deref(), &layers)?
             );
             Ok(ExitCode::SUCCESS)
         }

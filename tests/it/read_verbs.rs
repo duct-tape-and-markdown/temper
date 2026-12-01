@@ -4202,6 +4202,7 @@ fn overview_fixture() -> String {
         &[deploy_pattern()],
         &by_kind,
         &temper::telemetry::freshness(&[], false, std::time::SystemTime::now()),
+        None,
     )
 }
 
@@ -4298,6 +4299,7 @@ fn mixed_kinds_overview() -> String {
         &[],
         &by_kind,
         &temper::telemetry::freshness(&[], false, std::time::SystemTime::now()),
+        None,
     )
 }
 
@@ -4438,5 +4440,207 @@ fn explain_on_a_member_opens_with_the_source_path_that_declares_it() {
     assert!(
         narration.starts_with("Declared in `.temper/rules/toolchain.ts`"),
         "the member narration opens with its source, got:\n{narration}"
+    );
+}
+
+/// A pattern row with `id`, producing one member — enough for the overview to narrate.
+fn one_member_pattern(id: &str) -> drift::PatternRow {
+    drift::PatternRow {
+        id: id.to_string(),
+        title: format!("the `{id}` pattern"),
+        area: Vec::new(),
+        members: vec![drift::PatternMemberRow {
+            member: format!("skill:{id}"),
+            surface: "the skill".to_string(),
+        }],
+    }
+}
+
+/// The project harness the joined-scope cases read: one skill, two requirements (one the
+/// user level also declares), and one pattern.
+fn joined_scope_host(slug: &str) -> std::path::PathBuf {
+    let harness = common::tmpdir(slug);
+    common::write_skill(&harness, "packing", &common::clean_skill("packing"));
+    common::write_lock(
+        &harness,
+        drift::Declarations {
+            requirements: vec![
+                common::requirement("dev-standards", false, None),
+                common::requirement("host-only", false, None),
+            ],
+            patterns: vec![one_member_pattern("host-pattern")],
+            ..Default::default()
+        },
+    );
+    harness
+}
+
+/// A user-level corpus whose emitted lock declares two requirements, one pattern, and a
+/// skill and a rule as members. Returns its lock file — the path `--layer` names.
+fn joined_scope_user(slug: &str) -> std::path::PathBuf {
+    let root = common::tmpdir(slug);
+    let member = |kind: &str, name: &str| drift::PayloadMember {
+        kind: kind.to_string(),
+        name: name.to_string(),
+        host: None,
+        location: None,
+        fields: vec![
+            ("name".to_string(), serde_json::json!(name)),
+            (
+                "description".to_string(),
+                serde_json::json!(format!("Use when {name} is the task at hand.")),
+            ),
+        ],
+        body: format!("# {name}\n\nBody.\n"),
+        source_path: None,
+    };
+    let payload = drift::Payload {
+        version: drift::SEAM_VERSION,
+        declarations: drift::Declarations {
+            kinds: vec![
+                common::builtin_kind_row("rule"),
+                common::builtin_kind_row("skill"),
+            ],
+            requirements: vec![
+                common::requirement("dev-standards", true, None),
+                common::requirement("user-only", false, None),
+            ],
+            patterns: vec![one_member_pattern("user-pattern")],
+            ..Default::default()
+        },
+        members: vec![member("skill", "journaling"), member("rule", "posture")],
+    };
+    drift::emit(
+        &payload,
+        &root.join(".temper"),
+        drift::EmitOptions::default(),
+    )
+    .unwrap();
+    root.join(".temper").join("lock.toml")
+}
+
+/// Run `explain` with no target over `harness`, joining each of `layers`.
+fn explain_overview_joining(harness: &std::path::Path, layers: &[&std::path::Path]) -> String {
+    let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_temper"));
+    command.current_dir(harness).arg("explain");
+    for layer in layers {
+        command.arg("--layer").arg(layer);
+    }
+    let out = command.output().unwrap();
+    let narration = String::from_utf8_lossy(&out.stdout).into_owned();
+    assert!(
+        out.status.success(),
+        "explain is a read and exits zero: {narration}\n{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    narration
+}
+
+/// The overview's lines under `heading`, up to the next blank line.
+fn overview_section<'a>(out: &'a str, heading: &str) -> Vec<&'a str> {
+    out.lines()
+        .skip_while(|line| !line.starts_with(heading))
+        .skip(1)
+        .take_while(|line| !line.is_empty())
+        .collect()
+}
+
+#[test]
+fn explain_with_a_joined_layer_marks_each_requirement_by_scope() {
+    let harness = joined_scope_host("explain-layer-req");
+    let layer = joined_scope_user("explain-layer-req-user");
+    let mark = format!("[layer `{}`]", layer.display());
+
+    let out = explain_overview_joining(&harness, &[&layer]);
+
+    let requirements = overview_section(&out, "Requirements (");
+    assert_eq!(
+        requirements.len(),
+        4,
+        "both scopes' requirements, the shared one once per scope: {out}"
+    );
+    for line in &requirements {
+        assert!(
+            line.starts_with("  • [host] ") || line.starts_with(&format!("  • {mark} ")),
+            "every requirement line is marked by its scope: {line:?}\n{out}"
+        );
+    }
+    let host_line = requirements
+        .iter()
+        .position(|line| line.starts_with("  • [host] `dev-standards`"))
+        .unwrap_or_else(|| panic!("the host's dev-standards: {out}"));
+    assert!(
+        requirements[host_line + 1].starts_with(&format!("  • {mark} `dev-standards` — required")),
+        "the layer's dev-standards sits beside the host's, at its own posture: {out}"
+    );
+    assert!(
+        requirements
+            .iter()
+            .any(|line| line.starts_with(&format!("  • {mark} `user-only`"))),
+        "the layer's own requirement is listed: {out}"
+    );
+    assert!(
+        requirements
+            .iter()
+            .any(|line| line.starts_with("  • [host] `host-only`")),
+        "the host's own requirement is listed: {out}"
+    );
+}
+
+#[test]
+fn explain_with_a_joined_layer_lists_the_layer_s_patterns_and_context_members_beside_the_host_s() {
+    let harness = joined_scope_host("explain-layer-members");
+    let layer = joined_scope_user("explain-layer-members-user");
+    let mark = format!("[layer `{}`]", layer.display());
+
+    let out = explain_overview_joining(&harness, &[&layer]);
+
+    let patterns = overview_section(&out, "Patterns (");
+    assert!(
+        patterns
+            .iter()
+            .any(|line| line.starts_with("  • [host] `host-pattern`")),
+        "the host's pattern: {out}"
+    );
+    assert!(
+        patterns
+            .iter()
+            .any(|line| line.starts_with(&format!("  • {mark} `user-pattern`"))),
+        "the layer's pattern beside it: {out}"
+    );
+    let members = overview_section(&out, "Context members (");
+    for expected in [
+        "  • [host] skill `packing`".to_string(),
+        format!("  • {mark} skill `journaling`"),
+        format!("  • {mark} rule `posture`"),
+    ] {
+        assert!(
+            members.iter().any(|line| line.starts_with(&expected)),
+            "the context members carry {expected:?}: {out}"
+        );
+    }
+}
+
+#[test]
+fn explain_without_a_layer_narrates_the_host_alone() {
+    let harness = joined_scope_host("explain-no-layer");
+
+    let out = explain_overview_joining(&harness, &[]);
+
+    assert!(
+        !out.contains("[host]") && !out.contains("[layer"),
+        "no scope marks without a joined scope: {out}"
+    );
+    assert!(
+        !out.contains("Context members"),
+        "and no side-by-side members section: {out}"
+    );
+    assert_eq!(
+        overview_section(&out, "Requirements ("),
+        vec![
+            "  • `dev-standards` — advisory, and unfilled — never a gate; ask `temper explain requirement:dev-standards`",
+            "  • `host-only` — advisory, and unfilled — never a gate; ask `temper explain requirement:host-only`",
+        ],
+        "the host's requirements alone, unmarked: {out}"
     );
 }
