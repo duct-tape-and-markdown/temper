@@ -7,8 +7,8 @@
 
 A two-day consumer-lane field campaign (the field consumer, 07-14 → 07-16) authored
 a real harness against the shipped surface and returned one design in four
-cuts (`docs/proposals/posture-recursion.md`, with a worked prototype
-beside it): the harness files content by posture at every scale — harness
+cuts (`docs/proposals/posture-recursion.md`; its worked prototype was
+withdrawn): the harness files content by posture at every scale — harness
 → member (posture picks the kind), member → block (posture picks the block
 type) — and a machinery surface's natural grain is a short list of
 posture-typed values, each carrying the properties its role needs. The

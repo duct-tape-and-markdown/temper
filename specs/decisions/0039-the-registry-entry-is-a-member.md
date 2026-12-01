@@ -4,7 +4,7 @@
 
 ## Context
 
-The field consumer's surface inventory (observed at 7cf9ff0): the one
+The field consumer's surface inventory: the one
 un-member-typed surface left in a fully-migrated consumer harness is
 `extraKnownMarketplaces` — authored residue on the `settings:`
 passthrough while the plugins it feeds are typed `installed-plugin`

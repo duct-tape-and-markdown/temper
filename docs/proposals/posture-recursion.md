@@ -108,7 +108,7 @@ prose should be concise and meaningful").
 The doctrine the field campaign wrote for the field consumer (`economy.md`: two
 readers, tiers and currencies, the admission test,
 restatement-was-enforcement, the filing algorithm) contains zero
-the field consumer facts, and base-harness's `grow-harness` skill independently
+the field consumer's facts, and base-harness's `grow-harness` skill independently
 converged on the same filing rule. N consumers will otherwise carry N
 drifting copies of one truth — the restatement disease at product scale.
 
@@ -194,7 +194,7 @@ plain concise prose, the reference line rendered from the edge
 (`docs/economy.md`, derived, actionable). What changed is that the gate
 now sees the body: it can count a rule's directives, budget its
 orientation, and prove every reference resolves and every referenced doc
-is reached. Today's `## Invariants` heading convention in the the field consumer
+is reached. Today's `## Invariants` heading convention in the field consumer's
 rules becomes typed structure — three `directive` values the contract
 can range over — and prose explosion dies by clause, not by review.
 
