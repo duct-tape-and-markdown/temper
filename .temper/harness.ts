@@ -1,6 +1,5 @@
 import { harness, input, reference, requirement, telemetry, tool } from "@dtmd/temper";
 import { settings } from "@dtmd/temper/claude-code";
-import { memory_AGENTS } from "./memory/AGENTS.ts";
 import { memory_CLAUDE } from "./memory/CLAUDE.ts";
 import { rule_collaboration } from "./rules/collaboration.ts";
 import { rule_publicProse } from "./rules/public-prose.ts";
@@ -84,7 +83,6 @@ const program = harness({
   members: [
     tsc,
     memory_CLAUDE,
-    memory_AGENTS,
     rule_collaboration,
     rule_publicProse,
     rule_release,

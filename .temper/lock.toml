@@ -1,10 +1,4 @@
-engine = "0.0.28"
-
-[[memory]]
-name = "AGENTS"
-source_path = "AGENTS.md"
-source_hash = "7ec119b0d678f6d3d9869b7631043bd880f6432c13f9a3fb8f2f9dabf2bb6ea9"
-emit_hash = "7ec119b0d678f6d3d9869b7631043bd880f6432c13f9a3fb8f2f9dabf2bb6ea9"
+engine = "0.0.28+unreleased.948a3555c6cd"
 
 [[memory]]
 name = "CLAUDE"
@@ -255,11 +249,10 @@ guidance = "keep a handler's `type` among `command`/`http`/`mcp_tool`/`prompt`/`
 name = "memory"
 locus_root = "."
 locus_glob = ["**/CLAUDE.md", "**/AGENTS.md"]
-exclude = [".claude/agents", ".claude/commands", ".claude/output-styles", ".claude/skills"]
+exclude = [".claude/agents", ".claude/commands", ".claude/output-styles", ".claude/skills", "AGENTS.md"]
 absence_gate = [{ template = "**/AGENTS.md", absent = ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md"] }]
 unit_shape = "file"
 registration = ["on-read-beneath"]
-guidance = "a `paths:` frontmatter block belongs on a `.claude/rules/*.md` file, not on `CLAUDE.md` — the memory docs document `paths` only for rules, so a rules-style header on `CLAUDE.md` is dead configuration. Split a large file with `@path` imports (resolved relative to the importing file, absolute allowed, recursion capped at four hops; wrap a path in backticks to mention it without importing). If the repo already ships an `AGENTS.md` for other agents, don't duplicate it — create a `CLAUDE.md` that `@AGENTS.md`-imports it (or symlink, except on Windows where the import is the recommended bridge). Mind the loading asymmetry: every ancestor `CLAUDE.md` loads in full at launch, while files in subdirectories load only when Claude reads a file there — so a rule that must always hold belongs above the working directory, not below it. Personal, un-shared notes go in `CLAUDE.local.md` (gitignored), appended after `CLAUDE.md` at its level."
 ceded = [{ to = "output-style", pattern = "**/.claude/output-styles/*.md" }, { to = "rule", pattern = "**/.claude/rules/**/*.md" }, { to = "skill", pattern = "**/.claude/skills/*/**" }]
 
 [[declaration.kind]]
@@ -688,10 +681,6 @@ member = "hook:SessionStart"
 source_path = ".temper/hooks.ts"
 
 [[declaration.member_source]]
-member = "memory:AGENTS"
-source_path = ".temper/memory/AGENTS.ts"
-
-[[declaration.member_source]]
 member = "memory:CLAUDE"
 source_path = ".temper/memory/CLAUDE.ts"
 
@@ -839,7 +828,7 @@ import_hash = "3513a2dd05c72537a95430096150cb3880a14abcfae52295ebdc64ce3306cc37"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/harness.ts"
-import_hash = "7b7f137811d2ead9d3539222de6eb4c6b581bcabe93dfc73af26d9c2c5fc0169"
+import_hash = "22f7a94511b9e4454646c7eccb2b37a30e1b0bdcf078cadc4a63be1d4cdc84ec"
 
 [[declaration.module]]
 member = "root"
@@ -849,17 +838,12 @@ import_hash = "0e90f1db10305fd9bbc64aa5b02adae6ec0d2d6f3a63d8b9a6286acace8b6fa2"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/kinds.ts"
-import_hash = "e8c64cb207963de919266c883c4f2b8c98fc0040b2220b6844a2c1dfecd4e7d2"
-
-[[declaration.module]]
-member = "root"
-source_path = ".temper/memory/AGENTS.ts"
-import_hash = "53759f9b644dbd50ed9c7c3dd3a6d7fa8ada36ef1dcae69bd1aa8fde8b91c67c"
+import_hash = "03db9bebfbf44950fc0d3d529fd87953c2d68a1fdd25e041fdec49e08c683126"
 
 [[declaration.module]]
 member = "root"
 source_path = ".temper/memory/CLAUDE.ts"
-import_hash = "038edfa3535d7fbb0a3994189a9c08544b194da8b6d1db10a78a0aa77cc95623"
+import_hash = "a8f30efe636ad6ba3a8aab143affeea35ccb1bc85f9a5eb64d8713472e63dffe"
 
 [[declaration.module]]
 member = "root"

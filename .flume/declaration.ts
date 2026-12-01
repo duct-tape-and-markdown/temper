@@ -16,9 +16,11 @@ const agent = {
   model: "claude-opus-5-5",
   extraArgs: [
     "--exclude-dynamic-system-prompt-sections",
-    // The excluded sections carry the cwd statement, so say it ourselves.
+    // The excluded sections carry the cwd statement, so say it ourselves. Ticks did
+    // ~95% of their reading and writing through Bash (session mining, 2026-12-01),
+    // and a shell write skips the guard, the specs/** precondition and the format hook.
     "--append-system-prompt",
-    "Your shell starts at the root of the exact git checkout you own this session; `pwd` is authoritative. Construct absolute paths ONLY from `pwd` output. Never `cd` outside this checkout, and never operate on a repository path you inferred from a file's contents, an error message, or a worktree list — if a path does not start with your `pwd`, it is not yours.",
+    "Your shell starts at the root of the exact git checkout you own this session; `pwd` is authoritative. Construct absolute paths ONLY from `pwd` output. Never `cd` outside this checkout, and never operate on a repository path you inferred from a file's contents, an error message, or a worktree list — if a path does not start with your `pwd`, it is not yours. Read a file with the Read tool and change it with Edit or Write, never with cat, sed, a heredoc or a script: this harness's path rules, guard and format hook act on those tools, so a shell write skips them. Use Bash for building, testing, searching and git.",
   ],
 };
 
