@@ -2427,7 +2427,7 @@ pub struct GuardedLocus {
 /// for, so its lock evidence is a `layout_source` row keyed by member address, never a
 /// path: the kind itself rides along, because the address is its unit shape over the
 /// document ([`crate::compose::governed_member_address`]).
-pub struct GuardedLayoutLocus {
+struct GuardedLayoutLocus {
     /// The governing layout kind, overlaid with the lock's relocations.
     pub kind: CustomKind,
     /// The kind's `governs` root — the directory the post edge enumerates from.
@@ -2437,7 +2437,7 @@ pub struct GuardedLayoutLocus {
 }
 
 /// Every committed layout kind `temper guard` binds, split by where its members sit.
-pub struct GuardedLayoutLoci {
+struct GuardedLayoutLoci {
     /// The layout kinds governing a locus of their own.
     pub governed: Vec<GuardedLayoutLocus>,
     /// The governs-less layout kinds — nested children whose locus and address compose
@@ -2471,9 +2471,7 @@ impl GuardedLayoutLoci {
 /// Propagates the [`crate::compose::ClauseRowError`] a clause row outside the closed
 /// vocabulary raises and the errors [`crate::compose::effective_kinds`] raises — a
 /// corrupt lock, refused loud.
-pub fn guarded_layout_loci(
-    declarations: &drift::Declarations,
-) -> miette::Result<GuardedLayoutLoci> {
+fn guarded_layout_loci(declarations: &drift::Declarations) -> miette::Result<GuardedLayoutLoci> {
     let mut loci = GuardedLayoutLoci {
         governed: Vec::new(),
         hosted: Vec::new(),

@@ -22,7 +22,7 @@ import { blocks, linked, linkedText, mentionOf, span } from "./prose.js";
 /** The reference's skill name — its member lands at `.claude/skills/temper/SKILL.md`. An
  * infrequently invoked skill keeps only its name when the listing overflows, so the name
  * says what the skill is. */
-export const REFERENCE_NAME = "temper";
+const REFERENCE_NAME = "temper";
 
 /** What the reference may declare of its own: the trigger its description is, and the requirements it fills. */
 export interface ReferenceInit {

@@ -513,7 +513,7 @@ pub fn explain(
 /// Whether the roster declares a telemetry verifier — the lock's tap registrations, the
 /// declared wiring a reader states an empty population against.
 #[must_use]
-pub fn declares_telemetry(roster: &BTreeMap<String, Requirement>) -> bool {
+fn declares_telemetry(roster: &BTreeMap<String, Requirement>) -> bool {
     roster
         .values()
         .any(|req| matches!(req.verifier, Some(compose::Verifier::Telemetry { .. })))
