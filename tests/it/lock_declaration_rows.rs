@@ -2118,8 +2118,7 @@ fn nested_member_row() -> NestedMemberRow {
 /// A declared embedded member's facts round-trip through the lock as
 /// `[[declaration.nested_member]]` rows, the same way
 /// `a_host_kinds_declared_templates_round_trip_through_the_lock` above proves for the
-/// templates row — additive: the fold-based read side (`tests/it/nested_member.rs`)
-/// never reads this family, only `emit`/`read_declarations` round-trip it.
+/// templates row.
 #[test]
 fn a_declared_embedded_members_facts_round_trip_through_the_lock_as_nested_member_rows() {
     let payload = golden_payload(Declarations {

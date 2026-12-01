@@ -12,11 +12,9 @@
 //! already added it.
 //!
 //! The documented rules *below* the top level are gated here too — `owner.name` and each
-//! `plugins[]` entry's `name`/`source`, reached by the clause addressing subset. One rule
-//! is still out of reach and this module pins that boundary rather than implying coverage
-//! it lacks: which form a `source` is remains a union no clause spells, so an undocumented
-//! form passes. `sdk/src/builtins.ts` (`marketplaceDefaultContract`) names that hold; the
-//! `MarketplaceSource` TypeScript type holds the bar for an SDK author.
+//! `plugins[]` entry's `name`/`source`, reached by the clause addressing subset. Each
+//! documented `source` form's required fields gate through per-form `when` clauses; a form
+//! the docs do not document matches no guard and passes, a boundary this module pins.
 
 use std::fs;
 
@@ -253,8 +251,7 @@ fn the_documented_rules_below_the_top_level_fail_through_the_real_gate() {
     // grain over the catalog.
     //
     // The third entry names a `source` form the docs do not document (`ftp`). That one
-    // still passes, and deliberately: which form a source is remains a union no clause
-    // spells, and it is the one hold `marketplaceDefaultContract`'s header still names.
+    // still passes: the per-form `when` clauses gate only the documented forms.
     write_marketplace_json(
         &harness,
         r#"{

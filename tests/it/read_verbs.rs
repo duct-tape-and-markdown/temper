@@ -4,8 +4,8 @@
 //! proofs over `why`, one of the traversals `explain` composes.
 //!
 //! The traversal engine ([`temper::read`]) is a library `explain` reuses, so this file
-//! exercises the read library directly; only the lock-untouched pin spawns
-//! the binary, since what it proves is what the verbs do to disk.
+//! exercises the read library directly where it can, and spawns the binary where what a
+//! proof holds is the verb's own output or what it does to disk.
 
 use std::collections::BTreeMap;
 

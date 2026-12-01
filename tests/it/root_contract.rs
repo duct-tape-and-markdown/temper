@@ -556,8 +556,8 @@ fn a_member_grain_root_clause_is_refused_at_admissibility_while_reachable_is_adm
 }
 
 /// The root member's `engine-matches` clause row at `severity`. `kind` stays `None`,
-/// like [`root_reachable`]'s, and no argument column is spelled: the comparison is the
-/// lock's own stamp against `temper::ENGINE_STAMP`, never a field of the clause.
+/// like [`root_reachable`]'s, and no argument column is spelled: the verdict is the
+/// lock's own stamp read through `temper::engine_agrees`, never a field of the clause.
 fn root_engine_matches(severity: &str) -> ClauseRow {
     common::clause("engine-matches", severity)
 }

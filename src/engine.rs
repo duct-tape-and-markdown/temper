@@ -2206,8 +2206,8 @@ fn decide(
         // that is no member at all — so `crate::drift`'s two undeclared-member judges
         // decide it, over the discovery walk this table never sees.
         | Predicate::LocusDeclared
-        // `engine-matches` rides it too, and its verdict compares the committed lock's
-        // own stamp against `crate::ENGINE_STAMP` — neither is on the member in hand — so
+        // `engine-matches` rides it too, and its verdict reads the committed lock's own
+        // stamp through `crate::engine_agrees` — not on the member in hand — so
         // `crate::gate` decides it off the parsed lock document.
         | Predicate::EngineMatches
         | Predicate::Resolves

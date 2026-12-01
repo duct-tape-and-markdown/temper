@@ -14,16 +14,15 @@ use std::sync::LazyLock;
 
 use crate::drift::{Declarations, parse_declarations};
 
-/// The embedded built-in lock's raw TOML bytes — generated data (see the file's own
-/// header for how to regenerate it), never hand-edited.
-/// The embedded built-in facts, verbatim — the bytes an unreleased stamp digests.
+/// The embedded built-in lock's raw TOML bytes, verbatim — the bytes an unreleased
+/// stamp digests. Generated data (see the file's own header for how to regenerate
+/// it), never hand-edited.
 pub(crate) const FACTS: &str = include_str!("builtin_lock.toml");
-const BUILTIN_LOCK_TOML: &str = FACTS;
 
 /// Parsed once, on first use — the embedded bytes never change at runtime, so
 /// re-parsing per call would only repeat identical work.
 static BUILTIN_DECLARATIONS: LazyLock<Declarations> = LazyLock::new(|| {
-    parse_declarations(Path::new("src/builtin_lock.toml"), BUILTIN_LOCK_TOML).expect(
+    parse_declarations(Path::new("src/builtin_lock.toml"), FACTS).expect(
         "src/builtin_lock.toml is compiled-in data produced by this crate's own emit — \
          a parse failure here is a build-time bug, never a runtime condition",
     )
@@ -195,7 +194,7 @@ mod tests {
     fn re_parsing_the_embedded_bytes_is_deterministic() {
         // The embed is static data; parsing it twice must agree byte-for-byte with
         // itself (`Declarations` derives `PartialEq`).
-        let parsed = parse_declarations(Path::new("src/builtin_lock.toml"), BUILTIN_LOCK_TOML)
+        let parsed = parse_declarations(Path::new("src/builtin_lock.toml"), FACTS)
             .expect("the embedded lock parses");
         assert_eq!(&parsed, declarations());
     }

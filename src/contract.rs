@@ -896,7 +896,7 @@ pub fn predicate_from_row(row: &ClauseRow) -> Option<Predicate> {
         // And the discovery walk read against the lock's declarations is
         // `locus-declared`'s, for the same absence of a column.
         "locus-declared" => Predicate::LocusDeclared,
-        // And the lock's own engine stamp read against `crate::ENGINE_STAMP` is
+        // And the lock's own engine stamp read through `crate::engine_agrees` is
         // `engine-matches`'s, for the same absence of a column.
         "engine-matches" => Predicate::EngineMatches,
         "resolves" => Predicate::Resolves,

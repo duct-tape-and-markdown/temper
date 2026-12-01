@@ -228,9 +228,7 @@ fn the_servers_under_mcp_servers_stay_mcp_server_members_rather_than_container_f
     let (harness, into) = common::wire_sdk_harness("mcp-members", MCP_MEMBER_PROGRAM);
     drift::emit_program(&into, EmitOptions::default()).unwrap();
 
-    // The container's residue is the file's undocumented keys and nothing else:
-    // `mcpServers` is an address, so it belongs to neither half of the container's key
-    // space — a container that swallowed it would show it here.
+    // Each server under `mcpServers` lands as its own `mcp-server` registration.
     let declarations = drift::read_declarations(&into).unwrap();
     let registrations: Vec<_> = declarations
         .registrations

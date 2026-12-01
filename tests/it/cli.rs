@@ -102,8 +102,8 @@ fn check_is_clean_for_a_well_formed_skill() {
 #[test]
 fn check_exits_non_zero_when_an_error_rule_fires() {
     let harness = common::tmpdir("error-src");
-    // Directory `coordinate` but `name: Coordinate` — trips name-format and
-    // name-matches-dir, both error severity.
+    // Directory `coordinate` but `name: Coordinate` — trips the name's allowed-chars
+    // and name-matches-dir clauses, both required severity.
     common::write_skill(&harness, "coordinate", ERROR_SKILL);
 
     assert!(

@@ -84,9 +84,8 @@ const EXISTING_SETTINGS: &str =
 const NON_CANONICAL_SETTINGS: &str = "{\n    \"zeta\": \"first\",\n    \"permissions\": {\n        \"allow\": [\"Bash(cargo test:*)\"]\n    }\n}\n";
 
 /// [`NON_CANONICAL_SETTINGS`], but with a `SessionStart` array already populated by a
-/// different, non-temper tool — `session_start_present` reads `false` (the command
-/// isn't temper's), so the merge must append temper's own group after this sibling
-/// entry rather than take the fresh-key `insert_member` path.
+/// different, non-temper tool, so the merge must append temper's own group after this
+/// sibling entry rather than take the fresh-key `insert_member` path.
 const NON_CANONICAL_SETTINGS_WITH_SIBLING_HOOK: &str = "{\n    \"zeta\": \"first\",\n    \"hooks\": {\n        \"SessionStart\": [\n            { \"hooks\": [ { \"type\": \"command\", \"command\": \"other-tool check\" } ] }\n        ]\n    }\n}\n";
 
 /// Assert `updated` differs from `original` only inside one contiguous byte range —
