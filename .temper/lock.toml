@@ -75,8 +75,8 @@ emit_hash = "5337e06350ac4eb9572687f9e87392c43decc60ded60cec35bd31e8731e59f63"
 [[settings]]
 name = "settings"
 source_path = ".claude/settings.json"
-source_hash = "b426369e1c651d9a03a4ee3f8f9396fa21b75f97d5f5f1fa3af1d17f96a44677"
-emit_hash = "b426369e1c651d9a03a4ee3f8f9396fa21b75f97d5f5f1fa3af1d17f96a44677"
+source_hash = "053f38664f3fcaaddc77410a80adbc4bf8a37dbbcd48c2451dfa53a6d5fb2fb3"
+emit_hash = "053f38664f3fcaaddc77410a80adbc4bf8a37dbbcd48c2451dfa53a6d5fb2fb3"
 
 [[skill]]
 name = "blind-review"
@@ -377,7 +377,7 @@ unit = "characters"
 [[declaration.requirement]]
 name = "context-arrives"
 required = false
-verifier = { species = "telemetry", events = ["InstructionsLoaded", "SkillInvoked"] }
+verifier = { species = "telemetry", events = ["InstructionsLoaded", "SkillInvoked", "UserPromptExpansion", "Compaction"] }
 prose = "every always-on member this harness declares should actually reach the model, and every skill should be reachable by its description — the failure intent.md names (a rule that fails to load, a skill that never triggers), judged by reading the field record, never by check"
 
 [[declaration.requirement]]
@@ -548,14 +548,31 @@ key_path = "hooks.<Event>"
 
 [[declaration.registration]]
 kind = "hook"
+key = "PostCompact"
+manifest = "settings.json"
+key_path = "hooks.<Event>"
+
+[[declaration.registration]]
+kind = "hook"
 key = "PostToolUse"
 manifest = "settings.json"
 key_path = "hooks.<Event>"
 
+[[declaration.registration]]
+kind = "hook"
+key = "UserPromptExpansion"
+manifest = "settings.json"
+key_path = "hooks.<Event>"
+
+[[declaration.area]]
+rule = "rule:design"
+paths = ["specs/**"]
+precondition = "skill:design"
+
 [[declaration.pattern]]
 id = "playbook-design"
 title = "the `design` playbook"
-area = ["Its rule loads on a read of `specs/**`; its skill is listed always.", "Both the model and the user may invoke its skill."]
+area = ["Its rule loads on a read of `specs/**`; its skill is listed always.", "Both the model and the user may invoke its skill.", "Its precondition: the area's file tools refuse until its skill is in context."]
 
 [[declaration.pattern.members]]
 member = "rule:design"
@@ -576,6 +593,10 @@ surface = "the procedure for when a design pass opens a deeper layer you are abo
 [[declaration.pattern.members]]
 member = "skill:design/supporting-doc/land-a-ruling"
 surface = "the procedure for when writing a ruling or decision into specs/, or deleting a question file"
+
+[[declaration.pattern.members]]
+member = "hook:PreToolUse:Write|Edit|MultiEdit"
+surface = "the guard hook over the area's paths"
 
 [[declaration.pattern]]
 id = "playbook-engineering"
@@ -660,7 +681,7 @@ source_path = ".temper/hooks.ts"
 
 [[declaration.member_source]]
 member = "hook:PreToolUse:Write|Edit|MultiEdit"
-source_path = ".temper/hooks.ts"
+source_path = ".temper/playbooks/design.ts"
 
 [[declaration.member_source]]
 member = "hook:SessionStart"
@@ -818,7 +839,7 @@ import_hash = "3513a2dd05c72537a95430096150cb3880a14abcfae52295ebdc64ce3306cc37"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/harness.ts"
-import_hash = "659cb52c0249c03a99316eda7b1d38224cf6be4909166bc1c99ca08c091cafaa"
+import_hash = "7b7f137811d2ead9d3539222de6eb4c6b581bcabe93dfc73af26d9c2c5fc0169"
 
 [[declaration.module]]
 member = "root"
@@ -843,7 +864,7 @@ import_hash = "038edfa3535d7fbb0a3994189a9c08544b194da8b6d1db10a78a0aa77cc95623"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/design.ts"
-import_hash = "f68cad3516999c2f8d1ff9dba97f02a194b146a02cbc11b0e64a0ca23d842494"
+import_hash = "297b7a284b15be8973fa75a345250b90fbf20153eab3f6e3ce84f1d767260d65"
 
 [[declaration.module]]
 member = "root"

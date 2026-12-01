@@ -35,6 +35,9 @@ for; the design skill holds its procedure.
   same commit.
 - A claim about a tool's runtime behavior carries a doc cite or a probe with its
   version, never memory.`),
+  // Editing a spec needs the design skill in context first (0124): the rule above
+  // arrives on a read, the skill's procedures only when invoked.
+  attachments: { precondition: {} },
   topics: [
     topic("check-the-neighbors", "starting a design that may add a verb, kind, pattern, hook or skill"),
     topic("park-a-thread", "a design pass opens a deeper layer you are about to follow"),
