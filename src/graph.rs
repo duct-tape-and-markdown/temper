@@ -702,7 +702,7 @@ fn unreached(
 
 /// The host member an edge's source belongs to, or `None` when the source is no embedded
 /// member: read off the source's **own address** when it carries its host
-/// ([`embedded_source_host`](crate::member_address::embedded_source_host)), else off the
+/// ([`embedded_source_host`]), else off the
 /// caller's `(kind, key)` index — the spelling a declaration row uses when it names an
 /// embedded member by key alone.
 fn edge_host(from: &Node, embedded_hosts: &BTreeMap<Node, Node>) -> Option<Node> {
@@ -2419,8 +2419,8 @@ fn canonical_cycle(cycle: &[Node]) -> Vec<Node> {
     rotated
 }
 
-/// The finding for a cyclic import relation — naming the closed chain of `<kind>
-/// \`<id>\`` nodes so the author can see exactly which imports form the circle, and the
+/// The finding for a cyclic import relation — naming the closed chain of
+/// ``<kind> `<id>` `` nodes so the author can see exactly which imports form the circle, and the
 /// truncation at the recursion cap that makes the ring a true positive.
 fn cycle_diagnostic(cycle: &[Node]) -> Diagnostic {
     let chain = cycle
@@ -2654,7 +2654,7 @@ pub fn contains_field(kind: &str) -> String {
 /// admitted.
 ///
 /// Read off each member's **own identity** through the one address grammar
-/// ([`embedded_source_host`](crate::member_address::embedded_source_host)), the same
+/// ([`embedded_source_host`]), the same
 /// reader [`embedded_hosts_by_key`] beside it uses. A *file* child — a `path`-carrying
 /// template's member — owns its own unit rather than a fence in the host's body, so its
 /// identity is no nested address and it yields no containment arc. A **root-hosted**
