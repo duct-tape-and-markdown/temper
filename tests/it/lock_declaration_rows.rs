@@ -4115,30 +4115,44 @@ fn a_stale_built_in_row_keeps_the_authors_relocation_until_the_re_emit() {
     // The lock relocates `rule` away from a vendored tree, under a registration this
     // engine's embedded `rule` no longer carries: the snapshot is stale, the exclusion is
     // the author's, so the vendored rule stays ungoverned.
-    let root = common::tmpdir("stale-builtin-relocation");
-    fs::create_dir_all(root.join("vendor/.claude/rules")).unwrap();
-    fs::write(
-        root.join("vendor/.claude/rules/cursor.md"),
-        "---\nglobs: \"*.ts\"\n---\n# Cursor\n",
-    )
-    .unwrap();
-    common::write_lock(
-        &root,
-        Declarations {
-            kinds: vec![KindFactRow {
-                format: Some("yaml-frontmatter".to_string()),
-                unit_shape: Some("file".to_string()),
-                registration: vec!["user-invoked".to_string()],
-                exclude: vec!["vendor".to_string()],
-                ..common::kind_facts("rule", ".", "**/.claude/rules/**/*.md")
-            }],
-            clauses: vec![common::clause("engine-matches", "advisory")],
-            ..Declarations::default()
-        },
-        Vec::new(),
-    );
-    common::restamp_lock(&root, common::ANOTHER_ENGINE);
+    let harness = |slug: &str, exclude: Vec<String>| {
+        let root = common::tmpdir(slug);
+        fs::create_dir_all(root.join("vendor/.claude/rules")).unwrap();
+        fs::write(
+            root.join("vendor/.claude/rules/cursor.md"),
+            "---\nglobs: \"*.ts\"\n---\n# Cursor\n",
+        )
+        .unwrap();
+        common::write_lock(
+            &root,
+            Declarations {
+                kinds: vec![KindFactRow {
+                    format: Some("yaml-frontmatter".to_string()),
+                    unit_shape: Some("file".to_string()),
+                    registration: vec!["user-invoked".to_string()],
+                    exclude,
+                    ..common::kind_facts("rule", ".", "**/.claude/rules/**/*.md")
+                }],
+                clauses: vec![common::clause("engine-matches", "advisory")],
+                ..Declarations::default()
+            },
+            Vec::new(),
+        );
+        common::restamp_lock(&root, common::ANOTHER_ENGINE);
+        root
+    };
 
+    // Non-vacuity: absent the exclusion, the same stale snapshot judges the vendored
+    // rule, and its `globs` key fires — so the silence below is the exclusion's.
+    let (unexcluded, _) = common::check_harness(&harness("stale-builtin-unrelocated", Vec::new()));
+    assert!(
+        common::findings_for(&unexcluded, "rule.forbidden-keys")
+            .iter()
+            .any(|line| line.contains("vendor:cursor")),
+        "the vendored rule is judged absent the exclusion, got:\n{unexcluded:#?}"
+    );
+
+    let root = harness("stale-builtin-relocation", vec!["vendor".to_string()]);
     let (findings, ok) = common::check_harness(&root);
     assert!(
         common::findings_for(&findings, "kind.admissibility").is_empty(),

@@ -2705,6 +2705,11 @@ mod reachability {
             &[],
             &[],
         );
+        assert_eq!(
+            silent.len(),
+            2,
+            "both dead members fire without counsel too, got: {silent:#?}"
+        );
         assert!(silent.iter().all(|diag| diag.guidance.is_none()));
     }
 

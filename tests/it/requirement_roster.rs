@@ -68,6 +68,30 @@ fn skill_with_forbidden_key(name: &str) -> String {
     )
 }
 
+/// Pin `requirement`'s satisfier set populated before a clean verdict over it counts. The
+/// requirement is declared `required = false`, so an unfilled one is only advisory and
+/// leaves `run.ok` standing: the census proves the requirement was loaded, and the
+/// absent unfilled advisory proves its satisfier set was counted non-empty. `run` must
+/// be under the github reporter.
+fn assert_satisfiers_counted(run: &common::CheckRun, requirement: &str) {
+    let findings = run.findings();
+    assert!(
+        common::findings_for(&findings, "coverage.checked")
+            .iter()
+            .any(|line| line.contains("requirement (") && !line.contains("requirement (0")),
+        "the requirement must be loaded before its clean verdict counts, got:\n{}",
+        run.output
+    );
+    let unfilled = format!("requirement `{requirement}` is unfilled");
+    assert!(
+        !common::findings_for(&findings, "requirement.count")
+            .iter()
+            .any(|line| line.contains(&unfilled)),
+        "`{requirement}`'s satisfier set must be non-empty before its clean verdict counts, got:\n{}",
+        run.output
+    );
+}
+
 #[test]
 fn a_lock_declared_clause_row_is_the_kinds_whole_contract_a_temper_toml_only_one_is_inert() {
     let root = common::tmpdir("clause-override-from-lock");
@@ -258,7 +282,8 @@ fn a_kind_blind_requirement_is_filled_by_opt_ins_of_every_modeled_kind() {
         }],
     );
 
-    let run = common::check_in(&root, &[], None);
+    let run = common::check_in(&root, &[], Some("github"));
+    assert_satisfiers_counted(&run, "agents");
     assert!(
         run.ok,
         "opt-ins of every modeled kind fill a kind-blind requirement ⇒ zero, got:\n{}",
@@ -649,7 +674,8 @@ fn a_membership_requirement_is_clean_when_every_satisfier_is_a_member() {
     common::author_satisfies(&root, "skills", "approved-opus", &["approved-model"]);
     common::write_requirements(&root, membership_requirements());
 
-    let run = common::check_in(&root, &[], None);
+    let run = common::check_in(&root, &[], Some("github"));
+    assert_satisfiers_counted(&run, "agents");
     assert!(
         run.ok,
         "every satisfier drawn from the derived set passes ⇒ zero, got:\n{}",
@@ -770,7 +796,8 @@ fn a_membership_requirement_is_clean_when_a_list_is_wholly_drawn_from_the_set() 
     common::author_satisfies(&root, "skills", "agent-drawn", &["agents"]);
     common::write_requirements(&root, plural_membership_requirements());
 
-    let run = common::check_in(&root, &[], None);
+    let run = common::check_in(&root, &[], Some("github"));
+    assert_satisfiers_counted(&run, "agents");
     assert!(
         run.ok,
         "a list wholly drawn from the derived set passes ⇒ zero, got:\n{}",
@@ -1713,8 +1740,26 @@ fn a_member_satisfying_a_requirement_still_fills_it() {
         common::wire_sdk_harness("requirement-member-filled", EXPECT_OVER_REQUIREMENT_PROGRAM);
     drift::emit_program(&into, EmitOptions::default()).unwrap();
 
+    // The satisfier set the fill clauses count: the rule's claim on each requirement
+    // reaches the lock, so silence below is a fill, never an empty set.
+    let mut claimed: Vec<_> = drift::read_declarations(&into)
+        .unwrap()
+        .satisfies
+        .into_iter()
+        .map(|row| row.requirement)
+        .collect();
+    claimed.sort();
+    assert_eq!(claimed, ["one-engine", "pinned-toolchain"]);
+
     let run = common::check_in(&harness, &[], Some("github"));
     let reported = run.findings();
+    assert!(
+        common::findings_for(&reported, "coverage.checked")
+            .iter()
+            .any(|line| line.contains("decision (2")),
+        "both `decision` requirements are loaded and judged before their fill counts, got:\n{}",
+        run.output
+    );
     assert!(
         common::findings_for(&reported, "requirement.count").is_empty()
             && common::findings_for(&reported, "requirement.resolves").is_empty(),

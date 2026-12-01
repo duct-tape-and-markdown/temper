@@ -1441,7 +1441,12 @@ mod host_qualified_addresses {
         // The host is the address's business, never a field: a member reaching clause
         // judgment carries only what its author wrote.
         let embedded = compose::embedded_features_by_kind(&declarations());
-        for features in embedded.get("domain").expect("`domain` is declared") {
+        let domains = embedded.get("domain").expect("`domain` is declared");
+        assert!(
+            !domains.is_empty(),
+            "the fixture declares embedded `domain` members to judge"
+        );
+        for features in domains {
             assert_eq!(
                 features.fields.keys().collect::<Vec<_>>(),
                 vec!["purpose"],

@@ -2945,7 +2945,16 @@ fn a_gate_hook_declaring_satisfies_fills_its_requirement() {
     );
 
     // And the gate counts it: the requirement is filled at check.
-    let run = common::check_in(&harness, &[], None);
+    let run = common::check_in(&harness, &[], Some("github"));
+    let findings = run.findings();
+    let checked = common::findings_for(&findings, "coverage.checked");
+    assert!(
+        checked
+            .iter()
+            .any(|line| line.contains("hook (1") && line.contains("requirement (1")),
+        "the gate hook and its requirement are loaded and judged before the fill counts, got:\n{}",
+        run.output
+    );
     assert!(
         !run.output.contains("requirement.count"),
         "the gate hook's satisfies fills `session-gate`, got:\n{}",

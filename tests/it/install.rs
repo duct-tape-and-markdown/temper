@@ -5073,7 +5073,11 @@ fn the_cli_install_verb_prompts_exactly_once_with_no_flag() {
     let output = child.wait_with_output().unwrap();
     assert!(output.status.success());
     let stdout = String::from_utf8(output.stdout).unwrap();
-    assert!(stdout.contains(install::REPRESENT_QUESTION));
+    assert_eq!(
+        stdout.matches(install::REPRESENT_QUESTION).count(),
+        1,
+        "the question is asked exactly once, got:\n{stdout}"
+    );
     assert!(stdout.contains("not represented"));
 }
 
@@ -5550,6 +5554,19 @@ fn convert_tree_to_crlf(root: &Path) {
     }
 }
 
+/// Pin the lock `config_stale` judges as populated: a missing or unparseable lock reads as
+/// empty and stays quiet, so a clean verdict counts only once the `coordinate` skill's
+/// projection row carries the `emit_hash` the judge compares against.
+fn assert_projection_row_locked(temper_dir: &Path, label: &str) {
+    let rows = common::rollup_rows(temper_dir, "skill");
+    assert!(
+        rows.iter()
+            .any(|(name, _, emit_hash)| name == "coordinate" && !emit_hash.is_empty()),
+        "{label}: the lock records the skill projection's emit_hash before its clean verdict \
+         counts, got: {rows:?}"
+    );
+}
+
 #[test]
 fn crlf_checkouts_preserve_managed_projections_through_install_emit_cycle() {
     // A represented harness with CRLF line endings must have its managed-by
@@ -5566,6 +5583,7 @@ fn crlf_checkouts_preserve_managed_projections_through_install_emit_cycle() {
     install::run(&root, &discovery, Represent::Yes, false).unwrap();
 
     // gate_installed must be quiet (no stale config drift).
+    assert_projection_row_locked(&temper_dir, "crlf");
     assert!(
         temper::drift::config_stale(&temper_dir, &fresh_clause()).is_empty(),
         "gate_installed must be quiet on CRLF projections after install"
@@ -5665,6 +5683,8 @@ fn crlf_lf_twins_both_converge_on_install() {
     );
 
     // Both must report gate clean.
+    assert_projection_row_locked(&lf_temper_dir, "lf");
+    assert_projection_row_locked(&crlf_temper_dir, "crlf");
     assert!(
         temper::drift::config_stale(&lf_temper_dir, &fresh_clause()).is_empty(),
         "LF harness gate must be clean"
@@ -5732,6 +5752,7 @@ fn install_then_edit_then_standalone_emit_preserves_managed_projections_at_both_
             skill_after_emit.contains("Updated by author."),
             "{name}: skill must carry the authored edit after emit"
         );
+        assert_projection_row_locked(&temper_dir, name);
         assert!(
             temper::drift::config_stale(&temper_dir, &fresh_clause()).is_empty(),
             "{name}: gate must report no drift after install→edit→emit"
