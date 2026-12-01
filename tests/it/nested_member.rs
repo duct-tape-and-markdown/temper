@@ -1468,33 +1468,12 @@ mod host_qualified_addresses {
 /// hosts may each carry a `home`, and neither claims the other's.
 mod host_keyed_file_children {
     use std::collections::BTreeMap;
-    use std::fs;
     use std::path::Path;
 
     use temper::extract::Features;
     use temper::{admissibility, compose, drift, import};
 
     use crate::common;
-
-    /// A skill at its real Claude Code locus, carrying one `home.md` companion — the
-    /// shipped `skill` kind templates `supporting-doc` at its unit's `*.md`, so the
-    /// companion is that skill's file child by the shipped facts alone.
-    fn write_host_with_home(harness: &Path, name: &str) {
-        common::write_skill(
-            harness,
-            name,
-            &format!("---\nname: {name}\ndescription: A host skill.\n---\n# {name}\n"),
-        );
-        fs::write(
-            harness
-                .join(".claude")
-                .join("skills")
-                .join(name)
-                .join("home.md"),
-            "# Home\n",
-        )
-        .unwrap();
-    }
 
     /// The whole live corpus, composed the way `check` composes it: the committed lock's
     /// rows assembled, then every built-in kind's members resolved off harness disk.
@@ -1517,8 +1496,8 @@ mod host_keyed_file_children {
     #[test]
     fn two_hosts_each_carrying_a_home_compose_two_addresses_and_no_coincidence() {
         let harness = common::tmpdir("file-child-host-keyed");
-        write_host_with_home(&harness, "alpha");
-        write_host_with_home(&harness, "beta");
+        common::write_host_with_home(&harness, "alpha");
+        common::write_host_with_home(&harness, "beta");
 
         let corpus = compose_corpus(&harness);
         let children = &corpus
@@ -2146,11 +2125,8 @@ mod a_placement_refusal_names_the_members_whole_address {
 /// host's template holds its unit's files over an any-depth reach, and never over a kind
 /// that claims inside the unit deliberately.
 mod host_unit_cede {
-    use std::path::{Path, PathBuf};
-
     use temper::compose;
     use temper::drift::{KindFactRow, TemplateRow};
-    use temper::import;
     use temper::kind::CustomKind;
 
     use crate::common;
@@ -2159,15 +2135,6 @@ mod host_unit_cede {
         let mut declarations = temper::builtin_lock::declarations().clone();
         declarations.kinds.extend(rows);
         compose::effective_kinds(&declarations).expect("the kinds compose")
-    }
-
-    fn discover(harness: &Path, kind: &CustomKind) -> Vec<PathBuf> {
-        import::discover_kind_files(
-            &import::Discovery::new(harness),
-            kind,
-            kind.governs.as_ref().expect("a file locus"),
-            import::LocalOverride::Honored,
-        )
     }
 
     #[test]
@@ -2186,11 +2153,11 @@ mod host_unit_cede {
             ..common::kind_facts("domain", "domains", "*/DOMAIN.md")
         }]);
         assert_eq!(
-            discover(&harness, &kinds["memory"]),
+            common::discover(&harness, &kinds["memory"]),
             vec![harness.join("CLAUDE.md")]
         );
         assert_eq!(
-            discover(&harness, &kinds["domain"]),
+            common::discover(&harness, &kinds["domain"]),
             vec![harness.join("domains/billing/DOMAIN.md")]
         );
     }
@@ -2211,7 +2178,7 @@ mod host_unit_cede {
         )]);
         assert!(kinds["conventions"].ceded.is_empty());
         assert_eq!(
-            discover(&harness, &kinds["conventions"]),
+            common::discover(&harness, &kinds["conventions"]),
             vec![harness.join(".claude/skills/deploy/conventions.md")]
         );
     }
@@ -2236,7 +2203,7 @@ mod host_unit_cede {
         let skill = &kinds["skill"];
         assert!(skill.ceded.is_empty(), "{:?}", skill.ceded);
         assert_eq!(
-            discover(&harness, &kinds["memory"]),
+            common::discover(&harness, &kinds["memory"]),
             vec![harness.join("apps/web/CLAUDE.md")]
         );
     }

@@ -18,17 +18,6 @@ use crate::common;
 
 use crate::common::{check_harness, write_sibling};
 
-/// A skill that trips no `error`-severity clause: lowercase `name` matching its
-/// directory, a present description, a short body — so the memory finding is not masked
-/// by an unrelated skill failure, and the "clean skill still passes" arm is honest.
-const CLEAN_SKILL: &str = "---\n\
-name: coordinate\n\
-description: Use when coordinating agents across axes; not for single-axis work.\n\
----\n\
-# Coordinate\n\
-\n\
-Drive the team through the playbook.\n";
-
 /// A skill that violates a `required` clause: the uppercase `name` is outside the
 /// `[a-z0-9-]` `allowed-chars` set — the existing skill finding the no-regression arm
 /// asserts still fires beside the memory advisory.
@@ -76,7 +65,7 @@ fn the_two_step_check_path_backs_a_real_repo_root_import() {
     // root resolved to the empty path would walk nothing and read every real import
     // unbacked. The backing set is the whole repo,
     // so the resolving edge must fire no finding.
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     write_sibling(&harness, "docs/ledger.md", "# Ledger\n\nShared state.\n");
     write_claude_md_importing(&harness, "@docs/ledger.md");
 
@@ -110,7 +99,7 @@ fn an_unbacked_at_import_in_a_claude_md_fires_one_unbacked_pointer_finding() {
     // A clean skill so the run is not empty, and a CLAUDE.md importing a path that backs
     // no member and no repo file — an unbacked pointer the memory member's directives
     // must reach.
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     write_claude_md_importing(&harness, "@docs/missing.md");
 
     let findings = check_harness(&harness).0;
@@ -140,7 +129,7 @@ fn a_claude_md_import_resolving_to_a_member_fires_no_unbacked_finding() {
     // The CLAUDE.md imports the coordinate skill member by its provenance locus — a
     // resolving member→member edge, not an unbacked pointer. The wedge collects the
     // directive and classes it as backed, so nothing fires.
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     write_claude_md_importing(&harness, "@.claude/skills/coordinate/SKILL.md");
 
     let findings = check_harness(&harness).0;
@@ -158,7 +147,7 @@ fn an_unbacked_at_import_fires_a_non_gating_advisory_with_zero_config() {
     // `@import`. Directive classing runs on the floor, so the unbacked pointer surfaces
     // with zero config authored anywhere. It is a non-gating advisory: the pure fact is
     // stated, never escalated.
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     write_claude_md_importing(&harness, "@docs/missing.md");
 
     let findings = check_harness(&harness).0;
@@ -191,7 +180,7 @@ fn a_backed_at_import_fires_nothing_with_zero_config() {
     // The floor tier states only the fact: a CLAUDE.md whose `@path` resolves to a real repo
     // file (the coordinate skill's on-disk member) is a backed boundary edge, not an unbacked
     // pointer — so it draws no finding even with zero config. Pairs the fired case above.
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     write_claude_md_importing(&harness, "@.claude/skills/coordinate/SKILL.md");
 
     let findings = check_harness(&harness).0;
@@ -207,7 +196,7 @@ fn an_over_length_claude_md_fires_exactly_one_memory_extent_advisory() {
     let harness = common::tmpdir("over-length");
     // A clean skill so the run is not empty, and a 251-line CLAUDE.md over the
     // memory.anthropic 200-line budget.
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     write_claude_md(&harness, 251);
 
     let findings = check_harness(&harness).0;
@@ -245,7 +234,7 @@ fn an_over_length_claude_md_fires_exactly_one_memory_extent_advisory() {
 #[test]
 fn an_under_length_claude_md_fires_no_memory_advisory() {
     let harness = common::tmpdir("under-length");
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     // A short CLAUDE.md, well under the 200-line budget.
     write_claude_md(&harness, 10);
 
@@ -296,7 +285,7 @@ fn a_backslash_escaped_space_continues_a_memory_import_path() {
     // `@Design\ Docs/api.md` imports `Design Docs/api.md`: the documented escape keeps
     // the space inside the path (code.claude.com/docs/en/memory, "Import additional
     // files", retrieved 2026-11-25), so the real file backs it and nothing fires.
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     write_sibling(&harness, "Design Docs/api.md", "# API\n\nThe surface.\n");
     write_claude_md_importing(&harness, "@Design\\ Docs/api.md");
 
@@ -322,7 +311,7 @@ fn a_trailing_period_stays_part_of_a_memory_import_path() {
     let harness = common::tmpdir("trailing-period-import");
     // The docs are silent on trailing punctuation, so the literal bytes bind: `See @a.md.`
     // imports `a.md.`, which the real `a.md` does not back.
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     write_sibling(&harness, "a.md", "# A\n");
     write_claude_md_importing(&harness, "See @a.md.");
 
@@ -339,7 +328,7 @@ fn a_trailing_period_stays_part_of_a_memory_import_path() {
 #[test]
 fn an_unbacked_import_ending_in_a_period_says_the_period_is_part_of_the_path() {
     let harness = common::tmpdir("trailing-period-guidance");
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     write_sibling(&harness, "a.md", "# A\n");
     write_claude_md_importing(&harness, "See @a.md.");
 
@@ -376,7 +365,7 @@ fn write_memory_file(root: &Path, relative: &str, lines: usize) {
 #[test]
 fn a_harness_with_only_an_agents_md_at_root_has_it_as_a_reachable_memory_member() {
     let harness = common::tmpdir("agents-md-only");
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     // Over the memory budget, so the `extent` advisory proves the file is a memory member.
     write_memory_file(&harness, "AGENTS.md", 251);
 
@@ -395,7 +384,7 @@ fn a_harness_with_only_an_agents_md_at_root_has_it_as_a_reachable_memory_member(
 #[test]
 fn an_agents_md_beside_a_claude_md_with_no_import_draws_a_not_loaded_reachability_finding() {
     let harness = common::tmpdir("agents-md-shadowed");
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     write_claude_md(&harness, 3);
     write_memory_file(&harness, "AGENTS.md", 3);
 
@@ -416,7 +405,7 @@ fn an_agents_md_beside_a_claude_md_with_no_import_draws_a_not_loaded_reachabilit
 #[test]
 fn a_nested_agents_md_under_only_a_root_claude_md_is_loaded_on_demand() {
     let harness = common::tmpdir("agents-md-nested-open");
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     write_claude_md(&harness, 3);
     write_sibling(&harness, "apps/CLAUDE.local.md", "# Local\n");
     write_memory_file(&harness, "apps/web/AGENTS.md", 3);
@@ -431,7 +420,7 @@ fn a_nested_agents_md_under_only_a_root_claude_md_is_loaded_on_demand() {
 #[test]
 fn a_nested_agents_md_beside_its_own_claude_local_md_is_shadowed() {
     let harness = common::tmpdir("agents-md-nested-shut");
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     write_sibling(&harness, "apps/web/CLAUDE.local.md", "# Local\n");
     write_memory_file(&harness, "apps/web/AGENTS.md", 3);
     write_memory_file(&harness, "tools/AGENTS.md", 3);
@@ -455,7 +444,7 @@ fn a_nested_agents_md_beside_its_own_claude_local_md_is_shadowed() {
 #[test]
 fn a_dot_claude_agents_md_is_a_memory_member_shut_by_a_root_claude_md() {
     let harness = common::tmpdir("agents-md-dot-claude");
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     write_claude_md(&harness, 3);
     write_memory_file(&harness, ".claude/AGENTS.md", 3);
 
@@ -478,7 +467,7 @@ fn a_dot_claude_agents_md_is_a_memory_member_shut_by_a_root_claude_md() {
 #[test]
 fn a_claude_md_importing_agents_md_reaches_it_through_the_import_edge() {
     let harness = common::tmpdir("agents-md-imported");
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     write_memory_file(&harness, "AGENTS.md", 3);
     write_claude_md_importing(&harness, "@AGENTS.md");
 
@@ -596,7 +585,7 @@ fn an_undeclared_agents_md_under_a_shut_gate_names_the_default_instruction_files
 fn an_agents_md_shadowed_by_a_claude_md_draws_a_reachability_finding_naming_the_default_instruction_files_assumption()
  {
     let harness = common::tmpdir("agents-md-shadowed-assumption");
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     write_claude_md(&harness, 3);
     write_memory_file(&harness, "AGENTS.md", 3);
 

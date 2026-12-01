@@ -25,20 +25,14 @@ use temper::drift::{self, Declarations, EmitOptions, KindFactRow, TemplateRow};
 
 use crate::common;
 
-/// A clean skill that trips no floor clause — the isolated subject for the coverage
-/// gate, so the only findings a case sees are coverage ones.
-const CLEAN_SKILL: &str = "---\n\
-name: dev-standards\n\
-description: Use when maintaining development standards across the harness.\n\
----\n\
-# Dev standards\n\
-\n\
-Keep the bar high.\n";
-
 #[test]
 fn a_required_requirement_with_a_resolving_satisfies_stays_silent() {
     let root = common::tmpdir("covered");
-    common::write_skill(&root, "dev-standards", CLEAN_SKILL);
+    common::write_skill(
+        &root,
+        "dev-standards",
+        &common::clean_skill("dev-standards"),
+    );
     // The skill opts into the requirement, so its intent has a resolving home.
     common::author_satisfies(&root, "skills", "dev-standards", &["dev-standards"]);
     common::write_requirements(
@@ -57,7 +51,11 @@ fn a_required_requirement_with_a_resolving_satisfies_stays_silent() {
 #[test]
 fn a_required_requirement_with_no_satisfying_artifact_fires_unfilled() {
     let root = common::tmpdir("unfilled");
-    common::write_skill(&root, "dev-standards", CLEAN_SKILL);
+    common::write_skill(
+        &root,
+        "dev-standards",
+        &common::clean_skill("dev-standards"),
+    );
     // No `satisfies` authored: nothing opts into the requirement.
     common::write_requirements(
         &root,
@@ -80,7 +78,11 @@ fn a_required_requirement_with_no_satisfying_artifact_fires_unfilled() {
 #[test]
 fn a_satisfies_naming_no_requirement_fires_dangling() {
     let root = common::tmpdir("dangling");
-    common::write_skill(&root, "dev-standards", CLEAN_SKILL);
+    common::write_skill(
+        &root,
+        "dev-standards",
+        &common::clean_skill("dev-standards"),
+    );
     // The skill opts into the required requirement (so no UNFILLED) *and* a second,
     // undeclared one — the link that dangles.
     common::author_satisfies(
@@ -115,7 +117,11 @@ fn a_satisfies_naming_no_requirement_fires_dangling() {
 #[test]
 fn a_typo_in_a_satisfies_link_yields_paired_unfilled_and_dangling() {
     let root = common::tmpdir("typo");
-    common::write_skill(&root, "dev-standards", CLEAN_SKILL);
+    common::write_skill(
+        &root,
+        "dev-standards",
+        &common::clean_skill("dev-standards"),
+    );
     // The link misspells the requirement name. `satisfies` is exact-string matched,
     // never folded, so the real requirement goes UNFILLED (nothing resolves to it)
     // *and* the typo'd name DANGLES (it names no declared requirement). Both are true
@@ -153,7 +159,11 @@ fn a_typo_in_a_satisfies_link_yields_paired_unfilled_and_dangling() {
 #[test]
 fn a_duplicated_satisfies_entry_emits_exactly_one_dangling() {
     let root = common::tmpdir("dup");
-    common::write_skill(&root, "dev-standards", CLEAN_SKILL);
+    common::write_skill(
+        &root,
+        "dev-standards",
+        &common::clean_skill("dev-standards"),
+    );
     // The skill covers the declared requirement (so no UNFILLED) and repeats the same
     // undeclared link. The coverage check dedups each artifact's `satisfies` before
     // the dangling loop, so the single unresolvable name yields exactly ONE
@@ -194,7 +204,11 @@ fn a_duplicated_satisfies_entry_emits_exactly_one_dangling() {
 #[test]
 fn a_non_required_unfilled_requirement_does_not_block() {
     let root = common::tmpdir("advisory");
-    common::write_skill(&root, "dev-standards", CLEAN_SKILL);
+    common::write_skill(
+        &root,
+        "dev-standards",
+        &common::clean_skill("dev-standards"),
+    );
     // Nothing opts into it, but the requirement is advisory intent (no `required`),
     // so `temper` never fabricates a gate the author did not declare.
     common::write_requirements(
@@ -233,7 +247,11 @@ fn a_kind_blind_required_requirement_with_no_satisfier_still_fires_unfilled() {
 #[test]
 fn a_prose_less_required_requirement_still_gates() {
     let root = common::tmpdir("prose-less");
-    common::write_skill(&root, "dev-standards", CLEAN_SKILL);
+    common::write_skill(
+        &root,
+        "dev-standards",
+        &common::clean_skill("dev-standards"),
+    );
     // The unified requirement makes `prose` optional, but coverage keys off `required`, not
     // `prose`: a `required` requirement with no `prose` and nothing opting in still
     // fires UNFILLED and blocks the run.

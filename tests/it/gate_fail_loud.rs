@@ -13,17 +13,6 @@ use crate::common;
 
 use temper::drift::{ClauseRow, Declarations};
 
-/// A skill clean against the floor (lowercase `name` matching its directory, a present
-/// short description) — the real Claude Code locus (`.claude/skills/<name>/SKILL.md`),
-/// never a layout invented for the test.
-const CLEAN_SKILL: &str = "---\n\
-name: coordinate\n\
-description: Use when coordinating agents across axes; not for single-axis work.\n\
----\n\
-# Coordinate\n\
-\n\
-Drive the team through the playbook.\n";
-
 /// Run `temper check <args...>` from `root`, returning `(github-format finding lines,
 /// exit success)` — the machine format used elsewhere in this suite
 /// (`tests/it/coverage_note.rs`) so a rule id is asserted exactly rather than scraped out of
@@ -70,7 +59,7 @@ fn a_workspace_dir_argument_resolves_the_enclosing_roots_corpus() {
     // beside it, so the filled requirement below would false-fire `requirement.count`
     // and the member count would collapse to whatever prose sits inside the workspace.
     let root = common::tmpdir("workspace-dir-arg");
-    common::write_skill(&root, "coordinate", CLEAN_SKILL);
+    common::write_skill(&root, "coordinate", &common::clean_skill("coordinate"));
     common::write_requirements(&root, vec![common::requirement("docs", true, None)]);
     common::author_satisfies(&root, "skills", "coordinate", &["docs"]);
 
@@ -126,7 +115,7 @@ fn a_correctly_rooted_check_that_resolves_members_stays_silent() {
     let root = common::tmpdir("declared-resolved");
     let harness = root.join(".claude").join("skills").join("coordinate");
     fs::create_dir_all(&harness).unwrap();
-    fs::write(harness.join("SKILL.md"), CLEAN_SKILL).unwrap();
+    fs::write(harness.join("SKILL.md"), common::clean_skill("coordinate")).unwrap();
     common::write_requirements(&root, vec![common::requirement("docs", false, None)]);
 
     let (findings, success) = check_in(&root, &[]);
@@ -193,7 +182,7 @@ fn a_harness_with_one_malformed_member_still_checks_clean_members() {
     let root = common::tmpdir("malformed-with-clean-members");
 
     // Add a clean skill.
-    common::write_skill(&root, "coordinate", CLEAN_SKILL);
+    common::write_skill(&root, "coordinate", &common::clean_skill("coordinate"));
 
     // Add a malformed skill.
     let malformed = "---\n\
@@ -244,7 +233,7 @@ fn a_kind_contract_naming_a_judge_less_predicate_fails_loud() {
     // never ran. The refusal lands at *load* — the lock carries no decodable argument
     // shape for it — one tier above the admissibility fence that would catch it next.
     let root = common::tmpdir("judgeless-kind-clause");
-    common::write_skill(&root, "coordinate", CLEAN_SKILL);
+    common::write_skill(&root, "coordinate", &common::clean_skill("coordinate"));
     common::write_lock(
         &root,
         temper::drift::Declarations {
@@ -279,7 +268,7 @@ fn a_count_floor_bound_to_a_kinds_own_selection_is_judged_not_fenced() {
     // floor is judged rather than fenced, so a single skill against a `[2, 3]` band is a
     // real out-of-band finding naming the kind, not an admissibility refusal.
     let root = common::tmpdir("kind-count-floor");
-    common::write_skill(&root, "coordinate", CLEAN_SKILL);
+    common::write_skill(&root, "coordinate", &common::clean_skill("coordinate"));
     common::write_lock(
         &root,
         temper::drift::Declarations {
@@ -583,7 +572,7 @@ fn a_load_fault_over_another_engines_lock_names_both_versions_and_the_remedy() {
     // isn't there. `specs/model/pipeline.md`, "The lock": a gate run by a different
     // engine says so.
     let root = common::tmpdir("engine-skew-load-fault");
-    common::write_skill(&root, "coordinate", CLEAN_SKILL);
+    common::write_skill(&root, "coordinate", &common::clean_skill("coordinate"));
     let lock = write_unliftable_lock(&root);
 
     // The same lock, twice, differing in exactly one byte-range: its engine stamp. Emit

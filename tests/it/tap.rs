@@ -515,29 +515,7 @@ fn log_path_resolves_linked_worktree_to_primary_checkout() {
     // .temper/tap.jsonl instead of the worktree's. This ensures telemetry persists
     // across worktree deletion. Uses a real `git worktree add` to ensure the fixture
     // matches git's actual layout with relative commondir and gitdir paths.
-    let tmpdir = common::tmpdir("tap-worktree");
-    let primary = tmpdir.join("primary");
-    std::fs::create_dir_all(&primary).unwrap();
-
-    // Initialize primary as a git repo
-    Command::new("git")
-        .arg("init")
-        .arg("--initial-branch=main")
-        .current_dir(&primary)
-        .output()
-        .expect("git init failed");
-
-    let worktree = tmpdir.join("worktree");
-
-    // Create a linked worktree using git worktree add, which will write relative
-    // paths in the .git file and commondir file (the real git layout).
-    Command::new("git")
-        .arg("worktree")
-        .arg("add")
-        .arg(&worktree)
-        .current_dir(&primary)
-        .output()
-        .expect("git worktree add failed");
+    let (primary, worktree) = common::linked_worktree("tap-worktree");
 
     // Now append a record using the worktree's workspace and verify it lands in the
     // primary checkout's .temper/tap.jsonl.
@@ -747,30 +725,7 @@ fn a_tap_record_appended_in_a_linked_worktree_reads_as_the_linked_worktrees_popu
     // in a linked worktree writes is placed in the linked worktrees' population, one the
     // primary checkout writes in the primary's — both landing in the primary's one log.
     // A `ToolUse` record carries no path, so only the stamped discriminant can place it.
-    let tmpdir = common::tmpdir("tap-population");
-    let primary = tmpdir.join("primary");
-    std::fs::create_dir_all(&primary).unwrap();
-    let git = |args: &[&str]| {
-        let out = Command::new("git")
-            .args(args)
-            .current_dir(&primary)
-            .output()
-            .expect("git runs");
-        assert!(out.status.success(), "git {args:?}: {out:?}");
-    };
-    git(&["init", "--initial-branch=main"]);
-    git(&[
-        "-c",
-        "user.name=t",
-        "-c",
-        "user.email=t@t",
-        "commit",
-        "--allow-empty",
-        "-m",
-        "root",
-    ]);
-    let worktree = tmpdir.join("worktree");
-    git(&["worktree", "add", "-b", "wt", worktree.to_str().unwrap()]);
+    let (primary, worktree) = common::linked_worktree("tap-population");
 
     let record = common::tap_record(TAP_RECORD_VERSION, TapEvent::ToolUse, "Read");
     tap::append(&primary.join(".temper"), &record).unwrap();

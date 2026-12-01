@@ -30,7 +30,6 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
-use sha2::{Digest, Sha256};
 use temper::drift::{self, EmitOptions, EmitOutcome};
 use temper::json_manifest;
 
@@ -83,29 +82,6 @@ fn expected_manifest() -> String {
 /// `.claude/` interior.
 fn mcp_path(harness: &Path) -> std::path::PathBuf {
     harness.join(".mcp.json")
-}
-
-/// The lock's rollup rows for `kind` — the `[[<kind>]]` array of tables, as
-/// `(name, source_path, emit_hash)` triples. Empty when the family is absent.
-fn rollup_rows(into: &Path, kind: &str) -> Vec<(String, String, String)> {
-    let doc = fs::read_to_string(into.join("lock.toml"))
-        .unwrap()
-        .parse::<toml_edit::DocumentMut>()
-        .unwrap();
-    let Some(rows) = doc.get(kind).and_then(|item| item.as_array_of_tables()) else {
-        return Vec::new();
-    };
-    rows.iter()
-        .map(|row| {
-            let column = |key: &str| {
-                row.get(key)
-                    .and_then(|v| v.as_str())
-                    .unwrap_or_default()
-                    .to_string()
-            };
-            (column("name"), column("source_path"), column("emit_hash"))
-        })
-        .collect()
 }
 
 #[test]
@@ -177,7 +153,7 @@ fn emit_renders_the_mcp_file_whole_and_rolls_up_its_byte_fingerprint() {
 
     // The container's rollup row carries the file's own byte fingerprint — segment and
     // residue alike. Without it nothing in the lock describes these bytes.
-    let rows = rollup_rows(&into, "mcp");
+    let rows = common::rollup_rows(&into, "mcp");
     assert_eq!(
         rows.len(),
         1,
@@ -186,9 +162,7 @@ fn emit_renders_the_mcp_file_whole_and_rolls_up_its_byte_fingerprint() {
     let (name, source_path, emit_hash) = &rows[0];
     assert_eq!(name, ".mcp");
     assert_eq!(source_path, ".mcp.json");
-    let mut hasher = Sha256::new();
-    hasher.update(expected.as_bytes());
-    assert_eq!(emit_hash, &format!("{:x}", hasher.finalize()));
+    assert_eq!(emit_hash, &common::sha256_hex(expected.as_bytes()));
 
     // A second, independent compile reproduces every byte and reports the idempotent no-op.
     let second = drift::emit_program(&into, EmitOptions::default()).unwrap();

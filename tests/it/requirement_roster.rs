@@ -1380,13 +1380,6 @@ const FILL_LABEL: &str = "requirement.count";
 /// The shipped dangling clause's address: the `requirement` kind's `resolves`.
 const DANGLING_LABEL: &str = "requirement.resolves";
 
-/// The github-reporter severity of `rule`'s first finding — `error` or `warning` — or
-/// `None` when it did not fire.
-fn reported_severity(findings: &[String], rule: &str) -> Option<String> {
-    let line = common::findings_for(findings, rule).first().copied()?;
-    Some(line.trim_start_matches("::").split(' ').next()?.to_string())
-}
-
 /// A harness with one floor-clean skill and a lock declaring `requirements`; the skill
 /// opts in to each name in `satisfies`. Enforcement mode `warn`, so a dial may soften.
 fn coverage_harness(
@@ -1449,7 +1442,7 @@ fn a_dangling_requirement_finding_carries_a_clause_label() {
     );
     assert!(dangling[0].contains("agnets"), "{findings:#?}");
     assert_eq!(
-        reported_severity(&findings, DANGLING_LABEL).as_deref(),
+        common::reported_severity(&findings, DANGLING_LABEL).as_deref(),
         Some("error"),
         "{findings:#?}"
     );
@@ -1475,7 +1468,7 @@ fn a_dial_over_the_requirement_fill_clause_lowers_its_severity_and_it_still_repo
     );
     let (findings, ok) = common::check_harness(&root);
     assert_eq!(
-        reported_severity(&findings, FILL_LABEL).as_deref(),
+        common::reported_severity(&findings, FILL_LABEL).as_deref(),
         Some("warning"),
         "the dialed fill clause still reports, at the machine's severity: {findings:#?}"
     );

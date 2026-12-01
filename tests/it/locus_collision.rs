@@ -5,7 +5,7 @@
 use std::fs;
 use std::path::Path;
 
-use temper::drift::{Declarations, KindFactRow};
+use temper::drift::KindFactRow;
 
 use crate::common;
 
@@ -15,22 +15,11 @@ fn write_doc(root: &Path, relative: &str) {
     fs::write(path, "# Doc\n\nBody.\n").unwrap();
 }
 
-fn check_with(root: &Path, kinds: Vec<KindFactRow>) -> common::CheckRun {
-    common::write_lock(
-        root,
-        Declarations {
-            kinds,
-            ..Declarations::default()
-        },
-    );
-    common::check_in(root, &[], Some("github"))
-}
-
 #[test]
 fn a_document_two_kinds_distinct_loci_both_reach_draws_a_locus_collision_naming_both_kinds() {
     let root = common::tmpdir("locus-collision-document");
     write_doc(&root, "docs/charter.md");
-    let run = check_with(
+    let run = common::check_with(
         &root,
         vec![
             common::kind_facts("policy", "docs", "*.md"),
@@ -52,7 +41,7 @@ fn a_document_two_kinds_distinct_loci_both_reach_draws_a_locus_collision_naming_
 fn the_per_document_locus_collision_names_a_literal_exclude_as_its_remedy() {
     let root = common::tmpdir("locus-collision-remedy");
     write_doc(&root, "docs/CLAUDE.md");
-    let run = check_with(&root, vec![common::kind_facts("guide", "docs", "*.md")]);
+    let run = common::check_with(&root, vec![common::kind_facts("guide", "docs", "*.md")]);
     assert!(
         run.output.contains("kind.locus-collision")
             && run.output.contains("`guide`")
@@ -72,7 +61,7 @@ fn two_kinds_whose_templates_overlap_only_on_unoccupied_paths_draw_no_locus_coll
     // `docs/*.md` overlaps memory's `**/CLAUDE.md` at `docs/CLAUDE.md`, which no file occupies.
     let root = common::tmpdir("locus-collision-unoccupied");
     write_doc(&root, "docs/charter.md");
-    let run = check_with(&root, vec![common::kind_facts("guide", "docs", "*.md")]);
+    let run = common::check_with(&root, vec![common::kind_facts("guide", "docs", "*.md")]);
     assert!(
         !run.output.contains("kind.locus-collision"),
         "an unoccupied overlap collides with nothing, got:\n{}",
@@ -85,7 +74,7 @@ fn a_document_excluded_from_one_of_two_overlapping_kinds_draws_no_locus_collisio
     let root = common::tmpdir("locus-collision-excluded");
     write_doc(&root, "docs/CLAUDE.md");
     write_doc(&root, "docs/charter.md");
-    let run = check_with(
+    let run = common::check_with(
         &root,
         vec![KindFactRow {
             exclude: vec!["docs/CLAUDE.md".to_string()],
@@ -114,7 +103,7 @@ fn the_built_in_kinds_draw_no_locus_collision() {
     ] {
         write_doc(&root, doc);
     }
-    let run = check_with(&root, Vec::new());
+    let run = common::check_with(&root, Vec::new());
     // Vacuity pin: disjointness is judged per discovered document, so every built-in
     // written above must have been discovered before the absence of a collision counts.
     // The agent, nameless here, load-faults rather than counts, but is named as reached.
@@ -143,7 +132,7 @@ fn the_built_in_kinds_draw_no_locus_collision() {
 fn a_kind_naming_no_base_over_a_built_ins_sub_locus_still_draws_a_locus_collision() {
     let root = common::tmpdir("locus-collision-unrelated");
     write_doc(&root, ".claude/rules/decisions/0001.md");
-    let run = check_with(
+    let run = common::check_with(
         &root,
         vec![common::kind_facts(
             "decision",
@@ -166,7 +155,7 @@ fn a_locus_collision_reports_under_the_locus_finding_id() {
     // document-level judgments each report under the one locus id, never a second word.
     let root = common::tmpdir("locus-collision-id");
     write_doc(&root, "docs/charter.md");
-    let run = check_with(
+    let run = common::check_with(
         &root,
         vec![
             common::kind_facts("policy", "docs", "*.md"),

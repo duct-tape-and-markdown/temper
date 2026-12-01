@@ -2324,31 +2324,14 @@ fn a_bare_name_in_multiple_kinds_is_ambiguous() {
     );
 }
 
-/// A skill at its real Claude Code locus carrying one `home.md` companion — the shipped
-/// `skill` kind templates `supporting-doc` at its unit's `*.md`, so the companion is that
-/// skill's nested **file** child by the shipped facts alone, with no fixture-invented
-/// template.
-fn write_host_with_home(harness: &std::path::Path, name: &str) {
-    common::write_skill(
-        harness,
-        name,
-        &format!("---\nname: {name}\ndescription: A host skill.\n---\n# {name}\n"),
-    );
-    common::write_sibling(
-        harness,
-        &format!(".claude/skills/{name}/home.md"),
-        "# Home\n",
-    );
-}
-
 #[test]
 fn explain_resolves_a_nested_file_child_at_its_host_qualified_address() {
     // A nested file child's identity is its whole `<host-address>/<kind>/<key>` address,
     // so that is the spelling `explain` answers — the same one an embedded member already
     // resolved at, over one grammar.
     let harness = common::tmpdir("explain-file-child-address");
-    write_host_with_home(&harness, "alpha");
-    write_host_with_home(&harness, "beta");
+    common::write_host_with_home(&harness, "alpha");
+    common::write_host_with_home(&harness, "beta");
 
     // Non-vacuity, on the check side of this very fixture: both children are members the gate judged, so the
     // narrations below are read against a live corpus rather than agreeing with an
@@ -2389,7 +2372,7 @@ fn explain_refuses_a_bare_file_child_key_two_hosts_carry_by_naming_both() {
     // by two it names nothing, and every carrier's full address comes back as the spelling
     // to retry with.
     let harness = common::tmpdir("explain-file-child-bare-key");
-    write_host_with_home(&harness, "alpha");
+    common::write_host_with_home(&harness, "alpha");
 
     let only = common::explain_in(&harness, "home");
     assert!(
@@ -2397,7 +2380,7 @@ fn explain_refuses_a_bare_file_child_key_two_hosts_carry_by_naming_both() {
         "one carrier: the bare key resolves to the member it can only mean: {only}"
     );
 
-    write_host_with_home(&harness, "beta");
+    common::write_host_with_home(&harness, "beta");
     let both = common::explain_in(&harness, "home");
     assert!(
         both.contains("`home` names more than one thing in the surface"),
@@ -2857,11 +2840,9 @@ fn explain_exits_zero_over_a_harness_with_an_error_severity_finding() {
 /// since a reader that "repaired" drift in place would be a second lock producer.
 #[test]
 fn check_guard_and_explain_leave_the_lock_byte_identical() {
-    use sha2::{Digest, Sha256};
-
     let root = common::tmpdir("read-verbs-lock-untouched");
     let clean = "# Clean\n\nA projected rule.\n";
-    let clean_hash = format!("{:x}", Sha256::new_with_prefix(clean.as_bytes()).finalize());
+    let clean_hash = common::sha256_hex(clean.as_bytes());
     common::write_sibling(&root, ".claude/rules/clean.md", clean);
     common::write_sibling(
         &root,

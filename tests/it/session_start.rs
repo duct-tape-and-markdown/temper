@@ -24,16 +24,6 @@ use temper::reporter::{self, ADDITIONAL_CONTEXT_CAP};
 /// The binary under test, located by Cargo at compile time.
 const BIN: &str = env!("CARGO_BIN_EXE_temper");
 
-/// A skill that trips no `error`-severity clause: lowercase `name` matching its
-/// directory, a present short description, a short body.
-const CLEAN_SKILL: &str = "---\n\
-name: coordinate\n\
-description: Use when coordinating agents across axes; not for single-axis work.\n\
----\n\
-# Coordinate\n\
-\n\
-Drive the team through the playbook.\n";
-
 /// A skill that violates a `required` clause: the uppercase `name` is outside the
 /// `[a-z0-9-]` `allowed-chars` set — a failing contract.
 const ERROR_SKILL: &str = "---\n\
@@ -114,7 +104,7 @@ fn a_failing_harness_emits_the_verdict_and_exits_zero() {
 #[test]
 fn a_clean_harness_emits_the_quiet_payload_and_exits_zero() {
     let harness = common::tmpdir("clean-src");
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
 
     let (ok, payload) = run_session_start(&harness);
 
@@ -296,7 +286,7 @@ fn the_install_wired_session_start_command_gates_the_full_declared_model() {
     // no satisfier yields a blocking verdict, proof the wired command resolves
     // `<root>/.temper` rather than half-gating a lockless workspace and exiting green.
     let harness = common::tmpdir("install-wired-src");
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
 
     common::write_lock(
         &harness,
@@ -385,7 +375,7 @@ fn a_harness_that_cannot_be_loaded_still_emits_the_verdict_and_exits_zero() {
     // (specs/distribution.md, "The placements and their enforcement modes") covers a
     // harness that will not load, not only a contract that will not hold.
     let harness = common::tmpdir("session-start-load-fault");
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     write_broken_settings(&harness, b"{ \"hooks\": ");
 
     let (ok, payload) = run_session_start(&harness);
@@ -422,7 +412,7 @@ fn a_settings_file_that_is_not_utf8_names_the_decode_failure_in_the_verdict() {
     // modules carry detail the same way; this is the one arm that would go red if the
     // lowering dropped the source chain.
     let harness = common::tmpdir("session-start-load-fault-not-utf8");
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     write_broken_settings(&harness, b"{ \"hooks\": \"\xff\" }");
 
     let (ok, payload) = run_session_start(&harness);

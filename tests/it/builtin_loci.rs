@@ -8,7 +8,6 @@ use std::path::{Path, PathBuf};
 use temper::builtin_kind;
 use temper::compose;
 use temper::drift::Declarations;
-use temper::import;
 use temper::kind::CustomKind;
 
 use crate::common;
@@ -16,16 +15,7 @@ use crate::common;
 /// The files the built-in `name` kind discovers under `harness`, walking its own locus.
 fn discovered(harness: &Path, name: &str) -> Vec<PathBuf> {
     let kind = builtin_kind::definition(name).expect("the kind is built in");
-    discover(harness, &kind)
-}
-
-fn discover(harness: &Path, kind: &CustomKind) -> Vec<PathBuf> {
-    import::discover_kind_files(
-        &import::Discovery::new(harness),
-        kind,
-        kind.governs.as_ref().expect("a file locus"),
-        import::LocalOverride::Honored,
-    )
+    common::discover(harness, &kind)
 }
 
 #[test]
@@ -52,7 +42,7 @@ fn a_rule_in_a_subdirectory_of_the_rules_folder_is_discovered_as_a_rule() {
 fn effectively_discovered(harness: &Path, name: &str) -> Vec<PathBuf> {
     let kinds = compose::effective_kinds(temper::builtin_lock::declarations())
         .expect("the embedded kinds compose");
-    discover(harness, &kinds[name])
+    common::discover(harness, &kinds[name])
 }
 
 #[test]
@@ -151,7 +141,7 @@ fn a_claude_md_inside_a_nested_skills_directory_is_not_discovered_as_memory() {
         memory.excluded
     );
     assert_eq!(
-        discover(&harness, memory),
+        common::discover(&harness, memory),
         vec![
             harness.join("CLAUDE.md"),
             harness.join("apps/web/CLAUDE.md")
@@ -159,7 +149,7 @@ fn a_claude_md_inside_a_nested_skills_directory_is_not_discovered_as_memory() {
     );
     // The skill's own walk still finds its entry file.
     assert_eq!(
-        discover(&harness, &kinds["skill"]),
+        common::discover(&harness, &kinds["skill"]),
         vec![harness.join("apps/web/.claude/skills/deploy/SKILL.md")]
     );
 }
@@ -222,7 +212,7 @@ fn a_committed_lock_rows_exclude_overlays_the_built_in_kinds() {
     common::write_sibling(&harness, "vendor/lib/CLAUDE.md", "# Vendored\n");
     common::write_sibling(&harness, ".claude/rules/CLAUDE.md", "# Now memory\n");
     assert_eq!(
-        discover(&harness, &overlaid),
+        common::discover(&harness, &overlaid),
         vec![
             harness.join(".claude/rules/CLAUDE.md"),
             harness.join("CLAUDE.md"),
@@ -282,7 +272,7 @@ fn a_relocation_rows_exclusion_leaves_a_fixture_skill_ungoverned() {
         ]
     });
     assert_eq!(
-        discover(&harness, &scoped),
+        common::discover(&harness, &scoped),
         vec![harness.join(".claude/skills/deploy/SKILL.md")]
     );
 }

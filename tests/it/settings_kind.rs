@@ -23,7 +23,6 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
-use sha2::{Digest, Sha256};
 use temper::drift::{self, EmitOptions, EmitOutcome};
 use temper::json_manifest;
 
@@ -105,30 +104,6 @@ fn settings_path(harness: &Path) -> std::path::PathBuf {
     harness.join(".claude").join("settings.json")
 }
 
-/// The lock's rollup rows for `kind` — the `[[<kind>]]` array of tables, as
-/// `(name, source_path, emit_hash)` triples. Empty when the family is absent, which is
-/// the contrast case's whole point.
-fn rollup_rows(into: &Path, kind: &str) -> Vec<(String, String, String)> {
-    let doc = fs::read_to_string(into.join("lock.toml"))
-        .unwrap()
-        .parse::<toml_edit::DocumentMut>()
-        .unwrap();
-    let Some(rows) = doc.get(kind).and_then(|item| item.as_array_of_tables()) else {
-        return Vec::new();
-    };
-    rows.iter()
-        .map(|row| {
-            let column = |key: &str| {
-                row.get(key)
-                    .and_then(|v| v.as_str())
-                    .unwrap_or_default()
-                    .to_string()
-            };
-            (column("name"), column("source_path"), column("emit_hash"))
-        })
-        .collect()
-}
-
 #[test]
 fn the_settings_kind_crosses_the_seam_as_a_committed_whole_file_json_document() {
     let (_harness, into) = common::wire_sdk_harness("settings-facts", SETTINGS_MEMBER_PROGRAM);
@@ -179,7 +154,7 @@ fn emit_renders_the_settings_file_whole_and_rolls_up_its_byte_fingerprint() {
 
     // The container's rollup row carries the file's own byte fingerprint. This is the row
     // 0050 buys: without it nothing in the lock describes these bytes.
-    let rows = rollup_rows(&into, "settings");
+    let rows = common::rollup_rows(&into, "settings");
     assert_eq!(
         rows.len(),
         1,
@@ -188,11 +163,9 @@ fn emit_renders_the_settings_file_whole_and_rolls_up_its_byte_fingerprint() {
     let (name, source_path, emit_hash) = &rows[0];
     assert_eq!(name, "settings");
     assert_eq!(source_path, ".claude/settings.json");
-    let mut hasher = Sha256::new();
-    hasher.update(expected.as_bytes());
     assert_eq!(
         emit_hash,
-        &format!("{:x}", hasher.finalize()),
+        &common::sha256_hex(expected.as_bytes()),
         "the rollup fingerprint is the SHA-256 of the whole file, segments and residue alike"
     );
 
@@ -266,7 +239,7 @@ fn the_same_bytes_under_the_pre_0050_posture_carry_no_rollup_row_yet_read_declar
     // But nothing fingerprints them: the residue rode a harness-level option, so no member
     // owns the file and the lock carries no row to compare a hand edit against.
     assert!(
-        rollup_rows(&into, "settings").is_empty(),
+        common::rollup_rows(&into, "settings").is_empty(),
         "an ownerless manifest gets no container rollup row"
     );
 
@@ -392,7 +365,7 @@ fn install_hoists_a_hand_added_settings_key_into_a_settings_member_on_a_represen
         serde_json::from_str(&fs::read_to_string(settings_path(&root)).unwrap()).unwrap();
     assert_eq!(projected["permissions"]["allow"][0], "Bash(cargo build:*)");
     assert!(projected["hooks"]["PreToolUse"].is_array(), "{projected}");
-    assert_eq!(rollup_rows(&temper_dir, "settings").len(), 1);
+    assert_eq!(common::rollup_rows(&temper_dir, "settings").len(), 1);
 
     // Converged: the next emit owns the key and moves no byte.
     let before = common::tree_bytes(&root);

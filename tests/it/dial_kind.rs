@@ -30,16 +30,6 @@ name: coordinate\n\
 \n\
 Drive the team through the playbook.\n";
 
-/// A skill the shipped contract has nothing to say about — so a case's own target clause
-/// is the run's only finding, and the run's verdict is that clause's alone.
-const CLEAN_SKILL: &str = "---\n\
-name: coordinate\n\
-description: Use when coordinating agents across axes; not for single-axis work.\n\
----\n\
-# Coordinate\n\
-\n\
-Drive the team through the playbook.\n";
-
 /// A well-formed skill whose body runs past the shipped 500-line advisory — one
 /// `skill.extent` finding at `advisory`, and the hardening cases' target.
 fn overlong_skill() -> String {
@@ -88,15 +78,6 @@ fn harness_at_mode(label: &str, mode: &str, skill: &str) -> std::path::PathBuf {
     harness
 }
 
-/// The severity the github reporter printed for `rule` — `error`, `warning`, or `None`
-/// when the rule fired at all. The reporter's line is the author's own read of a
-/// finding's weight, so a case that scraped the severity anywhere else would be checking
-/// something the author never sees.
-fn reported_severity(findings: &[String], rule: &str) -> Option<String> {
-    let line = common::findings_for(findings, rule).first().copied()?;
-    Some(line.trim_start_matches("::").split(' ').next()?.to_string())
-}
-
 #[test]
 fn a_dialed_clause_is_re_read_at_the_declared_severity_and_still_reports() {
     // The round trip the address exists for: the finding printed
@@ -106,7 +87,7 @@ fn a_dialed_clause_is_re_read_at_the_declared_severity_and_still_reports() {
 
     let (before, ok) = common::check_harness(&harness);
     assert_eq!(
-        reported_severity(&before, "skill.required.description").as_deref(),
+        common::reported_severity(&before, "skill.required.description").as_deref(),
         Some("error"),
         "the shipped severity is the baseline this case dials off: {before:?}"
     );
@@ -124,7 +105,7 @@ fn a_dialed_clause_is_re_read_at_the_declared_severity_and_still_reports() {
     // Still reported — the softening is visible, and that is the whole of what a dial
     // may do downward. A machine that wanted the finding gone has no spelling for it.
     assert_eq!(
-        reported_severity(&after, "skill.required.description").as_deref(),
+        common::reported_severity(&after, "skill.required.description").as_deref(),
         Some("warning"),
         "the dialed clause reports at the machine's declared severity: {after:?}"
     );
@@ -146,7 +127,7 @@ fn a_dial_entry_naming_its_clause_by_id_sets_that_clauses_severity() {
     let (findings, ok) = common::check_harness(&harness);
 
     assert_eq!(
-        reported_severity(&findings, "skill.required.description").as_deref(),
+        common::reported_severity(&findings, "skill.required.description").as_deref(),
         Some("warning"),
         "the entry's `id` reaches the clause and re-reads it at `advisory`: {findings:?}"
     );
@@ -170,7 +151,7 @@ fn a_dial_hardens_in_every_mode() {
 
         let (before, ok) = common::check_harness(&harness);
         assert_eq!(
-            reported_severity(&before, "skill.extent").as_deref(),
+            common::reported_severity(&before, "skill.extent").as_deref(),
             Some("warning"),
             "the shipped `extent` is advisory: {before:?}"
         );
@@ -183,7 +164,7 @@ fn a_dial_hardens_in_every_mode() {
         let (after, ok) = common::check_harness(&harness);
 
         assert_eq!(
-            reported_severity(&after, "skill.extent").as_deref(),
+            common::reported_severity(&after, "skill.extent").as_deref(),
             Some("error"),
             "the dialed clause blocks this machine under `{mode}`: {after:?}"
         );
@@ -205,7 +186,7 @@ fn a_dialed_softening_is_inert_in_block_mode() {
     let (findings, ok) = common::check_harness(&harness);
 
     assert_eq!(
-        reported_severity(&findings, "skill.required.description").as_deref(),
+        common::reported_severity(&findings, "skill.required.description").as_deref(),
         Some("error"),
         "the authored severity stands: a block-mode pass on any machine implies the \
          shared gate's pass: {findings:?}"
@@ -244,25 +225,18 @@ fn softened_pair_at_modes(label: &str, mode: &str, member_mode: &str) -> std::pa
     harness
 }
 
-/// The severity the github reporter printed for `rule` over the member named `name`.
-fn reported_severity_of(findings: &[String], rule: &str, name: &str) -> Option<String> {
-    let line = common::findings_for(findings, rule)
-        .into_iter()
-        .find(|line| line.contains(name))?;
-    Some(line.trim_start_matches("::").split(' ').next()?.to_string())
-}
-
 #[test]
 fn a_member_declaring_block_does_not_take_dial_softening_under_a_warn_root() {
     let harness = softened_pair_at_modes("dial-member-block", "warn", "block");
     let (findings, ok) = common::check_harness(&harness);
     assert_eq!(
-        reported_severity_of(&findings, "skill.required.description", "coordinate").as_deref(),
+        common::reported_severity_of(&findings, "skill.required.description", "coordinate")
+            .as_deref(),
         Some("error"),
         "the member's own `block` leaves the authored severity standing: {findings:?}"
     );
     assert_eq!(
-        reported_severity_of(&findings, "skill.required.description", "relay").as_deref(),
+        common::reported_severity_of(&findings, "skill.required.description", "relay").as_deref(),
         Some("warning"),
         "its sibling at the root's `warn` still takes the softening: {findings:?}"
     );
@@ -277,12 +251,13 @@ fn a_member_declaring_block_does_not_take_dial_softening_under_a_warn_root() {
     let harness = softened_pair_at_modes("dial-member-warn", "block", "warn");
     let (findings, _) = common::check_harness(&harness);
     assert_eq!(
-        reported_severity_of(&findings, "skill.required.description", "coordinate").as_deref(),
+        common::reported_severity_of(&findings, "skill.required.description", "coordinate")
+            .as_deref(),
         Some("warning"),
         "the member's own `warn` admits the softening: {findings:?}"
     );
     assert_eq!(
-        reported_severity_of(&findings, "skill.required.description", "relay").as_deref(),
+        common::reported_severity_of(&findings, "skill.required.description", "relay").as_deref(),
         Some("error"),
         "the `block` root leaves its sibling's authored severity standing: {findings:?}"
     );
@@ -305,7 +280,7 @@ fn a_dial_cannot_spell_deletion() {
         "a severity outside the closed two is a finding: {findings:?}"
     );
     assert_eq!(
-        reported_severity(&findings, "skill.required.description").as_deref(),
+        common::reported_severity(&findings, "skill.required.description").as_deref(),
         Some("error"),
         "and the clause it named is untouched: {findings:?}"
     );
@@ -324,7 +299,7 @@ fn a_dial_cannot_spell_deletion() {
         "a key outside `name`/`clause` is a verb this schema does not have: {findings:?}"
     );
     assert_eq!(
-        reported_severity(&findings, "skill.required.description").as_deref(),
+        common::reported_severity(&findings, "skill.required.description").as_deref(),
         Some("error"),
         "and the clause it named is untouched: {findings:?}"
     );
@@ -381,7 +356,11 @@ fn a_requirements_own_clause_dials_by_the_address_it_reports_under() {
     // each-grain narrowing clause its `kind` facet synthesizes, the one here. A dial that
     // covered the contracts alone would leave an author reading an address off a finding
     // they could not then spell back, which is the one thing the round trip may never do.
-    let harness = harness_at_mode("dial-requirement", "warn", CLEAN_SKILL);
+    let harness = harness_at_mode(
+        "dial-requirement",
+        "warn",
+        &common::clean_skill("coordinate"),
+    );
     common::write_lock(
         &harness,
         Declarations {
@@ -397,7 +376,7 @@ fn a_requirements_own_clause_dials_by_the_address_it_reports_under() {
     let (before, ok) = common::check_harness(&harness);
     let rule = "requirement.review-coverage.kind";
     assert_eq!(
-        reported_severity(&before, rule).as_deref(),
+        common::reported_severity(&before, rule).as_deref(),
         Some("error"),
         "a skill filling a rule-narrowed requirement is a finding: {before:?}"
     );
@@ -407,7 +386,7 @@ fn a_requirements_own_clause_dials_by_the_address_it_reports_under() {
     let (after, ok) = common::check_harness(&harness);
 
     assert_eq!(
-        reported_severity(&after, rule).as_deref(),
+        common::reported_severity(&after, rule).as_deref(),
         Some("warning"),
         "the requirement's clause dials by the address it reported under: {after:?}"
     );
@@ -420,7 +399,7 @@ fn a_when_bodys_own_clause_dials_by_the_address_it_reports_under() {
     // Reaching only the top level would break the round trip in the one direction it may
     // never break: the author reads the address off the finding, spells it back, and the
     // entry is refused as naming nothing.
-    let harness = harness_at_mode("dial-when-body", "warn", CLEAN_SKILL);
+    let harness = harness_at_mode("dial-when-body", "warn", &common::clean_skill("coordinate"));
     common::write_marketplace_json(
         &harness,
         r#"{
@@ -436,7 +415,7 @@ fn a_when_bodys_own_clause_dials_by_the_address_it_reports_under() {
 
     let (before, ok) = common::check_harness(&harness);
     assert_eq!(
-        reported_severity(&before, rule).as_deref(),
+        common::reported_severity(&before, rule).as_deref(),
         Some("error"),
         "a github source missing `repo` is the body clause's finding: {before:?}"
     );
@@ -446,7 +425,7 @@ fn a_when_bodys_own_clause_dials_by_the_address_it_reports_under() {
     let (after, ok) = common::check_harness(&harness);
 
     assert_eq!(
-        reported_severity(&after, rule).as_deref(),
+        common::reported_severity(&after, rule).as_deref(),
         Some("warning"),
         "the body clause dials by the address it reported under: {after:?}"
     );
@@ -474,7 +453,7 @@ fn a_dial_document_is_read_in_place_and_no_row_of_it_reaches_the_lock() {
     // Read in place, under the kind the committed lock declares: the entry applied, so
     // the document reached the gate without any row of it existing anywhere.
     assert_eq!(
-        reported_severity(&findings, "skill.required.description").as_deref(),
+        common::reported_severity(&findings, "skill.required.description").as_deref(),
         Some("warning"),
         "the dial was read at its own locus: {findings:?}"
     );
@@ -501,7 +480,7 @@ fn a_lock_relocating_the_dial_kind_governs_is_honored() {
     // Verify the finding at the embedded default path first (no relocation yet).
     let (before, _) = common::check_harness(&harness);
     assert_eq!(
-        reported_severity(&before, "skill.required.description").as_deref(),
+        common::reported_severity(&before, "skill.required.description").as_deref(),
         Some("error"),
         "the undescribed skill fails: {before:?}"
     );
@@ -537,7 +516,7 @@ fn a_lock_relocating_the_dial_kind_governs_is_honored() {
 
     // The relocated dial is read: the finding is now softened.
     assert_eq!(
-        reported_severity(&after, "skill.required.description").as_deref(),
+        common::reported_severity(&after, "skill.required.description").as_deref(),
         Some("warning"),
         "the dial at the relocated path is read and honored: {after:?}"
     );
@@ -565,12 +544,12 @@ fn a_requirement_member_grain_clause_over_a_satisfier_declaring_block_is_not_sof
  {
     // Two satisfiers of one requirement whose own `required` clause neither carries:
     // `coordinate` declares `block`, `relay` inherits the root's `warn`.
-    let harness = harness_at_mode("dial-requirement-member-block", "warn", CLEAN_SKILL);
-    common::write_skill(
-        &harness,
-        "relay",
-        &CLEAN_SKILL.replace("coordinate", "relay"),
+    let harness = harness_at_mode(
+        "dial-requirement-member-block",
+        "warn",
+        &common::clean_skill("coordinate"),
     );
+    common::write_skill(&harness, "relay", &common::clean_skill("relay"));
     let mut declarations = drift::read_declarations(&harness.join(".temper")).unwrap();
     declarations
         .assembly
@@ -597,12 +576,12 @@ fn a_requirement_member_grain_clause_over_a_satisfier_declaring_block_is_not_sof
 
     let (findings, ok) = common::check_harness(&harness);
     assert_eq!(
-        reported_severity_of(&findings, rule, "coordinate").as_deref(),
+        common::reported_severity_of(&findings, rule, "coordinate").as_deref(),
         Some("error"),
         "the satisfier's own `block` leaves the authored severity standing: {findings:?}"
     );
     assert_eq!(
-        reported_severity_of(&findings, rule, "relay").as_deref(),
+        common::reported_severity_of(&findings, rule, "relay").as_deref(),
         Some("warning"),
         "its sibling at the root's `warn` still takes the softening: {findings:?}"
     );
@@ -613,7 +592,11 @@ fn a_requirement_member_grain_clause_over_a_satisfier_declaring_block_is_not_sof
 fn an_input_source_dependency_finding_resolves_its_members_own_mode() {
     // A member declaring `block` under a `warn` root, its declared input moved since
     // emit, and the root's `fresh` clause dialed down to `advisory`.
-    let harness = harness_at_mode("dial-input-member-block", "warn", CLEAN_SKILL);
+    let harness = harness_at_mode(
+        "dial-input-member-block",
+        "warn",
+        &common::clean_skill("coordinate"),
+    );
     let input = harness.join("snapshot/handler.py");
     fs::create_dir_all(input.parent().unwrap()).unwrap();
     fs::write(&input, "def handle(request):\n    validate(request)\n").unwrap();
@@ -636,7 +619,7 @@ fn an_input_source_dependency_finding_resolves_its_members_own_mode() {
 
     let (findings, ok) = common::check_harness(&harness);
     assert_eq!(
-        reported_severity_of(&findings, "root.fresh", "snapshot/handler.py").as_deref(),
+        common::reported_severity_of(&findings, "root.fresh", "snapshot/handler.py").as_deref(),
         Some("error"),
         "the input's member reads `fresh` at its own `block`, not the root's `warn`: {findings:?}"
     );

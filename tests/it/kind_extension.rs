@@ -24,26 +24,6 @@ fn decision(root: &str, glob: &str) -> KindFactRow {
     }
 }
 
-fn check_with(root: &Path, kinds: Vec<KindFactRow>) -> common::CheckRun {
-    check_with_clauses(root, kinds, Vec::new())
-}
-
-fn check_with_clauses(
-    root: &Path,
-    kinds: Vec<KindFactRow>,
-    clauses: Vec<ClauseRow>,
-) -> common::CheckRun {
-    common::write_lock(
-        root,
-        Declarations {
-            kinds,
-            clauses,
-            ..Declarations::default()
-        },
-    );
-    common::check_in(root, &[], Some("github"))
-}
-
 /// The finding lines at member `member` under clause address `label`.
 fn findings_at(run: &common::CheckRun, label: &str, member: &str) -> usize {
     run.output
@@ -66,7 +46,7 @@ fn a_document_in_a_subkinds_locus_is_one_member_of_the_subkind() {
     let root = common::tmpdir("subkind-member");
     write_rule(&root, ".claude/rules/decisions/0001-adopt.md");
     write_rule(&root, ".claude/rules/style.md");
-    let run = check_with(&root, vec![decision(".claude/rules/decisions", "*.md")]);
+    let run = common::check_with(&root, vec![decision(".claude/rules/decisions", "*.md")]);
     assert!(
         run.output.contains("rule.forbidden-keys") && run.output.contains("style"),
         "the base still owns its own documents, got:\n{}",
@@ -87,7 +67,7 @@ fn a_document_in_a_subkinds_locus_raises_no_locus_collision_with_its_base() {
         vec![decision(".claude/rules/decisions", "*.md")],
         vec![decision(".claude/rules", "**/*.md")],
     ] {
-        let run = check_with(&root, kinds);
+        let run = common::check_with(&root, kinds);
         assert!(
             !run.output.contains("kind.locus-collision"),
             "a subkind and its base never collide, got:\n{}",
@@ -100,7 +80,7 @@ fn a_document_in_a_subkinds_locus_raises_no_locus_collision_with_its_base() {
 fn a_subkind_whose_locus_lies_outside_its_bases_refuses_at_load() {
     let root = common::tmpdir("subkind-outside");
     write_rule(&root, "docs/decisions/0001-adopt.md");
-    let run = check_with(&root, vec![decision("docs/decisions", "*.md")]);
+    let run = common::check_with(&root, vec![decision("docs/decisions", "*.md")]);
     assert!(
         !run.ok,
         "a subkind outside its base refuses, got:\n{}",
@@ -118,7 +98,7 @@ fn a_subkind_whose_locus_lies_outside_its_bases_refuses_at_load() {
 #[test]
 fn a_subkind_naming_no_declared_base_refuses_at_load() {
     let root = common::tmpdir("subkind-unknown-base");
-    let run = check_with(
+    let run = common::check_with(
         &root,
         vec![KindFactRow {
             base: Some("nonesuch".to_string()),
@@ -137,7 +117,7 @@ fn a_subkind_naming_no_declared_base_refuses_at_load() {
 fn explain_narrates_a_subkinds_base() {
     let root = common::tmpdir("subkind-explain");
     write_rule(&root, ".claude/rules/decisions/0001-adopt.md");
-    check_with(&root, vec![decision(".claude/rules/decisions", "*.md")]);
+    common::check_with(&root, vec![decision(".claude/rules/decisions", "*.md")]);
     let narration = common::explain_in(&root, "decision");
     assert!(
         narration.contains("`decision` is a subkind of `rule`"),
@@ -150,7 +130,7 @@ fn a_clause_bound_to_the_base_kind_judges_a_subkinds_member() {
     let root = common::tmpdir("subkind-base-clause");
     write_rule(&root, ".claude/rules/decisions/0001-adopt.md");
     write_rule(&root, ".claude/rules/style.md");
-    let run = check_with_clauses(
+    let run = common::check_with_clauses(
         &root,
         vec![decision(".claude/rules/decisions", "*.md")],
         vec![decision_requires_status()],
@@ -180,7 +160,7 @@ fn a_subkinds_own_clause_binds_only_the_subkinds_members() {
     let root = common::tmpdir("subkind-own-clause");
     write_rule(&root, ".claude/rules/decisions/0001-adopt.md");
     write_rule(&root, ".claude/rules/style.md");
-    let run = check_with_clauses(
+    let run = common::check_with_clauses(
         &root,
         vec![decision(".claude/rules/decisions", "*.md")],
         vec![decision_requires_status()],
@@ -204,7 +184,7 @@ fn a_by_kind_selection_of_the_base_counts_its_subkinds_members() {
     let root = common::tmpdir("subkind-base-count");
     write_rule(&root, ".claude/rules/decisions/0001-adopt.md");
     write_rule(&root, ".claude/rules/style.md");
-    let run = check_with_clauses(
+    let run = common::check_with_clauses(
         &root,
         vec![decision(".claude/rules/decisions", "*.md")],
         vec![ClauseRow {
@@ -250,7 +230,7 @@ fn a_bases_unique_name_judges_its_subkinds_members_with_its_own() {
     let root = common::tmpdir("subkind-unique-name");
     write_rule(&root, ".claude/rules/decisions/style.md");
     write_rule(&root, ".claude/rules/style.md");
-    let run = check_with_clauses(
+    let run = common::check_with_clauses(
         &root,
         vec![decision(".claude/rules/decisions", "*.md")],
         vec![ClauseRow {
@@ -273,7 +253,7 @@ fn a_when_nested_unique_name_finds_a_base_member_and_a_subkind_member_sharing_a_
     write_rule(&root, ".claude/rules/decisions/style.md");
     write_rule(&root, ".claude/rules/style.md");
     // Both members carry `globs: "*.rs"`, so the guard holds at each of them.
-    let run = check_with_clauses(
+    let run = common::check_with_clauses(
         &root,
         vec![decision(".claude/rules/decisions", "*.md")],
         vec![ClauseRow {
@@ -345,7 +325,7 @@ fn schema_for_a_subkind_includes_its_bases_clauses() {
 fn explain_narrates_a_subkinds_inherited_clauses() {
     let root = common::tmpdir("subkind-explain-clauses");
     write_rule(&root, ".claude/rules/decisions/0001-adopt.md");
-    check_with_clauses(
+    common::check_with_clauses(
         &root,
         vec![decision(".claude/rules/decisions", "*.md")],
         vec![rule_requires_owner(), decision_requires_status()],
@@ -494,7 +474,7 @@ fn procedure_and_topic() -> Vec<KindFactRow> {
 fn a_nested_subkind_named_by_an_extended_hosts_template_loads() {
     let root = common::tmpdir("nested-subkind-loads");
     write_skill(&root, "proc-deploy", &["steps"]);
-    let run = check_with(&root, procedure_and_topic());
+    let run = common::check_with(&root, procedure_and_topic());
     assert!(
         !run.output.contains("subkind") && !run.output.contains("governs no file locus"),
         "a locus-less subkind of a nested base binds, got:\n{}",
@@ -512,7 +492,7 @@ fn a_file_child_under_an_extended_hosts_unit_is_a_member_of_the_subkind_its_temp
     let root = common::tmpdir("nested-subkind-member");
     write_skill(&root, "proc-deploy", &["steps"]);
     write_skill(&root, "review", &["checklist"]);
-    check_with(&root, procedure_and_topic());
+    common::check_with(&root, procedure_and_topic());
     let topic = common::explain_in(&root, "procedure:proc-deploy/topic/steps");
     assert!(
         topic.contains("Member `procedure:proc-deploy/topic/steps` (topic)"),
@@ -529,7 +509,7 @@ fn a_file_child_under_an_extended_hosts_unit_is_a_member_of_the_subkind_its_temp
 fn a_clause_bound_to_the_nested_base_judges_the_nested_subkinds_member() {
     let root = common::tmpdir("nested-subkind-base-clause");
     write_skill(&root, "proc-deploy", &["steps"]);
-    let run = check_with(&root, procedure_and_topic());
+    let run = common::check_with(&root, procedure_and_topic());
     assert!(
         run.output
             .lines()
@@ -598,7 +578,7 @@ fn an_embedded_member_under_an_extended_host_is_checked_against_the_subkinds_fie
     let root = common::tmpdir("embedded-subkind-member");
     write_charter(&root, "strict-core");
     write_charter(&root, "plain");
-    let run = check_with_clauses(
+    let run = common::check_with_clauses(
         &root,
         charter_and_strict_invariant(),
         vec![strict_invariant_requires_test()],
@@ -620,7 +600,7 @@ fn a_clause_bound_to_the_embedded_base_judges_the_embedded_subkinds_member() {
     let root = common::tmpdir("embedded-subkind-base-clause");
     write_charter(&root, "strict-core");
     write_charter(&root, "plain");
-    let run = check_with_clauses(
+    let run = common::check_with_clauses(
         &root,
         charter_and_strict_invariant(),
         vec![ClauseRow {
@@ -656,7 +636,7 @@ fn a_subkind_of_memory_reports_an_unbacked_import_in_its_own_document() {
     let path = root.join("packages/app/CLAUDE.md");
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     fs::write(&path, "# App\n\nSee @missing.md for more.\n").unwrap();
-    let run = check_with(&root, vec![package_memory()]);
+    let run = common::check_with(&root, vec![package_memory()]);
     assert!(
         run.output.contains("root.import-backed") && run.output.contains("missing.md"),
         "the subkind's document seeds the import traversal, got:\n{}",

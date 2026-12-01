@@ -22,7 +22,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use sha2::{Digest, Sha256};
 use temper::drift::{
     self, Declarations, EmitOptions, EmitOutcome, InputRow, KindFactRow, NestedMemberRow, Payload,
     PayloadMember, RegistrationRow, SettingsRow,
@@ -32,7 +31,6 @@ use temper::placement;
 
 use crate::common;
 use crate::common::{fresh_clause, hook_kind_facts, workspace};
-use crate::module_closure::{is_vendored_sdk, without_module_rows};
 
 /// The binary under test, located by Cargo at compile time.
 const BIN: &str = env!("CARGO_BIN_EXE_temper");
@@ -676,9 +674,7 @@ fn a_crlf_or_lone_cr_body_emits_an_lf_only_projection() {
             .find(|row| row.get("name").and_then(|v| v.as_str()) == Some(name))
             .unwrap();
         let emit_hash = row.get("emit_hash").and_then(|v| v.as_str()).unwrap();
-        let mut hasher = Sha256::new();
-        hasher.update(bytes);
-        assert_eq!(emit_hash, format!("{:x}", hasher.finalize()));
+        assert_eq!(emit_hash, common::sha256_hex(bytes));
     }
 
     // Idempotent double-emit: re-emitting the same (CRLF-carrying) payload
@@ -3709,9 +3705,9 @@ fn emit_program_runs_the_shipped_example_harness() {
     // normalization here would hide exactly the churn the release bump owes them.
     // The vendored SDK's module rows name this checkout, so they are held out of both
     // sides; the example's own modules compare like any other row.
-    let derived = without_module_rows(
+    let derived = common::without_module_rows(
         &fs::read_to_string(&lock).expect("emit writes the example's lock into the copy"),
-        is_vendored_sdk,
+        common::is_vendored_sdk,
     );
     assert_eq!(
         derived, carried,
@@ -4159,7 +4155,7 @@ fn the_typecheck_project_file_is_a_declared_input() {
     );
     assert_eq!(
         project.import_hash,
-        format!("{:x}", Sha256::digest(common::TYPECHECK_PROJECT.as_bytes())),
+        common::sha256_hex(common::TYPECHECK_PROJECT.as_bytes()),
         "the project's bytes are fingerprinted"
     );
 }
@@ -4287,37 +4283,13 @@ fn a_first_emit_with_no_lock_runs_the_declared_typecheck_after_the_program() {
     assert!(!into.join("lock.toml").exists(), "no lock is written");
 }
 
-/// A custom directory-unit host at `domains/*/DOMAIN.md` beside the built-in `memory` row.
-fn domain_host_and_memory_kinds() -> Vec<KindFactRow> {
-    let memory = temper::builtin_lock::declarations()
-        .kinds
-        .iter()
-        .find(|row| row.name == "memory")
-        .expect("the built-in lock declares memory")
-        .clone();
-    vec![
-        KindFactRow {
-            unit_shape: Some("directory".to_string()),
-            templates: vec![drift::TemplateRow {
-                kind: "supporting-doc".to_string(),
-                path: Some("*.md".to_string()),
-            }],
-            ..common::kind_facts("domain", "domains", "*/DOMAIN.md")
-        },
-        KindFactRow {
-            ceded: Vec::new(),
-            ..memory
-        },
-    ]
-}
-
 #[test]
 fn emit_refuses_a_memory_placement_inside_a_custom_host_unit() {
     let (harness, into) = workspace("memory-inside-custom-host-unit");
     let payload = Payload {
         version: drift::SEAM_VERSION,
         declarations: Declarations {
-            kinds: domain_host_and_memory_kinds(),
+            kinds: common::domain_host_and_memory_kinds(),
             ..Default::default()
         },
         members: vec![located_member(

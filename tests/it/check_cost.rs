@@ -1601,12 +1601,8 @@ fn guard_at_the_shell_edge_builds_one_tree_index_per_run_whatever_its_locus_coun
             ..Declarations::default()
         },
     );
-    let payload: serde_json::Value = serde_json::from_str(
-        r#"{"session_id":"s","hook_event_name":"PostToolUse","tool_name":"Bash",
-            "tool_input":{"command":"true"},
-            "tool_response":{"stdout":"","stderr":"","interrupted":false}}"#,
-    )
-    .unwrap();
+    let payload: serde_json::Value =
+        serde_json::from_str(common::POST_TOOL_USE_BASH_PAYLOAD).unwrap();
 
     let before = import::index_pass_count();
     let (edge, decision) = install::run_guard(&harness, &payload).unwrap();

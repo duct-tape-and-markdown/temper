@@ -259,35 +259,3 @@ fn a_gitignored_module_reached_through_a_linked_package_gets_no_provenance_row()
         "the linked package's ignored build output gets no row: {paths:?}"
     );
 }
-
-/// `lock_text` with every `[[declaration.module]]` row `drop` selects removed — the family
-/// key too once nothing is left. The one home for the suites whose committed or snapshotted
-/// lock text cannot carry a row: the SDK `common::vendor_sdk` links in by symlink is
-/// fingerprinted by its real path, a `../`-spelled row naming this checkout and hashing
-/// whatever `sdk/dist` the last build left, where an adopter's installed SDK sits under
-/// `node_modules` and gets no row at all.
-pub(crate) fn without_module_rows(lock_text: &str, drop: impl Fn(&str) -> bool) -> String {
-    let mut doc: toml_edit::DocumentMut = lock_text.parse().unwrap();
-    let Some(declaration) = doc
-        .get_mut("declaration")
-        .and_then(|item| item.as_table_mut())
-    else {
-        return lock_text.to_string();
-    };
-    let Some(rows) = declaration
-        .get_mut("module")
-        .and_then(|item| item.as_array_of_tables_mut())
-    else {
-        return lock_text.to_string();
-    };
-    rows.retain(|row| !drop(row["source_path"].as_str().unwrap()));
-    if rows.is_empty() {
-        declaration.remove("module");
-    }
-    doc.to_string()
-}
-
-/// Whether a module row names the vendored SDK — a path out of the harness root.
-pub(crate) fn is_vendored_sdk(source_path: &str) -> bool {
-    source_path.starts_with("../")
-}

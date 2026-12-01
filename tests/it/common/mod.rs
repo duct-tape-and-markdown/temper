@@ -433,14 +433,7 @@ pub fn write_settings(root: &Path, body: &str) {
 /// the reason the count-pinned suites (`tests/it/check_cost.rs`) keep their own hoisted
 /// walk instead of calling through.
 pub fn manifest_members(harness: &Path, kind: &CustomKind) -> Vec<Manifest> {
-    let disc = import::Discovery::new(harness);
-    let files = import::discover_kind_files(
-        &disc,
-        kind,
-        kind.governs.as_ref().unwrap(),
-        import::LocalOverride::Honored,
-    );
-    Manifest::read_kind(&files, kind).unwrap()
+    Manifest::read_kind(&discover(harness, kind), kind).unwrap()
 }
 
 /// A manifest kind's members projected through the shared read-time fold — the same
@@ -2002,4 +1995,196 @@ pub fn restamp_lock_bare_unreleased(root: &Path) -> String {
     );
     restamp_lock(root, &stamp);
     stamp
+}
+
+/// Lowercase hex SHA-256 of `bytes` — the fingerprint spelling the lock carries for an
+/// emitted file, a rollup, or a registration group.
+pub fn sha256_hex(bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    format!("{:x}", Sha256::digest(bytes))
+}
+
+/// The payload Claude Code delivers to a `PostToolUse` hook after a Bash call: the event
+/// name, the tool, and a `tool_response` that names no path the guard could have bound
+/// before the fact (code.claude.com/docs/en/hooks, "PostToolUse input", retrieved
+/// 2026-09-25). The shell edge's whole input: its subject is the tree the call left.
+pub const POST_TOOL_USE_BASH_PAYLOAD: &str = "{\"session_id\":\"s\",\
+     \"hook_event_name\":\"PostToolUse\",\"tool_name\":\"Bash\",\
+     \"tool_input\":{\"command\":\"true\"},\
+     \"tool_response\":{\"stdout\":\"\",\"stderr\":\"\",\"interrupted\":false}}";
+
+/// The lock's rollup rows for `kind` under `into` — the `[[<kind>]]` array of tables, as
+/// `(name, source_path, emit_hash)` triples. Empty when the family is absent.
+pub fn rollup_rows(into: &Path, kind: &str) -> Vec<(String, String, String)> {
+    let doc = fs::read_to_string(into.join("lock.toml"))
+        .unwrap()
+        .parse::<DocumentMut>()
+        .unwrap();
+    let Some(rows) = doc.get(kind).and_then(|item| item.as_array_of_tables()) else {
+        return Vec::new();
+    };
+    rows.iter()
+        .map(|row| {
+            let column = |key: &str| {
+                row.get(key)
+                    .and_then(|v| v.as_str())
+                    .unwrap_or_default()
+                    .to_string()
+            };
+            (column("name"), column("source_path"), column("emit_hash"))
+        })
+        .collect()
+}
+
+/// The github-reporter severity of `rule`'s first finding — `error` or `warning` — or
+/// `None` when it did not fire.
+pub fn reported_severity(findings: &[String], rule: &str) -> Option<String> {
+    line_severity(findings_for(findings, rule).first().copied()?)
+}
+
+/// The github-reporter severity of `rule`'s finding over the member named `name`.
+pub fn reported_severity_of(findings: &[String], rule: &str, name: &str) -> Option<String> {
+    line_severity(
+        findings_for(findings, rule)
+            .into_iter()
+            .find(|line| line.contains(name))?,
+    )
+}
+
+fn line_severity(line: &str) -> Option<String> {
+    Some(line.trim_start_matches("::").split(' ').next()?.to_string())
+}
+
+/// `check` under the github reporter over `root`, its lock declaring exactly `kinds`.
+pub fn check_with(root: &Path, kinds: Vec<KindFactRow>) -> CheckRun {
+    check_with_clauses(root, kinds, Vec::new())
+}
+
+/// [`check_with`], the lock also declaring `clauses`.
+pub fn check_with_clauses(
+    root: &Path,
+    kinds: Vec<KindFactRow>,
+    clauses: Vec<ClauseRow>,
+) -> CheckRun {
+    write_lock(
+        root,
+        Declarations {
+            kinds,
+            clauses,
+            ..Declarations::default()
+        },
+    );
+    check_in(root, &[], Some("github"))
+}
+
+/// A skill at its real Claude Code locus carrying one `home.md` companion — the shipped
+/// `skill` kind templates `supporting-doc` at its unit's `*.md`, so the companion is that
+/// skill's nested file child by the shipped facts alone.
+pub fn write_host_with_home(harness: &Path, name: &str) {
+    write_skill(
+        harness,
+        name,
+        &format!("---\nname: {name}\ndescription: A host skill.\n---\n# {name}\n"),
+    );
+    write_sibling(
+        harness,
+        &format!(".claude/skills/{name}/home.md"),
+        "# Home\n",
+    );
+}
+
+/// The files `kind` discovers under `harness`, walking its own file locus the way the
+/// engine does (`LocalOverride::Honored`).
+pub fn discover(harness: &Path, kind: &CustomKind) -> Vec<PathBuf> {
+    import::discover_kind_files(
+        &import::Discovery::new(harness),
+        kind,
+        kind.governs.as_ref().expect("a file locus"),
+        import::LocalOverride::Honored,
+    )
+}
+
+/// A custom directory-unit host at `domains/*/DOMAIN.md`, templating a `supporting-doc`
+/// file child, beside the built-in `memory` row, whose `**/CLAUDE.md` reaches into the
+/// host's unit.
+pub fn domain_host_and_memory_kinds() -> Vec<KindFactRow> {
+    let memory = temper::builtin_lock::declarations()
+        .kinds
+        .iter()
+        .find(|row| row.name == "memory")
+        .expect("the built-in lock declares memory")
+        .clone();
+    vec![
+        KindFactRow {
+            unit_shape: Some("directory".to_string()),
+            templates: vec![drift::TemplateRow {
+                kind: "supporting-doc".to_string(),
+                path: Some("*.md".to_string()),
+            }],
+            ..kind_facts("domain", "domains", "*/DOMAIN.md")
+        },
+        KindFactRow {
+            ceded: Vec::new(),
+            ..memory
+        },
+    ]
+}
+
+/// `lock_text` with every `[[declaration.module]]` row `drop` selects removed — the family
+/// key too once nothing is left. The one home for the suites whose committed or snapshotted
+/// lock text cannot carry a row: the SDK [`vendor_sdk`] links in by symlink is
+/// fingerprinted by its real path, a `../`-spelled row naming this checkout and hashing
+/// whatever `sdk/dist` the last build left, where an adopter's installed SDK sits under
+/// `node_modules` and gets no row at all.
+pub fn without_module_rows(lock_text: &str, drop: impl Fn(&str) -> bool) -> String {
+    let mut doc: DocumentMut = lock_text.parse().unwrap();
+    let Some(declaration) = doc
+        .get_mut("declaration")
+        .and_then(|item| item.as_table_mut())
+    else {
+        return lock_text.to_string();
+    };
+    let Some(rows) = declaration
+        .get_mut("module")
+        .and_then(|item| item.as_array_of_tables_mut())
+    else {
+        return lock_text.to_string();
+    };
+    rows.retain(|row| !drop(row["source_path"].as_str().unwrap()));
+    if rows.is_empty() {
+        declaration.remove("module");
+    }
+    doc.to_string()
+}
+
+/// Whether a module row names the vendored SDK — a path out of the harness root.
+pub fn is_vendored_sdk(source_path: &str) -> bool {
+    source_path.starts_with("../")
+}
+
+/// A primary checkout and a linked worktree of it, made by a real `git worktree add` so
+/// the pointer file and `commondir` are git's own layout. Returns `(primary, worktree)`.
+pub fn linked_worktree(label: &str) -> (PathBuf, PathBuf) {
+    let tmp = tmpdir(label);
+    let primary = tmp.join("primary");
+    fs::create_dir_all(&primary).unwrap();
+    let git = |args: &[&str]| {
+        let output = Command::new("git")
+            .args(args)
+            .current_dir(&primary)
+            .env_remove("GIT_DIR")
+            .env_remove("GIT_WORK_TREE")
+            .env_remove("GIT_INDEX_FILE")
+            .output()
+            .expect("git runs");
+        assert!(output.status.success(), "git {args:?}: {output:?}");
+    };
+    git(&["init", "--quiet", "--initial-branch=main"]);
+    let worktree = tmp.join("linked");
+    git(&["worktree", "add", "--quiet", worktree.to_str().unwrap()]);
+    assert!(
+        worktree.join(".git").is_file(),
+        "a linked worktree's .git is a file"
+    );
+    (primary, worktree)
 }

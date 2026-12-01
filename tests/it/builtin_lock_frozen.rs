@@ -28,7 +28,6 @@ use temper::drift::{self, EmitOptions};
 use temper::kind::{CustomKind, Registration};
 
 use crate::common;
-use crate::module_closure::without_module_rows;
 
 /// A memberless harness binding every built-in kind to every built-in default contract via
 /// `expect` — no members, so `compileDeclarations` (`sdk/src/declarations.ts`) emits
@@ -161,7 +160,9 @@ fn the_embedded_builtin_lock_byte_equals_the_sdk_modules_own_memberless_emit() {
         "the embedded lock carries no module rows"
     );
     let derived_text =
-        common::without_fixture_typecheck_rows(&without_module_rows(&derived_text, |_| true));
+        common::without_fixture_typecheck_rows(&common::without_module_rows(&derived_text, |_| {
+            true
+        }));
     let (derived_prefix, derived) = split_at_declaration_rows("derived", &derived_text);
     let (_header, embedded) = split_at_declaration_rows("embedded", &embedded_lock_text());
 

@@ -424,10 +424,7 @@ fn assert_rerun_converges(label: &str, retire: fn(&str) -> String) {
     // registration rows carry the retired groups' hashes, not today's.
     let lock_path = temper_dir.join("lock.toml");
     let mut lock = fs::read_to_string(&lock_path).unwrap();
-    let entry_hash = |group: &serde_json::Value| {
-        use sha2::Digest;
-        format!("{:x}", sha2::Sha256::digest(group.to_string().as_bytes()))
-    };
+    let entry_hash = |group: &serde_json::Value| common::sha256_hex(group.to_string().as_bytes());
     let (projected, held): (serde_json::Value, serde_json::Value) = (
         serde_json::from_str(&projected).unwrap(),
         serde_json::from_str(&held).unwrap(),
@@ -652,10 +649,7 @@ fn represented_with_guard_rows_missing_on_failure(label: &str) -> (PathBuf, Stri
 
     let lock_path = temper_dir.join("lock.toml");
     let mut lock = fs::read_to_string(&lock_path).unwrap();
-    let entry_hash = |group: &serde_json::Value| {
-        use sha2::Digest;
-        format!("{:x}", sha2::Sha256::digest(group.to_string().as_bytes()))
-    };
+    let entry_hash = |group: &serde_json::Value| common::sha256_hex(group.to_string().as_bytes());
     for (event, groups) in projected["hooks"].as_object().unwrap() {
         for (index, group) in groups.as_array().unwrap().iter().enumerate() {
             let (from, to) = (
@@ -885,27 +879,7 @@ fn discovery_fences_a_nested_governed_root() {
 /// the pointer file and `commondir` are git's own layout, with the common git dir's
 /// `info/exclude` naming `/.claude/rules/excluded.md`. Returns the worktree's root.
 fn linked_worktree_excluding_a_rule(name: &str) -> PathBuf {
-    let tmp = common::tmpdir(name);
-    let primary = tmp.join("primary");
-    fs::create_dir_all(&primary).unwrap();
-    let git = |args: &[&str]| {
-        let output = Command::new("git")
-            .args(args)
-            .current_dir(&primary)
-            .env_remove("GIT_DIR")
-            .env_remove("GIT_WORK_TREE")
-            .env_remove("GIT_INDEX_FILE")
-            .output()
-            .expect("git runs");
-        assert!(output.status.success(), "git {args:?}: {output:?}");
-    };
-    git(&["init", "--quiet", "--initial-branch=main"]);
-    let worktree = tmp.join("linked");
-    git(&["worktree", "add", "--quiet", worktree.to_str().unwrap()]);
-    assert!(
-        worktree.join(".git").is_file(),
-        "a linked worktree's .git is a file"
-    );
+    let (primary, worktree) = common::linked_worktree(name);
     fs::write(
         primary.join(".git").join("info").join("exclude"),
         "/.claude/rules/excluded.md\n",
@@ -3639,7 +3613,7 @@ fn drifted_pair_harness(label: &str, mode: &str, member_mode: &str) -> PathBuf {
 #[test]
 fn a_shell_edge_finding_on_a_member_declaring_block_refuses_the_result_under_a_warn_root() {
     let root = drifted_pair_harness("member-mode-shell-block", "warn", "block");
-    let (code, output) = common::run_guard(&root, SHELL_CALL_PAYLOAD);
+    let (code, output) = common::run_guard(&root, common::POST_TOOL_USE_BASH_PAYLOAD);
     assert_eq!(
         code,
         Some(0),
@@ -3662,7 +3636,7 @@ fn a_shell_edge_finding_on_a_member_declaring_block_refuses_the_result_under_a_w
     // A member declaring `note` under a `block` root is recorded only: the root's
     // sibling refuses, and the noted member is named nowhere in-band.
     let root = drifted_pair_harness("member-mode-shell-note", "block", "note");
-    let (code, output) = common::run_guard(&root, SHELL_CALL_PAYLOAD);
+    let (code, output) = common::run_guard(&root, common::POST_TOOL_USE_BASH_PAYLOAD);
     assert_eq!(code, Some(0), "got: {output}");
     let reason = common::post_edge_refusal(&output);
     assert!(reason.contains(SIBLING_WRITE_PATH), "got: {reason}");
@@ -5811,14 +5785,6 @@ fn guard_hook_fails_loud_when_temper_not_on_path() {
     );
 }
 
-/// A `PostToolUse` payload after a Bash call — the event, the tool, and a `tool_response`
-/// naming no path (code.claude.com/docs/en/hooks, "PostToolUse input", retrieved
-/// 2026-09-25). The shell edge's whole input: the subject is the tree the call left.
-const SHELL_CALL_PAYLOAD: &str = "{\"session_id\":\"s\",\
-     \"hook_event_name\":\"PostToolUse\",\"tool_name\":\"Bash\",\
-     \"tool_input\":{\"command\":\"true\"},\
-     \"tool_response\":{\"stdout\":\"\",\"stderr\":\"\",\"interrupted\":false}}";
-
 /// A represented harness declaring one top-level layout document — a `guide` at
 /// `specs/guide.md` whose body opens with a prose region importing `specs/included.md`
 /// and closes with an `intent` field section — emitted, so the lock carries the member's
@@ -5887,7 +5853,7 @@ fn the_guard_raises_no_locus_finding_for_a_declared_layout_document() {
         "the premise: `check` calls the declared layout document declared, got: {findings:?}"
     );
 
-    let (code, output) = common::run_guard(&harness, SHELL_CALL_PAYLOAD);
+    let (code, output) = common::run_guard(&harness, common::POST_TOOL_USE_BASH_PAYLOAD);
     assert_eq!(code, Some(0));
     assert!(
         output.is_empty(),
@@ -5908,7 +5874,7 @@ fn the_guard_raises_no_locus_finding_for_a_declared_layout_document() {
 /// locus, flagging `specs/guide.md` at the post edge and in a pending write while no
 /// declaration row names it.
 fn assert_the_guard_flags_the_undeclared_guide(harness: &Path) {
-    let (code, output) = common::run_guard(harness, SHELL_CALL_PAYLOAD);
+    let (code, output) = common::run_guard(harness, common::POST_TOOL_USE_BASH_PAYLOAD);
     assert_eq!(code, Some(0), "warn allows the call, got: {output}");
     let in_band = common::guard_in_band(&output, "PostToolUse");
     assert_check_raises_the_guard_s_layout_finding(harness, &in_band, "specs/guide.md");
@@ -5957,7 +5923,7 @@ fn the_guard_s_locus_walk_honours_ignore_rules() {
         "the premise: `check` never discovers the ignored document, got: {findings:?}"
     );
 
-    let (code, output) = common::run_guard(&harness, SHELL_CALL_PAYLOAD);
+    let (code, output) = common::run_guard(&harness, common::POST_TOOL_USE_BASH_PAYLOAD);
     assert_eq!(code, Some(0));
     let in_band = common::guard_in_band(&output, "PostToolUse");
     assert!(
@@ -5986,7 +5952,7 @@ fn the_guard_s_post_edge_reports_a_stale_layout_import() {
         "the premise: `check` calls the moved import stale, got: {findings:?}"
     );
 
-    let (code, output) = common::run_guard(&harness, SHELL_CALL_PAYLOAD);
+    let (code, output) = common::run_guard(&harness, common::POST_TOOL_USE_BASH_PAYLOAD);
     assert_eq!(code, Some(0));
     let in_band = common::guard_in_band(&output, "PostToolUse");
     assert!(
@@ -6066,7 +6032,7 @@ fn the_guard_raises_an_undeclared_layout_member_at_the_post_edge() {
     )
     .unwrap();
 
-    let (code, output) = common::run_guard(&harness, SHELL_CALL_PAYLOAD);
+    let (code, output) = common::run_guard(&harness, common::POST_TOOL_USE_BASH_PAYLOAD);
     assert_eq!(code, Some(0), "warn allows the call, got: {output}");
     let in_band = common::guard_in_band(&output, "PostToolUse");
     assert_check_raises_the_guard_s_layout_finding(&harness, &in_band, "docs/charters/stray.md");
@@ -6164,7 +6130,7 @@ const NESTED_STRAY: &str = "docs/guides/operate/stray.md";
 #[test]
 fn the_guard_names_an_undeclared_nested_layout_child_at_the_post_edge() {
     let harness = nested_layout_child_harness("guard-nested-layout-post");
-    let (code, output) = common::run_guard(&harness, SHELL_CALL_PAYLOAD);
+    let (code, output) = common::run_guard(&harness, common::POST_TOOL_USE_BASH_PAYLOAD);
     assert_eq!(code, Some(0));
     assert!(
         output.is_empty(),
@@ -6193,7 +6159,7 @@ fn the_guard_names_an_undeclared_nested_layout_child_at_the_post_edge() {
         "the hosts are read through one tree index per call, never one per kind or host"
     );
 
-    let (code, output) = common::run_guard(&harness, SHELL_CALL_PAYLOAD);
+    let (code, output) = common::run_guard(&harness, common::POST_TOOL_USE_BASH_PAYLOAD);
     assert_eq!(code, Some(0), "warn allows the call, got: {output}");
     let in_band = common::guard_in_band(&output, "PostToolUse");
     assert_check_raises_the_guard_s_layout_finding(&harness, &in_band, NESTED_STRAY);

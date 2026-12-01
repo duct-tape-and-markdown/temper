@@ -3819,37 +3819,12 @@ fn a_collection_address_row_carries_no_manifest() {
     );
 }
 
-/// A custom directory-unit host — `domains/*/DOMAIN.md`, templating a file child — beside
-/// the built-in `memory` row, whose `**/CLAUDE.md` reaches into the host's unit.
-fn domain_host_and_memory_rows() -> Vec<KindFactRow> {
-    let memory = builtin_lock::declarations()
-        .kinds
-        .iter()
-        .find(|row| row.name == "memory")
-        .expect("the built-in lock declares memory")
-        .clone();
-    vec![
-        KindFactRow {
-            unit_shape: Some("directory".to_string()),
-            templates: vec![TemplateRow {
-                kind: "supporting-doc".to_string(),
-                path: Some("*.md".to_string()),
-            }],
-            ..common::kind_facts("domain", "domains", "*/DOMAIN.md")
-        },
-        KindFactRow {
-            ceded: Vec::new(),
-            ..memory
-        },
-    ]
-}
-
 #[test]
 fn the_lock_records_a_host_unit_cede() {
     let payload = Payload {
         version: drift::SEAM_VERSION,
         declarations: Declarations {
-            kinds: domain_host_and_memory_rows(),
+            kinds: common::domain_host_and_memory_kinds(),
             ..Default::default()
         },
         members: Vec::new(),

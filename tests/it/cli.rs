@@ -21,17 +21,6 @@ use crate::common;
 /// The binary under test, located by Cargo at compile time.
 const BIN: &str = env!("CARGO_BIN_EXE_temper");
 
-/// A skill that trips no `error`-severity rule: the `name` is valid and matches
-/// its directory, the description is present and short, and the body references
-/// no files. (`when` / `not` keep even the description advisories quiet.)
-const CLEAN_SKILL: &str = "---\n\
-name: coordinate\n\
-description: Use when coordinating agents across axes; not for single-axis work.\n\
----\n\
-# Coordinate\n\
-\n\
-Drive the team through the playbook.\n";
-
 /// A skill that violates `required` clauses: the uppercase `name` is outside
 /// `[a-z0-9-]` (the `allowed-chars` clause) and does not equal its directory
 /// (the `name-matches-dir` clause). Both are required ⇒ a non-zero exit.
@@ -85,9 +74,7 @@ This frontmatter loads nothing in Claude Code.\n";
 /// Write a one-rule harness at `<root>/.claude/rules/<name>.md` — the rule kind's
 /// locus.
 fn write_rule_harness(root: &Path, name: &str, rule_md: &str) {
-    let dir = root.join(".claude").join("rules");
-    fs::create_dir_all(&dir).unwrap();
-    fs::write(dir.join(format!("{name}.md")), rule_md).unwrap();
+    common::write_sibling(root, &format!(".claude/rules/{name}.md"), rule_md);
 }
 
 /// Run `temper check --harness <harness>` and return whether it exited zero.
@@ -98,7 +85,7 @@ fn check_harness_succeeds(harness: &Path) -> bool {
 #[test]
 fn check_is_clean_for_a_well_formed_skill() {
     let harness = common::tmpdir("clean-src");
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
 
     assert!(
         check_harness_succeeds(&harness),
@@ -127,7 +114,7 @@ fn check_still_exits_non_zero_and_renders_a_harness_that_cannot_be_loaded() {
     // `.claude/settings.json` the manifest read refuses still fails the run, and the
     // failure is still rendered rather than swallowed into the exit code.
     let harness = common::tmpdir("terminal-load-fault");
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     let settings = harness.join(".claude/settings.json");
     fs::create_dir_all(settings.parent().unwrap()).unwrap();
     fs::write(&settings, "{ \"hooks\": ").unwrap();
@@ -249,7 +236,7 @@ fn check_resolves_the_nested_temper_for_an_explicit_harness_root() {
     // bare-verb default does, never read the lock from `<root>` itself (finding none)
     // while built-ins still match off disk and the run exits a silent green.
     let harness = common::tmpdir("arg-half-gate");
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
 
     // An adopted lock beside the harness root declaring a `required` requirement no
     // member satisfies: the full model must fail loud, a half-gate that drops the lock
@@ -297,7 +284,7 @@ fn check_announces_the_harness_root_it_resolved_and_stays_quiet_when_it_did_not_
     // without knowing what it was a verdict about. The root spelling of the very same
     // harness resolves to itself: the common run is the quiet one.
     let harness = common::tmpdir("announce-resolved-root");
-    common::write_skill(&harness, "coordinate", CLEAN_SKILL);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     common::write_lock(&harness, Declarations::default());
     let workspace = harness.join(".temper");
 
@@ -331,7 +318,7 @@ fn nested_governed_root(label: &str) -> (std::path::PathBuf, &'static str) {
     let inner = "inner";
     let root = parent.join(inner);
     common::write_sibling(&root, ".claude/rules/rust.md", PROJECTION);
-    let hash = sha256_hex(PROJECTION.as_bytes());
+    let hash = common::sha256_hex(PROJECTION.as_bytes());
     common::GuardLock::declaring("warn")
         .member("rule", "rust", ".claude/rules/rust.md", &hash, &hash)
         .write(&root);
@@ -524,7 +511,7 @@ fn schema_without_kind_maps_every_modeled_kind() {
 #[test]
 fn a_bare_temper_explain_exits_zero() {
     let cwd = common::tmpdir("explain-bare");
-    common::write_skill(&cwd, "coordinate", CLEAN_SKILL);
+    common::write_skill(&cwd, "coordinate", &common::clean_skill("coordinate"));
     let output = Command::new(BIN)
         .current_dir(&cwd)
         .arg("explain")
@@ -785,7 +772,7 @@ fn guard_judges_the_tree_a_shell_call_left_at_the_post_edge() {
             UNMATCHABLE,
             None,
         );
-        let (code, output) = common::run_guard(&drifted, POST_TOOL_USE_PAYLOAD);
+        let (code, output) = common::run_guard(&drifted, common::POST_TOOL_USE_BASH_PAYLOAD);
         assert_eq!(
             code,
             Some(0),
@@ -826,10 +813,10 @@ fn guard_judges_the_tree_a_shell_call_left_at_the_post_edge() {
         let clean = post_edge_harness(
             &format!("guard-post-{mode}-clean"),
             mode,
-            &sha256_hex(PROJECTION.as_bytes()),
+            &common::sha256_hex(PROJECTION.as_bytes()),
             None,
         );
-        let (code, output) = common::run_guard(&clean, POST_TOOL_USE_PAYLOAD);
+        let (code, output) = common::run_guard(&clean, common::POST_TOOL_USE_BASH_PAYLOAD);
         assert_eq!(code, Some(0), "a clean tree allows the call, got: {output}");
         assert!(
             output.is_empty(),
@@ -852,7 +839,7 @@ fn the_post_edge_binds_a_document_a_shell_call_left_at_a_governed_locus() {
         let root = post_edge_harness(
             &format!("guard-post-{mode}-stray"),
             mode,
-            &sha256_hex(PROJECTION.as_bytes()),
+            &common::sha256_hex(PROJECTION.as_bytes()),
             None,
         );
         fs::write(
@@ -861,7 +848,7 @@ fn the_post_edge_binds_a_document_a_shell_call_left_at_a_governed_locus() {
         )
         .unwrap();
 
-        let (code, output) = common::run_guard(&root, POST_TOOL_USE_PAYLOAD);
+        let (code, output) = common::run_guard(&root, common::POST_TOOL_USE_BASH_PAYLOAD);
         assert_eq!(
             code,
             Some(0),
@@ -918,7 +905,7 @@ fn the_post_edge_binds_a_document_a_shell_call_left_at_a_governed_locus() {
         "---\nname: stray\n---\n\n# Stray\n",
     )
     .unwrap();
-    let (code, output) = common::run_guard(&both, POST_TOOL_USE_PAYLOAD);
+    let (code, output) = common::run_guard(&both, common::POST_TOOL_USE_BASH_PAYLOAD);
     assert_eq!(code, Some(0), "got: {output}");
     let context = common::guard_in_band(&output, "PostToolUse");
     assert!(
@@ -955,7 +942,7 @@ fn the_post_edge_stays_silent_where_no_locus_declared_clause_binds() {
     let root = post_edge_harness(
         "guard-post-locus-unbound",
         "block",
-        &sha256_hex(PROJECTION.as_bytes()),
+        &common::sha256_hex(PROJECTION.as_bytes()),
         Some(ClauseRow {
             id: Some("root.fresh".to_string()),
             ..common::clause("fresh", "advisory")
@@ -967,7 +954,7 @@ fn the_post_edge_stays_silent_where_no_locus_declared_clause_binds() {
     )
     .unwrap();
 
-    let (code, output) = common::run_guard(&root, POST_TOOL_USE_PAYLOAD);
+    let (code, output) = common::run_guard(&root, common::POST_TOOL_USE_BASH_PAYLOAD);
     assert_eq!(code, Some(0), "got: {output}");
     assert!(
         output.is_empty(),
@@ -994,7 +981,7 @@ fn the_post_edge_stays_silent_where_no_fresh_clause_binds() {
         }),
     );
 
-    let (code, output) = common::run_guard(&root, POST_TOOL_USE_PAYLOAD);
+    let (code, output) = common::run_guard(&root, common::POST_TOOL_USE_BASH_PAYLOAD);
     assert_eq!(code, Some(0), "got: {output}");
     assert!(
         output.is_empty(),
@@ -1002,15 +989,6 @@ fn the_post_edge_stays_silent_where_no_fresh_clause_binds() {
          here either, got: {output}"
     );
 }
-
-/// The payload Claude Code delivers to a `PostToolUse` hook after a Bash call: the event
-/// name, the tool, and a `tool_response` that names no path the guard could have bound
-/// before the fact (code.claude.com/docs/en/hooks, "PostToolUse input", retrieved
-/// 2026-09-25).
-const POST_TOOL_USE_PAYLOAD: &str = "{\"session_id\":\"s\",\
-     \"hook_event_name\":\"PostToolUse\",\"tool_name\":\"Bash\",\
-     \"tool_input\":{\"command\":\"printf x >> .claude/rules/rust.md\"},\
-     \"tool_response\":{\"stdout\":\"\",\"stderr\":\"\",\"interrupted\":false}}";
 
 /// The bytes the post-edge fixture's one projection carries on disk.
 const PROJECTION: &str = "---\nname: rust\n---\n\n# Rust\n\nMatch the surrounding code.\n";
@@ -1033,9 +1011,7 @@ fn post_edge_harness(
     clause: Option<ClauseRow>,
 ) -> std::path::PathBuf {
     let root = common::tmpdir(label);
-    let rules = root.join(".claude").join("rules");
-    fs::create_dir_all(&rules).unwrap();
-    fs::write(rules.join("rust.md"), PROJECTION).unwrap();
+    common::write_sibling(&root, ".claude/rules/rust.md", PROJECTION);
 
     let mut lock = common::GuardLock::declaring(mode).member(
         "rule",
@@ -1049,13 +1025,6 @@ fn post_edge_harness(
     }
     lock.write(&root);
     root
-}
-
-/// Lowercase hex SHA-256 — the emit fingerprint spelling the lock carries, so the clean
-/// arm's row matches the bytes on disk.
-fn sha256_hex(bytes: &[u8]) -> String {
-    use sha2::{Digest, Sha256};
-    format!("{:x}", Sha256::new_with_prefix(bytes).finalize())
 }
 
 #[test]
