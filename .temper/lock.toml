@@ -63,8 +63,8 @@ emit_hash = "54a1501e820b65bced55a662304efdeb30e831666d58ee566cbd7a742fb512ca"
 [[rule]]
 name = "temper-sdk"
 source_path = ".claude/rules/temper-sdk.md"
-source_hash = "5337e06350ac4eb9572687f9e87392c43decc60ded60cec35bd31e8731e59f63"
-emit_hash = "5337e06350ac4eb9572687f9e87392c43decc60ded60cec35bd31e8731e59f63"
+source_hash = "9c998983d94c82979e74491572956b59299a3f46ca2b9125146486218038ef9c"
+emit_hash = "9c998983d94c82979e74491572956b59299a3f46ca2b9125146486218038ef9c"
 
 [[settings]]
 name = "settings"
@@ -99,8 +99,8 @@ emit_hash = "00284f7a23a4f04a810936a66d2f6c7071c50bb68e20eae700b5aa8a1999efa4"
 [[skill]]
 name = "temper"
 source_path = ".claude/skills/temper/SKILL.md"
-source_hash = "36818c4140aeae1563d79145885bc7b436cc43945399f263f2a2b4b1a8729040"
-emit_hash = "36818c4140aeae1563d79145885bc7b436cc43945399f263f2a2b4b1a8729040"
+source_hash = "fb46c429b6c45140aee106283348fc0ede670d52567d78f74fa9be90f3913171"
+emit_hash = "fb46c429b6c45140aee106283348fc0ede670d52567d78f74fa9be90f3913171"
 
 [[supporting-doc]]
 name = "check-the-neighbors"

@@ -73,6 +73,10 @@ projections of it.
 - Cite another member as `text` with `${mentionOf(member)}` interpolated, not a
   hand-typed name or path: the mention resolves at emit and refuses when its target
   is gone.
+- To type a body, compose it with `blocks()` from embedded kinds and `admit` them
+  over the host kind (`admitVocabulary` from `@dtmd/temper/patterns`). An admitted
+  host takes only its admitted kinds: untyped prose there refuses unless the admission
+  sets `prose: true`.
 - A temper gate placement is `gateHook({ event, matcher })`, never `hook()` with a
   hand-written `temper` command: the engine renders the command, so it stays correct
   across installs and upgrades.
@@ -182,8 +186,8 @@ emit_hash = "91b938d6690fd4243ad70d28c5a58cf0d21451df41a86eaf7a5f8677ca2cfe73"
 [[rule]]
 name = "temper-sdk"
 source_path = ".claude/rules/temper-sdk.md"
-source_hash = "5337e06350ac4eb9572687f9e87392c43decc60ded60cec35bd31e8731e59f63"
-emit_hash = "5337e06350ac4eb9572687f9e87392c43decc60ded60cec35bd31e8731e59f63"
+source_hash = "9c998983d94c82979e74491572956b59299a3f46ca2b9125146486218038ef9c"
+emit_hash = "9c998983d94c82979e74491572956b59299a3f46ca2b9125146486218038ef9c"
 
 [[settings]]
 name = "settings"
@@ -580,7 +584,7 @@ import_hash = "306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/harness.ts"
-import_hash = "9b03572b5cfe12563749cc4d6866b27a016cdc04f1c647e5797f67f727b6dd34"
+import_hash = "6359729095a793954ca9c4a8dd56bb4b4f9a6f73826aca40e43a52ccf26c99fc"
 
 [[declaration.layout_prose]]
 member = "guide:operate-the-gate/spec/representation"
