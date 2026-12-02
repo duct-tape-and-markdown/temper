@@ -51,6 +51,22 @@ export type {
   RouterView,
 } from "./playbook.js";
 export { playbook } from "./playbook.js";
+export type { Holder, InvariantBlock, InvariantFields, InvariantInit, Words } from "./vocabulary.js";
+export {
+  admitVocabulary,
+  contract,
+  contractOf,
+  direct,
+  directive,
+  invariant,
+  invariantContract,
+  invariantOf,
+  orient,
+  orientation,
+  step,
+  steps,
+  vocabulary,
+} from "./vocabulary.js";
 
 /**
  * The tool-name matcher the guard's `PostToolUse` edge binds: a Bash write carries no file
