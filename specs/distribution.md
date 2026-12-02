@@ -29,20 +29,13 @@ program, riding the lock or embedded in the engine — none can drift.
    across the surfaces Claude Code loads for it, a path-bound rule holding
    the area's standing facts as typed blocks, a skill whose `SKILL.md` routes
    to one topic file per procedure or standard, every reference between them
-   typed. A topic is a **procedure**, its ordered steps, or a **standard**,
-   its invariants, and a summary of a standard is a contract derived from
-   its invariants, so it cannot disagree with what it summarizes. Each part
+   typed. A topic is a **procedure**, one procedure node, or a **standard**,
+   its invariant nodes and the directives they entail, and the rule's
+   summary of a standard is derived from its invariants, so it cannot
+   disagree with what it summarizes. Each part
    takes the form its input takes: typed facts type the rule's pointer and
    the skill's router, whose line per topic links from the resolved topic,
-   and a plain part stays prose. An invariant states its rule, why it holds, the
-   tell a violation shows, and its **holder**: a test or script file that
-   executes the judgment, a source file whose types the compiler enforces it
-   through, a review, or an explicit none. A holder is declared, never
-   implied. A file holder is a declared input the lock fingerprints, so a
-   deleted holder refuses at emit. An invariant held by nothing records so,
-   and the vocabulary's invariant contract, bound by the author, makes it a
-   finding at check (`model/contract.md`: a finding is a clause the author
-   attaches, never a default). A standard is a kind of topic, never a second
+   and a plain part stays prose. A standard is a kind of topic, never a second
    factory, since one area has one way to be declared. Its axes are its
    trigger (paths, a nested location, or none), its invocation (model and
    user, user only, model only), its topics and its enforcement
@@ -89,16 +82,48 @@ program, riding the lock or embedded in the engine — none can drift.
    and contracts the consumer composes, dials or replaces, so the engine
    still judges nothing the author did not declare (`intent.md`, "The
    spine rule"). The patterns also ship a
-   **block vocabulary**: the embedded kinds a body is typed into (an
-   orientation, a directive, a step, a route to a topic, an invariant, and
-   a contract derived from invariants), each with its leaves and render, and the admission that
-   says which host holds which. Only a directive carries imperative force. A
-   citation is a mention inside a leaf, never a block of its own, so its
-   text renders from its target and it counts as the edge it is. A block
-   type ships with its first consumer, temper's own harness.
-   The vocabulary is shape, never content: a block carries the consumer's
-   words, and a consumer that wants other types declares its own and admits
-   those instead. An upgrade improves the shapes
+   **block vocabulary**: embedded kinds, each a node representing one piece
+   of information, with its leaves, its edges, its render and the contracts
+   its edges allow. Each field is one the gate judges, an edge it resolves,
+   or words the session reads; a field nobody acts on does not ship. A
+   **section** heads the nodes beneath it at the level its depth gives it,
+   so headings nest by position and no node's words open one. An
+   **orientation** states; a **directive** instructs, and only a directive
+   carries imperative force. A **route** draws an edge to the topic it
+   links. A **procedure** carries what done means, its steps ordered by
+   position (each with an optional why) and the check that confirms it. An
+   **invariant** carries its rule, why it holds, the tell a violation
+   shows, and its holder: a **check** edge to the tool that executes the
+   judgment, whose file is a declared input the lock fingerprints (a
+   deleted holder refuses at emit), a review, or an explicit none. Its
+   **fix** edge names the procedure that restores it, the edge a loop reads
+   as a violation that is its to repair. One invariant type serves a
+   standard's topic and a spec document's layout, so a product invariant
+   and a harness invariant are one node in two hosts. A **fact** carries an
+   external claim, what it means and its source, refused blank. A
+   **summary** is derived from the invariants or facts it rolls up. Any
+   node may draw a **serves** edge to the requirement whose intent it
+   carries; serving is not satisfying, so a node traces intent without
+   counting toward a requirement's fill. A citation is a mention inside a
+   leaf, never a node of its own, so its text renders from its target and
+   counts as the edge it is. A node renders the same in every host.
+   The vocabulary's **admission** states temper's opinion of where each
+   node belongs: what loads unprompted orients and points, and what loads
+   on demand teaches. Memory admits sections, orientations and directives;
+   a rule adds a summary; a skill adds routes and a procedure; only a
+   topic holds invariants and facts, so each has one addressable home a
+   fix edge or a summary reaches. A node placed against it refuses at
+   emit. The shipped contracts, which an author binds as it binds the
+   admission (`model/contract.md`), use the edges within invariant 1's
+   bound (`intent.md`): an invariant held by nothing is an advisory finding; a
+   fix edge reaches a procedure by its declared target, and a dangling one
+   refuses at emit; a topic nothing reaches is the `supporting-doc` kind's
+   own default. The intent trace, every invariant and directive drawing a
+   serves edge, ships unbound. A node type ships with its first consumer,
+   temper's own harness.
+   The vocabulary is shape, never content: a node carries the consumer's
+   words, and a consumer that wants other types or another admission
+   declares its own and admits those instead. An upgrade improves the shapes
    while the content stays the consumer's, as arguments in its own program.
    The shipped example hydrates the shapes with a worked customization, so
    the structure stays readable beside the import.
