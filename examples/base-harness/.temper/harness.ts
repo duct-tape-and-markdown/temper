@@ -100,11 +100,13 @@ export default harness({
     settings({ name: "settings" }),
   ],
   // Admission is the corpus's declaration, not the type's: an embedded kind
-  // declares no host, and each host names what its composed body admits.
+  // declares no host, and each host names what its composed body admits. These
+  // documents interleave narrative with their typed members, so each admission
+  // names prose too; without it a bare span would refuse.
   admit: [
-    { host: system, admits: [invariant] },
-    { host: flow, admits: [stepKind] },
-    { host: decision, admits: [alternative] },
+    { host: system, admits: [invariant], prose: true },
+    { host: flow, admits: [stepKind], prose: true },
+    { host: decision, admits: [alternative], prose: true },
   ],
   expect: [
     {

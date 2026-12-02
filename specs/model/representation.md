@@ -155,10 +155,21 @@ nested member's own span is its reserved `prose` leaf, cut at the first
 child heading. An embedded member type declares no host: which types may
 compose a kind's body is the adopting corpus's **admission** — a contract
 declaration over the host kind — so one type means the same in every body
-that admits it, a shipped kind's included (`../builtins.md`). temper ships
-no block vocabulary: the member types a body grains into (an orientation, a
-directive, a step) are the adopting corpus's declared kinds, which the engine
-resolves without understanding them.
+that admits it, a shipped kind's included (`../builtins.md`). Where a host
+declares admission, the admitted kinds are the whole of its members' bodies:
+a bare prose span in a composed body, or a body that is prose alone, refuses
+at emit unless the admission names prose, so a block type's admission is a
+check an untyped span cannot step around. Text the product writes in full
+(its counsel, or wording the product supplies in full) is not the corpus's
+prose and takes no admission check. Nor does a guidance rule: it projects a
+kind's counsel, a typed fact of the kind judged as kind data
+(`contract.md`), never an untyped span of a member's body. A host that declares no
+admission composes prose alone. The engine
+ships no block vocabulary: the member types a body grains into (an
+orientation, a directive, a step) are declared kinds, which the engine
+resolves without understanding them. The opt-in patterns ship one
+(`../distribution.md`, "What ships") as ordinary declared kinds an adopter
+uses, extends or replaces, so nothing in it is engine behavior.
 
 ## The root member
 

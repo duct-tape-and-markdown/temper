@@ -9,3 +9,5 @@ trees," and tree structure deteriorates where flat lists cannot
 (matklad, "Large Rust Workspaces", retrieved 2026-07-17). A split
 lands as a new flat module; directories are not adopted ahead of a
 genuine multi-crate need, which no part of the tree has.
+
+**Tell:** a directory under `src/`. **Held by:** nothing.

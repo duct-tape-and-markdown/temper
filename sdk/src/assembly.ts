@@ -30,10 +30,16 @@ export interface ExpectBinding {
  * admission is the corpus's call, not the child's: a shipped kind's composed body
  * admits corpus-declared types by this declaration alone. Keyed by kind **value**
  * the way {@link ExpectBinding} keys `expect`; absent, a host admits nothing.
+ *
+ * The admitted kinds are the whole of the host's composed body: a bare prose span
+ * there refuses at emit unless an admission over that host sets `prose`, so a typed
+ * body cannot be stepped around by an untyped span.
  */
 export interface Admission {
   readonly host: KindDefinition<never>;
   readonly admits: readonly KindDefinition<never>[];
+  /** Admit bare prose spans beside the admitted kinds; absent, a bare span refuses. */
+  readonly prose?: true;
 }
 
 /**

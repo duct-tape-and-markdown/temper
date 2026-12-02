@@ -180,7 +180,7 @@ test("a composed-body prose span's mention keys to the host kind:name and mints 
         ),
       }),
     ],
-    admit: [admitDecision],
+    admit: [{ ...admitDecision, prose: true }],
   });
 
   const result = emit(h);

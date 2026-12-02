@@ -34,7 +34,7 @@ alongside the cargo trio.
 ## Style & tests
 
 - The comment taxonomy and churn rules of the rust rule apply unchanged
-  (`.claude/rules/rust.md`, "Style & structure"): comment only what the code
+  (the `rust` rule, "Style & structure"): comment only what the code
   can't say, no spec-path citations, headers shrink on touch.
 - The rust rule's Navigation mapping applies unchanged too (same file,
   "Navigation"): semantic questions (references, definitions) go to LSP

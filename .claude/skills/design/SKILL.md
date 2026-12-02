@@ -8,5 +8,7 @@ description: "How a design lands in this repository's spec corpus: deriving befo
 Open the one topic the step at hand needs:
 
 - When starting a design that may add a verb, kind, pattern, hook or skill: read [check-the-neighbors](check-the-neighbors.md).
+
 - When a design pass opens a deeper layer you are about to follow: read [park-a-thread](park-a-thread.md).
+
 - When writing a ruling or decision into specs/, or deleting a question file: read [land-a-ruling](land-a-ruling.md).

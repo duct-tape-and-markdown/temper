@@ -18,6 +18,7 @@ import { memberAddress } from "./member-address.js";
 import { bash } from "./needs.js";
 import type { Playbook } from "./playbook.js";
 import { blocks, linked, linkedText, mentionOf, span } from "./prose.js";
+import type { Prose } from "./prose.js";
 
 /** The reference's skill name — its member lands at `.claude/skills/temper/SKILL.md`. An
  * infrequently invoked skill keeps only its name when the listing overflows, so the name
@@ -34,6 +35,17 @@ export interface ReferenceInit {
 
 /** The declared references' routing rules, awaiting their paths from the harness that lists them. */
 const DECLARED_RULES = new WeakSet<Member>();
+
+/**
+ * The bodies the reference writes in full — temper's text, never the corpus's, so no admission
+ * judges them. Keyed by the prose value, since {@link withReference} replaces the members.
+ */
+const PRODUCT_PROSE = new WeakSet<Prose>();
+
+/** Whether `prose` is a body the reference writes in full. */
+export function isReferenceProse(prose: Prose): boolean {
+  return PRODUCT_PROSE.has(prose);
+}
 
 /** The program's own sources — the workspace every member is authored in. */
 const SOURCE_GLOB = ".temper/**";
@@ -128,6 +140,23 @@ reads its members off the file and \`emit\` never regenerates it. Author the pro
 and the members directly; declaring the layout is what puts that content under
 the gate.
 
+## Type a body
+
+A body composed with \`blocks()\` is a sequence of typed blocks, each a member of an
+embedded kind that its host kind \`admit\`s. \`@dtmd/temper/patterns\` ships a small
+vocabulary to start from: an **orientation** states, a **directive** instructs (the
+only block with imperative force), a **step** orders a procedure, a **route** links
+a router line to its topic, an **invariant**
+names what must hold, the tell a violation shows and what **holds** it (a test file,
+the compiler over a source file, a review, or an explicit none), and a **contract**
+is derived from invariants, so the summary cannot disagree with them. Cite a member
+with a mention inside a block's words; its text renders from the target.
+
+Where a host declares admission, its bodies take only the admitted kinds: untyped
+prose there refuses at \`emit\` unless the admission sets \`prose: true\`. A test or
+compiler holder is a declared input, so deleting it refuses at \`emit\`; bind the
+vocabulary's \`invariantContract\` to make an invariant held by nothing a finding.
+
 ## Read a diagnostic
 
 Each finding names its clause (the \`code\`, e.g. \`skill.forbidden-keys\`), the artifact
@@ -215,6 +244,7 @@ export function reference(init: ReferenceInit = {}): Playbook {
     ),
   });
   DECLARED_RULES.add(routing);
+  for (const written of [member, routing]) if (written.prose !== undefined) PRODUCT_PROSE.add(written.prose);
   return { rule: routing, skill: member, topics: [], members: [routing, member] };
 }
 

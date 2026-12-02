@@ -63,8 +63,8 @@ emit_hash = "feb43f893b773c8c1e436266f7a8d59cd25e6af99bc04a0780767cef45e84e30"
 [[rule]]
 name = "temper-sdk"
 source_path = ".claude/rules/temper-sdk.md"
-source_hash = "5337e06350ac4eb9572687f9e87392c43decc60ded60cec35bd31e8731e59f63"
-emit_hash = "5337e06350ac4eb9572687f9e87392c43decc60ded60cec35bd31e8731e59f63"
+source_hash = "9c998983d94c82979e74491572956b59299a3f46ca2b9125146486218038ef9c"
+emit_hash = "9c998983d94c82979e74491572956b59299a3f46ca2b9125146486218038ef9c"
 
 [[settings]]
 name = "settings"
@@ -87,8 +87,8 @@ emit_hash = "56f40527068b867a2ab87e93bb88f4a596b971352c3ddbcdfad1c4aeaee6ad5c"
 [[skill]]
 name = "temper"
 source_path = ".claude/skills/temper/SKILL.md"
-source_hash = "645307576f035124feca01087d842bd989552696a00e93c4281dc9eece2c19a7"
-emit_hash = "645307576f035124feca01087d842bd989552696a00e93c4281dc9eece2c19a7"
+source_hash = "8f0cf4eed89a776871b42320649d9acd75bc60f114c60e64a21b97d85176c487"
+emit_hash = "8f0cf4eed89a776871b42320649d9acd75bc60f114c60e64a21b97d85176c487"
 
 [[superseded-decision]]
 name = "per-change-doc-duty"
@@ -988,7 +988,7 @@ import_hash = "aa75a0eb2ddf78bdf6523400863e0e5eb8d04a21bb15a8fe7001477702b26bc2"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/harness.ts"
-import_hash = "aa14d6efda2b827b227c13fefc84279a428aba6c8a941adad6d00beec8ac560b"
+import_hash = "c3429d29857b863d2bc2f936a2bf72bc1cc691b01f48dd8c8a5ee112e94b873d"
 
 [[declaration.module]]
 member = "root"

@@ -355,3 +355,78 @@ test("a member authored on its own records no pattern row", () => {
   const result = emit(harness({ members: [tool({ package: "typescript", bin: "tsc" })] }));
   assert.deepEqual(result.declarations.patterns, []);
 });
+
+// ---------------------------------------------------------------------------
+// Typed form: each part takes the form its input takes.
+// ---------------------------------------------------------------------------
+
+import { blocks, input } from "../src/index.js";
+import { rule as ruleKind, skill as skillKind, supportingDoc } from "../src/claude-code.js";
+import { admitVocabulary, direct, invariantOf, orient, procedure, standard } from "../src/patterns.js";
+
+const typedHosts = () => admitVocabulary(ruleKind, skillKind, supportingDoc);
+const bodies = (members: ReturnType<typeof playbook>["members"], admit = typedHosts()) =>
+  Object.fromEntries(emit(harness({ members: [...members], admit })).members.map((m) => [`${m.kind}:${m.name}`, m.body]));
+
+test("typed facts type the pointer and router as directives, byte-identical to the plain playbook", () => {
+  const base = { name: "deploy", description: "Use when deploying.", topics: [{ name: "staging", when: "deploying to staging", prose: text`# Staging` }] };
+  const plain = bodies(playbook({ ...base, facts: text`# Deploy\n\nShip from main.` }).members, []);
+  const typedPlaybook = playbook({ ...base, facts: blocks(orient("about", "# Deploy\n\nShip from main.")) });
+  const typed = bodies(typedPlaybook.members.map((m) => (m.kind === "supporting-doc" ? { ...m, prose: blocks(orient("t", "# Staging")) } : m)));
+  assert.equal(typed["rule:deploy"], plain["rule:deploy"]);
+  assert.equal(typed["skill:deploy"], plain["skill:deploy"]);
+});
+
+test("a typed router is a heading, a directive, and one route per topic linking from the resolved target", () => {
+  const book = playbook({
+    name: "deploy",
+    description: "Use when deploying.",
+    facts: blocks(orient("about", "# Deploy")),
+    topics: [
+      { name: "staging", when: "deploying to staging", prose: procedure({ title: "Staging", steps: ["Ship."] }) },
+      { name: "prod", when: "deploying to prod", prose: procedure({ title: "Prod", steps: ["Ship."] }) },
+    ],
+  });
+  assert.equal(
+    bodies(book.members)["skill:deploy"],
+    "# deploy\n\nOpen the one topic the step at hand needs:\n\n" +
+      "- When deploying to staging: read [staging](staging.md).\n\n- When deploying to prod: read [prod](prod.md).\n",
+  );
+});
+
+test("a custom router refuses under typed facts: its path links cannot ride a typed block", () => {
+  assert.throws(
+    () =>
+      playbook({
+        name: "deploy",
+        description: "Use when deploying.",
+        facts: blocks(orient("about", "# Deploy")),
+        topics: [{ name: "t", when: "w", prose: text`# T` }],
+        render: { router: () => text`# Custom` },
+      }),
+    /playbook `deploy`: a custom `render.router` returns text whose links are path mentions/,
+  );
+});
+
+test("a procedure renders its heading and numbered steps; a standard its invariants and holder inputs", () => {
+  const pin = input(import.meta.url, "./playbook.test.js");
+  const held = invariantOf({ key: "pinned", rule: "A fix ships its test", tell: "a green pre-fix tree.", holder: { says: "the pin.", by: [{ test: pin }] } });
+  const book = playbook({
+    name: "area",
+    description: "Use in the area.",
+    facts: blocks(orient("about", "# Area")),
+    topics: [
+      { name: "ship", when: "shipping", prose: procedure({ title: "Ship", before: [direct("lead", "Ship from main only.")], steps: ["Run the gate.", "Push."] }) },
+      { name: "pinned", when: "fixing a bug", prose: standard({ invariants: [held] }) },
+    ],
+  });
+  const out = bodies(book.members);
+  assert.equal(out["supporting-doc:ship"], "# Ship\n\nShip from main only.\n\n1. Run the gate.\n\n2. Push.\n");
+  assert.equal(out["supporting-doc:pinned"], "# A fix ships its test\n\n**Tell:** a green pre-fix tree. **Held by:** the pin.\n");
+  assert.deepEqual(book.topics.find((t) => t.name === "pinned")!.inputs, [pin]);
+});
+
+test("a typed playbook in a harness admitting nothing refuses: typed blocks need an admission", () => {
+  const book = playbook({ name: "area", description: "Use in the area.", facts: blocks(orient("about", "# Area")), topics: [{ name: "t", when: "w", prose: text`# T` }] });
+  assert.throws(() => emit(harness({ members: [...book.members] })), /does not nest within host kind `rule`/);
+});

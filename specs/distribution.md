@@ -27,8 +27,23 @@ program, riding the lock or embedded in the engine — none can drift.
    the consumer may hydrate)
    and the **playbook**, the central pattern: one area of guidance emitted
    across the surfaces Claude Code loads for it, a path-bound rule holding
-   the area's standing facts, a skill whose `SKILL.md` routes to one topic
-   file per procedure, every reference between them typed. Its axes are its
+   the area's standing facts as typed blocks, a skill whose `SKILL.md` routes
+   to one topic file per procedure or standard, every reference between them
+   typed. A topic is a **procedure**, its ordered steps, or a **standard**,
+   its invariants, and a summary of a standard is a contract derived from
+   its invariants, so it cannot disagree with what it summarizes. Each part
+   takes the form its input takes: typed facts type the rule's pointer and
+   the skill's router, whose line per topic links from the resolved topic,
+   and a plain part stays prose. An invariant states its rule, why it holds, the
+   tell a violation shows, and its **holder**: a test or script file that
+   executes the judgment, a source file whose types the compiler enforces it
+   through, a review, or an explicit none. A holder is declared, never
+   implied. A file holder is a declared input the lock fingerprints, so a
+   deleted holder refuses at emit. An invariant held by nothing records so,
+   and the vocabulary's invariant contract, bound by the author, makes it a
+   finding at check (`model/contract.md`: a finding is a clause the author
+   attaches, never a default). A standard is a kind of topic, never a second
+   factory, since one area has one way to be declared. Its axes are its
    trigger (paths, a nested location, or none), its invocation (model and
    user, user only, model only), its topics and its enforcement
    attachments. An attachment holds what must always be true, never a prose MUST: a
@@ -68,7 +83,17 @@ program, riding the lock or embedded in the engine — none can drift.
    composes the ones it wants, because an omit list is a second override
    mechanism and fixed members collide under one kind per name. Customization is typed options, with
    `extend()` the escape hatch, and the patterns carry no taste: no memory
-   content, no conventions, telemetry opt-in. An upgrade improves the shapes
+   content, no conventions, telemetry opt-in. The patterns also ship a
+   **block vocabulary**: the embedded kinds a body is typed into (an
+   orientation, a directive, a step, a route to a topic, an invariant, and
+   a contract derived from invariants), each with its leaves and render, and the admission that
+   says which host holds which. Only a directive carries imperative force. A
+   citation is a mention inside a leaf, never a block of its own, so its
+   text renders from its target and it counts as the edge it is. A block
+   type ships with its first consumer, temper's own harness.
+   The vocabulary is shape, never content: a block carries the consumer's
+   words, and a consumer that wants other types declares its own and admits
+   those instead. An upgrade improves the shapes
    while the content stays the consumer's, as arguments in its own program.
    The shipped example hydrates the shapes with a worked customization, so
    the structure stays readable beside the import.

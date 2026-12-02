@@ -39,6 +39,24 @@ fn emitted() -> &'static Path {
         let harness = common::tmpdir("dogfood-emit");
         let into = harness.join(".temper");
         common::copy_tree(&checkout().join(".temper"), &into);
+        // The program's declared inputs reach past `.temper/` (an invariant's holder is a
+        // test or source file in the checkout), so the copy carries each one the committed
+        // lock records, or emit refuses them as dangling.
+        let lock: toml_edit::DocumentMut = fs::read_to_string(checkout().join(".temper/lock.toml"))
+            .unwrap()
+            .parse()
+            .unwrap();
+        let inputs = lock["declaration"]["input"].as_array_of_tables().unwrap();
+        assert!(
+            !inputs.is_empty(),
+            "the dogfood declares holder inputs to carry"
+        );
+        for input in inputs {
+            let path = input["source_path"].as_str().unwrap();
+            let to = harness.join(path);
+            fs::create_dir_all(to.parent().unwrap()).unwrap();
+            fs::copy(checkout().join(path), &to).unwrap();
+        }
         fs::remove_file(into.join("lock.toml"))
             .expect("the dogfood commits its lock, and the copy carries it");
         common::vendor_program_workspace(&into);

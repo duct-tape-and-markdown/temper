@@ -85,6 +85,7 @@ mod tap;
 mod toml_document;
 mod tool_kind;
 mod type_predicate;
+mod typed_body;
 mod version_parity;
 
 /// Every `tests/it/*.rs` suite beside this file is declared as a module above.

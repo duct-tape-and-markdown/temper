@@ -13,5 +13,4 @@ extends the gauntlet where its feature meets the existing ones: each
 addition pays its composition cost once, at ship time, instead of in a
 consumer's repo later.
 
-**Tell:** a composable surface shipped with single-feature fixtures only.
-**Held by:** the gauntlet's `check` and `emit` snapshots.
+**Tell:** a composable surface shipped with single-feature fixtures only. **Held by:** the gauntlet's `check` and `emit` snapshots.

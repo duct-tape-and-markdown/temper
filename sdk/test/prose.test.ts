@@ -64,7 +64,7 @@ test("a span composes inside blocks() beside an embedded member and emits the au
           ),
         }),
       ],
-      admit: [admitDecision],
+      admit: [{ ...admitDecision, prose: true }],
     }),
   );
 
