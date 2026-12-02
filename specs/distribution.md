@@ -68,7 +68,14 @@ program, riding the lock or embedded in the engine — none can drift.
    composes the ones it wants, because an omit list is a second override
    mechanism and fixed members collide under one kind per name. Customization is typed options, with
    `extend()` the escape hatch, and the patterns carry no taste: no memory
-   content, no conventions, telemetry opt-in. An upgrade improves the shapes
+   content, no conventions, telemetry opt-in. The patterns also ship a
+   **block vocabulary**: the embedded kinds a body is typed into (an
+   orientation, a directive, a step, a catalog, a consult or reference
+   citation, an invariant, a pattern, a contract), each with its fields,
+   guidance and render, and the admission that says which host holds which.
+   The vocabulary is shape, never content: a block carries the consumer's
+   words, and a consumer that wants other types declares its own and admits
+   those instead. An upgrade improves the shapes
    while the content stays the consumer's, as arguments in its own program.
    The shipped example hydrates the shapes with a worked customization, so
    the structure stays readable beside the import.
