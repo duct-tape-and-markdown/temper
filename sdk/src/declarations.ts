@@ -1416,6 +1416,7 @@ function nestedMemberRows(
   extents: RenderedExtents | undefined,
 ): NestedMemberRow[] {
   const rows: NestedMemberRow[] = [];
+  const proseHosts = new Set(harness.admit.filter((entry) => entry.prose).map((entry) => entry.host.key));
   for (const member of harness.members) {
     if (isRootHosted(member)) {
       rows.push(rootHostedRow(member));
@@ -1424,7 +1425,17 @@ function nestedMemberRows(
     if (member.prose?.kind !== "blocks") continue;
     const host = memberAddress(member, isRootHosted);
     for (const value of member.prose.values) {
-      if (isTextSpan(value)) continue;
+      if (isTextSpan(value)) {
+        if (admissions.has(member.kind) && !proseHosts.has(member.kind)) {
+          throw new Error(
+            `member \`${member.name}\`: a bare prose span sits in the composed body of host kind ` +
+              `\`${member.kind}\`, whose admission names its blocks — type the span as one of ` +
+              `the admitted kinds, or set \`prose: true\` on the host's admission ` +
+              `(specs/model/representation.md, "nesting").`,
+          );
+        }
+        continue;
+      }
       if (!admissions.get(member.kind)?.has(value.kind)) {
         throw new Error(
           `member \`${member.name}\`: embedded value \`${value.key}\` is of kind ` +

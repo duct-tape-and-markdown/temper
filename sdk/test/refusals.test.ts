@@ -207,6 +207,36 @@ test("a host-admitted blocks() value compiles without throwing", () => {
   assert.doesNotThrow(() => emit(h));
 });
 
+test("emit refuses a bare prose span in a host whose admission names its blocks", () => {
+  const decision = decisionKind();
+  const typed = (prose: ReturnType<typeof blocks>) =>
+    harness({ members: [memory({ name: "CLAUDE", prose })], admit: [{ host: memory, admits: [decision] }] });
+  const value = embeddedMemberValue({ kind: decision, key: "one", leaves: { chosen: "x" } });
+  assert.throws(
+    () => emit(typed(blocks(text`Always commit.`, value))),
+    /member `CLAUDE`: a bare prose span sits in the composed body of host kind `memory`.*prose: true/,
+  );
+});
+
+test("an admission that sets prose takes bare spans beside its blocks", () => {
+  const decision = decisionKind();
+  const h = harness({
+    members: [
+      memory({
+        name: "CLAUDE",
+        prose: blocks(text`# Orientation`, embeddedMemberValue({ kind: decision, key: "one", leaves: { chosen: "x" } })),
+      }),
+    ],
+    admit: [{ host: memory, admits: [decision], prose: true }],
+  });
+  assert.doesNotThrow(() => emit(h));
+});
+
+test("a host that declares no admission composes prose spans as before", () => {
+  const h = harness({ members: [memory({ name: "CLAUDE", prose: blocks(text`One.`, text`Two.`) })] });
+  assert.doesNotThrow(() => emit(h));
+});
+
 // ---------------------------------------------------------------------------
 // (4) A file() value composed inside blocks() — refused at the constructor, so the
 //     runtime holds the line blocks()'s parameter type already draws.

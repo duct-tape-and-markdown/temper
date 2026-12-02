@@ -2256,7 +2256,7 @@ test("a composed body interleaves prose spans and embedded values in authored or
         ),
       }),
     ],
-    admit: [admitDecision],
+    admit: [{ ...admitDecision, prose: true }],
   });
 
   // The same narrative carried by wrapper passages minted to hold it.
