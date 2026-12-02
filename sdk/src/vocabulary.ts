@@ -1,77 +1,64 @@
 /**
- * The block vocabulary — the embedded kinds a body is typed into, each with its leaves and its
- * render. Shape, never content: a block carries the consumer's words. Only a `directive`
- * carries imperative force; an `orientation` states, a `step` orders, an `invariant` names
- * what must hold and what holds it, and a `contract` is derived from invariants, never
- * authored. A citation is a mention inside a leaf, so its text renders from its target.
+ * The block vocabulary: the embedded kinds a body is typed into, each a **node** that
+ * represents one piece of information in the harness graph. Its leaves are the
+ * information, its edge fields the relations it draws, and its render the markdown a
+ * session reads. A session reads only that markdown; the types serve whoever writes
+ * `.temper/`, the gate, and the loop.
  *
- * Every kind here is an ordinary declared kind: a consumer admits these, extends them, or
- * declares its own instead.
+ * temper's opinion lives here as shape: what each node must carry, the edges it may
+ * draw, which nodes each host admits ({@link admission}), and the advisory contracts
+ * over those edges ({@link vocabularyContracts}). Every kind is an ordinary declared
+ * kind, so a consumer admits these, extends them, or declares its own instead.
  */
 
 import type { Admission, ExpectBinding } from "./assembly.js";
-import { clause, deny } from "./contract.js";
-import type { EmbeddedMemberValue, Input, KindDefinition } from "./kind.js";
-import { embeddedMemberValue, kind } from "./kind.js";
+import { clause, degree, deny } from "./contract.js";
+import type { EmbeddedMemberValue, Input, KindDefinition, Member } from "./kind.js";
+import { embeddedMemberValue, isTool, kind } from "./kind.js";
+import { memberAddress } from "./member-address.js";
+import { isRootHosted } from "./kind.js";
 import type { Text } from "./prose.js";
-import { supportingDoc } from "./builtins.js";
+import { blocks } from "./prose.js";
+import type { Blocks } from "./prose.js";
+import { memory, requirement, rule, skill, supportingDoc, tool } from "./builtins.js";
 
 /** A leaf's authored words: a plain string, or a `text` carrying mentions. */
 export type Words = string | Text;
 
 const embedded = { locus: { kind: "embedded" }, unitShape: "file" } as const;
 
-/** Context a reader needs, stated without imperative force. */
-export const orientation = kind<{ says: string }>(
-  { name: "orientation", ...embedded, leaves: { says: true } },
-  { render: (value) => value.leaves.says ?? "" },
-);
+/** The `serves` edge every node may draw: to the requirement whose intent it carries. */
+const serves = { field: "serves", to: [requirement] } as const;
 
-/** An instruction: the one block that carries imperative force. */
-export const directive = kind<{ says: string }>(
-  { name: "directive", ...embedded, leaves: { says: true } },
-  { render: (value) => value.leaves.says ?? "" },
-);
+/** A heading at `level`, the depth {@link doc} gave the node from its position. */
+function heading(level: string | undefined, title: string | undefined): string {
+  return `${"#".repeat(Number(level ?? "1"))} ${title ?? ""}`;
+}
 
-/** One numbered step of a procedure. */
-export const step = kind<{ n: string; says: string }>(
-  { name: "step", ...embedded, leaves: { n: true, says: true } },
-  { render: (value) => `${value.leaves.n}. ${value.leaves.says ?? ""}` },
-);
-
-/** An invariant's leaves; `title` and `why` may be absent. */
-export interface InvariantFields {
-  rule: string;
-  title: string;
-  why: string;
-  tell: string;
-  holder: string;
-  held: string;
+/** The parts of a render, blank ones dropped, joined as paragraphs. */
+function paragraphs(...parts: readonly (string | undefined)[]): string {
+  return parts.filter((part): part is string => part !== undefined && part !== "").join("\n\n");
 }
 
 /**
- * What must always hold: its rule, the shorter title its heading may take, why it holds, the
- * tell a violation shows, and what holds it — the words a reader sees, and the `held` species
- * a contract judges.
+ * A heading over the nodes {@link doc} nests beneath it: the one node that groups rather
+ * than informs. Its level is its depth, never authored.
  */
-export const invariant = kind<InvariantFields>(
-  {
-    name: "invariant",
-    ...embedded,
-    leaves: { rule: true, title: true, why: true, tell: true, holder: true, held: true },
-  },
-  {
-    render: (value) => {
-      const { rule, title, why, tell, holder } = value.leaves;
-      return [`# ${title ?? rule}`, ...(why === undefined ? [] : [why]), `**Tell:** ${tell} **Held by:** ${holder}`].join("\n\n");
-    },
-  },
+export const section = kind<{ title: string; level: string }>(
+  { name: "section", ...embedded, leaves: { title: true, level: true } },
+  { render: (value) => heading(value.leaves.level, value.leaves.title) },
 );
 
-/** A roll-up of invariants' rules, one line each — derived by {@link contractOf}, never authored. */
-export const contract = kind<{ rules: string }>(
-  { name: "contract", ...embedded, leaves: { rules: true } },
-  { render: (value) => value.leaves.rules ?? "" },
+/** Context a reader needs, stated without imperative force. */
+export const orientation = kind<{ says: string; serves: string }>(
+  { name: "orientation", ...embedded, leaves: { says: true, serves: true }, edgeFields: [serves] },
+  { render: (value) => value.leaves.says ?? "" },
+);
+
+/** An instruction: the one node that carries imperative force. */
+export const directive = kind<{ says: string; serves: string }>(
+  { name: "directive", ...embedded, leaves: { says: true, serves: true }, edgeFields: [serves] },
+  { render: (value) => value.leaves.says ?? "" },
 );
 
 /**
@@ -88,122 +75,435 @@ export const route = kind<{ when: string; topic: string }>(
   },
 );
 
+/** A procedure's leaves; its steps are its `steps` collection, ordered by position. */
+export interface ProcedureFields {
+  title: string;
+  level: string;
+  outcome: string;
+  check: string;
+  serves: string;
+}
+
+/**
+ * How to do one thing: what done means, its steps in order, and the check that confirms
+ * it. A step's number is its position. An invariant's `fix` edge lands here.
+ */
+export const procedureNode = kind<ProcedureFields>(
+  {
+    name: "procedure",
+    ...embedded,
+    leaves: { title: true, level: true, outcome: true, check: true, serves: true },
+    edgeFields: [serves],
+  },
+  {
+    render: (value) => {
+      const steps = (value.collections.steps ?? []).map((step, i) =>
+        [`${i + 1}. ${step.leaves.do ?? ""}`, ...(step.leaves.why === undefined ? [] : [`   Why: ${step.leaves.why}`])].join("\n"),
+      );
+      return paragraphs(
+        value.leaves.title === undefined ? undefined : heading(value.leaves.level, value.leaves.title),
+        `**Done means:** ${value.leaves.outcome ?? ""}`,
+        steps.join("\n"),
+        `**Check:** ${value.leaves.check ?? ""}`,
+      );
+    },
+  },
+);
+
+/** An invariant's leaves; `why`, `check`, `fix` and `serves` may be absent. */
+export interface InvariantFields {
+  title: string;
+  level: string;
+  rule: string;
+  why: string;
+  tell: string;
+  holder: string;
+  held: string;
+  check: string;
+  fix: string;
+  serves: string;
+}
+
+/**
+ * What must always hold: its rule, why, the tell a violation shows, and what holds it. A
+ * check holder is an edge to the `tool` that executes the judgment; `held` is the species
+ * the gate judges. One node type in two hosts: composed into a topic, or read off a spec
+ * document as a layout collection entry, whose sub-headings (`Rule`, `Tell`, `Holder`,
+ * `Check`, `Fix`, `Serves`) name its leaves and its edges. The `fix` edge names the procedure that restores it, which is where a
+ * loop learns a violation is its to fix.
+ */
+export const invariant = kind<InvariantFields>(
+  {
+    name: "invariant",
+    ...embedded,
+    leaves: {
+      title: true,
+      level: true,
+      rule: true,
+      why: true,
+      tell: true,
+      holder: true,
+      held: true,
+      check: true,
+      fix: true,
+      serves: true,
+    },
+    edgeFields: [{ field: "check", to: [tool] }, { field: "fix", to: [procedureNode] }, serves],
+  },
+  {
+    render: (value) => {
+      const { level, title, rule, why, tell, holder } = value.leaves;
+      const fix = value.targets.fix;
+      return paragraphs(
+        heading(level, title),
+        rule,
+        why,
+        `**Tell:** ${tell ?? ""} **Held by:** ${holder ?? ""}`,
+        fix === undefined ? undefined : `**Fix:** [${fix.name}](${fix.path}).`,
+      );
+    },
+  },
+);
+
+/**
+ * An external fact: a claim about a tool or platform this code depends on, what it means
+ * for the work, and its source — a cited document or a probe with its version.
+ */
+export const fact = kind<{ claim: string; level: string; detail: string; source: string; serves: string }>(
+  {
+    name: "fact",
+    ...embedded,
+    leaves: { claim: true, level: true, detail: true, source: true, serves: true },
+    edgeFields: [serves],
+  },
+  {
+    render: (value) =>
+      paragraphs(heading(value.leaves.level, value.leaves.claim), value.leaves.detail, `**Source:** ${value.leaves.source ?? ""}`),
+  },
+);
+
+/** A roll-up of invariants' rules or facts' claims, one line each — derived by {@link summaryOf}, never authored. */
+export const summary = kind<{ lines: string }>(
+  { name: "summary", ...embedded, leaves: { lines: true } },
+  { render: (value) => value.leaves.lines ?? "" },
+);
+
 /** Every kind in the vocabulary, in declaration order. */
-export const vocabulary = [orientation, directive, step, route, invariant, contract] as const;
+export const vocabulary = [section, orientation, directive, route, procedureNode, invariant, fact, summary] as const;
 
-/**
- * What holds an invariant. A `test` is a test or script file that executes the judgment; a
- * `compiler` is a source file whose types the compiler enforces it through (an exhaustive
- * match). Each is a declared input, fingerprinted by the lock, so deleting it refuses at emit.
- * `"review"` is a person or agent judging it; `"none"` says nothing holds it, so a contract
- * can report it.
- */
-export type Holder = { readonly test: Input } | { readonly compiler: Input } | "review" | "none";
+/** What a node may name as its intent: a requirement member, or its `root/requirement/<name>` address. */
+export type Intent = Member | string;
 
-/** The species a holder records in its invariant's `held` leaf. */
-function species(holder: Holder): string {
-  if (typeof holder === "string") return holder;
-  return "test" in holder ? "test" : "compiler";
+function intentLeaf(serves: Intent | undefined): { serves?: string } {
+  if (serves === undefined) return {};
+  return { serves: typeof serves === "string" ? serves : memberAddress(serves, isRootHosted) };
 }
 
-/** What {@link invariantOf} takes. */
-export interface InvariantInit {
-  /** The block's key, unique among its host's invariants. */
-  readonly key: string;
-  /** The invariant, one line — what a contract rolls up. */
-  readonly rule: string;
-  /** A shorter heading, where the rule is long; absent, the rule heads the block. */
-  readonly title?: string;
-  /** Why it holds. */
-  readonly why?: Words;
-  /** The observable sign of a violation at one place. */
-  readonly tell: Words;
-  /** What holds it: the words a reader sees, and the holders behind them. */
-  readonly holder: { readonly says: Words; readonly by: readonly [Holder, ...Holder[]] };
-}
+/** Compose an orientation node. */
+export const orient = (key: string, says: Words, init: { serves?: Intent } = {}): EmbeddedMemberValue =>
+  embeddedMemberValue({ kind: orientation, key, leaves: { says, ...intentLeaf(init.serves) } as Record<"says" | "serves", Words> });
 
-/** An invariant's block value, and the inputs its file holders fingerprint on the host member. */
-export interface InvariantBlock {
-  readonly value: EmbeddedMemberValue;
-  readonly rule: string;
-  readonly inputs: readonly Input[];
-}
-
-/**
- * Compose an invariant block. Spread its `inputs` into the hosting member's, so a deleted
- * holder refuses at emit.
- *
- * # Throws
- * If `"none"` is listed beside another holder.
- */
-export function invariantOf(init: InvariantInit): InvariantBlock {
-  const held = init.holder.by.map(species);
-  if (held.includes("none") && held.length > 1) {
-    throw new Error(`invariant \`${init.key}\`: \`"none"\` says nothing holds it — list it alone, or drop it.`);
-  }
-  const leaves: Record<string, Words> = {
-    rule: init.rule,
-    tell: init.tell,
-    holder: init.holder.says,
-    held: [...new Set(held)].join(", "),
-  };
-  if (init.title !== undefined) leaves.title = init.title;
-  if (init.why !== undefined) leaves.why = init.why;
-  const inputs = init.holder.by.flatMap((holder) =>
-    typeof holder === "string" ? [] : ["test" in holder ? holder.test : holder.compiler],
-  );
-  // `title` and `why` are optional leaves: the record carries only those the author supplied.
-  const typed = leaves as Readonly<Record<keyof InvariantFields, Words>>;
-  return { value: embeddedMemberValue({ kind: invariant, key: init.key, leaves: typed }), rule: init.rule, inputs };
-}
-
-/** Compose an orientation block. */
-export const orient = (key: string, says: Words): EmbeddedMemberValue =>
-  embeddedMemberValue({ kind: orientation, key, leaves: { says } });
-
-/** Compose a directive block. */
-export const direct = (key: string, says: Words): EmbeddedMemberValue =>
-  embeddedMemberValue({ kind: directive, key, leaves: { says } });
+/** Compose a directive node. */
+export const direct = (key: string, says: Words, init: { serves?: Intent } = {}): EmbeddedMemberValue =>
+  embeddedMemberValue({ kind: directive, key, leaves: { says, ...intentLeaf(init.serves) } as Record<"says" | "serves", Words> });
 
 /** Compose a route to the topic at `address` — its host-qualified address. */
 export const routeTo = (when: Words, address: string, key: string): EmbeddedMemberValue =>
   embeddedMemberValue({ kind: route, key, leaves: { when, topic: address } });
 
-/** Compose a procedure's steps, numbered in order and keyed `step-<n>`. */
-export function steps(...says: readonly Words[]): EmbeddedMemberValue[] {
-  return says.map((words, i) =>
-    embeddedMemberValue({ kind: step, key: `step-${i + 1}`, leaves: { n: String(i + 1), says: words } }),
-  );
+/**
+ * What holds an invariant: a **check** (the `tool` that executes the judgment, with the
+ * file it judges in as an input the lock fingerprints, so deleting it refuses at emit), a
+ * **review** naming the reader whose judgment holds it, or `"none"`.
+ */
+export type Holder =
+  | { readonly check: Member; readonly in?: Input; readonly says: Words }
+  | { readonly review: Words }
+  | "none";
+
+/** What {@link invariantOf} takes. */
+export interface InvariantInit {
+  /** The node's key, unique among its host's invariants. */
+  readonly key: string;
+  /** The heading it takes. */
+  readonly title: string;
+  /** The invariant, one line — what a summary rolls up. */
+  readonly rule: string;
+  /** Why it holds: the reason, never further rules. */
+  readonly why?: Words;
+  /** The observable sign of a violation at one place. */
+  readonly tell: Words;
+  /** What holds it. */
+  readonly held: Holder;
+  /** The procedure that restores it — its address, as {@link procedureAddress} spells it. */
+  readonly fix?: string;
+  /** The requirement whose intent it carries. */
+  readonly serves?: Intent;
+}
+
+/** An invariant node, the rule a summary rolls up, and the inputs its check fingerprints on the host member. */
+export interface InvariantNode {
+  readonly value: EmbeddedMemberValue;
+  readonly line: string;
+  readonly inputs: readonly Input[];
 }
 
 /**
- * Derive a contract block from invariants: one `- <rule>` line each, in order, so the
- * roll-up cannot disagree with the invariants it summarizes.
+ * Compose an invariant node. A topic built by `standard()` carries its `inputs`; a body
+ * composed by hand spreads them into the hosting member's.
+ *
+ * # Throws
+ * If a check names no `tool(...)` member.
  */
-export function contractOf(key: string, invariants: readonly Pick<InvariantBlock, "rule">[]): EmbeddedMemberValue {
+export function invariantOf(init: InvariantInit): InvariantNode {
+  const held = init.held;
+  const leaves: Record<string, Words> = { title: init.title, level: "1", rule: init.rule, tell: init.tell };
+  if (init.why !== undefined) leaves.why = init.why;
+  if (held === "none") {
+    leaves.held = "none";
+    leaves.holder = "nothing.";
+  } else if ("review" in held) {
+    leaves.held = "review";
+    leaves.holder = held.review;
+  } else {
+    if (!isTool(held.check)) {
+      throw new Error(`invariant \`${init.key}\`: \`check\` names what executes the judgment — pass a \`tool(...)\` member.`);
+    }
+    leaves.held = "check";
+    leaves.holder = held.says;
+    leaves.check = memberAddress(held.check, isRootHosted);
+  }
+  if (init.fix !== undefined) leaves.fix = init.fix;
+  Object.assign(leaves, intentLeaf(init.serves));
+  const inputs = held !== "none" && "check" in held && held.in !== undefined ? [held.in] : [];
+  const typed = leaves as Readonly<Record<keyof InvariantFields, Words>>;
+  return { value: embeddedMemberValue({ kind: invariant, key: init.key, leaves: typed }), line: init.rule, inputs };
+}
+
+/** What {@link factOf} takes. */
+export interface FactInit {
+  readonly key: string;
+  /** The fact, one line — its heading, and what a summary rolls up. */
+  readonly claim: string;
+  /** What it means for the work: the consequence, and what to do instead. */
+  readonly detail: Words;
+  /** Where it was learned: a document with its retrieval date, or a probe with its version. */
+  readonly source: Words;
+  readonly serves?: Intent;
+}
+
+/** A fact node, and the claim a summary rolls up. */
+export interface FactNode {
+  readonly value: EmbeddedMemberValue;
+  readonly line: string;
+}
+
+/**
+ * Compose a fact node.
+ *
+ * # Throws
+ * If `source` is blank: an external fact is cited, or marked `UNVERIFIED`.
+ */
+export function factOf(init: FactInit): FactNode {
+  const source = typeof init.source === "string" ? init.source : init.source.template;
+  if (source.trim() === "") {
+    throw new Error(
+      `fact \`${init.key}\`: \`source\` is blank — cite the document (with its retrieval date) or the probe ` +
+        "(with its version) it was learned from, or write `UNVERIFIED`.",
+    );
+  }
+  const leaves = { claim: init.claim, level: "1", detail: init.detail, source: init.source, ...intentLeaf(init.serves) };
+  return {
+    value: embeddedMemberValue({ kind: fact, key: init.key, leaves: leaves as Record<"claim" | "level" | "detail" | "source" | "serves", Words> }),
+    line: init.claim,
+  };
+}
+
+/** One step: what to do, and why where the reason is not obvious from the step. */
+export type Step = Words | { readonly do: Words; readonly why: Words };
+
+/** What {@link procedureOf} takes. */
+export interface ProcedureInit {
+  /** The node's key — a playbook keys it by its topic's name. */
+  readonly key: string;
+  /** Its heading; absent where a section above it already titles it. */
+  readonly title?: string;
+  /** What is true when the procedure is done. */
+  readonly outcome: Words;
+  readonly steps: readonly [Step, ...Step[]];
+  /** How the one doing it confirms it is done. */
+  readonly check: Words;
+  readonly serves?: Intent;
+}
+
+/** Compose a procedure node: its steps are a collection keyed by position. */
+export function procedureOf(init: ProcedureInit): EmbeddedMemberValue {
+  const steps = init.steps.map((step, i) => ({
+    key: `${i + 1}`,
+    leaves: (typeof step === "string" || "template" in step ? { do: step } : { do: step.do, why: step.why }) as Record<string, Words>,
+  }));
+  const leaves = {
+    ...(init.title === undefined ? {} : { title: init.title }),
+    level: "1",
+    outcome: init.outcome,
+    check: init.check,
+    ...intentLeaf(init.serves),
+  };
   return embeddedMemberValue({
-    kind: contract,
-    key,
-    leaves: { rules: invariants.map((block) => `- ${block.rule}`).join("\n") },
+    kind: procedureNode,
+    key: init.key,
+    leaves: leaves as Record<keyof ProcedureFields, Words>,
+    collections: { steps },
   });
 }
 
-/** The admission of every vocabulary kind over each of `hosts`. */
-export function admitVocabulary(...hosts: readonly KindDefinition<never>[]): Admission[] {
-  return hosts.map((host) => ({ host, admits: [...vocabulary] as KindDefinition<never>[] }));
+/**
+ * The address of the procedure a playbook's topic carries, for an invariant's `fix`:
+ * `skill` is the playbook's skill name (a nested playbook's, prefix and all).
+ */
+export function procedureAddress(skillName: string, topic: string): string {
+  return `skill:${skillName}/supporting-doc/${topic}/procedure/${topic}`;
 }
 
 /**
- * The opt-in contract that makes an invariant held by nothing a finding: an advisory clause
- * over the `held` leaf. Bind it in `expect`; absent, an unheld invariant is narrated, never
- * judged.
+ * Derive a summary node: one `- <line>` per invariant or fact, in order, so the roll-up
+ * cannot disagree with what it summarizes.
  */
-export const invariantContract: ExpectBinding = {
-  kind: invariant as KindDefinition<never>,
+export function summaryOf(key: string, nodes: readonly Pick<InvariantNode | FactNode, "line">[]): EmbeddedMemberValue {
+  return embeddedMemberValue({ kind: summary, key, leaves: { lines: nodes.map((node) => `- ${node.line}`).join("\n") } });
+}
+
+/** A heading over its children, as {@link doc} nests it. */
+export interface Section {
+  readonly title: string;
+  readonly key?: string;
+  readonly children: readonly Child[];
+}
+
+/** What a document holds: a node (or a node with inputs), or a section of more. */
+export type Child = EmbeddedMemberValue | InvariantNode | FactNode | Section;
+
+/** A heading over `children`; its key is its title's slug unless given. */
+export function sectionOf(title: string, ...children: readonly Child[]): Section {
+  return { title, children };
+}
+
+const TITLED = new Set(["section", "procedure", "invariant", "fact"]);
+
+function isSection(child: Child): child is Section {
+  return "children" in child;
+}
+
+function valueOf(child: EmbeddedMemberValue | InvariantNode | FactNode): EmbeddedMemberValue {
+  return "value" in child ? child.value : child;
+}
+
+function slug(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/**
+ * Lower a document tree to a typed body. A titled node's heading level is its depth: a
+ * top-level one is `#`, each section nests its children one deeper. Headings nest by
+ * position, so no node's words open a heading of their own.
+ *
+ * # Throws
+ * If two sections at once slug to one key, or a node's words open a markdown heading.
+ */
+export function doc(...children: readonly Child[]): Blocks {
+  const values: EmbeddedMemberValue[] = [];
+  const keys = new Set<string>();
+  const walk = (items: readonly Child[], level: number) => {
+    for (const child of items) {
+      if (isSection(child)) {
+        const key = child.key ?? slug(child.title);
+        if (keys.has(key)) throw new Error(`doc(): two sections key \`${key}\` — give one an explicit \`key\`.`);
+        keys.add(key);
+        values.push(embeddedMemberValue({ kind: section, key, leaves: { title: child.title, level: String(level) } }));
+        walk(child.children, level + 1);
+        continue;
+      }
+      const value = valueOf(child);
+      refuseHeadingWords(value);
+      values.push(
+        TITLED.has(value.kind) ? { ...value, leaves: { ...value.leaves, level: String(level) } } : value,
+      );
+    }
+  };
+  walk(children, 1);
+  return blocks(...values);
+}
+
+/**
+ * Refuse a node whose words open a markdown heading: a heading is a section's, at the
+ * level its position gives it.
+ */
+function refuseHeadingWords(value: EmbeddedMemberValue): void {
+  const words = [
+    ...Object.values(value.leaves),
+    ...Object.values(value.collections).flatMap((entries) => entries.flatMap((entry) => Object.values(entry.leaves))),
+  ];
+  for (const word of words) {
+    const textual = typeof word === "string" ? word : word.template;
+    if (/^#{1,6} /m.test(textual)) {
+      throw new Error(
+        `doc(): \`${value.kind}\` \`${value.key}\` opens a markdown heading in its words — a heading is a ` +
+          "section's, nested by position: wrap the nodes beneath it in `sectionOf(title, ...)`.",
+      );
+    }
+  }
+}
+
+/**
+ * temper's opinion, as admission — what loads unprompted orients and points, what loads
+ * on demand teaches. Memory holds sections, orientations and directives; a rule adds the
+ * summary of what its topics hold; a skill routes to its topics or, standing alone,
+ * instructs and walks a procedure; a topic teaches, and only a topic holds invariants and
+ * facts, so each has one addressable home a fix edge or a summary can reach.
+ */
+export function admission(): Admission[] {
+  const always = [section, orientation, directive];
+  return [
+    { host: memory, admits: [...always] },
+    { host: rule, admits: [...always, summary] },
+    { host: skill, admits: [...always, route, procedureNode] },
+    { host: supportingDoc, admits: [...always, procedureNode, invariant, fact, summary] },
+  ] as Admission[];
+}
+
+/**
+ * The contracts the vocabulary's edges allow, advisory as every shipped default enters:
+ * an invariant held by nothing is a finding. A `fix` edge reaches a procedure by its
+ * declared target, so resolution holds it, and a topic nothing reaches is already the
+ * `supporting-doc` kind's own default finding.
+ */
+export const vocabularyContracts: readonly ExpectBinding[] = [
+  {
+    kind: invariant as KindDefinition<never>,
+    clauses: [
+      clause(deny("held", ["none"]), {
+        severity: "advisory",
+        guidance:
+          "An invariant held by nothing is a promise no check keeps: name the tool that executes the judgment, or the review that holds it.",
+      }),
+    ],
+  },
+];
+
+/**
+ * The intent trace, unbound: every invariant and directive draws a `serves` edge. It
+ * demands declaration density (specs/intent.md, invariant 1), so no default binds it;
+ * an author that wants every binding statement traced binds it in `expect`.
+ */
+export const intentTrace: readonly ExpectBinding[] = [invariant, directive].map((node) => ({
+  kind: node as KindDefinition<never>,
   clauses: [
-    clause(deny("held", ["none"]), {
+    clause(degree({ outgoing: { min: 1 }, fields: ["serves"] }), {
       severity: "advisory",
-      guidance: "An invariant held by nothing is a promise no check keeps: name the test, compiler or review that holds it.",
+      guidance: "A binding statement that serves no requirement has no stated intent: name the requirement it exists for.",
     }),
   ],
-};
+}));

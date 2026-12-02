@@ -72,27 +72,36 @@ fn every_built_in_prose_host_admits_an_embedded_block_through_emit_and_check() {
 /// Two invariants in one rule body: one held by a test file the rule fingerprints, one held
 /// by nothing, with the vocabulary's opt-in contract bound.
 const INVARIANTS_WITH_HOLDERS: &str = r#"
-import { blocks, harness, input } from "@dtmd/temper";
-import { rule } from "@dtmd/temper/claude-code";
-import { admitVocabulary, invariantContract, invariantOf } from "@dtmd/temper/patterns";
+import { harness, input, tool } from "@dtmd/temper";
+import { rule, skill, supportingDoc } from "@dtmd/temper/claude-code";
+import { admission, doc, invariantOf, vocabularyContracts } from "@dtmd/temper/patterns";
 
+const cargo = tool({ system: "cargo" });
 const pinned = invariantOf({
   key: "pinned",
-  rule: "A fix ships its test",
+  title: "A fix ships its test",
+  rule: "A fix ships the test that would have caught it.",
   tell: "a fix whose tests pass on the pre-fix tree.",
-  holder: { says: "the pin.", by: [{ test: input(import.meta.url, "../tests/pin.rs") }] },
+  held: { check: cargo, in: input(import.meta.url, "../tests/pin.rs"), says: "the pin." },
 });
 const loose = invariantOf({
   key: "loose",
-  rule: "The tree stays flat",
+  title: "The tree stays flat",
+  rule: "The tree stays flat.",
   tell: "a nested module.",
-  holder: { says: "nothing yet.", by: ["none"] },
+  held: "none",
 });
+const posture = skill({ name: "posture", description: "Use when changing code.", prose: doc() });
 
 export default harness({
-  members: [rule({ name: "posture", paths: ["src/**"], inputs: [...pinned.inputs], prose: blocks(pinned.value, loose.value) })],
-  admit: admitVocabulary(rule),
-  expect: [invariantContract],
+  members: [
+    cargo,
+    rule({ name: "posture", paths: ["src/**"], prose: doc() }),
+    posture,
+    supportingDoc({ name: "posture", host: posture, inputs: [...pinned.inputs], prose: doc(pinned, loose) }),
+  ],
+  admit: admission(),
+  expect: [...vocabularyContracts],
 });
 "#;
 
@@ -115,7 +124,7 @@ fn an_unheld_invariant_is_a_finding_once_the_contract_is_bound() {
         "exactly the unheld invariant reports: {findings:?}"
     );
     assert!(
-        unheld[0].contains("rule:posture/invariant/loose"),
+        unheld[0].contains("skill:posture/supporting-doc/posture/invariant/loose"),
         "{}",
         unheld[0]
     );
