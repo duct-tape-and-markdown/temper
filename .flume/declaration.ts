@@ -36,7 +36,7 @@ const agent = {
  */
 const planAgent = {
   ...agent,
-  budget: { contextWindow: 1_000_000 },
+  contextWindow: 1_000_000,
   extraArgs: [...agent.extraArgs, "--disallowedTools", "Agent"],
 };
 
