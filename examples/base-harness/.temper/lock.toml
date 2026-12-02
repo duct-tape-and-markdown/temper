@@ -87,8 +87,8 @@ emit_hash = "56f40527068b867a2ab87e93bb88f4a596b971352c3ddbcdfad1c4aeaee6ad5c"
 [[skill]]
 name = "temper"
 source_path = ".claude/skills/temper/SKILL.md"
-source_hash = "597c3576d135f8a3571d9a7cb70d07fd20f48df1b77302b71822a1a915d6e8c1"
-emit_hash = "597c3576d135f8a3571d9a7cb70d07fd20f48df1b77302b71822a1a915d6e8c1"
+source_hash = "645307576f035124feca01087d842bd989552696a00e93c4281dc9eece2c19a7"
+emit_hash = "645307576f035124feca01087d842bd989552696a00e93c4281dc9eece2c19a7"
 
 [[superseded-decision]]
 name = "per-change-doc-duty"

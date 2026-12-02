@@ -70,9 +70,10 @@ kind's locus as any file member's does. Exactly three primitives:
 - **prose** — a verbatim span; a region may be an import, a declared
   reference resolving to a file's contents, fingerprinted and refusing
   when dangling,
-- a **field section** — a heading whose span fills a named slot; a slot the
-  kind marks as an edge field declares the member's edges (`satisfies`
-  among them), its entries addresses,
+- a **field section** — the heading naming its slot, whose span fills it;
+  a heading names a slot when the two agree in their ASCII letters and
+  digits, case aside. A slot the kind marks as an edge field declares the
+  member's edges (`satisfies` among them), its entries addresses,
 - a **member collection** — a heading whose child headings are each one
   member of a named kind, identity the slugged heading, so a retitle
   without an explicit key is a delete and a create. An entry is a member
@@ -80,8 +81,14 @@ kind's locus as any file member's does. Exactly three primitives:
   off the host's layout, source, never projection, with no format of its own.
 
 A lone leading heading is the document's title: its span is the document's
-own `prose`, and the regions bind to its child headings. A layout admits no
-syntax beyond markdown's own and has one face, the reader: the document is
+own `prose`, and the regions bind to its child headings. Regions bind in
+their declared order. A field section binds only the heading naming its
+slot, so a missing section reads empty and no later heading shifts into it.
+A member collection, which no heading names, binds the next heading that
+names no later field. Two field slots of one layout that agree in letters
+and digits are refused, since no heading could name just one of them. A
+layout admits no syntax beyond markdown's own and has one face, the
+reader: the document is
 the authored home, read, never regenerated. What does not fit the three
 primitives is two kinds, or it is prose. Regions state what may appear,
 never what must: a document conforms with a region empty, and any floor —

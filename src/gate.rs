@@ -909,6 +909,9 @@ fn gate_counted(
     diagnostics.extend(admissibility::layout_duplicate_prose_region_admissibility(
         &declared_kinds,
     ));
+    diagnostics.extend(admissibility::layout_slot_key_collision_admissibility(
+        &declared_kinds,
+    ));
     for (row, (custom_kind, uaf)) in custom_rows.iter().zip(&custom_units_and_features) {
         let contract = compose::with_joined_clauses(
             compose::default_contract_from_rows(

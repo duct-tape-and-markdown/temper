@@ -781,11 +781,10 @@ fn a_heading_that_is_not_a_lone_leading_one_binds_as_it_reads() {
 }
 
 #[test]
-fn a_heading_with_children_swallowed_as_field_when_a_section_is_missing_refuses_loud() {
-    // A document whose declared middle section is absent, so the field region in its
-    // position consumes the next top-level heading — one carrying children, meant for the
-    // collection — leaving the collection unbound and every later binding shifted by one.
-    // Two top-level headings, so the title rule does not reach it.
+fn a_missing_field_section_leaves_the_next_heading_to_the_collection() {
+    // The middle field section is absent. A field binds only the heading naming it, so
+    // `intent` reads empty and `# Invariants` stays for the collection, which reads both
+    // members. Two top-level headings, so the title rule does not reach it.
     let layout = Layout {
         regions: vec![
             LayoutRegion::Field {
@@ -805,29 +804,30 @@ fn a_heading_with_children_swallowed_as_field_when_a_section_is_missing_refuses_
 ## Loud or nothing\nA description\n\n\
 ## The projection is not the database\nAnother description\n";
 
-    let err = layout
+    let reading = layout
         .read(doc, std::path::Path::new("specs/intent.md"), &no_edges())
-        .unwrap_err();
+        .unwrap();
 
-    assert!(matches!(err, LayoutError::SwallowedHeading { .. }));
-    assert!(
-        err.to_string().contains("Invariants"),
-        "must name the swallowed heading: {}",
-        err
+    assert_eq!(
+        reading.fields.get("summary").map(String::as_str),
+        Some("the summary")
     );
     assert!(
-        err.to_string().contains("intent") && err.to_string().contains("invariant"),
-        "must name the region that consumed it and the one it starved: {}",
-        err
+        !reading.fields.contains_key("intent"),
+        "the absent section reads empty: {:?}",
+        reading.fields
+    );
+    let keys: Vec<&str> = reading.members.iter().map(|m| m.key.as_str()).collect();
+    assert_eq!(
+        keys,
+        ["loud-or-nothing", "the-projection-is-not-the-database"]
     );
 }
 
 #[test]
-fn a_heading_with_children_swallowed_into_a_field_refuses_when_a_non_adjacent_later_region_starves()
-{
-    // `## Intent` is absent, so the intent field binds `Entities` (which has children),
-    // the collection binds the childless `Contract`, the contract field binds
-    // `Depends on`, and only the last region starves — two regions past the swallow.
+fn a_missing_leading_field_section_shifts_no_later_binding() {
+    // `## Intent` is absent: `intent` reads empty, the collection binds `Entities`, and
+    // `contract` and `depends-on` each bind the heading that names them.
     let layout = Layout {
         regions: vec![
             LayoutRegion::Field {
@@ -851,6 +851,81 @@ fn a_heading_with_children_swallowed_into_a_field_refuses_when_a_non_adjacent_la
 ## Contract\nthe contract\n\n\
 ## Depends on\n- other\n";
 
+    let reading = layout
+        .read(
+            doc,
+            std::path::Path::new("specs/model/thing.md"),
+            &no_edges(),
+        )
+        .unwrap();
+
+    assert!(
+        !reading.fields.contains_key("intent"),
+        "{:?}",
+        reading.fields
+    );
+    let keys: Vec<&str> = reading.members.iter().map(|m| m.key.as_str()).collect();
+    assert_eq!(keys, ["widget"]);
+    assert_eq!(
+        reading.fields.get("contract").map(String::as_str),
+        Some("the contract")
+    );
+    assert_eq!(
+        reading.fields.get("depends-on").map(String::as_str),
+        Some("- other")
+    );
+}
+
+#[test]
+fn a_collection_never_takes_the_heading_of_a_later_field() {
+    // The collection's own heading is absent. The next heading names the later `contract`
+    // field, so the collection reads empty and `contract` binds it.
+    let layout = Layout {
+        regions: vec![
+            LayoutRegion::Collection {
+                member_kind: "entity".to_string(),
+                key: None,
+            },
+            LayoutRegion::Field {
+                slot: "contract".to_string(),
+            },
+        ],
+    };
+    let doc = "# Spec\n\n## Contract\nthe contract\n";
+
+    let reading = layout
+        .read(
+            doc,
+            std::path::Path::new("specs/model/thing.md"),
+            &no_edges(),
+        )
+        .unwrap();
+
+    assert!(reading.members.is_empty(), "{:?}", reading.members);
+    assert_eq!(
+        reading.fields.get("contract").map(String::as_str),
+        Some("the contract")
+    );
+}
+
+#[test]
+fn a_heading_with_children_swallowed_by_the_wrong_collection_refuses_loud() {
+    // Collections bind by position, having no name. With the `term` collection's heading
+    // absent, it binds `Entities` and its children, starving the `entity` collection.
+    let layout = Layout {
+        regions: vec![
+            LayoutRegion::Collection {
+                member_kind: "term".to_string(),
+                key: None,
+            },
+            LayoutRegion::Collection {
+                member_kind: "entity".to_string(),
+                key: None,
+            },
+        ],
+    };
+    let doc = "# Spec\n\n## Entities\n\n### Widget\nA widget.\n";
+
     let err = layout
         .read(
             doc,
@@ -869,8 +944,8 @@ fn a_heading_with_children_swallowed_into_a_field_refuses_when_a_non_adjacent_la
         panic!("expected a swallowed-heading refusal, got {err}");
     };
     assert_eq!(swallowed, "Entities");
-    assert_eq!(consumed_slot, "intent");
-    assert_eq!(starved_slot, "depends-on");
+    assert_eq!(consumed_slot, "term");
+    assert_eq!(starved_slot, "entity (collection)");
 }
 
 #[test]
@@ -1696,6 +1771,135 @@ fn check_drops_a_satisfies_edge_removed_from_a_committed_layout_host_without_a_r
     assert!(
         !run.output.contains("dev-standards"),
         "the fill the document still carries stays credited: {}",
+        run.output
+    );
+}
+
+/// A `check` run over a lone `spec` document carrying `doc`, judged against a kind whose
+/// layout is one field region per `slots` entry, in order, and one `required` clause over
+/// `required_slot`.
+fn field_floor_run(
+    label: &str,
+    slots: &[&str],
+    required_slot: &str,
+    doc: &str,
+) -> common::CheckRun {
+    let root = common::tmpdir(label);
+    common::write_lock(
+        &root,
+        Declarations {
+            kinds: vec![KindFactRow {
+                content: Some(LayoutRow {
+                    regions: slots
+                        .iter()
+                        .map(|slot| LayoutRegionRow {
+                            region: "field".to_string(),
+                            import: None,
+                            slot: Some((*slot).to_string()),
+                            member_kind: None,
+                            key: None,
+                        })
+                        .collect(),
+                }),
+                ..common::kind_facts("spec", "specs", "*.md")
+            }],
+            clauses: vec![ClauseRow {
+                kind: Some("spec".to_string()),
+                field: Some(required_slot.to_string()),
+                ..common::clause("required", "required")
+            }],
+            ..Default::default()
+        },
+        Vec::new(),
+    );
+    let specs = root.join("specs");
+    fs::create_dir_all(&specs).unwrap();
+    fs::write(specs.join("model.md"), doc).unwrap();
+    common::check_in(&root, &[], None)
+}
+
+/// temper#44: a missing field section must not let the next heading shift into its slot.
+/// A field section is the heading that names its slot, so with `# Intent` absent the
+/// `intent` slot reads empty and its `required` floor fires, while `# Contract` and
+/// `# Depends on` still fill the slots they name (`dependsOn` named across case and
+/// punctuation).
+#[test]
+fn a_missing_field_section_reads_empty_instead_of_taking_the_next_heading() {
+    let run = field_floor_run(
+        "layout-field-shift",
+        &["intent", "contract", "dependsOn"],
+        "intent",
+        "# Contract\nWhat the spec promises.\n\n# Depends on\nThe model.\n",
+    );
+    assert!(
+        run.output.contains("spec (1)"),
+        "the case is vacuous unless the run judged the discovered layout member: {}",
+        run.output
+    );
+    assert!(
+        run.output.contains("spec.required.intent"),
+        "the absent `# Intent` must leave the slot empty and fire its floor: {}",
+        run.output
+    );
+    assert!(
+        !run.output.contains("temper::layout"),
+        "every present heading names a slot, so the document reads without a layout \
+         finding: {}",
+        run.output
+    );
+    assert!(!run.ok, "the `required` floor blocks: {}", run.output);
+}
+
+/// Two field slots whose names reduce to one key (`depends_on`, `dependsOn`) cannot both
+/// be named by a heading, so the layout is refused at admissibility, naming both slots.
+#[test]
+fn check_refuses_a_layout_whose_field_slots_share_a_name_key() {
+    let run = field_floor_run(
+        "layout-slot-key-collision",
+        &["depends_on", "dependsOn"],
+        "depends_on",
+        "# Spec\n\n## Depends on\nThe model.\n",
+    );
+    assert!(
+        !run.ok,
+        "an ambiguous layout must make check exit non-zero, got:\n{}",
+        run.output
+    );
+    assert!(
+        run.output.contains("layout.slot-key-collision"),
+        "the refusal must name the rule, got:\n{}",
+        run.output
+    );
+    assert!(
+        run.output.contains("`depends_on`") && run.output.contains("`dependsOn`"),
+        "the refusal must name both slots, got:\n{}",
+        run.output
+    );
+}
+
+/// A field heading that does not name its slot binds nothing: the slot reads empty and
+/// the heading is structure no region admits, refused loud with the naming rule.
+#[test]
+fn a_field_heading_that_does_not_name_its_slot_is_refused() {
+    let run = field_floor_run(
+        "layout-misnamed-field",
+        &["intent"],
+        "intent",
+        "# Spec\n\n## Purpose\nWhy the spec exists.\n",
+    );
+    assert!(
+        !run.ok,
+        "a misnamed field heading fails the run: {}",
+        run.output
+    );
+    assert!(
+        run.output.contains("temper::layout::unadmitted") && run.output.contains("Purpose"),
+        "the refusal names the heading no region admits: {}",
+        run.output
+    );
+    assert!(
+        run.output.contains("names its slot"),
+        "the refusal says how a heading names a slot: {}",
         run.output
     );
 }

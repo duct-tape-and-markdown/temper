@@ -226,9 +226,10 @@ export function absenceGatesOf(locus: { readonly glob: string | Templates }): re
 /**
  * One region of a kind's **layout** — one of the three corpus primitives over the
  * body's heading tree. `prose` is a verbatim span, or an `import` reference resolving to
- * a file's contents; `field` is a heading whose span fills a named field `slot` — a key
- * of the kind's own typed surface `T`, so a slot the member does not carry is a compile
- * error rather than a second, free-hand spelling of the field set;
+ * a file's contents; `field` is the heading naming its field `slot`, case and punctuation
+ * aside (`## Depends on` names `dependsOn`), whose span fills it — a key of the kind's own
+ * typed surface `T`, so a slot the member does not carry is a compile error rather than a
+ * second, free-hand spelling of the field set;
  * `collection` is a heading whose child headings are each one member of `memberKind`,
  * identity the slugged child heading unless an explicit `key` overrides it.
  */
