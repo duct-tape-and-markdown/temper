@@ -16,7 +16,9 @@ of three loci:
   depends on the written text, never the member population,
 - an **import directive** — a reference the target format itself executes (a
   memory file's `@path` import), resolved by path; a file an import reaches
-  carries the directives its format executes, whatever its kind; its path
+  carries the directives its format executes, whatever its kind, to the
+  runtime's documented hop cap, while a file loaded by its own kind's channel
+  carries directives only where its kind declares them; its path
   follows the documented grammar, a backslash-escaped space part of the path
   and trailing punctuation kept literal,
 - a **satisfies entry** — an edge whose target is a requirement member.
@@ -50,7 +52,7 @@ an agent growing the contract set reason over what is contracted.
 
 One **predicate** plus the **severity** its author declared, with optional
 **guidance** and **cite** — the atom of every authored check. The tool never
-decides error-versus-warning; the clause does, and the guidance channel is
+decides required-versus-advisory; the clause does, and the guidance channel is
 how the gate teaches at the moment of failure.
 
 **Guidance is not the clause's alone.** The same channel — advisory intent,
@@ -58,8 +60,10 @@ optionally cited — attaches directly to a **kind** or a **field**, carrying
 no predicate: counsel teaching before anything can fail (invariant 8). A
 corpus kind's counsel, its fields' with it, projects as a path-scoped rule
 over the kind's locus (its admitting hosts', for an embedded kind), which
-the runtime loads on a session's first touch of a member's document;
-`schema` hover and `explain` serve the human. It never gates: advice
+the runtime loads on a session's first touch of a member's document. A
+shipped built-in the program only imports projects no rule, so no harness
+receives counsel it never asked for, and a relocated one projects only the
+counsel its relocation declares. `schema` hover and `explain` serve the human. It never gates: advice
 hardened into a numeric rule is the linter temper sits downstream of
 (invariant 5). An embedded kind's counsel is **the kind's fact, stated
 once**: one counsel in every body that admits it (`representation.md`,
@@ -67,7 +71,17 @@ once**: one counsel in every body that admits it (`representation.md`,
 
 The predicate vocabulary is **closed**: the enum in code is the authority,
 an unknown one refuses at load, never skipped; adding one is a language
-change, and the corpus does not enumerate it.
+change, and the corpus does not enumerate it. No clause takes an
+author-written pattern: a regular expression or a path query is hidden
+mechanics behind a named predicate, and a field address spells name segments
+and an element wildcard only, so a filter, a slice or recursive descent
+refuses at admissibility. A platform's published JSON Schema is an oracle the
+shipped clause coverage is diffed against, never a predicate the gate
+evaluates, since one schema clause carries one severity and no per-rule
+guidance. A size budget measures the rendered bytes an item contributes to
+its projection, never its source, and counts lines or characters, never
+tokens: a verdict that moves when a tokenizer changes is a gate that changes
+its mind without a diff.
 
 A clause's **id**, its compiled label in the lock (`pipeline.md`, "The
 lock"), is deterministic, human-legible, printed by every finding and by
@@ -87,6 +101,11 @@ A clause binds to a **selection** and evaluates at one of two grains:
 - **whole** — the predicate holds of the selection as a set (cardinality,
   uniqueness, membership).
 
+A uniqueness clause meeting a list-valued field reports a finding naming the
+member and the field, at the clause's severity. It never passes and never
+picks a reading of uniqueness over a list; an author who means a scalar
+narrows with a type clause.
+
 A clause may carry a **guard**: one predicate from the scalar-decidable set
 over an addressable field, or over the member's load moment (at launch or on
 demand), which is a registration fact, conditioning a body of ordinary
@@ -99,12 +118,23 @@ silently. The body binds where the guard holds and is silent where it does
 not, the guarded field's absence included (absence is `required`'s to
 indict). Guard and body share one address binding: each element the guard's
 path locates is judged independently, and a finding names the concrete
-address it fired at. Guards do not nest.
+address it fired at. Guards do not nest. The guard is the language's one
+conditioning construct: no predicate takes an argument that narrows which
+members it judges, since that hides a guard inside the predicate.
 
 Some predicates need whole-graph context — a degree bound, a reachability
 test. That is cost, not a category: **reachability** and **drift** are
 clauses in the root member's default contract, advisory by default —
-severities the author declares, never the tool.
+severities the author declares, never the tool. Drift binds as separate
+clauses, so a stale pin hardens without hardening the notes an undeclared
+document draws, and it binds once, in the root's contract, never in a kind's
+default, so a user-declared kind's drift is judged and no row reports twice.
+Reachability is the runtime's load closure: a live registration channel, then
+the import directives the runtime executes. A declared field edge never makes
+a member reachable, so a member only a field points at still reports dead.
+Reach over declared edges from roots the author names is a separate predicate
+in no default contract, because demanding that every member be reached is the
+declaration density invariant 1 forbids.
 
 ## selection
 
