@@ -1,6 +1,6 @@
 //! The `tool` kind's engine-side facts: the leaves a tool states its command under, and
-//! the version a `{ package, bin }` tool runs at — its program's lockfile's, never a
-//! restatement.
+//! the version a `{ package, bin }` tool runs at — its program's lockfile's, or its named
+//! project's, never a restatement.
 //!
 //! The program's `package.json` `packageManager` field names its manager, read and never
 //! guessed: npm's `package-lock.json` or pnpm's `pnpm-lock.yaml` (through `gray_matter`'s
@@ -42,6 +42,9 @@ pub const TOOL_FILE_LEAF: &str = "file";
 pub const TOOL_PACKAGE_LEAF: &str = "package";
 /// The leaf a `{ package, bin }` tool states its bin under.
 pub const TOOL_BIN_LEAF: &str = "bin";
+/// The leaf a `{ package, bin }` tool names its project under: a directory relative to the
+/// repository root whose manager, lockfile and `node_modules/.bin` are the tool's.
+pub const TOOL_PROJECT_LEAF: &str = "project";
 /// The leaf a `{ system }` tool states the PATH name it claims under.
 pub const TOOL_SYSTEM_LEAF: &str = "system";
 
@@ -217,6 +220,28 @@ pub struct PackageTool<'a> {
     pub package: &'a str,
     /// The bin it runs.
     pub bin: &'a str,
+    /// The repository-relative project whose dependency it is; `None` for the program's.
+    pub project: Option<&'a str>,
+}
+
+impl PackageTool<'_> {
+    /// The directory whose `package.json` and lockfile record this tool's version: the
+    /// named project's under `repository_root`, else the program's `workspace`.
+    #[must_use]
+    pub fn lock_dir(&self, workspace: &Path, repository_root: &Path) -> PathBuf {
+        self.project.map_or_else(
+            || workspace.to_path_buf(),
+            |project| repository_root.join(project),
+        )
+    }
+
+    /// Whose lockfile records this tool, as a finding names it.
+    fn subject(&self) -> String {
+        self.project.map_or_else(
+            || "the program".to_string(),
+            |project| format!("the project `{project}`"),
+        )
+    }
 }
 
 /// Every root-hosted `{ package, bin }` tool among `rows`, in row order.
@@ -234,6 +259,7 @@ pub fn package_tools(rows: &[NestedMemberRow]) -> Vec<PackageTool<'_>> {
                 address: crate::member_address::nested_address(&row.host, &row.kind, &row.key),
                 package: leaf(TOOL_PACKAGE_LEAF)?,
                 bin: leaf(TOOL_BIN_LEAF)?,
+                project: leaf(TOOL_PROJECT_LEAF),
             })
         })
         .collect()
@@ -517,43 +543,49 @@ fn pnpm_version(document: &Pod, importer: &str, package: &str) -> Option<String>
         })
 }
 
-/// The advisory finding for every `{ package, bin }` tool whose package the workspace's
-/// lockfile does not record — or every one, where the workspace carries no lockfile.
+/// The advisory finding for every `{ package, bin }` tool whose package its lockfile does
+/// not record — or every one whose lock directory carries no lockfile. A tool naming a
+/// project reads that project's under `repository_root`; the rest read the program's in
+/// `workspace`.
 ///
 /// # Errors
 /// Propagates [`read_lockfile`]'s refusals: another manager's lockfile is never guessed.
 pub fn unlocked_findings(
     rows: &[NestedMemberRow],
     workspace: &Path,
+    repository_root: &Path,
 ) -> Result<Vec<Diagnostic>, ToolLockError> {
-    let tools = package_tools(rows);
-    if tools.is_empty() {
-        return Ok(Vec::new());
+    let mut lockfiles = std::collections::BTreeMap::<PathBuf, Option<Lockfile>>::new();
+    let mut findings = Vec::new();
+    for tool in package_tools(rows) {
+        let dir = tool.lock_dir(workspace, repository_root);
+        if !lockfiles.contains_key(&dir) {
+            let lockfile = read_lockfile(&dir)?;
+            lockfiles.insert(dir.clone(), lockfile);
+        }
+        let message = match lockfiles.get(&dir).and_then(Option::as_ref) {
+            Some(lock) if lock.version(tool.package).is_some() => continue,
+            Some(lock) => format!(
+                "its package `{}` is not in {}'s `{}`, so its bin `{}` runs at no locked version",
+                tool.package,
+                tool.subject(),
+                lock.name(),
+                tool.bin
+            ),
+            None => format!(
+                "{} carries no lockfile, so its package `{}` (bin `{}`) runs at no locked version",
+                tool.subject(),
+                tool.package,
+                tool.bin
+            ),
+        };
+        findings.push(
+            Diagnostic::warn(UNLOCKED_RULE, tool.address, message).with_guidance(Some(
+                "install the package with its project's package manager, so its lockfile records the version the tool runs at".to_string(),
+            )),
+        );
     }
-    let lockfile = read_lockfile(workspace)?;
-    Ok(tools
-        .into_iter()
-        .filter_map(|tool| {
-            let message = match &lockfile {
-                Some(lock) if lock.version(tool.package).is_some() => return None,
-                Some(lock) => format!(
-                    "its package `{}` is not in the program's `{}`, so its bin `{}` runs at no locked version",
-                    tool.package,
-                    lock.name(),
-                    tool.bin
-                ),
-                None => format!(
-                    "the program carries no lockfile, so its package `{}` (bin `{}`) runs at no locked version",
-                    tool.package, tool.bin
-                ),
-            };
-            Some(
-                Diagnostic::warn(UNLOCKED_RULE, tool.address, message).with_guidance(Some(
-                    "install the package with the program's package manager, so its lockfile records the version the tool runs at".to_string(),
-                )),
-            )
-        })
-        .collect())
+    Ok(findings)
 }
 
 /// `explain`'s version strand for the tool at `address`, empty when it is no composed
@@ -564,6 +596,7 @@ pub fn unlocked_findings(
 pub fn version_strand(
     rows: &[NestedMemberRow],
     workspace: &Path,
+    repository_root: &Path,
     address: &str,
 ) -> Result<String, ToolLockError> {
     let Some(tool) = package_tools(rows)
@@ -572,23 +605,26 @@ pub fn version_strand(
     else {
         return Ok(String::new());
     };
-    let lockfile = read_lockfile(workspace)?;
+    let lockfile = read_lockfile(&tool.lock_dir(workspace, repository_root))?;
     Ok(match &lockfile {
         Some(lock) => match lock.version(tool.package) {
             Some(version) => format!(
-                "Version: `{}` {version}, locked by the program's `{}` — the bin `{}` runs at it.\n",
+                "Version: `{}` {version}, locked by {}'s `{}` — the bin `{}` runs at it.\n",
                 tool.package,
+                tool.subject(),
                 lock.name(),
                 tool.bin
             ),
             None => format!(
-                "Version: none — `{}` is not in the program's `{}`.\n",
+                "Version: none — `{}` is not in {}'s `{}`.\n",
                 tool.package,
+                tool.subject(),
                 lock.name()
             ),
         },
         None => format!(
-            "Version: none — the program carries no lockfile recording `{}`.\n",
+            "Version: none — {} carries no lockfile recording `{}`.\n",
+            tool.subject(),
             tool.package
         ),
     })

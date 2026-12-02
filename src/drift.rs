@@ -1423,7 +1423,10 @@ impl<'a> RunnerTools<'a> {
                 .filter(|value| !value.is_empty())
         };
         if let Some(bin) = leaf(TOOL_BIN_LEAF).filter(|_| leaf(TOOL_PACKAGE_LEAF).is_some()) {
-            return Ok(self.package_bin(bin));
+            return Ok(match leaf(TOOL_PROJECT_LEAF) {
+                Some(project) => project_bin(project, bin),
+                None => self.package_bin(bin),
+            });
         }
         if let Some(file) = leaf(TOOL_FILE_LEAF) {
             return Ok(
@@ -1441,6 +1444,15 @@ impl<'a> RunnerTools<'a> {
 
     fn package_bin(&self, bin: &str) -> String {
         format!("{}/node_modules/.bin/{bin}", self.workspace)
+    }
+}
+
+/// A project tool's anchored bin, as a project-root-relative shell path: the repository
+/// root is the project root a rendered command enters.
+fn project_bin(project: &str, bin: &str) -> String {
+    match project.trim_start_matches("./").trim_end_matches('/') {
+        "" | "." => format!("./node_modules/.bin/{bin}"),
+        project => format!("./{project}/node_modules/.bin/{bin}"),
     }
 }
 
@@ -2409,7 +2421,11 @@ fn typecheck_command(
         } else {
             bin.to_string()
         };
-        return Ok(workspace_dir.join("node_modules").join(".bin").join(bin));
+        let package_dir = leaf(TOOL_PROJECT_LEAF).map_or_else(
+            || workspace_dir.to_path_buf(),
+            |project| harness_root.join(project),
+        );
+        return Ok(package_dir.join("node_modules").join(".bin").join(bin));
     }
     if let Some(file) = leaf(TOOL_FILE_LEAF) {
         return Ok(harness_root.join(file));
@@ -4241,7 +4257,10 @@ fn resolve_inputs(
     Ok(resolved)
 }
 
-use crate::tool::{TOOL_BIN_LEAF, TOOL_FILE_LEAF, TOOL_KIND, TOOL_PACKAGE_LEAF, TOOL_SYSTEM_LEAF};
+use crate::tool::{
+    TOOL_BIN_LEAF, TOOL_FILE_LEAF, TOOL_KIND, TOOL_PACKAGE_LEAF, TOOL_PROJECT_LEAF,
+    TOOL_SYSTEM_LEAF,
+};
 
 /// Fingerprint each root-hosted `{ file }` tool's script as the tool's declared `input`:
 /// the path is stated once, on the tool, and the file joins the roster through it —

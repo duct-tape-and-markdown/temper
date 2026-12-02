@@ -1,4 +1,4 @@
-engine = "0.0.30+unreleased.5ab38af60962"
+engine = "0.0.30+unreleased.573bfa09febe"
 
 [[decision]]
 name = "authority-arrow"
@@ -230,7 +230,7 @@ templates = [{ kind = "invariant" }]
 name = "tool"
 unit_shape = "file"
 shape = "fields"
-leaves = ["package", "bin", "file", "system"]
+leaves = ["package", "bin", "project", "file", "system"]
 
 [[declaration.clause]]
 id = "decision.unique-name"

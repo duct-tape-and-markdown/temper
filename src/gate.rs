@@ -1478,6 +1478,7 @@ fn gate_counted(
     diagnostics.extend(crate::tool::unlocked_findings(
         &committed.nested_members,
         workspace,
+        harness_root,
     )?);
 
     // The one site walk over every discovered kind, feeding both disk-vs-lock facts

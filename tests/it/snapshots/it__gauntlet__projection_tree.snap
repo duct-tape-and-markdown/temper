@@ -295,7 +295,7 @@ content = { regions = [{ region = "prose" }, { region = "field", slot = "intent"
 name = "tool"
 unit_shape = "file"
 shape = "fields"
-leaves = ["package", "bin", "file", "system"]
+leaves = ["package", "bin", "project", "file", "system"]
 
 [[declaration.clause]]
 id = "decision.required.status"

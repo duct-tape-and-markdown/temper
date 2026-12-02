@@ -494,6 +494,115 @@ fn an_unsupported_package_manager_refuses_naming_it() {
     );
 }
 
+/// A program whose `{ package, bin }` tool is the `app` project's dependency, run by a tap.
+const PROJECT_TOOL_PROGRAM: &str = r#"
+import { harness, telemetry, tool } from "@dtmd/temper";
+
+
+const vitest = tool({ package: "vitest", bin: "vitest", project: "app" });
+const program = harness({
+  members: [vitest],
+  require: {
+    "skill-fires": { prose: "the skill fires", verifier: telemetry(["SkillInvoked"], { tool: vitest }) },
+  },
+});
+
+export default program;
+"#;
+
+/// The `app` project's manifest, declaring npm.
+const APP_MANIFEST: &str = "{ \"packageManager\": \"npm@10.9.0\" }\n";
+
+/// An npm lockfile recording `vitest` at `version`.
+fn vitest_npm_lock(version: &str) -> String {
+    format!(
+        r#"{{ "lockfileVersion": 3, "packages": {{
+  "": {{ "devDependencies": {{ "vitest": "{version}" }} }},
+  "node_modules/vitest": {{ "version": "{version}" }} }} }}
+"#
+    )
+}
+
+#[test]
+fn a_package_bin_tool_naming_a_project_reads_its_version_from_that_projects_lockfile() {
+    common::ensure_sdk_built();
+    let (harness, into) = common::wire_sdk_harness("tool-project-lock", PROJECT_TOOL_PROGRAM);
+    common::write_sibling(&harness, "app/package.json", APP_MANIFEST);
+    common::write_sibling(&harness, "app/package-lock.json", &vitest_npm_lock("3.2.4"));
+    drift::emit_program(&into, EmitOptions::default()).unwrap();
+
+    let narration = common::explain_in(&harness, "member:root/tool/vitest");
+    assert!(
+        narration.contains("`vitest` 3.2.4, locked by the project `app`'s `package-lock.json`"),
+        "explain shows the project's locked version: {narration}"
+    );
+    let run = common::check_in(&harness, &["."], Some("github"));
+    assert!(
+        common::findings_for(&run.findings(), "tool.unlocked").is_empty(),
+        "the project's lockfile locks the tool: {}",
+        run.output
+    );
+}
+
+#[test]
+fn a_package_bin_tool_naming_a_project_is_not_locked_by_the_programs_lockfile() {
+    common::ensure_sdk_built();
+    let (harness, into) = common::wire_sdk_harness("tool-project-unlocked", PROJECT_TOOL_PROGRAM);
+    common::write_sibling(&into, "package-lock.json", &vitest_npm_lock("3.2.4"));
+    common::write_sibling(&harness, "app/package.json", APP_MANIFEST);
+    common::write_sibling(
+        &harness,
+        "app/package-lock.json",
+        r#"{ "lockfileVersion": 3, "packages": { "": {} } }
+"#,
+    );
+    drift::emit_program(&into, EmitOptions::default()).unwrap();
+
+    let run = common::check_in(&harness, &["."], Some("github"));
+    let findings = run.findings();
+    let unlocked = common::findings_for(&findings, "tool.unlocked");
+    assert!(
+        unlocked.len() == 1
+            && unlocked[0].contains("root/tool/vitest")
+            && unlocked[0].contains("the project `app`'s `package-lock.json`"),
+        "the program's lockfile never stands in for the project's: {}",
+        run.output
+    );
+}
+
+#[test]
+fn a_tap_handler_whose_tool_names_a_project_renders_that_projects_anchored_bin_path() {
+    let (harness, into) = common::wire_sdk_harness("tool-project-tap", PROJECT_TOOL_PROGRAM);
+    drift::emit_program(&into, EmitOptions::default()).unwrap();
+
+    let settings = std::fs::read_to_string(harness.join(".claude").join("settings.json")).unwrap();
+    assert!(
+        settings.contains("./app/node_modules/.bin/vitest tap .")
+            && !settings.contains(".temper/node_modules/.bin/vitest"),
+        "the tap runs the project's anchored bin: {settings}"
+    );
+}
+
+#[test]
+fn a_project_with_no_package_manager_field_refuses_the_tool_read_naming_the_project() {
+    common::ensure_sdk_built();
+    let (harness, into) = common::wire_sdk_harness("tool-project-no-manager", PROJECT_TOOL_PROGRAM);
+    common::write_sibling(&harness, "app/package.json", "{ \"type\": \"module\" }\n");
+    common::write_sibling(&harness, "app/package-lock.json", &vitest_npm_lock("3.2.4"));
+    drift::emit_program(&into, EmitOptions::default()).unwrap();
+
+    let run = common::check_in(&harness, &["."], Some("github"));
+    assert!(
+        !run.ok
+            && run.output.contains("packageManager")
+            && run
+                .output
+                .contains(&format!("app{}package.json", std::path::MAIN_SEPARATOR)),
+        "check refuses naming the project's manifest and the field: {}",
+        run.output
+    );
+}
+
 /// A program whose only runner of its `{ package, bin }` compiler tool is its typecheck.
 const TYPECHECK_ONLY_PROGRAM: &str = r#"
 import { harness, input, tool } from "@dtmd/temper";

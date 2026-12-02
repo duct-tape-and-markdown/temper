@@ -3757,7 +3757,12 @@ pub fn explain_target(
             narration.push('\n');
             narration.push_str(&matches);
         }
-        let version = crate::tool::version_strand(&declarations.nested_members, &workspace, name)?;
+        let version = crate::tool::version_strand(
+            &declarations.nested_members,
+            &workspace,
+            harness_root,
+            name,
+        )?;
         if !version.is_empty() {
             narration.push('\n');
             narration.push_str(&version);
