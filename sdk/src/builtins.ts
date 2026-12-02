@@ -139,8 +139,7 @@ export interface Skill {
    * listing; an absent one lists it from session start. A simple single-file
    * shell read of the same path (`cat <path>`, `sed -n <range> <path>`) opens
    * it too, while a pipeline (`cat <path> | head`) and a search open none.
-   * Distinct
-   * from a rule's `paths`, which registers `paths-match` — the rule's body
+   * Distinct from a rule's `paths`, which registers `paths-match` — the rule's body
    * loads on the read; here the read registers the listing, and the body still
    * loads only on invocation (code.claude.com/docs/en/skills, retrieved
    * 2026-07-15; verified against 2.1.210; the shell forms probed on Claude

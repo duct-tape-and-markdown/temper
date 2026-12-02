@@ -1136,8 +1136,7 @@ fn gate_counted(
 
     // The one requirement namespace: the assembly's declared `[requirement.*]`
     // roster. A custom-kind member has no channel of its own to publish a
-    // requirement (the pre-0016 own-path surface that once carried one is retired);
-    // the SDK already unions `harness.require` and every member's `requires` into
+    // requirement; the SDK already unions `harness.require` and every member's `requires` into
     // `declarations.requirements` at emit time, rejecting a cross-publisher name
     // collision there.
     let requirements = assembly_requirements.clone();

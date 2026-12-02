@@ -374,7 +374,7 @@ pub enum DriftError {
     #[diagnostic(
         code(temper::drift::typecheck_spawn),
         help(
-            "install the compiler the typecheck's tool names (a `{{ package, bin }}` tool runs from the program's own `node_modules/.bin`), or point the typecheck at the tool that runs it"
+            "install the compiler the typecheck's tool names (a `{{ package, bin }}` tool runs from its project's `node_modules/.bin`, the program's own when it names none), or point the typecheck at the tool that runs it"
         )
     )]
     TypecheckSpawn {

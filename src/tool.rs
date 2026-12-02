@@ -143,19 +143,20 @@ pub const UNLOCKED_RULE: &str = "tool.unlocked";
 /// Why a tool's lockfile could not be read.
 #[derive(Debug, thiserror::Error, miette::Diagnostic)]
 pub enum ToolLockError {
-    /// The program's `package.json` declares no `packageManager`.
+    /// The `package.json` whose lockfile records the tool (the program's, or a named
+    /// project's) declares no `packageManager`.
     #[error(
-        "`{}` declares no `packageManager`, so the program's package manager is unknown — temper never guesses it",
+        "`{}` declares no `packageManager`, so its package manager is unknown — temper never guesses it",
         path.display()
     )]
     #[diagnostic(
         code(temper::tool::no_package_manager),
         help(
-            "add `\"packageManager\": \"npm@<version>\"` (or `pnpm@<version>`) to it, naming the manager that installs the program's packages"
+            "add `\"packageManager\": \"npm@<version>\"` (or `pnpm@<version>`) to it, naming the manager that installs its packages"
         )
     )]
     NoManager {
-        /// The program's `package.json`.
+        /// The `package.json` read.
         path: PathBuf,
     },
     /// The program's `package.json` names a manager temper does not read.

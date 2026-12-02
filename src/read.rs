@@ -3550,8 +3550,7 @@ pub fn explain_target(
     let by_kind = compose::assemble_by_kind(&builtin_features, &custom_kinds, &embedded_features);
 
     // The one requirement namespace: the assembly's declared `[requirement.*]`
-    // roster — a custom-kind member has no channel of its own to publish one (the
-    // pre-0016 own-path surface that once carried it is retired).
+    // roster — a custom-kind member has no channel of its own to publish one.
     let roster: BTreeMap<String, compose::Requirement> = declarations
         .requirements
         .iter()

@@ -224,8 +224,8 @@ fn rule_builtin_encodes_only_decidable_clauses() {
 }
 
 /// The shipped rule floor's `glob-valid` clause fires over a `paths` carrying an
-/// unparseable glob and stays silent over a valid brace-expansion glob — the
-/// decision-0022 acceptance, exercised end to end against the real embedded floor
+/// unparseable glob and stays silent over a valid brace-expansion glob, exercised end
+/// to end against the real embedded floor
 /// (not a synthetic one-clause contract).
 #[test]
 fn the_rule_floor_glob_valid_clause_fires_on_an_unparseable_paths_glob() {

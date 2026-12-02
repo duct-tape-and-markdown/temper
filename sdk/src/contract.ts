@@ -223,10 +223,9 @@ export const globValid = (field: string): Predicate => ({ key: "glob-valid", fie
 /**
  * Every mention a selected member authors can fire where its target can be invoked. A
  * target whose `gateField` carries globs is gated — removed from every invocation
- * channel until a matching path is read — by a file tool (read, edit, write) or a
- * simple single-file shell read, never a pipeline or a search (probed on Claude Code
- * 2.1.333, 2026-12-01) — so a mention of it is actionable only
- * inside that gate. Fires on a scoped source whose `scopeField` globs are not contained
+ * channel until a matching path is read (which reads open it, the `PATHS_GATE_CITE`
+ * the shipped `skill` and `rule` contracts bind cites) — so a mention of it is
+ * actionable only inside that gate. Fires on a scoped source whose `scopeField` globs are not contained
  * in the target's gate, and on an unscoped source mentioning a gated target.
  *
  * Generic over both ends, hard-coding no kind: the trigger is the target's gate field
