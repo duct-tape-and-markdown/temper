@@ -1107,11 +1107,14 @@ export function manifestOf(facts: KindFacts): string {
  * read as a relocation rather than a name collision on the reading side.
  */
 export interface KindRelocation<T extends object> {
-  /** The edge fields this relocation adds, each over a field of the kind's own surface. */
-  readonly edgeFields?: readonly {
+  /**
+   * The edge fields this relocation adds, each over a field of the kind's own surface and
+   * taking {@link EdgeField}'s own `many` and `enclosingSatisfies`, refused as
+   * {@link kind} refuses them.
+   */
+  readonly edgeFields?: readonly (Pick<EdgeField, "to" | "many" | "enclosingSatisfies"> & {
     readonly field: keyof T & string;
-    readonly to: EdgeField["to"];
-  }[];
+  })[];
   /**
    * The locus this relocation moves the kind's members to — root and glob, the two
    * columns the lock reader's overlay writes back. A file locus's `commitment` class is

@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ResolvedEmbeddedMemberValue } from "../src/index.js";
-import { blocks, embeddedMemberValue, harness, kind, requirement, text } from "../src/index.js";
+import { blocks, embeddedMemberValue, extend, harness, kind, requirement, text } from "../src/index.js";
 import { emit } from "../src/emit.js";
 import { memory, rule } from "../src/claude-code.js";
 
@@ -126,6 +126,72 @@ test("an edge field declaring the enclosing default refuses unless it is many ov
         locus: { kind: "embedded" },
         unitShape: "file",
         leaves: { rests: true },
+        edgeFields: [{ field: "rests", to: [rule], many: true, enclosingSatisfies: true }],
+      }),
+    /edge field `rests` declares `enclosingSatisfies`, so it must be declared `many` with the requirement kind/,
+  );
+});
+
+/** An embedded base whose `rests` leaf is plain text: a subkind's delta is what makes it an edge. */
+type Noted = Record<string, string | readonly string[]>;
+
+const notedBase = kind<Noted>({
+  name: "noted",
+  locus: { kind: "embedded" },
+  unitShape: "file",
+  leaves: { says: true, rests: true },
+});
+
+test("a subkind adds a many edge field that resolves a list of targets", () => {
+  const sub = extend<Noted, Noted>(
+    notedBase,
+    { name: "noted-many", edgeFields: [{ field: "rests", to: [rule], many: true }] },
+  );
+  const h = harness({
+    members: [
+      ...rules,
+      memory({ name: "CLAUDE", prose: blocks(embeddedMemberValue({ kind: sub, key: "n", leaves: { says: "A claim.", rests: ["rule:two", "rule:one"] } })) }),
+    ],
+    admit: [{ host: memory, admits: [sub] }],
+  });
+  const row = emit(h).declarations.nested_members.find((r) => r.kind === "noted-many")!;
+  assert.deepEqual(row.leaves.rests, ["rule:two", "rule:one"]);
+  assert.throws(
+    () =>
+      emit(
+        harness({
+          members: [
+            ...rules,
+            memory({ name: "CLAUDE", prose: blocks(embeddedMemberValue({ kind: sub, key: "n", leaves: { says: "x", rests: ["rule:one", "skill:nowhere"] } })) }),
+          ],
+          admit: [{ host: memory, admits: [sub] }],
+        }),
+      ),
+    /edge field `rests` names `skill:nowhere`, which resolves to no composed member/,
+  );
+});
+
+test("a subkind adds an edge field that takes its enclosing member's requirements when absent", () => {
+  const sub = extend<Noted, Noted>(
+    notedBase,
+    { name: "noted-intent", edgeFields: [{ field: "rests", to: [requirement], many: true, enclosingSatisfies: true }] },
+  );
+  const host = rule({
+    name: "posture",
+    paths: ["src/**"],
+    satisfies: ["posture"],
+    prose: blocks(embeddedMemberValue({ kind: sub, key: "c", leaves: { says: "A claim." } })),
+  });
+  const h = harness({ require: { posture: { prose: "code takes the posture" } }, members: [host], admit: [{ host: rule, admits: [sub] }] });
+  const row = emit(h).declarations.nested_members.find((r) => r.kind === "noted-intent")!;
+  assert.deepEqual(row.leaves.rests, ["root/requirement/posture"]);
+});
+
+test("a subkind edge field declaring the enclosing default that is not many over the requirement kind is refused", () => {
+  assert.throws(
+    () =>
+      extend<Noted, Noted>(notedBase, {
+        name: "noted-wrong",
         edgeFields: [{ field: "rests", to: [rule], many: true, enclosingSatisfies: true }],
       }),
     /edge field `rests` declares `enclosingSatisfies`, so it must be declared `many` with the requirement kind/,
