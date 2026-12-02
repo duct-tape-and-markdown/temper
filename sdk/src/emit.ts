@@ -42,6 +42,7 @@ import {
 } from "./declarations.js";
 import type { PayloadMember } from "./generated/index.js";
 import { withReference } from "./reference.js";
+import { requirement } from "./builtins.js";
 import {
   bareLookupKey,
   edgeLookupKey,
@@ -493,14 +494,23 @@ function resolvedTargetFacts(host: Member, target: EdgeTarget, reference: string
   const noProjection = (): Error =>
     new Error(`${reference}, which owns no projection to reference (specs/model/representation.md, "locus").`);
   if (!isNested(target)) {
-    if (!isProjected(target)) throw noProjection();
-    return {
-      name: target.name,
-      address: memberAddress(target, isRootHosted),
-      kind: target.kind,
-      path: relativeProjection(projectionPath(host), projectionPath(target)),
-      repoRootedPath: projectionPath(target),
+    const identity = { name: target.name, address: memberAddress(target, isRootHosted), kind: target.kind };
+    if (isProjected(target)) {
+      return {
+        ...identity,
+        path: relativeProjection(projectionPath(host), projectionPath(target)),
+        repoRootedPath: projectionPath(target),
+      };
+    }
+    // A target with no file (a tool, a requirement) still has its identity; only its path
+    // is absent, so a render that spells a link to it refuses while one naming it renders.
+    const refuse = (): never => {
+      throw noProjection();
     };
+    return Object.defineProperties({ ...identity } as EdgeTargetFacts, {
+      path: { get: refuse, enumerable: true },
+      repoRootedPath: { get: refuse, enumerable: true },
+    });
   }
   if (target.length > 1) {
     const hosts = target.map((carrier) => `\`${memberAddress(carrier.host, isRootHosted)}\``).join(", ");
@@ -961,6 +971,7 @@ function memberTable(harness: Harness): Map<string, EdgeTarget> {
       .map((member) => [memberAddress(member, isRootHosted), member] as [string, EdgeTarget]),
     ...bareFileChildTargets(harness),
     ...nestedTargets(harness),
+    ...requirementTargets(harness),
   ]);
   for (const member of harness.members.filter(isRegistration)) {
     table.set(memberAddress(member, isRootHosted), member);
@@ -993,6 +1004,23 @@ function bareFileChildTargets(harness: Harness): Array<[string, EdgeTarget]> {
   return [...carriers]
     .filter(([, carried]) => carried.length === 1)
     .map(([key, carried]) => [key, carried[0]!] as [string, EdgeTarget]);
+}
+
+/**
+ * Every declared requirement as an edge target, under its `root/requirement/<name>`
+ * address and the bare `requirement:<name>` beside it: a requirement is a root-hosted
+ * member whether the program declares it as a literal or a `requirement(...)` member, so
+ * an edge naming the intent a node serves resolves like an edge to any root-hosted
+ * member. It owns no projection, so its facts are its identity alone.
+ */
+function requirementTargets(harness: Harness): Array<[string, EdgeTarget]> {
+  return [...declaredRequirements(harness)].flatMap((name): Array<[string, EdgeTarget]> => {
+    const target = { kind: requirement.key, name, facts: requirement.facts } as unknown as Member;
+    return [
+      [memberAddress(target, isRootHosted), target],
+      [bareLookupKey(requirement.key, name), target],
+    ];
+  });
 }
 
 /**
