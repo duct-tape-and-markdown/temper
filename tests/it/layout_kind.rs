@@ -987,6 +987,45 @@ fn a_heading_with_children_swallowed_by_the_wrong_collection_refuses_loud() {
 }
 
 #[test]
+fn an_absent_collection_after_a_bound_field_reads_empty_after_a_populated_collection() {
+    // `Terms` binds the `term` collection and `Intent` binds its field; no heading is
+    // left for `entity`. `Terms` precedes the bound field, so it cannot be the entity
+    // collection's heading shifted out of place: `entity` reads empty, never a swallow.
+    let layout = Layout {
+        regions: vec![
+            LayoutRegion::Collection {
+                member_kind: "term".to_string(),
+                key: None,
+            },
+            LayoutRegion::Field {
+                slot: "intent".to_string(),
+            },
+            LayoutRegion::Collection {
+                member_kind: "entity".to_string(),
+                key: None,
+            },
+        ],
+    };
+    let doc = "# Spec\n\n## Terms\n\n### Widget\nA widget.\n\n## Intent\n\nWhy.\n";
+
+    let reading = layout
+        .read(
+            doc,
+            std::path::Path::new("specs/model/thing.md"),
+            &no_edges(),
+        )
+        .expect("an absent collection after a bound field reads empty");
+
+    let keys: Vec<&str> = reading.members.iter().map(|m| m.key.as_str()).collect();
+    assert_eq!(keys, ["widget"]);
+    assert!(reading.members.iter().all(|m| m.member_kind == "term"));
+    assert_eq!(
+        reading.fields.get("intent").map(String::as_str),
+        Some("Why.")
+    );
+}
+
+#[test]
 fn check_refuses_a_layout_declaring_two_verbatim_prose_regions() {
     // A layout kind declaring more than one verbatim (non-import) prose region is a
     // permanent no-op: Layout::read lands the preamble in the first prose region only,

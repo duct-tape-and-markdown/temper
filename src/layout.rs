@@ -177,12 +177,15 @@ pub enum LayoutError {
         leaf: String,
     },
 
-    /// A field or collection region bound a heading with children, while a later
-    /// heading-bound region — any one, not only the next — stayed unbound: the heading's
-    /// structure was swallowed by the wrong region, shifting every later binding — a
-    /// missing-section shift: a declared section is absent, so its position consumes an
-    /// unrelated heading. It takes two top-level headings to reach; a lone leading one
-    /// is the document's title, which binds one level down rather than shifting.
+    /// A collection region bound a heading with children, while a later collection —
+    /// any one, not only the next, short of a bound field between them — stayed unbound:
+    /// the heading's structure was swallowed by the wrong collection, shifting every
+    /// later binding — a missing-section shift: a declared section is absent, so its
+    /// position consumes an unrelated heading. A field section binds only the heading
+    /// naming it, so it never consumes or starves; one that binds ends the suspicion,
+    /// since a heading before it cannot belong to a region after it. It takes two
+    /// top-level headings to reach; a lone leading one is the document's title, which
+    /// binds one level down rather than shifting.
     #[error(
         "{path}: heading `{swallowed}` has children but was consumed by {consumed_slot}, leaving {starved_slot} unbound"
     )]
@@ -192,9 +195,9 @@ pub enum LayoutError {
         path: PathBuf,
         /// The heading whose children were swallowed.
         swallowed: String,
-        /// The field or collection slot that wrongly consumed the heading.
+        /// The collection that wrongly consumed the heading.
         consumed_slot: String,
-        /// The field or collection slot left unbound because its heading was consumed.
+        /// The collection left unbound because its heading was consumed.
         starved_slot: String,
     },
 }
@@ -258,9 +261,10 @@ impl Layout {
         let mut reading = LayoutReading::default();
         let mut cursor = 0;
         let mut preamble_taken = false;
-        // The first field/collection that bound a heading with children, held until
-        // every later region is judged: any later collection left unbound means that
-        // heading's structure was swallowed, however far downstream.
+        // The first collection that bound a heading with children, held until a field
+        // binds its own heading or every later region is judged: a later collection left
+        // unbound before then means that heading's structure was swallowed, however far
+        // downstream.
         let mut swallowed: Option<(String, String)> = None;
 
         for (index, region) in self.regions.iter().enumerate() {
@@ -279,6 +283,8 @@ impl Layout {
                     // reads absent and the next heading stays for the region it names.
                     // A name-bound field is never a swallow, neither recording one nor
                     // starved by one: no collection can take the heading naming it.
+                    // Binding clears any pending swallow: regions bind in declared order,
+                    // so a heading before this one cannot belong to a region after it.
                     let Some(node) = tree
                         .get(cursor)
                         .filter(|node| names_slot(&node.heading, slot))
@@ -286,6 +292,7 @@ impl Layout {
                         continue;
                     };
                     cursor += 1;
+                    swallowed = None;
                     if edge_fields.contains(slot) {
                         reading
                             .edges
