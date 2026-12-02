@@ -248,7 +248,7 @@ const gateDecision = decision({ name: "0001" });
 
 export default harness({
   members: [gateGuide, representation, conventions, authoring, sessionHook, auditHook, formatterPlugin, acmeMarketplace, projectSettings, gateHandbook, gateCharter, gateDecision],
-  admit: [{ host: rule, admits: [citation] }],
+  admit: [{ host: rule, admits: [citation], prose: true }],
   expect: [
     { kind: machine, clauses: [clause(type("mode", ["string"]), { severity: "advisory" })] },
     { kind: decision, clauses: [clause(required("status"), { severity: "required" })] },

@@ -168,7 +168,7 @@ const program = harness({
     command({ name: "frontend:review", location: "frontend/review.md", description: "Use when reviewing the working diff.", prose: text`# Review` }),
     memory({ name: "CLAUDE", prose: text`# Memory` }),
   ],
-  admit: [{ host: skill, admits: [waypoint] }],
+  admit: [{ host: skill, admits: [waypoint], prose: true }],
 });
 
 export default program;

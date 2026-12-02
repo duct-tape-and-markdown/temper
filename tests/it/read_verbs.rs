@@ -1706,7 +1706,7 @@ const decision = kind<Record<never, never>>({
 
 export default harness({
   members: [memory({ name: "CLAUDE", prose: text`# Notes` })],
-  admit: [{ host: memory, admits: [decision] }],
+  admit: [{ host: memory, admits: [decision], prose: true }],
 });
 "#;
 
@@ -4007,7 +4007,7 @@ const decision = kind<{ status?: string }>({
 
 export default harness({
   members: [memory({ name: "CLAUDE", prose: text`# Notes` })],
-  admit: [{ host: memory, admits: [decision] }],
+  admit: [{ host: memory, admits: [decision], prose: true }],
 });
 "#,
         "kind:decision",
