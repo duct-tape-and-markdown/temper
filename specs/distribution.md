@@ -30,9 +30,11 @@ program, riding the lock or embedded in the engine — none can drift.
    the area's standing facts as typed blocks, a skill whose `SKILL.md` routes
    to one topic file per procedure or standard, every reference between them
    typed. A topic is a **procedure**, its ordered steps, or a **standard**,
-   its invariants and sanctioned patterns, and the skill's contract is
-   rendered from the standard's invariants, so the summary cannot disagree
-   with what it summarizes. An invariant states its rule, why it holds, the
+   its invariants, and a summary of a standard is a contract derived from
+   its invariants, so it cannot disagree with what it summarizes. Each part
+   takes the form its input takes: typed facts type the rule's pointer and
+   the skill's router, whose line per topic links from the resolved topic,
+   and a plain part stays prose. An invariant states its rule, why it holds, the
    tell a violation shows, and its **holder**: a test or script file that
    executes the judgment, a source file whose types the compiler enforces it
    through, a review, or an explicit none. A holder is declared, never
@@ -83,8 +85,8 @@ program, riding the lock or embedded in the engine — none can drift.
    `extend()` the escape hatch, and the patterns carry no taste: no memory
    content, no conventions, telemetry opt-in. The patterns also ship a
    **block vocabulary**: the embedded kinds a body is typed into (an
-   orientation, a directive, a step, an invariant, and a contract derived
-   from invariants), each with its leaves and render, and the admission that
+   orientation, a directive, a step, a route to a topic, an invariant, and
+   a contract derived from invariants), each with its leaves and render, and the admission that
    says which host holds which. Only a directive carries imperative force. A
    citation is a mention inside a leaf, never a block of its own, so its
    text renders from its target and it counts as the edge it is. A block
