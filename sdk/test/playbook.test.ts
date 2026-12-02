@@ -360,37 +360,38 @@ test("a member authored on its own records no pattern row", () => {
 // Typed form: each part takes the form its input takes.
 // ---------------------------------------------------------------------------
 
-import { blocks, input } from "../src/index.js";
-import { rule as ruleKind, skill as skillKind, supportingDoc } from "../src/claude-code.js";
-import { admitVocabulary, direct, invariantOf, orient, procedure, standard } from "../src/patterns.js";
+import { input } from "../src/index.js";
+import { admission, direct, doc, invariantOf, orient, procedure, procedureAddress, sectionOf, standard } from "../src/patterns.js";
 
-const typedHosts = () => admitVocabulary(ruleKind, skillKind, supportingDoc);
-const bodies = (members: ReturnType<typeof playbook>["members"], admit = typedHosts()) =>
+const bodies = (members: ReturnType<typeof playbook>["members"], admit = admission()) =>
   Object.fromEntries(emit(harness({ members: [...members], admit })).members.map((m) => [`${m.kind}:${m.name}`, m.body]));
 
-test("typed facts type the pointer and router as directives, byte-identical to the plain playbook", () => {
-  const base = { name: "deploy", description: "Use when deploying.", topics: [{ name: "staging", when: "deploying to staging", prose: text`# Staging` }] };
-  const plain = bodies(playbook({ ...base, facts: text`# Deploy\n\nShip from main.` }).members, []);
-  const typedPlaybook = playbook({ ...base, facts: blocks(orient("about", "# Deploy\n\nShip from main.")) });
-  const typed = bodies(typedPlaybook.members.map((m) => (m.kind === "supporting-doc" ? { ...m, prose: blocks(orient("t", "# Staging")) } : m)));
-  assert.equal(typed["rule:deploy"], plain["rule:deploy"]);
-  assert.equal(typed["skill:deploy"], plain["skill:deploy"]);
+const ship = procedure({
+  title: "Ship",
+  before: [orient("lead", "Ship from main only.")],
+  outcome: "the release is live.",
+  steps: ["Run the gate.", { do: "Push the tag.", why: "the tag push publishes." }],
+  check: "the registry serves the version.",
 });
 
-test("a typed router is a heading, a directive, and one route per topic linking from the resolved target", () => {
+test("a typed router is the skill's heading and one route per topic, each linking from the resolved target", () => {
   const book = playbook({
     name: "deploy",
     description: "Use when deploying.",
-    facts: blocks(orient("about", "# Deploy")),
+    facts: doc(sectionOf("Deploy", orient("about", "Ship from main."))),
     topics: [
-      { name: "staging", when: "deploying to staging", prose: procedure({ title: "Staging", steps: ["Ship."] }) },
-      { name: "prod", when: "deploying to prod", prose: procedure({ title: "Prod", steps: ["Ship."] }) },
+      { name: "staging", when: "deploying to staging", prose: ship },
+      { name: "prod", when: "deploying to prod", prose: ship },
     ],
   });
+  const out = bodies(book.members);
   assert.equal(
-    bodies(book.members)["skill:deploy"],
-    "# deploy\n\nOpen the one topic the step at hand needs:\n\n" +
-      "- When deploying to staging: read [staging](staging.md).\n\n- When deploying to prod: read [prod](prod.md).\n",
+    out["skill:deploy"],
+    "# deploy\n\n- When deploying to staging: read [staging](staging.md).\n\n- When deploying to prod: read [prod](prod.md).\n",
+  );
+  assert.equal(
+    out["rule:deploy"],
+    "# Deploy\n\nShip from main.\n\nFor a procedure in this area, use the `deploy` skill: it routes to one topic per procedure.\n",
   );
 });
 
@@ -400,7 +401,7 @@ test("a custom router refuses under typed facts: its path links cannot ride a ty
       playbook({
         name: "deploy",
         description: "Use when deploying.",
-        facts: blocks(orient("about", "# Deploy")),
+        facts: doc(orient("about", "Deploy.")),
         topics: [{ name: "t", when: "w", prose: text`# T` }],
         render: { router: () => text`# Custom` },
       }),
@@ -408,25 +409,47 @@ test("a custom router refuses under typed facts: its path links cannot ride a ty
   );
 });
 
-test("a procedure renders its heading and numbered steps; a standard its invariants and holder inputs", () => {
+test("a procedure topic renders done-means, steps by position and its check; a standard its invariants and check inputs", () => {
   const pin = input(import.meta.url, "./playbook.test.js");
-  const held = invariantOf({ key: "pinned", rule: "A fix ships its test", tell: "a green pre-fix tree.", holder: { says: "the pin.", by: [{ test: pin }] } });
+  const cargo = tool({ system: "cargo" });
+  const held = invariantOf({
+    key: "pinned",
+    title: "A fix ships its test",
+    rule: "A fix ships the test that would have caught it.",
+    tell: "a green pre-fix tree.",
+    held: { check: cargo, in: pin, says: "the pin." },
+    fix: procedureAddress("area", "ship"),
+  });
   const book = playbook({
     name: "area",
     description: "Use in the area.",
-    facts: blocks(orient("about", "# Area")),
+    facts: doc(orient("about", "The area.")),
     topics: [
-      { name: "ship", when: "shipping", prose: procedure({ title: "Ship", before: [direct("lead", "Ship from main only.")], steps: ["Run the gate.", "Push."] }) },
-      { name: "pinned", when: "fixing a bug", prose: standard({ invariants: [held] }) },
+      { name: "ship", when: "shipping", prose: ship },
+      {
+        name: "pinned",
+        when: "fixing a bug",
+        prose: standard({ invariants: [held], after: [direct("pre-fix", "The test fails on the pre-fix tree.")] }),
+      },
     ],
   });
-  const out = bodies(book.members);
-  assert.equal(out["supporting-doc:ship"], "# Ship\n\nShip from main only.\n\n1. Run the gate.\n\n2. Push.\n");
-  assert.equal(out["supporting-doc:pinned"], "# A fix ships its test\n\n**Tell:** a green pre-fix tree. **Held by:** the pin.\n");
+  const out = emit(harness({ members: [cargo, ...book.members], admit: admission() })).members;
+  const body = (name: string) => out.find((m) => m.name === name)!.body;
+  assert.equal(
+    body("ship"),
+    "# Ship\n\nShip from main only.\n\n**Done means:** the release is live.\n\n" +
+      "1. Run the gate.\n2. Push the tag.\n   Why: the tag push publishes.\n\n**Check:** the registry serves the version.\n",
+  );
+  assert.equal(
+    body("pinned"),
+    "# A fix ships its test\n\nA fix ships the test that would have caught it.\n\n" +
+      "**Tell:** a green pre-fix tree. **Held by:** the pin.\n\n**Fix:** [ship](ship.md).\n\n" +
+      "The test fails on the pre-fix tree.\n",
+  );
   assert.deepEqual(book.topics.find((t) => t.name === "pinned")!.inputs, [pin]);
 });
 
-test("a typed playbook in a harness admitting nothing refuses: typed blocks need an admission", () => {
-  const book = playbook({ name: "area", description: "Use in the area.", facts: blocks(orient("about", "# Area")), topics: [{ name: "t", when: "w", prose: text`# T` }] });
+test("a typed playbook in a harness admitting nothing refuses: typed nodes need an admission", () => {
+  const book = playbook({ name: "area", description: "Use in the area.", facts: doc(orient("about", "Area.")), topics: [{ name: "t", when: "w", prose: text`# T` }] });
   assert.throws(() => emit(harness({ members: [...book.members] })), /does not nest within host kind `rule`/);
 });

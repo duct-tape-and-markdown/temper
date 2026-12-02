@@ -3,8 +3,8 @@ engine = "0.0.29+unreleased.5ab38af60962"
 [[memory]]
 name = "CLAUDE"
 source_path = "CLAUDE.md"
-source_hash = "1696ca3bbb394a69d1e3eedb5e6a2467f1ee221600a227ff93ff8b588d1deee3"
-emit_hash = "1696ca3bbb394a69d1e3eedb5e6a2467f1ee221600a227ff93ff8b588d1deee3"
+source_hash = "773f7c2c3bf8d2fefb225583d9cf1e552c9459f6dffbb5da098514ecaf9cc0c5"
+emit_hash = "773f7c2c3bf8d2fefb225583d9cf1e552c9459f6dffbb5da098514ecaf9cc0c5"
 
 [[rule]]
 name = "collaboration"
@@ -15,14 +15,14 @@ emit_hash = "0e23b5dbe3bf51cbd52e58ce16d1970bdb6243ec6e4502b94568e3135d894311"
 [[rule]]
 name = "design"
 source_path = ".claude/rules/design.md"
-source_hash = "daa02c4d5d975f9a8b81ca572b4eca35850f46edcce134e7b922d2148e506481"
-emit_hash = "daa02c4d5d975f9a8b81ca572b4eca35850f46edcce134e7b922d2148e506481"
+source_hash = "87d260c113390c0a86a6e2a3891d03b309eeb1bbe0efd5f10765b018c2198af0"
+emit_hash = "87d260c113390c0a86a6e2a3891d03b309eeb1bbe0efd5f10765b018c2198af0"
 
 [[rule]]
 name = "engineering"
 source_path = ".claude/rules/engineering.md"
-source_hash = "823275d39bab777afb2d7a00ca4842f11f7593ad4554f1fae39ca852ec5739d7"
-emit_hash = "823275d39bab777afb2d7a00ca4842f11f7593ad4554f1fae39ca852ec5739d7"
+source_hash = "8525d6b10bc40b1f2ff57f62f7674f8b2d83066129e8a531aeaaf5e326cdb479"
+emit_hash = "8525d6b10bc40b1f2ff57f62f7674f8b2d83066129e8a531aeaaf5e326cdb479"
 
 [[rule]]
 name = "public-prose"
@@ -33,14 +33,14 @@ emit_hash = "f2d0237074092304b23be5df951fb79609ab6260b26f5df25e8066ddb9ae0068"
 [[rule]]
 name = "release"
 source_path = ".claude/rules/release.md"
-source_hash = "ce5c6e80c61ded5d3025f3e23d498c09b82e5d55878669e3135d693c3b626fdc"
-emit_hash = "ce5c6e80c61ded5d3025f3e23d498c09b82e5d55878669e3135d693c3b626fdc"
+source_hash = "a2bb7537d1c5858ad5896db9d46d1a4b5e28b2fbded0d0584d745117e99df573"
+emit_hash = "a2bb7537d1c5858ad5896db9d46d1a4b5e28b2fbded0d0584d745117e99df573"
 
 [[rule]]
 name = "rust"
 source_path = ".claude/rules/rust.md"
-source_hash = "0b0d180b2ab20380b490041d367dbefa7698eb216c155eb42d0799ced6747a73"
-emit_hash = "0b0d180b2ab20380b490041d367dbefa7698eb216c155eb42d0799ced6747a73"
+source_hash = "3199f84c5b6e8d067bab2458e912e487c739729a18a6cd26ef074789ff2e47b3"
+emit_hash = "3199f84c5b6e8d067bab2458e912e487c739729a18a6cd26ef074789ff2e47b3"
 
 [[rule]]
 name = "sdk"
@@ -69,8 +69,8 @@ emit_hash = "54a1501e820b65bced55a662304efdeb30e831666d58ee566cbd7a742fb512ca"
 [[rule]]
 name = "temper-sdk"
 source_path = ".claude/rules/temper-sdk.md"
-source_hash = "9c998983d94c82979e74491572956b59299a3f46ca2b9125146486218038ef9c"
-emit_hash = "9c998983d94c82979e74491572956b59299a3f46ca2b9125146486218038ef9c"
+source_hash = "6fbf50e05365df8109c0d48c0054263cd6b7e64c285af872850cae8c5517fa17"
+emit_hash = "6fbf50e05365df8109c0d48c0054263cd6b7e64c285af872850cae8c5517fa17"
 
 [[settings]]
 name = "settings"
@@ -81,8 +81,8 @@ emit_hash = "053f38664f3fcaaddc77410a80adbc4bf8a37dbbcd48c2451dfa53a6d5fb2fb3"
 [[skill]]
 name = "blind-review"
 source_path = ".claude/skills/blind-review/SKILL.md"
-source_hash = "7c190a4b0042239fc7a9446faf0aedf64265dd6e89fc714a9b53ac20396e9a5e"
-emit_hash = "7c190a4b0042239fc7a9446faf0aedf64265dd6e89fc714a9b53ac20396e9a5e"
+source_hash = "1eafda58ad7aa6da305479a330a70b427e79eb9018115f9b79cba9063dc145e7"
+emit_hash = "1eafda58ad7aa6da305479a330a70b427e79eb9018115f9b79cba9063dc145e7"
 
 [[skill]]
 name = "capture-friction"
@@ -93,156 +93,176 @@ emit_hash = "69ec03150a3395f727871cee4aebbaac1839cf47efe42cf536a1b11170befe56"
 [[skill]]
 name = "design"
 source_path = ".claude/skills/design/SKILL.md"
-source_hash = "b3586d08a908e139026ffb93822761d6c109d36b446e658c77a189b6ab9db14b"
-emit_hash = "b3586d08a908e139026ffb93822761d6c109d36b446e658c77a189b6ab9db14b"
+source_hash = "3ff2bbb86d11e28f21cf8988afc6c7052bd67ae307b04acb77fdc7e39a0b8876"
+emit_hash = "3ff2bbb86d11e28f21cf8988afc6c7052bd67ae307b04acb77fdc7e39a0b8876"
 
 [[skill]]
 name = "engineering"
 source_path = ".claude/skills/engineering/SKILL.md"
-source_hash = "faeb7277263aece128f7f575d611de5fce918aea0230256a16fad1458b6220dd"
-emit_hash = "faeb7277263aece128f7f575d611de5fce918aea0230256a16fad1458b6220dd"
+source_hash = "eefd501f160f40182579eaa4d4b9484c1f28387f85f6c1dedff4b0c7b65cdf8e"
+emit_hash = "eefd501f160f40182579eaa4d4b9484c1f28387f85f6c1dedff4b0c7b65cdf8e"
+
+[[skill]]
+name = "release"
+source_path = ".claude/skills/release/SKILL.md"
+source_hash = "02b0b9ca59162a3027f1de72d9d1988e6b2bcd5fa61c563b6ee16690482bd587"
+emit_hash = "02b0b9ca59162a3027f1de72d9d1988e6b2bcd5fa61c563b6ee16690482bd587"
 
 [[skill]]
 name = "temper"
 source_path = ".claude/skills/temper/SKILL.md"
-source_hash = "57ca963bb0d0eba774e792a9c2f6d0861b987ef34d052e45d0ccadee535a4619"
-emit_hash = "57ca963bb0d0eba774e792a9c2f6d0861b987ef34d052e45d0ccadee535a4619"
+source_hash = "326a9f49089e8175d2560e5defdd45ad7a37578067c369de72b1eb54197272f2"
+emit_hash = "326a9f49089e8175d2560e5defdd45ad7a37578067c369de72b1eb54197272f2"
 
 [[supporting-doc]]
 name = "check-the-neighbors"
 host = "skill:design"
 source_path = ".claude/skills/design/check-the-neighbors.md"
-source_hash = "1fd991e489f79218f9436cb59efb2a9f442d2ea48e1ca34c9c21a9c459a98d01"
-emit_hash = "1fd991e489f79218f9436cb59efb2a9f442d2ea48e1ca34c9c21a9c459a98d01"
+source_hash = "9eff56564175c641b9185f4ca56d4e22d22b5cddb149558d64d930e783635acd"
+emit_hash = "9eff56564175c641b9185f4ca56d4e22d22b5cddb149558d64d930e783635acd"
 
 [[supporting-doc]]
 name = "cost-scale"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/cost-scale.md"
-source_hash = "67368bc4cd8a7b9172b898b1f034ff87f2785aeef638a253b0bd9110b9724d5a"
-emit_hash = "67368bc4cd8a7b9172b898b1f034ff87f2785aeef638a253b0bd9110b9724d5a"
+source_hash = "16343316042a24a1d7f797ddd5d55f91ecccd963cbe199a5fe757c22e68319e1"
+emit_hash = "16343316042a24a1d7f797ddd5d55f91ecccd963cbe199a5fe757c22e68319e1"
+
+[[supporting-doc]]
+name = "cut"
+host = "skill:release"
+source_path = ".claude/skills/release/cut.md"
+source_hash = "40907d5e0be2932bcefb8db3657f3530fb5b1beb0771e6d2b4bed9cda5e7b920"
+emit_hash = "40907d5e0be2932bcefb8db3657f3530fb5b1beb0771e6d2b4bed9cda5e7b920"
 
 [[supporting-doc]]
 name = "derived-state"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/derived-state.md"
-source_hash = "a4493b02284537437a941d1051f20dbcf2130e4e5d43c3ed8f688f6b0190a17d"
-emit_hash = "a4493b02284537437a941d1051f20dbcf2130e4e5d43c3ed8f688f6b0190a17d"
+source_hash = "2f61c0ce729dda24cbbeede388369d2823ef2ad4685f55d05251bd7e54c694cc"
+emit_hash = "2f61c0ce729dda24cbbeede388369d2823ef2ad4685f55d05251bd7e54c694cc"
+
+[[supporting-doc]]
+name = "disciplines"
+host = "skill:design"
+source_path = ".claude/skills/design/disciplines.md"
+source_hash = "341450ff7455491a67e4fb6c37a206a5c52176b1ca9e78a3de2c5e9b78abf191"
+emit_hash = "341450ff7455491a67e4fb6c37a206a5c52176b1ca9e78a3de2c5e9b78abf191"
 
 [[supporting-doc]]
 name = "export-earns-consumer"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/export-earns-consumer.md"
-source_hash = "ccfa8c250a1b8dfdca09d050813a18cd0b9715c8d12b8611b544341b1ef35d5b"
-emit_hash = "ccfa8c250a1b8dfdca09d050813a18cd0b9715c8d12b8611b544341b1ef35d5b"
+source_hash = "76449ba6c7a61982bbb23e580fdcfd6b2ec8476257b81573faca3c925c3b182a"
+emit_hash = "76449ba6c7a61982bbb23e580fdcfd6b2ec8476257b81573faca3c925c3b182a"
 
 [[supporting-doc]]
 name = "fix-at-the-mechanism"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/fix-at-the-mechanism.md"
-source_hash = "bea92be7085f96124b7361ba103342431425ce553a3d07635534add308cb3dfa"
-emit_hash = "bea92be7085f96124b7361ba103342431425ce553a3d07635534add308cb3dfa"
+source_hash = "b10bebecb7fd54b6949b15d74a900da1a2a693e5357fc82382ce523e19325357"
+emit_hash = "b10bebecb7fd54b6949b15d74a900da1a2a693e5357fc82382ce523e19325357"
 
 [[supporting-doc]]
 name = "fix-ships-its-test"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/fix-ships-its-test.md"
-source_hash = "2dfa2adc204ccee5f11c37c42ba2b0ff4973189309128b895d4a6282f2612d88"
-emit_hash = "2dfa2adc204ccee5f11c37c42ba2b0ff4973189309128b895d4a6282f2612d88"
+source_hash = "0ff6f11a1cf8c075c62a0240d9daac8847c2ff8df692197f8183a9f2fdd56d45"
+emit_hash = "0ff6f11a1cf8c075c62a0240d9daac8847c2ff8df692197f8183a9f2fdd56d45"
 
 [[supporting-doc]]
 name = "flat-tree"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/flat-tree.md"
-source_hash = "1139a48ef28094a335b6f95af5ed0f3e66c2dd3138a0a98c6e1fde9d08e1e1b7"
-emit_hash = "1139a48ef28094a335b6f95af5ed0f3e66c2dd3138a0a98c6e1fde9d08e1e1b7"
+source_hash = "79dbe9de6d44fbcd0c5e2f5026d01583ce0ac2750655813feef046add7a7116e"
+emit_hash = "79dbe9de6d44fbcd0c5e2f5026d01583ce0ac2750655813feef046add7a7116e"
 
 [[supporting-doc]]
 name = "gauntlet"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/gauntlet.md"
-source_hash = "e090aeff4ed705605ecb040da470ae98d50df00240e9a5065dcf1917710e593c"
-emit_hash = "e090aeff4ed705605ecb040da470ae98d50df00240e9a5065dcf1917710e593c"
+source_hash = "f112127ae72fa26dd76e652eb2283627fe499aa3a0303c213b1abc6be7cb6d9e"
+emit_hash = "f112127ae72fa26dd76e652eb2283627fe499aa3a0303c213b1abc6be7cb6d9e"
 
 [[supporting-doc]]
 name = "land-a-ruling"
 host = "skill:design"
 source_path = ".claude/skills/design/land-a-ruling.md"
-source_hash = "4320f0057f9530ff807391c47f482a23d1093cbc0973e05a4bd61dd7e6ed1658"
-emit_hash = "4320f0057f9530ff807391c47f482a23d1093cbc0973e05a4bd61dd7e6ed1658"
+source_hash = "43eaacea0c042d14768dc0ff751a04ec2c190cc071a09988f6615920de5caa80"
+emit_hash = "43eaacea0c042d14768dc0ff751a04ec2c190cc071a09988f6615920de5caa80"
 
 [[supporting-doc]]
 name = "libraries-first"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/libraries-first.md"
-source_hash = "c21ee2fdd3032460dd3a26813cb054b935cba7921ceb0b41df1b99a3a7f6f28e"
-emit_hash = "c21ee2fdd3032460dd3a26813cb054b935cba7921ceb0b41df1b99a3a7f6f28e"
+source_hash = "c807b58845c3b1b4e45ec4812aaa1b43dbeb93c64f67cb1e66f14b27c4a90336"
+emit_hash = "c807b58845c3b1b4e45ec4812aaa1b43dbeb93c64f67cb1e66f14b27c4a90336"
 
 [[supporting-doc]]
 name = "narration"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/narration.md"
-source_hash = "0864b7c28c6cc5cc3af3cbf5c1f076e29ff8d2387c69904564c45f9872eaaf83"
-emit_hash = "0864b7c28c6cc5cc3af3cbf5c1f076e29ff8d2387c69904564c45f9872eaaf83"
+source_hash = "959366cc671d362c1c3735dee264854c3c89e92aea5bdcc1753db7cbb531ac7d"
+emit_hash = "959366cc671d362c1c3735dee264854c3c89e92aea5bdcc1753db7cbb531ac7d"
 
 [[supporting-doc]]
 name = "non-vacuous"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/non-vacuous.md"
-source_hash = "de9b1c29b29fb50c3941f30cb32bb53c19da207364fbabbdf7c7c9eaefa7d9d3"
-emit_hash = "de9b1c29b29fb50c3941f30cb32bb53c19da207364fbabbdf7c7c9eaefa7d9d3"
+source_hash = "a48b4bb13781e0c40b25bcd03918c40963c3d0220013a4a71e1367e0bde87e97"
+emit_hash = "a48b4bb13781e0c40b25bcd03918c40963c3d0220013a4a71e1367e0bde87e97"
 
 [[supporting-doc]]
 name = "one-job-one-home"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/one-job-one-home.md"
-source_hash = "6d3880431332e1087122acdbabd495cd04830c05591df93091eb7107c2999859"
-emit_hash = "6d3880431332e1087122acdbabd495cd04830c05591df93091eb7107c2999859"
+source_hash = "aa4f3fa75a59fbf6135a07b1802e9bafd1991c3e5487703d0fa0d96419a2c462"
+emit_hash = "aa4f3fa75a59fbf6135a07b1802e9bafd1991c3e5487703d0fa0d96419a2c462"
 
 [[supporting-doc]]
 name = "park-a-thread"
 host = "skill:design"
 source_path = ".claude/skills/design/park-a-thread.md"
-source_hash = "6a463758dbc47dc30996fd945d554e46381141983358f24a3b073c42506c84bc"
-emit_hash = "6a463758dbc47dc30996fd945d554e46381141983358f24a3b073c42506c84bc"
+source_hash = "ac5b47c88046212ababb9829ebde03495d32db61ab1b2655c18d33e830f390ed"
+emit_hash = "ac5b47c88046212ababb9829ebde03495d32db61ab1b2655c18d33e830f390ed"
 
 [[supporting-doc]]
 name = "provider-face"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/provider-face.md"
-source_hash = "d4ddbf155c01f47771c64df53e9cf5c1ef09ed0bd70e042d109fa6a057c968b8"
-emit_hash = "d4ddbf155c01f47771c64df53e9cf5c1ef09ed0bd70e042d109fa6a057c968b8"
+source_hash = "7d0a49134964b4b9fe603f87278d0b5890b8d4eb0d2efec71f2d924ab5b21821"
+emit_hash = "7d0a49134964b4b9fe603f87278d0b5890b8d4eb0d2efec71f2d924ab5b21821"
 
 [[supporting-doc]]
 name = "reader-reports"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/reader-reports.md"
-source_hash = "20b33dec8069c53430b672c7e6ff93c34a2b30c78b026726334dba704b67f1e9"
-emit_hash = "20b33dec8069c53430b672c7e6ff93c34a2b30c78b026726334dba704b67f1e9"
+source_hash = "3e9aa8d6fe82f0e326b380a88c56830e59849530ddb89e24062bfcdda4107da6"
+emit_hash = "3e9aa8d6fe82f0e326b380a88c56830e59849530ddb89e24062bfcdda4107da6"
 
 [[supporting-doc]]
 name = "seam-gate"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/seam-gate.md"
-source_hash = "337ae89942db69f4caafc299260e647ce2d48fd1ae6718e300b927b19b7c65e5"
-emit_hash = "337ae89942db69f4caafc299260e647ce2d48fd1ae6718e300b927b19b7c65e5"
+source_hash = "5670808fd014b2e2e854c05580060b74968e43257fd8dd7f52e221af338e225b"
+emit_hash = "5670808fd014b2e2e854c05580060b74968e43257fd8dd7f52e221af338e225b"
 
 [[supporting-doc]]
 name = "shared-concept"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/shared-concept.md"
-source_hash = "b2b346e9ac7de97ab824dbbdf9a4ef98b1d9ea78248cb3ba8d3e534f027e72ce"
-emit_hash = "b2b346e9ac7de97ab824dbbdf9a4ef98b1d9ea78248cb3ba8d3e534f027e72ce"
-
-[[declaration.kind]]
-name = "contract"
-unit_shape = "file"
-leaves = ["rules"]
+source_hash = "0208849a25fa45fc0b82ce1fdc30a3ed724505e9564d5376d9d889b6a312cf23"
+emit_hash = "0208849a25fa45fc0b82ce1fdc30a3ed724505e9564d5376d9d889b6a312cf23"
 
 [[declaration.kind]]
 name = "directive"
 unit_shape = "file"
-leaves = ["says"]
+leaves = ["says", "serves"]
+
+[[declaration.kind]]
+name = "fact"
+unit_shape = "file"
+leaves = ["claim", "level", "detail", "source", "serves"]
 
 [[declaration.kind]]
 name = "handler"
@@ -264,7 +284,7 @@ guidance = "keep a handler's `type` among `command`/`http`/`mcp_tool`/`prompt`/`
 [[declaration.kind]]
 name = "invariant"
 unit_shape = "file"
-leaves = ["rule", "title", "why", "tell", "holder", "held"]
+leaves = ["title", "level", "rule", "why", "tell", "holder", "held", "check", "fix", "serves"]
 
 [[declaration.kind]]
 name = "memory"
@@ -274,13 +294,24 @@ exclude = [".claude/agents", ".claude/commands", ".claude/output-styles", ".clau
 absence_gate = [{ template = "**/AGENTS.md", absent = ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md"] }]
 unit_shape = "file"
 registration = ["on-read-beneath"]
-templates = [{ kind = "contract" }, { kind = "directive" }, { kind = "invariant" }, { kind = "orientation" }, { kind = "route" }, { kind = "step" }]
+templates = [{ kind = "directive" }, { kind = "orientation" }, { kind = "section" }]
 ceded = [{ to = "output-style", pattern = "**/.claude/output-styles/*.md" }, { to = "rule", pattern = "**/.claude/rules/**/*.md" }, { to = "skill", pattern = "**/.claude/skills/*/**" }]
 
 [[declaration.kind]]
 name = "orientation"
 unit_shape = "file"
-leaves = ["says"]
+leaves = ["says", "serves"]
+
+[[declaration.kind]]
+name = "procedure"
+unit_shape = "file"
+leaves = ["title", "level", "outcome", "check", "serves"]
+
+[[declaration.kind]]
+name = "requirement"
+unit_shape = "file"
+shape = "fields"
+leaves = ["kind", "required", "clauses", "verifier"]
 
 [[declaration.kind]]
 name = "route"
@@ -295,8 +326,13 @@ exclude = ["tests/fixtures", "examples/demo"]
 format = "yaml-frontmatter"
 unit_shape = "file"
 registration = ["paths-match(paths)", "on-read-beneath"]
-templates = [{ kind = "contract" }, { kind = "directive" }, { kind = "invariant" }, { kind = "orientation" }, { kind = "route" }, { kind = "step" }]
+templates = [{ kind = "directive" }, { kind = "orientation" }, { kind = "section" }, { kind = "summary" }]
 ceded = [{ to = "skill", pattern = "**/.claude/skills/*/**" }]
+
+[[declaration.kind]]
+name = "section"
+unit_shape = "file"
+leaves = ["title", "level"]
 
 [[declaration.kind]]
 name = "settings"
@@ -314,17 +350,17 @@ leniency = ["malformed-yaml"]
 format = "yaml-frontmatter"
 unit_shape = "directory"
 registration = ["user-invoked", "description-trigger(description)", "paths-listing(paths)"]
-templates = [{ kind = "supporting-doc", path = "*.md" }, { kind = "contract" }, { kind = "directive" }, { kind = "invariant" }, { kind = "orientation" }, { kind = "route" }, { kind = "step" }]
+templates = [{ kind = "supporting-doc", path = "*.md" }, { kind = "directive" }, { kind = "orientation" }, { kind = "procedure" }, { kind = "route" }, { kind = "section" }]
 
 [[declaration.kind]]
-name = "step"
+name = "summary"
 unit_shape = "file"
-leaves = ["n", "says"]
+leaves = ["lines"]
 
 [[declaration.kind]]
 name = "supporting-doc"
 unit_shape = "file"
-templates = [{ kind = "contract" }, { kind = "directive" }, { kind = "invariant" }, { kind = "orientation" }, { kind = "route" }, { kind = "step" }]
+templates = [{ kind = "directive" }, { kind = "fact" }, { kind = "invariant" }, { kind = "orientation" }, { kind = "procedure" }, { kind = "section" }, { kind = "summary" }]
 guidance = "a supporting doc never loads on its own: it reaches context only when its skill's body sends Claude to it, after the skill is invoked — so the body names the file and says when to open it, and a doc the body never mentions is never read. Keep each doc to one concern, so following one pointer loads only what that step needs."
 cite = "https://code.claude.com/docs/en/skills (retrieved 2026-11-25)"
 
@@ -340,7 +376,7 @@ kind = "invariant"
 predicate = "deny"
 field = "held"
 severity = "advisory"
-guidance = "An invariant held by nothing is a promise no check keeps: name the test, compiler or review that holds it."
+guidance = "An invariant held by nothing is a promise no check keeps: name the tool that executes the judgment, or the review that holds it."
 values = ["none"]
 
 [[declaration.clause]]
@@ -464,9 +500,51 @@ from = "invariant"
 
 [[declaration.assembly]]
 fact = "edge"
+from = "directive"
+field = "serves"
+to = ["requirement"]
+
+[[declaration.assembly]]
+fact = "edge"
+from = "fact"
+field = "serves"
+to = ["requirement"]
+
+[[declaration.assembly]]
+fact = "edge"
 from = "handler"
 field = "runs"
 to = ["tool"]
+
+[[declaration.assembly]]
+fact = "edge"
+from = "invariant"
+field = "check"
+to = ["tool"]
+
+[[declaration.assembly]]
+fact = "edge"
+from = "invariant"
+field = "fix"
+to = ["procedure"]
+
+[[declaration.assembly]]
+fact = "edge"
+from = "invariant"
+field = "serves"
+to = ["requirement"]
+
+[[declaration.assembly]]
+fact = "edge"
+from = "orientation"
+field = "serves"
+to = ["requirement"]
+
+[[declaration.assembly]]
+fact = "edge"
+from = "procedure"
+field = "serves"
+to = ["requirement"]
 
 [[declaration.assembly]]
 fact = "edge"
@@ -524,6 +602,10 @@ member = "rule:public-prose/directive/8/says"
 target = "rule:collaboration"
 
 [[declaration.mention]]
+member = "rule:release/directive/pointer/says"
+target = "skill:release"
+
+[[declaration.mention]]
 member = "rule:sdk/directive/6/says"
 target = "rule:rust"
 
@@ -536,7 +618,7 @@ member = "skill:capture-friction/directive/7/says"
 target = "skill:engineering/supporting-doc/one-job-one-home"
 
 [[declaration.mention]]
-member = "skill:design/supporting-doc/check-the-neighbors/step/step-4/says"
+member = "skill:design/supporting-doc/check-the-neighbors/procedure/check-the-neighbors/steps.4.do"
 target = "skill:blind-review"
 
 [[declaration.runs]]
@@ -608,11 +690,11 @@ it into `CHANGELOG.md`, write the migration note a break owes, bump every
 version home, re-emit every committed lock, then commit `chore(release): cut
 X.Y.Z`, tag `vX.Y.Z`, and push with the tag — **the tag push publishes**.
 The cut is done when the release run's registry smoke is green. The full
-recipe is `.claude/rules/release.md` (path-scoped to the version homes and
-the changelog; read it before starting); the policy is
+recipe is the `release` skill (its rule is path-scoped to the version homes
+and the changelog; use the skill before starting); the policy is
 `specs/distribution.md`, "Versioning".""" }
 rendered_lines = 8
-rendered_chars = 541
+rendered_chars = 552
 
 [[declaration.nested_member]]
 host = "memory:CLAUDE"
@@ -736,22 +818,6 @@ rendered_chars = 473
 [[declaration.nested_member]]
 host = "memory:CLAUDE"
 kind = "orientation"
-key = "1"
-leaves = { says = "# temper" }
-rendered_lines = 1
-rendered_chars = 8
-
-[[declaration.nested_member]]
-host = "memory:CLAUDE"
-kind = "orientation"
-key = "12"
-leaves = { says = "## Tech stack" }
-rendered_lines = 1
-rendered_chars = 13
-
-[[declaration.nested_member]]
-host = "memory:CLAUDE"
-kind = "orientation"
 key = "14"
 leaves = { says = """
 Conventions live in `.claude/rules/*.md`, auto-loaded by Claude Code at launch
@@ -759,14 +825,6 @@ Conventions live in `.claude/rules/*.md`, auto-loaded by Claude Code at launch
 `collaboration.md` loads unconditionally.""" }
 rendered_lines = 3
 rendered_chars = 199
-
-[[declaration.nested_member]]
-host = "memory:CLAUDE"
-kind = "orientation"
-key = "15"
-leaves = { says = "## Workflow: flume drives the build" }
-rendered_lines = 1
-rendered_chars = 35
 
 [[declaration.nested_member]]
 host = "memory:CLAUDE"
@@ -784,28 +842,12 @@ rendered_chars = 337
 [[declaration.nested_member]]
 host = "memory:CLAUDE"
 kind = "orientation"
-key = "17"
-leaves = { says = "## Common commands" }
-rendered_lines = 1
-rendered_chars = 18
-
-[[declaration.nested_member]]
-host = "memory:CLAUDE"
-kind = "orientation"
 key = "19"
 leaves = { says = """
 Manual/periodic **checks** (no pipeline enforcement — a signal for a human to
 read, not a bar the pipeline holds; nothing reverts on either):""" }
 rendered_lines = 2
 rendered_chars = 141
-
-[[declaration.nested_member]]
-host = "memory:CLAUDE"
-kind = "orientation"
-key = "2"
-leaves = { says = "## Identity" }
-rendered_lines = 1
-rendered_chars = 11
 
 [[declaration.nested_member]]
 host = "memory:CLAUDE"
@@ -820,30 +862,6 @@ rendered_chars = 128
 [[declaration.nested_member]]
 host = "memory:CLAUDE"
 kind = "orientation"
-key = "21"
-leaves = { says = "## Release cut" }
-rendered_lines = 1
-rendered_chars = 14
-
-[[declaration.nested_member]]
-host = "memory:CLAUDE"
-kind = "orientation"
-key = "23"
-leaves = { says = "## Operating the loop" }
-rendered_lines = 1
-rendered_chars = 21
-
-[[declaration.nested_member]]
-host = "memory:CLAUDE"
-kind = "orientation"
-key = "26"
-leaves = { says = "## Quality standard" }
-rendered_lines = 1
-rendered_chars = 19
-
-[[declaration.nested_member]]
-host = "memory:CLAUDE"
-kind = "orientation"
 key = "27"
 leaves = { says = """
 Engineering: **correct, clear, well-tested.** Member files are tiny, but
@@ -852,14 +870,6 @@ tree-scale costs are real engineering; clarity still outranks any micro-opt.
 Gates (`cargo fmt`, `cargo clippy -D warnings`, `cargo test`) validate every tick.""" }
 rendered_lines = 4
 rendered_chars = 309
-
-[[declaration.nested_member]]
-host = "memory:CLAUDE"
-kind = "orientation"
-key = "28"
-leaves = { says = "## Non-negotiables" }
-rendered_lines = 1
-rendered_chars = 18
 
 [[declaration.nested_member]]
 host = "memory:CLAUDE"
@@ -882,27 +892,99 @@ rendered_chars = 739
 
 [[declaration.nested_member]]
 host = "memory:CLAUDE"
-kind = "orientation"
-key = "30"
-leaves = { says = "## Working context" }
+kind = "section"
+key = "common-commands"
+leaves = { level = "2", title = "Common commands" }
 rendered_lines = 1
 rendered_chars = 18
 
 [[declaration.nested_member]]
 host = "memory:CLAUDE"
-kind = "orientation"
-key = "4"
-leaves = { says = "## Source of truth" }
+kind = "section"
+key = "identity"
+leaves = { level = "2", title = "Identity" }
+rendered_lines = 1
+rendered_chars = 11
+
+[[declaration.nested_member]]
+host = "memory:CLAUDE"
+kind = "section"
+key = "non-negotiables"
+leaves = { level = "2", title = "Non-negotiables" }
 rendered_lines = 1
 rendered_chars = 18
 
 [[declaration.nested_member]]
 host = "memory:CLAUDE"
-kind = "orientation"
-key = "6"
-leaves = { says = "## The two harnesses — read this" }
+kind = "section"
+key = "operating-the-loop"
+leaves = { level = "2", title = "Operating the loop" }
+rendered_lines = 1
+rendered_chars = 21
+
+[[declaration.nested_member]]
+host = "memory:CLAUDE"
+kind = "section"
+key = "quality-standard"
+leaves = { level = "2", title = "Quality standard" }
+rendered_lines = 1
+rendered_chars = 19
+
+[[declaration.nested_member]]
+host = "memory:CLAUDE"
+kind = "section"
+key = "release-cut"
+leaves = { level = "2", title = "Release cut" }
+rendered_lines = 1
+rendered_chars = 14
+
+[[declaration.nested_member]]
+host = "memory:CLAUDE"
+kind = "section"
+key = "source-of-truth"
+leaves = { level = "2", title = "Source of truth" }
+rendered_lines = 1
+rendered_chars = 18
+
+[[declaration.nested_member]]
+host = "memory:CLAUDE"
+kind = "section"
+key = "tech-stack"
+leaves = { level = "2", title = "Tech stack" }
+rendered_lines = 1
+rendered_chars = 13
+
+[[declaration.nested_member]]
+host = "memory:CLAUDE"
+kind = "section"
+key = "temper"
+leaves = { level = "1", title = "temper" }
+rendered_lines = 1
+rendered_chars = 8
+
+[[declaration.nested_member]]
+host = "memory:CLAUDE"
+kind = "section"
+key = "the-two-harnesses-read-this"
+leaves = { level = "2", title = "The two harnesses — read this" }
 rendered_lines = 1
 rendered_chars = 32
+
+[[declaration.nested_member]]
+host = "memory:CLAUDE"
+kind = "section"
+key = "workflow-flume-drives-the-build"
+leaves = { level = "2", title = "Workflow: flume drives the build" }
+rendered_lines = 1
+rendered_chars = 35
+
+[[declaration.nested_member]]
+host = "memory:CLAUDE"
+kind = "section"
+key = "working-context"
+leaves = { level = "2", title = "Working context" }
+rendered_lines = 1
+rendered_chars = 18
 
 [[declaration.nested_member]]
 host = "root"
@@ -923,6 +1005,12 @@ key = "engineering-standard"
 host = "root"
 kind = "requirement"
 key = "friction-capture-procedure"
+
+[[declaration.nested_member]]
+host = "root"
+kind = "tool"
+key = "cargo"
+leaves = { system = "cargo" }
 
 [[declaration.nested_member]]
 host = "root"
@@ -1032,22 +1120,6 @@ rendered_chars = 305
 [[declaration.nested_member]]
 host = "rule:collaboration"
 kind = "orientation"
-key = "1"
-leaves = { says = "# Collaboration — pushback is the point" }
-rendered_lines = 1
-rendered_chars = 39
-
-[[declaration.nested_member]]
-host = "rule:collaboration"
-kind = "orientation"
-key = "10"
-leaves = { says = "## Scope honesty" }
-rendered_lines = 1
-rendered_chars = 16
-
-[[declaration.nested_member]]
-host = "rule:collaboration"
-kind = "orientation"
 key = "2"
 leaves = { says = """
 `temper` is a design-led project. The harness enforces *mechanics*; judgment is
@@ -1058,47 +1130,43 @@ rendered_chars = 176
 
 [[declaration.nested_member]]
 host = "rule:collaboration"
-kind = "orientation"
-key = "4"
-leaves = { says = "## Challenge gaps, never paper over them" }
+kind = "section"
+key = "challenge-gaps-never-paper-over-them"
+leaves = { level = "2", title = "Challenge gaps, never paper over them" }
 rendered_lines = 1
 rendered_chars = 40
 
 [[declaration.nested_member]]
 host = "rule:collaboration"
-kind = "orientation"
-key = "6"
-leaves = { says = "## External facts are cited, never guessed" }
+kind = "section"
+key = "collaboration-pushback-is-the-point"
+leaves = { level = "1", title = "Collaboration — pushback is the point" }
+rendered_lines = 1
+rendered_chars = 39
+
+[[declaration.nested_member]]
+host = "rule:collaboration"
+kind = "section"
+key = "external-facts-are-cited-never-guessed"
+leaves = { level = "2", title = "External facts are cited, never guessed" }
 rendered_lines = 1
 rendered_chars = 42
 
 [[declaration.nested_member]]
 host = "rule:collaboration"
-kind = "orientation"
-key = "8"
-leaves = { says = "## Investigation discipline" }
+kind = "section"
+key = "investigation-discipline"
+leaves = { level = "2", title = "Investigation discipline" }
 rendered_lines = 1
 rendered_chars = 27
 
 [[declaration.nested_member]]
-host = "rule:design"
-kind = "directive"
-key = "disciplines"
-leaves = { says = """
-- Before a new surface, name the existing surfaces that might already do its job
-  (verbs, kinds, patterns, hooks). A second home for one job is the defect a
-  design most often ships.
-- A design that opens a deeper layer parks the paused thread in the working-context ledger,
-  naming what it still owes, before following the new one.
-- A ruling carries every point its design conversation settled: list them and
-  check each against the spec text before committing.
-- A ruling lands in the section it governs, one ruling per `specs:` commit,
-  with its why and any rejected alternative in the commit body, and deletes
-  its question file in the same commit.
-- A claim about a tool's runtime behavior carries a doc cite or a probe with its
-  version, never memory.""" }
-rendered_lines = 12
-rendered_chars = 765
+host = "rule:collaboration"
+kind = "section"
+key = "scope-honesty"
+leaves = { level = "2", title = "Scope honesty" }
+rendered_lines = 1
+rendered_chars = 16
 
 [[declaration.nested_member]]
 host = "rule:design"
@@ -1114,40 +1182,30 @@ kind = "orientation"
 key = "about"
 leaves = { says = """
 How a design lands in `specs/`. Each line is a discipline the corpus has paid
-for; the design skill holds its procedure.""" }
+for; the design skill holds the disciplines whole and the procedure that restores each.""" }
 rendered_lines = 2
-rendered_chars = 120
+rendered_chars = 165
 
 [[declaration.nested_member]]
 host = "rule:design"
-kind = "orientation"
-key = "title"
-leaves = { says = "# Design" }
+kind = "section"
+key = "design"
+leaves = { level = "1", title = "Design" }
 rendered_lines = 1
 rendered_chars = 8
 
 [[declaration.nested_member]]
-host = "rule:engineering"
-kind = "contract"
-key = "posture"
-leaves = { rules = """
-- One job, one home: extend the existing surface before adding one.
-- Libraries before hand-rolls.
-- A shared concept is one type.
-- Derived state is computed, never stored beside its source.
-- The fix lands at the mechanism.
-- The gauntlet corpus holds every composition the model claims legal.
-- Cost scale is hoisted, and pinned by count: a run reads each input once, through one owner.
-- A green verdict is proven non-vacuous.
-- A reader refuses or reports what it consumes.
-- A fix ships the test that would have caught it.
-- A seam gate reads what the real writer wrote.
-- An export earns its consumer.
-- Narration is the ladder's bottom rung.
-- The tree stays flat.
-- The provider face is data.""" }
-rendered_lines = 15
-rendered_chars = 701
+host = "rule:design"
+kind = "summary"
+key = "disciplines"
+leaves = { lines = """
+- Before a new surface, name the existing surfaces that might already do its job: verbs, kinds, patterns, hooks.
+- A design that opens a deeper layer parks the paused thread in the working-context ledger, naming what it still owes, before following the new one.
+- A ruling carries every point its design conversation settled: list them and check each against the spec text before committing.
+- A ruling lands in the section it governs, one ruling per `specs:` commit, with its why and any rejected alternative in the commit body, and deletes its question file in the same commit.
+- A claim about a tool's runtime behavior carries a doc cite or a probe with its version, never memory.""" }
+rendered_lines = 5
+rendered_chars = 683
 
 [[declaration.nested_member]]
 host = "rule:engineering"
@@ -1173,11 +1231,34 @@ rendered_chars = 455
 
 [[declaration.nested_member]]
 host = "rule:engineering"
-kind = "orientation"
-key = "title"
-leaves = { says = "# Engineering posture" }
+kind = "section"
+key = "engineering-posture"
+leaves = { level = "1", title = "Engineering posture" }
 rendered_lines = 1
 rendered_chars = 21
+
+[[declaration.nested_member]]
+host = "rule:engineering"
+kind = "summary"
+key = "posture"
+leaves = { lines = """
+- One job, one home: extend the existing surface before adding one.
+- Libraries before hand-rolls.
+- A shared concept is one type.
+- Derived state is computed, never stored beside its source.
+- The fix lands at the mechanism.
+- The gauntlet corpus holds every composition the model claims legal.
+- Cost scale is hoisted, and pinned by count: a run reads each input once, through one owner.
+- A green verdict is proven non-vacuous.
+- A reader refuses or reports what it consumes.
+- A fix ships the test that would have caught it.
+- A seam gate reads what the real writer wrote.
+- An export earns its consumer.
+- Narration is the ladder's bottom rung.
+- The tree stays flat: `src/` is a flat module list, and a split lands as a new flat module.
+- The provider face is data: a documented provider fact lives in the provider face, never as a literal elsewhere.""" }
+rendered_lines = 15
+rendered_chars = 856
 
 [[declaration.nested_member]]
 host = "rule:public-prose"
@@ -1232,14 +1313,6 @@ rendered_chars = 478
 [[declaration.nested_member]]
 host = "rule:public-prose"
 kind = "orientation"
-key = "1"
-leaves = { says = "# Public-facing prose: reader first" }
-rendered_lines = 1
-rendered_chars = 35
-
-[[declaration.nested_member]]
-host = "rule:public-prose"
-kind = "orientation"
 key = "2"
 leaves = { says = """
 Path-scoped to the surfaces a visitor reads: the READMEs, `CHANGELOG.md`,
@@ -1251,108 +1324,40 @@ rendered_chars = 211
 
 [[declaration.nested_member]]
 host = "rule:public-prose"
-kind = "orientation"
-key = "3"
-leaves = { says = "## Voice" }
+kind = "section"
+key = "public-facing-prose-reader-first"
+leaves = { level = "1", title = "Public-facing prose: reader first" }
+rendered_lines = 1
+rendered_chars = 35
+
+[[declaration.nested_member]]
+host = "rule:public-prose"
+kind = "section"
+key = "verification"
+leaves = { level = "2", title = "Verification" }
+rendered_lines = 1
+rendered_chars = 15
+
+[[declaration.nested_member]]
+host = "rule:public-prose"
+kind = "section"
+key = "voice"
+leaves = { level = "2", title = "Voice" }
 rendered_lines = 1
 rendered_chars = 8
 
 [[declaration.nested_member]]
 host = "rule:public-prose"
-kind = "orientation"
-key = "5"
-leaves = { says = "## What stays out" }
+kind = "section"
+key = "what-stays-out"
+leaves = { level = "2", title = "What stays out" }
 rendered_lines = 1
 rendered_chars = 17
 
 [[declaration.nested_member]]
-host = "rule:public-prose"
-kind = "orientation"
-key = "7"
-leaves = { says = "## Verification" }
-rendered_lines = 1
-rendered_chars = 15
-
-[[declaration.nested_member]]
 host = "rule:release"
 kind = "directive"
-key = "2"
-leaves = { says = """
-A release is interactive, never a build tick. The versioning policy is
-`specs/distribution.md`, "Versioning"; this rule is the recipe. The tag is
-the trigger and the published pair is the gate, not the local tree.""" }
-rendered_lines = 3
-rendered_chars = 213
-
-[[declaration.nested_member]]
-host = "rule:release"
-kind = "directive"
-key = "4"
-leaves = { says = """
-1. **Mine the draft.** `pnpm changelog` prints an `[Unreleased]` draft from
-   the `build:` commits since the last recorded version, breaks first. It is
-   raw material, never pasted as is.
-2. **Curate.** Fold it into `CHANGELOG.md` as `## [X.Y.Z] — <date>` in the
-   `public-prose` register: `### Upgrading` and `### Breaking` lead, then
-   Added / Changed / Fixed. Drop internal refactors and test work. A break
-   the draft missed (a body with no `BREAKING:` line) is still a break —
-   read the bodies of anything touching the CLI, the SDK surface, the lock
-   or addresses.
-3. **Migration note.** If the entry has `### Breaking`, write
-   `docs/MIGRATING-X.Y.Z.md`: each break before and after, opening with a
-   link to the note before it.
-4. **Bump the version in every home together** — a partial bump fails the
-   gate:
-   - `Cargo.toml`, the version `temper --version` reports;
-   - `sdk/package.json`, its own `version` **and** the
-     `optionalDependencies` engine pins (`@dtmd/temper-<platform>`).
-5. **Re-emit every committed lock.** Each lock records the engine version
-   that wrote it, so the bump moves them: `cargo run -- emit` for this
-   repo's `.temper/`, and the shipped example with the recipe its
-   byte-compare test prints on failure. CI's `emit --frozen` plus
-   `git diff --exit-code` fails any lock left behind.
-6. **Gates green**: `cargo test`, `cargo clippy --all-targets -- -D
-   warnings`, `cargo fmt --all --check`, `pnpm --dir sdk test`,
-   `cargo run -- check`.
-7. **Commit `chore(release): cut X.Y.Z`**, with the cut's net code
-   growth in its body (`git diff --shortstat vPREV -- src sdk/src`), so
-   growth no feature explains shows at every cut. Tag `vX.Y.Z` and push
-   `main` and the tag. The tag push publishes (`release.yml`).
-8. **Watch the release run.** The cut is shipped only when its smoke job —
-   installing the published pair from the registry and round-tripping
-   `install` → `emit` → `check` — is green. Green build jobs and provenance
-   do not prove the pair works together.
-9. **Sync both npm locks** once the engines are live: `npm --prefix sdk
-   install` and `npm --prefix .temper install` (`.temper/` links `../sdk`,
-   so its lock records the same engine pins), commit `chore(release): sync
-   the npm locks to X.Y.Z`. Live means `npm view` returns X.Y.Z for each
-   engine: an install against a lagging registry writes an engine entry
-   with no `version`, which passes over an existing `node_modules` and
-   fails every fresh `npm ci`.""" }
-rendered_lines = 40
-rendered_chars = 2504
-
-[[declaration.nested_member]]
-host = "rule:release"
-kind = "directive"
-key = "6"
-leaves = { says = """
-The new platform packages do not exist on the registry until the release
-publishes them, so `npm install` cannot resolve them before step 9.
-`release.yml` publishes with `npm install`, regenerating the lock on the
-runner, so a lagging committed lock never blocks a release; the main gate
-uses `npm --prefix sdk ci`, which fails `EUSAGE` on the mismatch. `main` is
-red between steps 7 and 9, which is expected — a red `main` never blocks the
-release, and a green release never proves `main`; reconcile both. **Never
-hand-edit `sdk/package-lock.json`'s version fields** — a hand-bumped field
-leaves the resolved pins stale.""" }
-rendered_lines = 9
-rendered_chars = 621
-
-[[declaration.nested_member]]
-host = "rule:release"
-kind = "directive"
-key = "8"
+key = "constraints"
 leaves = { says = """
 - **`0.1.0` is the launch tag's to stake.** Interim cuts stay on `0.0.x`;
   the launch waits on `specs/distribution.md`'s launch gate.
@@ -1366,35 +1371,63 @@ rendered_chars = 458
 
 [[declaration.nested_member]]
 host = "rule:release"
+kind = "directive"
+key = "locks"
+leaves = { says = """
+The new platform packages do not exist on the registry until the release
+publishes them, so `npm install` cannot resolve them before the cut's last step syncs them.
+`release.yml` publishes with `npm install`, regenerating the lock on the
+runner, so a lagging committed lock never blocks a release; the main gate
+uses `npm --prefix sdk ci`, which fails `EUSAGE` on the mismatch. `main` is
+red between the tag push and that sync, which is expected — a red `main` never blocks the
+release, and a green release never proves `main`; reconcile both. **Never
+hand-edit `sdk/package-lock.json`'s version fields** — a hand-bumped field
+leaves the resolved pins stale.""" }
+rendered_lines = 9
+rendered_chars = 658
+
+[[declaration.nested_member]]
+host = "rule:release"
+kind = "directive"
+key = "pointer"
+leaves = { says = "For a procedure in this area, use the `release` skill: it routes to one topic per procedure." }
+rendered_lines = 1
+rendered_chars = 92
+
+[[declaration.nested_member]]
+host = "rule:release"
 kind = "orientation"
-key = "1"
-leaves = { says = "# Release — cutting a temper version" }
+key = "about"
+leaves = { says = """
+A release is interactive, never a build tick. The versioning policy is
+`specs/distribution.md`, "Versioning"; the release skill holds the cut. The tag is
+the trigger and the published pair is the gate, not the local tree.""" }
+rendered_lines = 3
+rendered_chars = 221
+
+[[declaration.nested_member]]
+host = "rule:release"
+kind = "section"
+key = "release-cutting-a-temper-version"
+leaves = { level = "1", title = "Release — cutting a temper version" }
 rendered_lines = 1
 rendered_chars = 36
 
 [[declaration.nested_member]]
 host = "rule:release"
-kind = "orientation"
-key = "3"
-leaves = { says = "## The cut, in order" }
-rendered_lines = 1
-rendered_chars = 20
-
-[[declaration.nested_member]]
-host = "rule:release"
-kind = "orientation"
-key = "5"
-leaves = { says = "## Why the npm locks trail the tag" }
-rendered_lines = 1
-rendered_chars = 34
-
-[[declaration.nested_member]]
-host = "rule:release"
-kind = "orientation"
-key = "7"
-leaves = { says = "## Standing constraints" }
+kind = "section"
+key = "standing-constraints"
+leaves = { level = "2", title = "Standing constraints" }
 rendered_lines = 1
 rendered_chars = 23
+
+[[declaration.nested_member]]
+host = "rule:release"
+kind = "section"
+key = "why-the-npm-locks-trail-the-tag"
+leaves = { level = "2", title = "Why the npm locks trail the tag" }
+rendered_lines = 1
+rendered_chars = 34
 
 [[declaration.nested_member]]
 host = "rule:rust"
@@ -1535,24 +1568,6 @@ rendered_chars = 522
 [[declaration.nested_member]]
 host = "rule:rust"
 kind = "orientation"
-key = "1"
-leaves = { says = """
-
-# Rust conventions — author""" }
-rendered_lines = 2
-rendered_chars = 28
-
-[[declaration.nested_member]]
-host = "rule:rust"
-kind = "orientation"
-key = "10"
-leaves = { says = "## Tests" }
-rendered_lines = 1
-rendered_chars = 8
-
-[[declaration.nested_member]]
-host = "rule:rust"
-kind = "orientation"
 key = "2"
 leaves = { says = """
 Path-scoped to `src/`, `tests/`, `benches/`. The bar is `cargo clippy
@@ -1563,27 +1578,43 @@ rendered_chars = 201
 
 [[declaration.nested_member]]
 host = "rule:rust"
-kind = "orientation"
-key = "3"
-leaves = { says = "## Errors & diagnostics" }
+kind = "section"
+key = "errors-diagnostics"
+leaves = { level = "2", title = "Errors & diagnostics" }
 rendered_lines = 1
 rendered_chars = 23
 
 [[declaration.nested_member]]
 host = "rule:rust"
-kind = "orientation"
-key = "5"
-leaves = { says = "## Style & structure" }
+kind = "section"
+key = "navigation-semantic-questions-get-semantic-tools"
+leaves = { level = "2", title = "Navigation — semantic questions get semantic tools" }
+rendered_lines = 1
+rendered_chars = 53
+
+[[declaration.nested_member]]
+host = "rule:rust"
+kind = "section"
+key = "rust-conventions-author"
+leaves = { level = "1", title = "Rust conventions — author" }
+rendered_lines = 1
+rendered_chars = 27
+
+[[declaration.nested_member]]
+host = "rule:rust"
+kind = "section"
+key = "style-structure"
+leaves = { level = "2", title = "Style & structure" }
 rendered_lines = 1
 rendered_chars = 20
 
 [[declaration.nested_member]]
 host = "rule:rust"
-kind = "orientation"
-key = "7"
-leaves = { says = "## Navigation — semantic questions get semantic tools" }
+kind = "section"
+key = "tests"
+leaves = { level = "2", title = "Tests" }
 rendered_lines = 1
-rendered_chars = 53
+rendered_chars = 8
 
 [[declaration.nested_member]]
 host = "rule:sdk"
@@ -1643,27 +1674,27 @@ rendered_chars = 583
 
 [[declaration.nested_member]]
 host = "rule:sdk"
-kind = "orientation"
-key = "1"
-leaves = { says = "# SDK conventions — author" }
+kind = "section"
+key = "sdk-conventions-author"
+leaves = { level = "1", title = "SDK conventions — author" }
 rendered_lines = 1
 rendered_chars = 26
 
 [[declaration.nested_member]]
 host = "rule:sdk"
-kind = "orientation"
-key = "3"
-leaves = { says = "## The engine seam" }
+kind = "section"
+key = "style-tests"
+leaves = { level = "2", title = "Style & tests" }
 rendered_lines = 1
-rendered_chars = 18
+rendered_chars = 16
 
 [[declaration.nested_member]]
 host = "rule:sdk"
-kind = "orientation"
-key = "5"
-leaves = { says = "## Style & tests" }
+kind = "section"
+key = "the-engine-seam"
+leaves = { level = "2", title = "The engine seam" }
 rendered_lines = 1
-rendered_chars = 16
+rendered_chars = 18
 
 [[declaration.nested_member]]
 host = "skill:blind-review"
@@ -1677,34 +1708,6 @@ to encode something it argued itself into, or when the real question is how a
 stranger would read it.""" }
 rendered_lines = 5
 rendered_chars = 325
-
-[[declaration.nested_member]]
-host = "skill:blind-review"
-kind = "directive"
-key = "5"
-leaves = { says = """
-1. **Primary sources, not ours.** Point the reviewer at the external facts it
-   should read itself: the current Claude Code docs pages, by URL. Tell it
-   not to read the repository, since its docs may be stale and the point is a
-   fresh read.
-2. **A fresh definition.** Write what temper is in your own words, current as
-   of today, in one or two paragraphs. Never paste or link the repo's README
-   or spec as the definition.
-3. **The unit, never your answer.** Give the one thing under review: the base
-   pattern, the bare names, the proposal. Withhold your variations, your
-   ranking and your preferred names. They are what you are testing.
-4. **The neighbors.** Name the existing surfaces that might already do the
-   unit's job (verbs, kinds, patterns, hooks), one line each on what they
-   do. Ask whether the unit duplicates any of them. A reviewer who can't
-   read the repo can't see a duplicate you didn't name, and a new surface
-   beside an existing one is the defect a blind read most often misses.
-5. **Questions that can disagree with you.** Ask whether the unit is right,
-   what varies, what to prioritize, what to call it, and where it breaks.
-   Avoid any question whose only good answer is yes.
-6. **Evidence rules.** Ask for a doc URL on every runtime claim, and for
-   UNVERIFIED on anything the docs do not settle. Set a length cap.""" }
-rendered_lines = 20
-rendered_chars = 1361
 
 [[declaration.nested_member]]
 host = "skill:blind-review"
@@ -1737,22 +1740,6 @@ rendered_chars = 300
 [[declaration.nested_member]]
 host = "skill:blind-review"
 kind = "orientation"
-key = "1"
-leaves = { says = "# Blind review" }
-rendered_lines = 1
-rendered_chars = 14
-
-[[declaration.nested_member]]
-host = "skill:blind-review"
-kind = "orientation"
-key = "3"
-leaves = { says = "## Brief" }
-rendered_lines = 1
-rendered_chars = 8
-
-[[declaration.nested_member]]
-host = "skill:blind-review"
-kind = "orientation"
 key = "4"
 leaves = { says = "The brief is the reviewer's only context, so it carries the whole setup:" }
 rendered_lines = 1
@@ -1760,17 +1747,62 @@ rendered_chars = 72
 
 [[declaration.nested_member]]
 host = "skill:blind-review"
-kind = "orientation"
-key = "6"
-leaves = { says = "## Read the result" }
+kind = "procedure"
+key = "brief"
+leaves = { check = "nothing in the brief names your preferred answer, your ranking or the repository's own definition.", level = "3", outcome = "a brief that carries the whole setup and withholds the session's own answer." }
+collections = [{ collection = "steps", key = "1", leaves = { do = """
+**Primary sources, not ours.** Point the reviewer at the external facts it
+   should read itself: the current Claude Code docs pages, by URL. Tell it
+   not to read the repository, since its docs may be stale and the point is a
+   fresh read.""" } }, { collection = "steps", key = "2", leaves = { do = """
+**A fresh definition.** Write what temper is in your own words, current as
+   of today, in one or two paragraphs. Never paste or link the repo's README
+   or spec as the definition.""" } }, { collection = "steps", key = "3", leaves = { do = """
+**The unit, never your answer.** Give the one thing under review: the base
+   pattern, the bare names, the proposal. Withhold your variations, your
+   ranking and your preferred names. They are what you are testing.""" } }, { collection = "steps", key = "4", leaves = { do = """
+**The neighbors.** Name the existing surfaces that might already do the
+   unit's job (verbs, kinds, patterns, hooks), one line each on what they
+   do. Ask whether the unit duplicates any of them. A reviewer who can't
+   read the repo can't see a duplicate you didn't name, and a new surface
+   beside an existing one is the defect a blind read most often misses.""" } }, { collection = "steps", key = "5", leaves = { do = """
+**Questions that can disagree with you.** Ask whether the unit is right,
+   what varies, what to prioritize, what to call it, and where it breaks.
+   Avoid any question whose only good answer is yes.""" } }, { collection = "steps", key = "6", leaves = { do = """
+**Evidence rules.** Ask for a doc URL on every runtime claim, and for
+   UNVERIFIED on anything the docs do not settle. Set a length cap.""" } }]
+rendered_lines = 24
+rendered_chars = 1566
+
+[[declaration.nested_member]]
+host = "skill:blind-review"
+kind = "section"
+key = "blind-review"
+leaves = { level = "1", title = "Blind review" }
+rendered_lines = 1
+rendered_chars = 14
+
+[[declaration.nested_member]]
+host = "skill:blind-review"
+kind = "section"
+key = "brief"
+leaves = { level = "2", title = "Brief" }
+rendered_lines = 1
+rendered_chars = 8
+
+[[declaration.nested_member]]
+host = "skill:blind-review"
+kind = "section"
+key = "read-the-result"
+leaves = { level = "2", title = "Read the result" }
 rendered_lines = 1
 rendered_chars = 18
 
 [[declaration.nested_member]]
 host = "skill:blind-review"
-kind = "orientation"
-key = "8"
-leaves = { says = "## Variants" }
+kind = "section"
+key = "variants"
+leaves = { level = "2", title = "Variants" }
 rendered_lines = 1
 rendered_chars = 11
 
@@ -1825,43 +1857,27 @@ rendered_chars = 429
 
 [[declaration.nested_member]]
 host = "skill:capture-friction"
-kind = "orientation"
-key = "1"
-leaves = { says = "# Capture friction or structural debt" }
+kind = "section"
+key = "capture-friction-or-structural-debt"
+leaves = { level = "1", title = "Capture friction or structural debt" }
 rendered_lines = 1
 rendered_chars = 37
 
 [[declaration.nested_member]]
 host = "skill:capture-friction"
-kind = "orientation"
-key = "4"
-leaves = { says = "## Friction — `.flume/friction/<phase>-<slug>.md`" }
+kind = "section"
+key = "friction-flume-friction-phase-slug-md"
+leaves = { level = "2", title = "Friction — `.flume/friction/<phase>-<slug>.md`" }
 rendered_lines = 1
 rendered_chars = 49
 
 [[declaration.nested_member]]
 host = "skill:capture-friction"
-kind = "orientation"
-key = "6"
-leaves = { says = "## Structural debt — a build note, `.flume/plan/notes/<TAG>.md`" }
+kind = "section"
+key = "structural-debt-a-build-note-flume-plan-notes-tag-md"
+leaves = { level = "2", title = "Structural debt — a build note, `.flume/plan/notes/<TAG>.md`" }
 rendered_lines = 1
 rendered_chars = 63
-
-[[declaration.nested_member]]
-host = "skill:design"
-kind = "directive"
-key = "open"
-leaves = { says = "Open the one topic the step at hand needs:" }
-rendered_lines = 1
-rendered_chars = 42
-
-[[declaration.nested_member]]
-host = "skill:design"
-kind = "orientation"
-key = "title"
-leaves = { says = "# design" }
-rendered_lines = 1
-rendered_chars = 8
 
 [[declaration.nested_member]]
 host = "skill:design"
@@ -1871,6 +1887,15 @@ leaves = { topic = "skill:design/supporting-doc/check-the-neighbors", when = "st
 placed_edges = ["topic"]
 rendered_lines = 1
 rendered_chars = 127
+
+[[declaration.nested_member]]
+host = "skill:design"
+kind = "route"
+key = "route-disciplines"
+leaves = { topic = "skill:design/supporting-doc/disciplines", when = "a ruling, a new surface or a runtime claim is about to land in specs/" }
+placed_edges = ["topic"]
+rendered_lines = 1
+rendered_chars = 113
 
 [[declaration.nested_member]]
 host = "skill:design"
@@ -1891,8 +1916,16 @@ rendered_lines = 1
 rendered_chars = 106
 
 [[declaration.nested_member]]
+host = "skill:design"
+kind = "section"
+key = "design"
+leaves = { level = "1", title = "design" }
+rendered_lines = 1
+rendered_chars = 8
+
+[[declaration.nested_member]]
 host = "skill:design/supporting-doc/check-the-neighbors"
-kind = "directive"
+kind = "orientation"
 key = "lead"
 leaves = { says = "Before designing a new surface, find what already does part of its job." }
 rendered_lines = 1
@@ -1900,131 +1933,120 @@ rendered_chars = 71
 
 [[declaration.nested_member]]
 host = "skill:design/supporting-doc/check-the-neighbors"
-kind = "orientation"
-key = "title"
-leaves = { says = "# Check the neighbors" }
-rendered_lines = 1
-rendered_chars = 21
-
-[[declaration.nested_member]]
-host = "skill:design/supporting-doc/check-the-neighbors"
-kind = "step"
-key = "step-1"
-leaves = { n = "1", says = """
+kind = "procedure"
+key = "check-the-neighbors"
+leaves = { check = "the design's rejected alternatives name every neighbor it does not extend.", level = "2", outcome = "each surface that touches the job is named, with whether the design extends it, replaces it, or does a different job." }
+collections = [{ collection = "steps", key = "1", leaves = { do = """
 Name the job in one sentence, in the reader's terms ("tell the agent what is
-   contracted near its change"), not the mechanism ("a generated skill").""" }
-rendered_lines = 2
-rendered_chars = 153
-
-[[declaration.nested_member]]
-host = "skill:design/supporting-doc/check-the-neighbors"
-kind = "step"
-key = "step-2"
-leaves = { n = "2", says = """
+   contracted near its change"), not the mechanism ("a generated skill").""" } }, { collection = "steps", key = "2", leaves = { do = """
 List the surfaces that touch that job: the CLI verbs (`temper --help`, then
    `temper explain` for what a harness declares), the built-in kinds and
    patterns (`sdk/src/patterns.ts`, `specs/builtins.md`), the hooks temper
    places, and the rulings that shaped the area (`git log -S` or
-   `git log -L` on the job's nouns and sections under `specs/`).""" }
-rendered_lines = 5
-rendered_chars = 356
-
-[[declaration.nested_member]]
-host = "skill:design/supporting-doc/check-the-neighbors"
-kind = "step"
-key = "step-3"
-leaves = { n = "3", says = """
+   `git log -L` on the job's nouns and sections under `specs/`).""" } }, { collection = "steps", key = "3", leaves = { do = """
 For each one, say whether the new design extends it, replaces it, or does a
-   different job. "Extends" is the default. A new surface beside an existing
-   one needs a stated reason, recorded as the rejected alternative.""" }
-rendered_lines = 3
-rendered_chars = 223
+   different job. "Extends" is the default.""", why = "a new surface beside an existing one needs a stated reason, recorded as the rejected alternative." } }, { collection = "steps", key = "4", leaves = { do = """
+Brief any blind review with this list (the `blind-review` skill, its
+   neighbors step).""", why = "a reviewer who can't read the repo can't see a duplicate you didn't name." } }]
+rendered_lines = 17
+rendered_chars = 1135
 
 [[declaration.nested_member]]
 host = "skill:design/supporting-doc/check-the-neighbors"
-kind = "step"
-key = "step-4"
-leaves = { n = "4", says = """
-Brief any blind review with this list (the `blind-review` skill, "The
-   neighbors"). A reviewer who can't read the repo can't see a duplicate you
-   didn't name.""" }
-rendered_lines = 3
-rendered_chars = 165
+kind = "section"
+key = "check-the-neighbors"
+leaves = { level = "1", title = "Check the neighbors" }
+rendered_lines = 1
+rendered_chars = 21
+
+[[declaration.nested_member]]
+host = "skill:design/supporting-doc/disciplines"
+kind = "invariant"
+key = "neighbors-named"
+leaves = { fix = "skill:design/supporting-doc/check-the-neighbors/procedure/check-the-neighbors", held = "review", holder = "the read of the design", level = "2", rule = "Before a new surface, name the existing surfaces that might already do its job: verbs, kinds, patterns, hooks.", serves = "root/requirement/design-standard", tell = "a design that adds a verb, kind, pattern, hook or skill and names nothing it extends or replaces", title = "A new surface names its neighbors", why = "A second home for one job is the defect a design most often ships." }
+placed_edges = ["fix"]
+rendered_lines = 9
+rendered_chars = 417
+
+[[declaration.nested_member]]
+host = "skill:design/supporting-doc/disciplines"
+kind = "invariant"
+key = "paused-thread-parked"
+leaves = { fix = "skill:design/supporting-doc/park-a-thread/procedure/park-a-thread", held = "review", holder = "the read of the ledger at session open", level = "2", rule = "A design that opens a deeper layer parks the paused thread in the working-context ledger, naming what it still owes, before following the new one.", serves = "root/requirement/design-standard", tell = "a ruling that lands a deeper layer while the thread above it owes points no ledger entry names", title = "A paused thread is parked" }
+placed_edges = ["fix"]
+rendered_lines = 7
+rendered_chars = 379
+
+[[declaration.nested_member]]
+host = "skill:design/supporting-doc/disciplines"
+kind = "invariant"
+key = "ruling-carries-every-point"
+leaves = { fix = "skill:design/supporting-doc/land-a-ruling/procedure/land-a-ruling", held = "review", holder = "the read of the ruling against its conversation", level = "2", rule = "A ruling carries every point its design conversation settled: list them and check each against the spec text before committing.", serves = "root/requirement/design-standard", tell = "a point the conversation settled that the committed spec text omits", title = "A ruling carries every point its conversation settled" }
+placed_edges = ["fix"]
+rendered_lines = 7
+rendered_chars = 370
+
+[[declaration.nested_member]]
+host = "skill:design/supporting-doc/disciplines"
+kind = "invariant"
+key = "ruling-lands-where-it-governs"
+leaves = { fix = "skill:design/supporting-doc/land-a-ruling/procedure/land-a-ruling", held = "review", holder = "the read of the `specs:` commit", level = "2", rule = "A ruling lands in the section it governs, one ruling per `specs:` commit, with its why and any rejected alternative in the commit body, and deletes its question file in the same commit.", serves = "root/requirement/design-standard", tell = "a `specs:` commit carrying two rulings, a ruling outside the section it changes, or a question file that outlives its ruling", title = "A ruling lands where it governs" }
+placed_edges = ["fix"]
+rendered_lines = 7
+rendered_chars = 447
+
+[[declaration.nested_member]]
+host = "skill:design/supporting-doc/disciplines"
+kind = "invariant"
+key = "runtime-claims-cited"
+leaves = { held = "review", holder = "the read of the claim", level = "2", rule = "A claim about a tool's runtime behavior carries a doc cite or a probe with its version, never memory.", serves = "root/requirement/design-standard", tell = "a claim about Claude Code, npm, git or an API with no URL, retrieval date or probe beside it", title = "A runtime claim is cited" }
+placed_edges = []
+rendered_lines = 5
+rendered_chars = 269
+
+[[declaration.nested_member]]
+host = "skill:design/supporting-doc/disciplines"
+kind = "section"
+key = "design-disciplines"
+leaves = { level = "1", title = "Design disciplines" }
+rendered_lines = 1
+rendered_chars = 20
 
 [[declaration.nested_member]]
 host = "skill:design/supporting-doc/land-a-ruling"
-kind = "orientation"
-key = "title"
-leaves = { says = "# Land a ruling" }
+kind = "procedure"
+key = "land-a-ruling"
+leaves = { check = "`cargo run -- check .` is green and the commit touches one spec section's ruling.", level = "2", outcome = "one `specs:` commit carries the ruling in the section it governs, with its why and rejected alternatives in the body." }
+collections = [{ collection = "steps", key = "1", leaves = { do = """
+Derive first. Most questions are already answered by the spec, a past
+   ruling (`git log` on the section), an invariant or intent: cite what settles it. A question is open
+   only when two answers fit every source and nothing ranks them.""" } }, { collection = "steps", key = "2", leaves = { do = """
+Hold a position and state the strongest real objection to it, including
+   when the proposal is John's or a peer's.""" } }, { collection = "steps", key = "3", leaves = { do = """
+List what the design conversation settled. Check each point against the text
+   you are about to commit; a point the text omits never ships.""" } }, { collection = "steps", key = "4", leaves = { do = """
+Write the ruling into the spec section it governs, in the present tense: the
+   rule, the failure it prevents, and any rejected alternative that still
+   binds. The story stays out of the spec. A ruling that changes a parked thread updates its ledger entry.""" } }, { collection = "steps", key = "5", leaves = { do = """
+Delete the question file in the same commit, between plan ticks (check
+   `pnpm flume status` and the loop log for a running plan slice).""" } }, { collection = "steps", key = "6", leaves = { do = """
+Run `cargo run -- check .`, commit one ruling as `specs: …` with the why
+   and every rejected alternative in the body, and push under the ship lock. Wake
+   `plan-derive` so the ruling becomes entries.""" } }]
+rendered_lines = 19
+rendered_chars = 1341
+
+[[declaration.nested_member]]
+host = "skill:design/supporting-doc/land-a-ruling"
+kind = "section"
+key = "land-a-ruling"
+leaves = { level = "1", title = "Land a ruling" }
 rendered_lines = 1
 rendered_chars = 15
 
 [[declaration.nested_member]]
-host = "skill:design/supporting-doc/land-a-ruling"
-kind = "step"
-key = "step-1"
-leaves = { n = "1", says = """
-Derive first. Most questions are already answered by the spec, a past
-   ruling (`git log` on the section), an invariant or intent: cite what settles it. A question is open
-   only when two answers fit every source and nothing ranks them.""" }
-rendered_lines = 3
-rendered_chars = 241
-
-[[declaration.nested_member]]
-host = "skill:design/supporting-doc/land-a-ruling"
-kind = "step"
-key = "step-2"
-leaves = { n = "2", says = """
-Hold a position and state the strongest real objection to it, including
-   when the proposal is John's or a peer's.""" }
-rendered_lines = 2
-rendered_chars = 118
-
-[[declaration.nested_member]]
-host = "skill:design/supporting-doc/land-a-ruling"
-kind = "step"
-key = "step-3"
-leaves = { n = "3", says = """
-List what the design conversation settled. Check each point against the text
-   you are about to commit; a point the text omits never ships.""" }
-rendered_lines = 2
-rendered_chars = 143
-
-[[declaration.nested_member]]
-host = "skill:design/supporting-doc/land-a-ruling"
-kind = "step"
-key = "step-4"
-leaves = { n = "4", says = """
-Write the ruling into the spec section it governs, in the present tense: the
-   rule, the failure it prevents, and any rejected alternative that still
-   binds. The story stays out of the spec. A ruling that changes a parked thread updates its ledger entry.""" }
-rendered_lines = 3
-rendered_chars = 260
-
-[[declaration.nested_member]]
-host = "skill:design/supporting-doc/land-a-ruling"
-kind = "step"
-key = "step-5"
-leaves = { n = "5", says = """
-Delete the question file in the same commit, between plan ticks (check
-   `pnpm flume status` and the loop log for a running plan slice).""" }
-rendered_lines = 2
-rendered_chars = 140
-
-[[declaration.nested_member]]
-host = "skill:design/supporting-doc/land-a-ruling"
-kind = "step"
-key = "step-6"
-leaves = { n = "6", says = """
-Run `cargo run -- check .`, commit one ruling as `specs: …` with the why
-   and every rejected alternative in the body, and push under the ship lock. Wake
-   `plan-derive` so the ruling becomes entries.""" }
-rendered_lines = 3
-rendered_chars = 205
-
-[[declaration.nested_member]]
 host = "skill:design/supporting-doc/park-a-thread"
-kind = "directive"
+kind = "orientation"
 key = "lead"
 leaves = { says = """
 Design here runs depth-first: a closer look at one surface often exposes a
@@ -2035,58 +2057,27 @@ rendered_chars = 161
 
 [[declaration.nested_member]]
 host = "skill:design/supporting-doc/park-a-thread"
-kind = "orientation"
-key = "title"
-leaves = { says = "# Park a thread" }
-rendered_lines = 1
-rendered_chars = 15
-
-[[declaration.nested_member]]
-host = "skill:design/supporting-doc/park-a-thread"
-kind = "step"
-key = "step-1"
-leaves = { n = "1", says = """
+kind = "procedure"
+key = "park-a-thread"
+leaves = { check = "no ledger entry names a thread whose ruling has landed.", level = "2", outcome = "the paused thread has a ledger entry naming what it owes, and lands with every owed point." }
+collections = [{ collection = "steps", key = "1", leaves = { do = """
 Before following the new layer, add an entry under "Parked" in
    the working-context ledger (outside this repo; `CLAUDE.local.md` names where): the paused thread's decision or spec section, what it
    still owes (named points, not "finish it"), and the condition that resumes
-   it.""" }
-rendered_lines = 4
-rendered_chars = 286
-
-[[declaration.nested_member]]
-host = "skill:design/supporting-doc/park-a-thread"
-kind = "step"
-key = "step-2"
-leaves = { n = "2", says = "Follow the new layer." }
-rendered_lines = 1
-rendered_chars = 24
-
-[[declaration.nested_member]]
-host = "skill:design/supporting-doc/park-a-thread"
-kind = "step"
-key = "step-3"
-leaves = { n = "3", says = """
+   it.""" } }, { collection = "steps", key = "2", leaves = { do = "Follow the new layer." } }, { collection = "steps", key = "3", leaves = { do = """
 On the way back, start from that entry: re-read the conversation or decision
    it names, and carry every owed point into the ruling (`land-a-ruling.md`).
-   Delete the entry when the thread lands.""" }
-rendered_lines = 3
-rendered_chars = 200
+   Delete the entry when the thread lands.""" } }]
+rendered_lines = 12
+rendered_chars = 688
 
 [[declaration.nested_member]]
-host = "skill:engineering"
-kind = "directive"
-key = "open"
-leaves = { says = "Open the one topic the step at hand needs:" }
+host = "skill:design/supporting-doc/park-a-thread"
+kind = "section"
+key = "park-a-thread"
+leaves = { level = "1", title = "Park a thread" }
 rendered_lines = 1
-rendered_chars = 42
-
-[[declaration.nested_member]]
-host = "skill:engineering"
-kind = "orientation"
-key = "title"
-leaves = { says = "# engineering" }
-rendered_lines = 1
-rendered_chars = 13
+rendered_chars = 15
 
 [[declaration.nested_member]]
 host = "skill:engineering"
@@ -2224,362 +2215,629 @@ rendered_lines = 1
 rendered_chars = 107
 
 [[declaration.nested_member]]
+host = "skill:engineering"
+kind = "section"
+key = "engineering"
+leaves = { level = "1", title = "engineering" }
+rendered_lines = 1
+rendered_chars = 13
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/cost-scale"
+kind = "directive"
+key = "count-not-clock"
+leaves = { says = """
+**The pin is a count, never a clock.** A test asserts the work count per verb,
+taken at the owners rather than at one mechanism's counter, which a second
+mechanism walks past: one index per run, one pass over it serving every kind, one
+matcher per glob, no file opened twice. A wall-clock threshold is the gate that
+cries wolf; timing stays a manual signal a human reads.""" }
+rendered_lines = 5
+rendered_chars = 371
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/cost-scale"
+kind = "directive"
+key = "measure-first"
+leaves = { says = """
+**Diagnosis is measure-first.** When the field reports a cost, a generated
+fixture (synthetic input at consumer scale, built at test time, never committed)
+names where the cost concentrates before any cut; the numbers pick the cut, never
+the guess, and the fix lands with its count-pin.""" }
+rendered_lines = 4
+rendered_chars = 286
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/cost-scale"
+kind = "directive"
+key = "one-index"
+leaves = { says = """
+The discovery index is built in one place behind the fences every discovery
+reader shares: the ignore rules, `.git/`, and a nested governed root. A kind that
+claims ignored documents reads them under its own locus, never by a whole-tree walk
+with the rules waived. A reader the contract holds to raw disk (a path-resolved
+edge) keeps raw disk, and reads only as far as the paths it resolves reach. Where
+an input has no owner yet, the work that first needs one builds it rather than
+adding another reader.""" }
+rendered_lines = 7
+rendered_chars = 505
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/cost-scale"
+kind = "directive"
+key = "one-owner"
+leaves = { says = """
+**A run reads each input once, through one owner.** A verb invocation holds one
+owner per input it judges (the tree's file index, a file's bytes, the parsed lock),
+and every judge, reporter and verb branch reads through that owner, never from
+disk. The owner fills an input on first use, so a verb pays only for what it
+reaches, and a run that writes reads its own writes back through it.""" }
+rendered_lines = 5
+rendered_chars = 388
+
+[[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/cost-scale"
 kind = "invariant"
 key = "cost-scale"
-leaves = { held = "test", holder = "count pins.", rule = "Cost scale is hoisted, and pinned by count: a run reads each input once, through one owner.", tell = """
+leaves = { check = "root/tool/cargo", held = "check", holder = "count pins.", level = "1", rule = "Cost scale is hoisted, and pinned by count: a run reads each input once, through one owner.", serves = "root/requirement/engineering-standard", tell = """
 a walk, read or glob compile inside a per-member or per-kind loop;
 a wall-clock threshold in a test.""", title = "Cost scale is hoisted, and pinned by count", why = """
-Work that scales with the consumer's input — tree walks, file reads,
-glob compilations — is hoisted by design: whole-input work computes
-once per run and is shared, never recomputed per kind, member, or call
-site. The expectation is enforced the only way this repository enforces
-expectations — decidably:
+Work that scales with the consumer's input (tree walks, file reads, glob
+compilations) is hoisted by design: whole-input work computes once per run and is
+shared, never recomputed per kind, member, or call site. The expectation is
+enforced the only way this repository enforces expectations: decidably.""" }
+placed_edges = []
+rendered_lines = 11
+rendered_chars = 578
 
-- **A run reads each input once, through one owner.** A verb invocation
-  holds one owner per input it judges (the tree's file index, a file's
-  bytes, the parsed lock), and every judge, reporter and verb branch reads
-  through that owner, never from disk. The owner fills an input on first
-  use, so a verb pays only for what it reaches, and a run that writes
-  reads its own writes back through it. The discovery index is built in
-  one place behind the fences every discovery reader shares: the ignore
-  rules, `.git/`, and a nested governed root. A kind that claims ignored
-  documents reads them under its own locus, never by a whole-tree walk with
-  the rules waived. A reader the contract holds to raw disk (a path-resolved
-  edge) keeps raw disk, and reads only as far as the paths it resolves
-  reach. Where an input has no owner yet, the work that first needs one
-  builds it rather than adding another reader.
-- **The pin is a count, never a clock.** A test asserts the work count
-  per verb, taken at the owners rather than at one mechanism's counter,
-  which a second mechanism walks past: one index per run, one pass over it
-  serving every kind, one matcher per glob, no file opened twice —
-  deterministic and machine-independent, where a wall-clock
-  threshold is the gate that cries wolf. Timing stays a manual signal a
-  human reads; the field's session experience is the true bar, and no
-  corpus number stands in for it.
-- **Diagnosis is measure-first.** When the field reports a cost, a
-  generated fixture — synthetic input at consumer scale, built at test
-  time, never committed — names where the cost concentrates before any
-  cut; the numbers pick the cut, never the guess, and the fix lands
-  with its count-pin.""" }
-rendered_lines = 37
-rendered_chars = 2230
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/derived-state"
+kind = "directive"
+key = "cache-is-one-home"
+leaves = { says = """
+Caching a derivation is the sanctioned exception, taken for a measured cost (the
+cost-scale topic's measure-first bar), and a cache is one home with one
+invalidation, never ad-hoc copies at call sites.""" }
+rendered_lines = 3
+rendered_chars = 201
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/derived-state"
 kind = "invariant"
 key = "derived-state"
-leaves = { held = "review", holder = "review.", rule = "Derived state is computed, never stored beside its source.", tell = """
+leaves = { held = "review", holder = "review.", level = "1", rule = "Derived state is computed, never stored beside its source.", serves = "root/requirement/engineering-standard", tell = """
 two fields updated together; a sync step; a cache with more than
 one invalidation.""", title = "Derived state is computed, never stored beside its source", why = """
-A value computable from existing state enters the tree as a
-computation, never a second stored field kept in sync by discipline —
-two copies of one truth is the shared-concept disease in miniature,
-and sync is a bug class no compiler checks. The product already holds
-this bar for its own artifacts (`pipeline.md`, "Emit": derived facts
-are computed, never authored twice); the code holds it for itself.
-Caching a derivation is the sanctioned exception, taken for a measured
-cost (per the cost section's measure-first bar), and a cache is one
-home with one invalidation — never ad-hoc copies at call sites.""" }
-rendered_lines = 14
-rendered_chars = 782
+Two copies of one truth is the shared-concept disease in miniature, and sync
+is a bug class no compiler checks. The product already holds this bar for its own
+artifacts (`pipeline.md`, "Emit": derived facts are computed, never authored
+twice); the code holds it for itself.""" }
+placed_edges = []
+rendered_lines = 11
+rendered_chars = 509
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/export-earns-consumer"
+kind = "directive"
+key = "caller-or-entry-point"
+leaves = { says = """
+An SDK root export, a `pub` item, a widened `pub(crate)`: each needs a caller
+outside its own module (a test counts), **or a re-export from the package's public
+entry point** (`sdk/src/index.ts`), since the entry point is itself the consuming
+edge for a symbol shipped as public API. Zero-consumer surface is fileable against
+this section only when neither condition holds.""" }
+rendered_lines = 5
+rendered_chars = 373
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/export-earns-consumer"
+kind = "directive"
+key = "planned-consumer"
+leaves = { says = "A seam opened for a planned second consumer carries that consumer's name at the export site; when the plan dies, the export dies with it." }
+rendered_lines = 1
+rendered_chars = 137
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/export-earns-consumer"
 kind = "invariant"
 key = "export-earns-consumer"
-leaves = { held = "review", holder = "the sweep's grep, a mechanical read.", rule = "An export earns its consumer.", tell = """
+leaves = { held = "review", holder = "the sweep's grep, a mechanical read.", level = "1", rule = "An export earns its consumer.", serves = "root/requirement/engineering-standard", tell = """
 a `pub` item or SDK export with no caller outside its module and
 no public re-export.""", title = "An export earns its consumer", why = """
-Public surface with no consumer is residue: an export born as
-scaffolding outlives its scaffold and becomes API someone must
-excavate later. Grep-verifiable, so the sweep holds it mechanically:
+Public surface with no consumer is residue: an export born as scaffolding
+outlives its scaffold and becomes API someone must excavate later. It is
+grep-verifiable, so the sweep holds it mechanically.""" }
+placed_edges = []
+rendered_lines = 10
+rendered_chars = 409
 
-- An SDK root export, a `pub` item, a widened `pub(crate)` — each needs
-  a caller outside its own module (a test counts), **or a re-export
-  from the package's public entry point** (`sdk/src/index.ts`) — the
-  entry point is itself the consuming edge for a symbol shipped as
-  public API; a pre-adoption library's downstream callers are real even
-  when none live in this repo yet. Zero-consumer surface is fileable
-  against this section only when neither condition holds.
-- A seam opened for a planned second consumer carries that consumer's
-  name at the export site; when the plan dies, the export dies with it.""" }
-rendered_lines = 18
-rendered_chars = 990
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/fix-at-the-mechanism"
+kind = "directive"
+key = "declare-divergence"
+leaves = { says = """
+A divergence that genuinely is the right depth (a documented per-instance fact of
+the external format, like the hooks collection's deeper nesting) is declared and
+cited at the site, never left looking like an accident.""" }
+rendered_lines = 3
+rendered_chars = 218
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/fix-at-the-mechanism"
+kind = "directive"
+key = "generalize"
+leaves = { says = "Generalize the mechanism until the case stops being special. A branch on a *specific instance* inside code that is otherwise generic over its type is residue fileable against this section." }
+rendered_lines = 1
+rendered_chars = 188
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/fix-at-the-mechanism"
 kind = "invariant"
 key = "fix-at-the-mechanism"
-leaves = { held = "review", holder = "review.", rule = "The fix lands at the mechanism.", tell = """
+leaves = { held = "review", holder = "review.", level = "1", rule = "The fix lands at the mechanism.", serves = "root/requirement/engineering-standard", tell = """
 a branch on one kind's name or one path literal inside code
 generic over its type.""", title = "The fix lands at the mechanism", why = """
-A special case layered on shared infrastructure — a path carve-out in
-generic code, a kind-name test inside a kind-generic judge, a flag
-threaded through to exempt one caller — is the signature of a change
-pitched too shallow. The preferred fix generalizes the mechanism until
-the case stops being special: the discovery override precedent was not
-"also read this one gitignored path" but "a committed kind's declared
-claim overrides discovery's presumptions, for exactly its scope."
+A special case layered on shared infrastructure (a path carve-out in generic
+code, a kind-name test inside a kind-generic judge, a flag threaded through to
+exempt one caller) is the signature of a change pitched too shallow. The
+discovery override precedent was not "also read this one gitignored path" but "a
+committed kind's declared claim overrides discovery's presumptions, for exactly
+its scope."""" }
+placed_edges = []
+rendered_lines = 13
+rendered_chars = 583
 
-- A branch on a *specific instance* inside code that is otherwise
-  generic over its type is residue fileable against this section.
-- A divergence that genuinely is the right depth — a documented
-  per-instance fact of the external format, like the hooks
-  collection's deeper nesting — is declared and cited at the site,
-  never left looking like an accident.""" }
-rendered_lines = 19
-rendered_chars = 994
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/fix-ships-its-test"
+kind = "directive"
+key = "fails-pre-fix"
+leaves = { says = "Every defect fix includes a test that **fails on the pre-fix tree**. The entry's tests[] names it and the commit body says what it pins." }
+rendered_lines = 1
+rendered_chars = 136
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/fix-ships-its-test"
+kind = "directive"
+key = "named-exception"
+leaves = { says = "A fix whose regression genuinely cannot be pinned decidably says so out loud in the commit body: the named exception, never the default." }
+rendered_lines = 1
+rendered_chars = 136
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/fix-ships-its-test"
 kind = "invariant"
 key = "fix-ships-its-test"
-leaves = { held = "review", holder = """
-the tests
-judge (`named lines`).""", rule = "A fix ships the test that would have caught it.", tell = "a fix whose tests pass on the pre-fix tree.", title = "A fix ships the test that would have caught it", why = """
-The cost section's "lands with its count-pin," generalized past
-performance: every defect fix includes a test that **fails on the
-pre-fix tree** — a walk fix with its walk-count pin, a seam fix with
-its gauntlet cell, a false green with its real assertion. The entry's
-tests[] names it and the commit body says what it pins. A fix whose
-regression genuinely cannot be pinned decidably says so out loud in the
-commit body — the named exception, never the default.""" }
-rendered_lines = 12
-rendered_chars = 613
+leaves = { held = "review", holder = "the tests judge (`named lines`).", level = "1", rule = "A fix ships the test that would have caught it.", serves = "root/requirement/engineering-standard", tell = "a fix whose tests pass on the pre-fix tree.", title = "A fix ships the test that would have caught it", why = """
+The cost section's "lands with its count-pin," generalized past performance: a
+walk fix with its walk-count pin, a seam fix with its gauntlet cell, a false green
+with its real assertion.""" }
+placed_edges = []
+rendered_lines = 9
+rendered_chars = 386
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/flat-tree"
 kind = "invariant"
 key = "flat-tree"
-leaves = { held = "none", holder = "nothing.", rule = "The tree stays flat.", tell = "a directory under `src/`.", title = "The tree stays flat", why = """
-`src/` is a flat module list and stays one. The evidence-backed modern
-practice for this size class is flat-over-nested — "even comparatively
-large lists are easier to understand at a glance than even small
-trees," and tree structure deteriorates where flat lists cannot
-(matklad, "Large Rust Workspaces", retrieved 2026-07-17). A split
-lands as a new flat module; directories are not adopted ahead of a
-genuine multi-crate need, which no part of the tree has.""" }
+leaves = { held = "none", holder = "nothing.", level = "1", rule = "The tree stays flat: `src/` is a flat module list, and a split lands as a new flat module.", serves = "root/requirement/engineering-standard", tell = "a directory under `src/`.", title = "The tree stays flat", why = """
+The evidence-backed modern practice for this size class is flat-over-nested:
+"even comparatively large lists are easier to understand at a glance than even
+small trees," and tree structure deteriorates where flat lists cannot (matklad,
+"Large Rust Workspaces", retrieved 2026-07-17). Directories are not adopted ahead
+of a genuine multi-crate need, which no part of the tree has.""" }
+placed_edges = []
 rendered_lines = 11
-rendered_chars = 542
+rendered_chars = 553
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/gauntlet"
+kind = "directive"
+key = "extend-the-gauntlet"
+leaves = { says = "A feature entry that adds a composable surface extends the gauntlet where its feature meets the existing ones." }
+rendered_lines = 1
+rendered_chars = 110
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/gauntlet"
+kind = "directive"
+key = "one-kitchen-sink"
+leaves = { says = """
+One in-tree kitchen-sink fixture harness holds every composition the model claims
+legal (composed bodies over templated hosts, embedded edges with scopes on both
+endpoints, partially-declared manifests, local members under ignore rules), with
+`check` and `emit` snapshot-tested over it.""" }
+rendered_lines = 4
+rendered_chars = 286
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/gauntlet"
 kind = "invariant"
 key = "gauntlet"
-leaves = { held = "test", holder = "the gauntlet's `check` and `emit` snapshots.", rule = "The gauntlet corpus holds every composition the model claims legal.", tell = "a composable surface shipped with single-feature fixtures only.", title = "The gauntlet corpus", why = """
-Single-feature fixtures cannot find composition seams; the field
-harvests that surfaced them came from a real corpus using feature
-*combinations*. One in-tree kitchen-sink fixture harness holds every
-composition the model claims legal — composed bodies over templated
-hosts, embedded edges with scopes on both endpoints, partially-declared
-manifests, local members under ignore rules — with `check` and `emit`
-snapshot-tested over it. A feature entry that adds a composable surface
-extends the gauntlet where its feature meets the existing ones: each
-addition pays its composition cost once, at ship time, instead of in a
-consumer's repo later.""" }
-rendered_lines = 14
-rendered_chars = 800
+leaves = { check = "root/tool/cargo", held = "check", holder = "the gauntlet's `check` and `emit` snapshots.", level = "1", rule = "The gauntlet corpus holds every composition the model claims legal.", serves = "root/requirement/engineering-standard", tell = "a composable surface shipped with single-feature fixtures only.", title = "The gauntlet corpus", why = """
+Single-feature fixtures cannot find composition seams; the field harvests that
+surfaced them came from a real corpus using feature *combinations*. Each addition
+pays its composition cost once, at ship time, instead of in a consumer's repo
+later.""" }
+placed_edges = []
+rendered_lines = 10
+rendered_chars = 470
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/libraries-first"
+kind = "directive"
+key = "adopt-the-crate"
+leaves = { says = """
+Where a crate in the sanctioned set (CLAUDE.md, "Tech stack") carries the mechanic,
+directly or transitively, adopt it. Expanding the sanctioned set is a human call,
+proposed through the inbox.""" }
+rendered_lines = 3
+rendered_chars = 193
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/libraries-first"
+kind = "directive"
+key = "pinned-semantics"
+leaves = { says = """
+Where the corpus fixes exact behavior (byte-fidelity round-trips, charset
+mechanics), the implementation follows the corpus, and a library is adopted only
+where its semantics match the pinned contract.""" }
+rendered_lines = 3
+rendered_chars = 201
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/libraries-first"
 kind = "invariant"
 key = "libraries-first"
-leaves = { held = "review", holder = "review; the sanctioned set in CLAUDE.md.", rule = "Libraries before hand-rolls.", tell = """
+leaves = { held = "review", holder = "review; the sanctioned set in CLAUDE.md.", level = "1", rule = "Libraries before hand-rolls.", serves = "root/requirement/engineering-standard", tell = """
 a hand-rolled glob, walk, parse or diff where a sanctioned crate
-carries the mechanic.""", title = "Libraries before hand-rolls", why = """
-- Where a crate in the sanctioned set (CLAUDE.md, "Tech stack") carries the
-  mechanic — directly or transitively — adopt it; a hand-rolled
-  reimplementation of a solved mechanic is the same residue class.
-  Expanding the sanctioned set is a human call, proposed through the inbox.
-- The exception is pinned semantics: where the corpus fixes exact behavior
-  (byte-fidelity round-trips, charset mechanics), the implementation
-  follows the corpus, and a library is adopted only where its semantics
-  match the pinned contract.""" }
-rendered_lines = 13
-rendered_chars = 710
+carries the mechanic.""", title = "Libraries before hand-rolls", why = "A hand-rolled reimplementation of a solved mechanic is the same residue class as a second home for one job." }
+placed_edges = []
+rendered_lines = 8
+rendered_chars = 320
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/narration"
+kind = "directive"
+key = "cited-facts-stay"
+leaves = { says = "**Cited external facts stay at point of use, permanently**: the collaboration rule already requires the cite at the claim." }
+rendered_lines = 1
+rendered_chars = 122
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/narration"
+kind = "directive"
+key = "promoted-shrinks"
+leaves = { says = """
+**Promoted scaffolding shrinks.** When a property gains its pin, type, or clause,
+the prose that hand-held it shrinks to a pointer **in the promoting commit**:
+narration is a queue for the ladder, never an archive beside it. Prose asserting a
+property a test now pins, and behavioral paraphrase of code an agent reads
+directly, are residue fileable against this section.""" }
+rendered_lines = 5
+rendered_chars = 370
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/narration"
 kind = "invariant"
 key = "narration"
-leaves = { held = "review", holder = "review.", rule = "Narration is the ladder's bottom rung.", tell = """
+leaves = { held = "review", holder = "review.", level = "1", rule = "Narration is the ladder's bottom rung.", serves = "root/requirement/engineering-standard", tell = """
 prose asserting what a pin already holds; a paraphrase of code an
 agent reads directly; a doc claim the model retired.""", title = "Narration is the ladder's bottom rung", why = """
-Every check lives at the most deterministic layer that can express it —
-a type, then a test or pin, then a clause, and only at the bottom,
-prose. A doc comment is where intent lives **while nothing mechanical
-can hold it yet**, and its adjacency is the point: it loads exactly
-when an agent opens the code it governs, and it moves in the same diff
-as that code (measured: remote narration rots in days, adjacent
-narration held). Three grades:
+Every check lives at the most deterministic layer that can express it: a type,
+then a test or pin, then a clause, and only at the bottom, prose. A doc comment is
+where intent lives **while nothing mechanical can hold it yet**, and its adjacency
+is the point: it loads exactly when an agent opens the code it governs, and it
+moves in the same diff as that code (measured: remote narration rots in days,
+adjacent narration held).""" }
+placed_edges = []
+rendered_lines = 13
+rendered_chars = 659
 
-- **Cited external facts stay at point of use, permanently** — the
-  collaboration rule already requires the cite at the claim.
-- **Intent commitments** no rung above can express — declared
-  leniencies, deliberate directions, cross-boundary co-ownership —
-  are the local spec, warranted as long as they stay inexpressible.
-- **Promoted scaffolding shrinks.** When a property gains its pin,
-  type, or clause, the prose that hand-held it shrinks to a pointer
-  **in the promoting commit** — narration is a queue for the ladder,
-  never an archive beside it. Prose asserting a property a test now
-  pins, and behavioral paraphrase of code an agent reads directly,
-  are residue fileable against this section.""" }
-rendered_lines = 24
-rendered_chars = 1344
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/narration"
+kind = "orientation"
+key = "intent-commitments"
+leaves = { says = """
+**Intent commitments** no rung above can express (declared leniencies, deliberate
+directions, cross-boundary co-ownership) are the local spec, warranted as long as
+they stay inexpressible.""" }
+rendered_lines = 3
+rendered_chars = 188
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/non-vacuous"
+kind = "directive"
+key = "empty-is-spelled"
+leaves = { says = "A judge whose selection may be legitimately empty asserts the empty case **explicitly**, in its own test: vacuous-by-design is spelled, never inherited." }
+rendered_lines = 1
+rendered_chars = 152
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/non-vacuous"
+kind = "directive"
+key = "vacuity-pin"
+leaves = { says = """
+**A vacuity pin rides every judge test**: the fixture asserts the judged set was
+populated (`n > 0` of the thing the test exists to judge) before asserting the
+verdict. A test that passes over zero of its subject is residue fileable against
+this section.""" }
+rendered_lines = 4
+rendered_chars = 254
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/non-vacuous"
 kind = "invariant"
 key = "non-vacuous"
-leaves = { held = "review", holder = "vacuity pins, and review where one is missing.", rule = "A green verdict is proven non-vacuous.", tell = "a judge test with no populated-set assertion before its verdict.", title = "A green verdict is proven non-vacuous", why = """
-Three field incidents in one week were the same silence: a judge whose
-input set collapsed to zero kept passing — a test asserting over a
-derivation that yielded nothing, a bound reachability clause ranging
-over an emptied edge family, a coverage advisory classifying a registry
-instead of the file it spoke about. Loud-or-nothing (intent.md,
-invariant 6) gets its code-level enforcement here:
+leaves = { held = "review", holder = "vacuity pins, and review where one is missing.", level = "1", rule = "A green verdict is proven non-vacuous.", serves = "root/requirement/engineering-standard", tell = "a judge test with no populated-set assertion before its verdict.", title = "A green verdict is proven non-vacuous", why = """
+Three field incidents in one week were the same silence: a judge whose input set
+collapsed to zero kept passing. Loud-or-nothing (intent.md, invariant 6) gets its
+code-level enforcement here.""" }
+placed_edges = []
+rendered_lines = 9
+rendered_chars = 408
 
-- **A vacuity pin rides every judge test**: the fixture asserts the
-  judged set was populated — `n > 0` of the thing the test exists to
-  judge — before asserting the verdict. A test that passes over zero of
-  its subject is not a test, and is residue fileable against this
-  section.
-- A judge whose selection may be legitimately empty asserts the empty
-  case **explicitly**, in its own test — vacuous-by-design is spelled,
-  never inherited.""" }
-rendered_lines = 19
-rendered_chars = 1017
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/one-job-one-home"
+kind = "directive"
+key = "name-the-neighbor"
+leaves = { says = "A new surface beside a near-duplicate names, in the commit body, the existing surface considered and why it did not fit." }
+rendered_lines = 1
+rendered_chars = 120
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/one-job-one-home"
+kind = "directive"
+key = "no-hand-spelling"
+leaves = { says = "A fact some data already carries is never spelled again by hand. A hand spelling beside its source is the same residue, and it folds into a derivation." }
+rendered_lines = 1
+rendered_chars = 151
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/one-job-one-home"
+kind = "directive"
+key = "one-fixture-home"
+leaves = { says = "Test scaffolding is a surface too: shared fixtures and builders live in one home (`tests/it/common`), never copy-pasted per file." }
+rendered_lines = 1
+rendered_chars = 129
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/one-job-one-home"
+kind = "directive"
+key = "search-first"
+leaves = { says = """
+Before adding a function, module, or helper, search for the existing surface. The
+priority is delete or subsume, then extend the existing surface, then generalize a
+near-duplicate, then, last, add new.""" }
+rendered_lines = 3
+rendered_chars = 201
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/one-job-one-home"
+kind = "directive"
+key = "second-implementation"
+leaves = { says = "A second implementation of one job (two matchers, two normalizers, two encoders) is residue, fileable against this section whenever no pending entry consolidates it." }
+rendered_lines = 1
+rendered_chars = 165
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/one-job-one-home"
+kind = "directive"
+key = "sweep-folds"
+leaves = { says = """
+Every neighborhood a change touches is swept against this page, and the residue
+found there is filed as a fold. A fold keeps the behavior its pinned tests hold, and
+it lands net-negative in the domain it folds.""" }
+rendered_lines = 3
+rendered_chars = 210
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/one-job-one-home"
 kind = "invariant"
 key = "one-job-one-home"
-leaves = { held = "review", holder = "the sweep's read, which is review.", rule = "One job, one home: extend the existing surface before adding one.", tell = """
+leaves = { held = "review", holder = "the sweep's read.", level = "1", rule = "One job, one home: extend the existing surface before adding one.", serves = "root/requirement/engineering-standard", tell = """
 two functions doing one job under different names; a count or list
 in prose that a structure already knows ("seven families"); a value built by
 hand beside its builder; a "keep in sync" or "mirror of" comment, which is
-usually a downgrade's tell.""", title = "One job, one home", why = """
-- A job the tree already performs is extended where it lives, never
-  reimplemented beside itself. Before adding a function, module, or helper,
-  search for the existing surface; the priority is delete or subsume, then
-  extend the existing surface, then generalize a near-duplicate, then —
-  last — add new.
-- A new surface beside a near-duplicate names, in the commit body, the
-  existing surface considered and why it did not fit.
-- A second implementation of one job — two matchers, two normalizers, two
-  encoders — is residue, fileable against this section whenever no pending
-  entry consolidates it.
-- A fact some data already carries is never spelled again by hand. A hand
-  spelling beside its source is the same residue, and it folds into a
-  derivation.
-- Consolidation is a byproduct of the loop. Every neighborhood a change
-  touches is swept against this page, and the residue found there is
-  filed as a fold. A fold keeps the behavior its pinned tests hold, and it
-  lands net-negative in the domain it folds.
-- Test scaffolding is a surface too: shared fixtures and builders live in
-  one home (`tests/it/common`), never copy-pasted per file.""" }
-rendered_lines = 26
-rendered_chars = 1487
+usually a downgrade's tell.""", title = "One job, one home", why = "A job the tree already performs, performed again beside itself, is two homes to keep in step and the first place a defect hides." }
+placed_edges = []
+rendered_lines = 10
+rendered_chars = 505
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/provider-face"
 kind = "invariant"
 key = "provider-face"
-leaves = { held = "none", holder = "nothing.", rule = "The provider face is data.", tell = "a Claude Code fact spelled as a literal outside `builtin` or `builtin_kind`.", title = "The provider face is data", why = """
-The product thesis as a dependency rule: the engine is generic, and
-Claude Code is data it loads (`builtin`, `builtin_kind` — the shipped
-kinds and their cited format facts). The model (`kind`, `contract`)
-compiles without knowing Claude Code exists, and a documented provider
-fact — a kind name, a locus, a payload schema — lives in the provider
-face, never as a literal elsewhere: that is the knowledge-form of the
-same dependency, invisible to the import graph. A second provider is a
-new data set, never a new engine.
-
-The SDK mirrors the seam: `builtins` + `claude-code` are the provider
-face of the authoring layer, and `generated/` is the machine-written
-ts-rs boundary between the two languages.""" }
-rendered_lines = 16
-rendered_chars = 842
+leaves = { held = "none", holder = "nothing.", level = "1", rule = "The provider face is data: a documented provider fact lives in the provider face, never as a literal elsewhere.", serves = "root/requirement/engineering-standard", tell = "a Claude Code fact spelled as a literal outside `builtin` or `builtin_kind`.", title = "The provider face is data", why = """
+The product thesis as a dependency rule: the engine is generic, and Claude Code
+is data it loads (`builtin`, `builtin_kind`: the shipped kinds and their cited
+format facts). The model (`kind`, `contract`) compiles without knowing Claude
+Code exists. A literal elsewhere is the knowledge-form of the same dependency,
+invisible to the import graph. A second provider is a new data set, never a new
+engine. The SDK mirrors the seam: `builtins` + `claude-code` are the provider
+face of the authoring layer, and `generated/` is the machine-written ts-rs
+boundary between the two languages.""" }
+placed_edges = []
+rendered_lines = 14
+rendered_chars = 836
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/reader-reports"
 kind = "invariant"
 key = "reader-reports"
-leaves = { held = "review", holder = """
-a reader test per consumed key over a malformed value, and
-review where one is missing.""", rule = "A reader refuses or reports what it consumes.", tell = """
+leaves = { held = "review", holder = "a reader test per consumed key over a malformed value, and review where one is missing.", level = "1", rule = "A reader refuses or reports what it consumes.", serves = "root/requirement/engineering-standard", tell = """
 a key a reader marks consumed on a path that yields no member,
 field or finding.""", title = "A reader refuses or reports what it consumes", why = """
-A reader that consumes a key owns what it read. A value it consumes into no
-member, no field and no finding is a silent drop, and a regenerate that
-writes the document back without it destroys the author's bytes. Every
-consumed value lands somewhere a verdict can see: a member, an opaque field,
-or a finding naming it.""" }
+A value a reader consumes into no member, no field and no finding is a silent
+drop, and a regenerate that writes the document back without it destroys the
+author's bytes. Every consumed value lands somewhere a verdict can see: a member,
+an opaque field, or a finding naming it.""" }
+placed_edges = []
 rendered_lines = 11
-rendered_chars = 560
+rendered_chars = 565
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/seam-gate"
+kind = "directive"
+key = "agreement-only"
+leaves = { says = """
+**The scope is agreement claims, only.** Refusal and shape tests keep their
+hand-authored input: a real writer cannot produce the malformed row a reader's
+refusal is tested on. A hand fixture is the tool for "the reader refuses X", never
+for "writer and reader agree".""" }
+rendered_lines = 4
+rendered_chars = 268
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/seam-gate"
+kind = "directive"
+key = "real-writer"
+leaves = { says = """
+**An agreement gate drives the real writer's output through the real reader**:
+the actual producer runs and the actual consumer decodes what it wrote, however
+much cheaper the hermetic fixture would be (`tests/it/builtin_lock_frozen.rs` is
+the shape: a live SDK emit, decoded by the engine reader).""" }
+rendered_lines = 4
+rendered_chars = 298
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/seam-gate"
 kind = "invariant"
 key = "seam-gate"
-leaves = { held = "test", holder = """
-real-writer
-seam tests (`builtin_lock_frozen.rs` is the shape).""", rule = "A seam gate reads what the real writer wrote.", tell = "an agreement test fed hand-authored rows.", title = "A seam gate reads what the real writer wrote", why = """
-A gate whose claim is "the two sides of a seam agree" proves nothing
-when both sides come from the same hand: comparing a writer's bytes
-against its own prior bytes pins self-agreement, and driving the
-reader over hand-authored counterpart rows re-authors the writer's
-vocabulary by the tester's hand. Either way a one-sided respell ships
-green — a shipped release paid for this when a wire label its writer
-serialized in one spelling and its reader demanded in another passed
-both a writer-vs-writer byte pin and a hand-rowed reader suite.
+leaves = { check = "root/tool/cargo", held = "check", holder = "real-writer seam tests (`builtin_lock_frozen.rs` is the shape).", level = "1", rule = "A seam gate reads what the real writer wrote.", serves = "root/requirement/engineering-standard", tell = "an agreement test fed hand-authored rows.", title = "A seam gate reads what the real writer wrote", why = """
+A gate whose claim is "the two sides of a seam agree" proves nothing when both
+sides come from the same hand: a writer's bytes compared against its own prior
+bytes pin self-agreement, and a reader driven over hand-authored rows re-authors
+the writer's vocabulary by the tester's hand. A shipped release paid for this
+when a wire label serialized in one spelling and read in another passed both.""" }
+placed_edges = []
+rendered_lines = 11
+rendered_chars = 619
 
-- **An agreement gate drives the real writer's output through the real
-  reader** — the actual producer runs and the actual consumer decodes
-  what it wrote, however much cheaper the hermetic fixture would be
-  (`tests/it/builtin_lock_frozen.rs` is the shape: a live SDK emit,
-  decoded by the engine reader).
-- **The scope is agreement claims, only.** Refusal and shape tests
-  keep their hand-authored input — a real writer cannot produce the
-  malformed row a reader's refusal is tested on. A hand fixture is the
-  tool for "the reader refuses X", never for "writer and reader
-  agree".""" }
-rendered_lines = 24
-rendered_chars = 1309
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/shared-concept"
+kind = "directive"
+key = "exhaustive-matches"
+leaves = { says = """
+Consumers of a shared enumeration hold **exhaustive matches**, so a new variant
+refuses to compile until every judge answers it: the `Format`/`project_bytes`
+precedent. A `_` arm over a shared concept is a seam defect waiting for its field
+report.""" }
+rendered_lines = 4
+rendered_chars = 247
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/shared-concept"
+kind = "directive"
+key = "name-other-consumers"
+leaves = { says = """
+An entry that widens a shared enumeration names that enumeration's **other
+consumers** in its own files[]. "Who else reads this set?" is derivation's
+question, never the consumer's bug report.""" }
+rendered_lines = 3
+rendered_chars = 192
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/shared-concept"
+kind = "directive"
+key = "variant-not-parallel"
+leaves = { says = """
+A new fact-shape enters a shared concept as a **variant of the one shared type,
+never a parallel structure**. The engine's shared enumerations (edges, members,
+template layers, lock rows, deletable things, discoverable paths) each have exactly
+one type, and a private partial copy of one is residue fileable against this section.""" }
+rendered_lines = 4
+rendered_chars = 329
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/shared-concept"
 kind = "invariant"
 key = "shared-concept"
-leaves = { held = "compiler, review", holder = """
-exhaustive matches (the compiler) where a
-match exists, and review elsewhere.""", rule = "A shared concept is one type.", tell = """
+leaves = { check = "root/tool/cargo", held = "check", holder = "exhaustive matches (the compiler) where a match exists, and review elsewhere.", level = "1", rule = "A shared concept is one type.", serves = "root/requirement/engineering-standard", tell = """
 a `_` arm over a shared enumeration; a parallel vec or struct
 beside the canonical one; an entry that widens an enumeration without naming
 its other consumers.""", title = "A shared concept is one type", why = """
-Grounded in the field: every cross-feature defect the first consumer
-harvest surfaced was a consumer iterating a **partial enumeration of a
-shared concept** after a producer widened it — a parallel vec beside
-the canonical edge set, an XOR branch where template layers are a
-union, a deletable class the ledger never learned. The treatment is
-shape, so it lives here:
+Every cross-feature defect the first consumer harvest surfaced was a consumer
+iterating a **partial enumeration of a shared concept** after a producer widened
+it: a parallel vec beside the canonical edge set, an XOR branch where template
+layers are a union, a deletable class the ledger never learned. The treatment is
+shape, so it lives here.""" }
+placed_edges = []
+rendered_lines = 13
+rendered_chars = 668
 
-- A new fact-shape enters a shared concept as a **variant of the one
-  shared type, never a parallel structure**. The engine's shared
-  enumerations — edges, members, template layers, lock rows, deletable
-  things, discoverable paths — each have exactly one type, and a
-  private partial copy of one is residue fileable against this section.
-- Consumers of a shared enumeration hold **exhaustive matches**, so a
-  new variant refuses to compile until every judge answers it — the
-  `Format`/`project_bytes` precedent: the next variant answers the
-  match by construction. A `_` arm over a shared concept is a seam
-  defect waiting for its field report.
-- An entry that widens a shared enumeration names that enumeration's
-  **other consumers** in its own files[] — "who else reads this set?"
-  is derivation's question, never the consumer's bug report.""" }
-rendered_lines = 27
-rendered_chars = 1515
+[[declaration.nested_member]]
+host = "skill:release"
+kind = "route"
+key = "route-cut"
+leaves = { topic = "skill:release/supporting-doc/cut", when = "cutting a release, from the changelog draft to the synced npm locks" }
+placed_edges = ["topic"]
+rendered_lines = 1
+rendered_chars = 95
+
+[[declaration.nested_member]]
+host = "skill:release"
+kind = "section"
+key = "release"
+leaves = { level = "1", title = "release" }
+rendered_lines = 1
+rendered_chars = 9
+
+[[declaration.nested_member]]
+host = "skill:release/supporting-doc/cut"
+kind = "procedure"
+key = "cut"
+leaves = { check = "the release run's registry smoke job is green and `npm view` returns X.Y.Z for each engine.", level = "2", outcome = "the published pair installs from the registry and round-trips, and both npm locks name the new engines." }
+collections = [{ collection = "steps", key = "1", leaves = { do = """
+**Mine the draft.** `pnpm changelog` prints an `[Unreleased]` draft from
+   the `build:` commits since the last recorded version, breaks first. It is
+   raw material, never pasted as is.""" } }, { collection = "steps", key = "2", leaves = { do = """
+**Curate.** Fold it into `CHANGELOG.md` as `## [X.Y.Z] — <date>` in the
+   `public-prose` register: `### Upgrading` and `### Breaking` lead, then
+   Added / Changed / Fixed. Drop internal refactors and test work. A break
+   the draft missed (a body with no `BREAKING:` line) is still a break —
+   read the bodies of anything touching the CLI, the SDK surface, the lock
+   or addresses.""" } }, { collection = "steps", key = "3", leaves = { do = """
+**Migration note.** If the entry has `### Breaking`, write
+   `docs/MIGRATING-X.Y.Z.md`: each break before and after, opening with a
+   link to the note before it.""" } }, { collection = "steps", key = "4", leaves = { do = """
+**Bump the version in every home together** — a partial bump fails the
+   gate:
+   - `Cargo.toml`, the version `temper --version` reports;
+   - `sdk/package.json`, its own `version` **and** the
+     `optionalDependencies` engine pins (`@dtmd/temper-<platform>`).""" } }, { collection = "steps", key = "5", leaves = { do = """
+**Re-emit every committed lock.** Each lock records the engine version
+   that wrote it, so the bump moves them: `cargo run -- emit` for this
+   repo's `.temper/`, and the shipped example with the recipe its
+   byte-compare test prints on failure. CI's `emit --frozen` plus
+   `git diff --exit-code` fails any lock left behind.""" } }, { collection = "steps", key = "6", leaves = { do = """
+**Gates green**: `cargo test`, `cargo clippy --all-targets -- -D
+   warnings`, `cargo fmt --all --check`, `pnpm --dir sdk test`,
+   `cargo run -- check`.""" } }, { collection = "steps", key = "7", leaves = { do = """
+**Commit `chore(release): cut X.Y.Z`**, with the cut's net code
+   growth in its body (`git diff --shortstat vPREV -- src sdk/src`), so
+   growth no feature explains shows at every cut. Tag `vX.Y.Z` and push
+   `main` and the tag. The tag push publishes (`release.yml`).""" } }, { collection = "steps", key = "8", leaves = { do = """
+**Watch the release run.** The cut is shipped only when its smoke job —
+   installing the published pair from the registry and round-tripping
+   `install` → `emit` → `check` — is green. Green build jobs and provenance
+   do not prove the pair works together.""" } }, { collection = "steps", key = "9", leaves = { do = """
+**Sync both npm locks** once the engines are live: `npm --prefix sdk
+   install` and `npm --prefix .temper install` (`.temper/` links `../sdk`,
+   so its lock records the same engine pins), commit `chore(release): sync
+   the npm locks to X.Y.Z`. Live means `npm view` returns X.Y.Z for each
+   engine: an install against a lagging registry writes an engine entry
+   with no `version`, which passes over an existing `node_modules` and
+   fails every fresh `npm ci`.""" } }]
+rendered_lines = 44
+rendered_chars = 2729
+
+[[declaration.nested_member]]
+host = "skill:release/supporting-doc/cut"
+kind = "section"
+key = "the-cut-in-order"
+leaves = { level = "1", title = "The cut, in order" }
+rendered_lines = 1
+rendered_chars = 19
 
 [[declaration.registration]]
 kind = "hook"
@@ -2646,6 +2904,10 @@ surface = "the rule — the area's standing facts"
 [[declaration.pattern.members]]
 member = "skill:design"
 surface = "the skill — the router to its procedures"
+
+[[declaration.pattern.members]]
+member = "skill:design/supporting-doc/disciplines"
+surface = "the procedure for when a ruling, a new surface or a runtime claim is about to land in specs/"
 
 [[declaration.pattern.members]]
 member = "skill:design/supporting-doc/check-the-neighbors"
@@ -2736,6 +2998,23 @@ surface = "the procedure for when adding a module or a directory under src/"
 member = "skill:engineering/supporting-doc/provider-face"
 surface = "the procedure for when naming a Claude Code fact outside the provider face"
 
+[[declaration.pattern]]
+id = "playbook-release"
+title = "the `release` playbook"
+area = ["Its rule loads on a read of `Cargo.toml`, `sdk/package.json`, `sdk/package-lock.json`, `.temper/package-lock.json`, `.github/workflows/release.yml`, `CHANGELOG.md`, `docs/MIGRATING-*.md`; its skill is listed always.", "Both the model and the user may invoke its skill."]
+
+[[declaration.pattern.members]]
+member = "rule:release"
+surface = "the rule — the area's standing facts"
+
+[[declaration.pattern.members]]
+member = "skill:release"
+surface = "the skill — the router to its procedures"
+
+[[declaration.pattern.members]]
+member = "skill:release/supporting-doc/cut"
+surface = "the procedure for when cutting a release, from the changelog draft to the synced npm locks"
+
 [[declaration.member_source]]
 member = "hook:PostToolUse:Bash"
 source_path = ".temper/hooks.ts"
@@ -2755,6 +3034,10 @@ source_path = ".temper/hooks.ts"
 [[declaration.member_source]]
 member = "memory:CLAUDE"
 source_path = ".temper/memory/CLAUDE.ts"
+
+[[declaration.member_source]]
+member = "root/tool/cargo"
+source_path = ".temper/playbooks/engineering.ts"
 
 [[declaration.member_source]]
 member = "root/tool/tsc"
@@ -2778,7 +3061,7 @@ source_path = ".temper/rules/public-prose.ts"
 
 [[declaration.member_source]]
 member = "rule:release"
-source_path = ".temper/rules/release.ts"
+source_path = ".temper/playbooks/release.ts"
 
 [[declaration.member_source]]
 member = "rule:rust"
@@ -2810,6 +3093,10 @@ source_path = ".temper/playbooks/design.ts"
 
 [[declaration.member_source]]
 member = "skill:design/supporting-doc/check-the-neighbors"
+source_path = ".temper/playbooks/design.ts"
+
+[[declaration.member_source]]
+member = "skill:design/supporting-doc/disciplines"
 source_path = ".temper/playbooks/design.ts"
 
 [[declaration.member_source]]
@@ -2885,6 +3172,14 @@ member = "skill:engineering/supporting-doc/shared-concept"
 source_path = ".temper/playbooks/engineering.ts"
 
 [[declaration.member_source]]
+member = "skill:release"
+source_path = ".temper/playbooks/release.ts"
+
+[[declaration.member_source]]
+member = "skill:release/supporting-doc/cut"
+source_path = ".temper/playbooks/release.ts"
+
+[[declaration.member_source]]
 member = "skill:temper"
 source_path = ".temper/harness.ts"
 
@@ -2920,7 +3215,7 @@ import_hash = "3513a2dd05c72537a95430096150cb3880a14abcfae52295ebdc64ce3306cc37"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/harness.ts"
-import_hash = "8b0da0fc419c5446914f0828ff9c02404843f2853b195debd7bc0c4f129b0561"
+import_hash = "8982de74289e702f2110270ddb744c5bf4ca2168f0615c1866f15fe3999c938d"
 
 [[declaration.module]]
 member = "root"
@@ -2935,49 +3230,49 @@ import_hash = "38c8241965d380a48c078cc5c5dbeed20f52fbfb1275fe14d10b22e3257b4063"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/memory/CLAUDE.ts"
-import_hash = "edbf3884851d78cece3d587fc8ce914161ce665dc05dbf1c8b6b0f6ef19f70b3"
+import_hash = "e63f92ed5337e99fa6d46106c71d8386a9aceef22cde4c927d956df30823cea1"
 
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/design.ts"
-import_hash = "a5684fbd039b8ff4ed878bc2808ff4133df086f72d073d23b2691c732405f21a"
+import_hash = "709bf21fd24ec9cfc67515afdc879a115050fe64c4754cdc38f194f15958d7c5"
 
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/engineering.ts"
-import_hash = "4fea9f4c36bba2edb6b89da31b957609f64b3ea7eb161de2c8ee154d953500cf"
+import_hash = "7f51bb8601db18b1850036ee1eb0d4e26c6b747fdd826bb371d645c798dbdc3a"
+
+[[declaration.module]]
+member = "root"
+source_path = ".temper/playbooks/release.ts"
+import_hash = "46bc6cb93b9fb1d6b631fa34f4d5333523a344ba672a63fc2f9dc32fc800c677"
 
 [[declaration.module]]
 member = "root"
 source_path = ".temper/rules/collaboration.ts"
-import_hash = "0a19e18915eeb65f486f4c0e87f2741573ba7354cd51f85eaa429ec62a6e372b"
+import_hash = "910d2fbf9a1b4b4caad51f119b7c8c2d68e51f7b07891dd26c5864eec0b091b5"
 
 [[declaration.module]]
 member = "root"
 source_path = ".temper/rules/public-prose.ts"
-import_hash = "bb0afa6223b946affe560e69b5f0680a14dde27be5d727a858c15564bcdd72ce"
-
-[[declaration.module]]
-member = "root"
-source_path = ".temper/rules/release.ts"
-import_hash = "293aa39a005431aa8429b56186db8ff3628269a884020ae32ca08ff13b2da820"
+import_hash = "ed79fd70a386e1e1a0c00eb48dbd28272d0ff83fe2db750a6f5512b9cbb16c85"
 
 [[declaration.module]]
 member = "root"
 source_path = ".temper/rules/rust.ts"
-import_hash = "3b80275e4f18b708423f8233410a1cee2c62377716ecec3f0adeb11e0cc265a8"
+import_hash = "d2019518ce4a9225bc432180bcae7cfa8516f2022cec77037af1ddf941f41909"
 
 [[declaration.module]]
 member = "root"
 source_path = ".temper/rules/sdk.ts"
-import_hash = "4b76d7d490978f90b0aee19b144f2ad2cb4cfe0d76746ef73796c7f30a4ae142"
+import_hash = "32b98f8f89b958cc12b0ac8aa4997258590f0d692f724a3e1f225f338f09321c"
 
 [[declaration.module]]
 member = "root"
 source_path = ".temper/skills/blind-review.ts"
-import_hash = "c59b69db42f6db934803d13d88d2a0ef9ebdff7a4e9628d025395772a9e3db7c"
+import_hash = "7d724b9287ab5e8d53e9c6fb33b8eb00c078ae1bba51bcacaaaf02558e41b982"
 
 [[declaration.module]]
 member = "root"
 source_path = ".temper/skills/capture-friction.ts"
-import_hash = "b95da19ceac29509fbe5db0a38ee1db86e56bb94a2d542d5369f5ba30359a3c8"
+import_hash = "1311ea525e1084452c26dbb534e50db97d2687e4dc709e967801bbe2d98b7582"

@@ -1,17 +1,15 @@
-import { blocks } from "@dtmd/temper";
-import { direct, orient } from "@dtmd/temper/patterns";
+import { direct, doc, orient, sectionOf } from "@dtmd/temper/patterns";
 import { rule } from "../kinds.ts";
 export const rule_rust = rule({
   name: "rust",
   paths: ["src/**/*.rs","tests/**/*.rs","benches/**/*.rs"],
-  prose: blocks(
-    orient("1", `
-# Rust conventions — author`),
+  prose: doc(
+    sectionOf("Rust conventions — author",
     orient("2", `Path-scoped to \`src/\`, \`tests/\`, \`benches/\`. The bar is \`cargo clippy
 --all-targets -- -D warnings\` clean and \`cargo fmt --all --check\` clean — those
 are flume gates, so a violation reverts the commit.`),
-    orient("3", `## Errors & diagnostics`),
-    direct("4", `- This crate's value *is* its diagnostics. Model errors with \`thiserror\` and
+    sectionOf("Errors & diagnostics",
+      direct("4", `- This crate's value *is* its diagnostics. Model errors with \`thiserror\` and
   surface them with \`miette\` (\`#[derive(Diagnostic)]\`), including source spans
   where a file/line helps the user. \`main\` returns \`miette::Result<()>\`.
 - **No \`unwrap\`/\`expect\`/\`panic!\`/\`todo!\`/\`unimplemented!\` on real code paths.**
@@ -20,8 +18,9 @@ are flume gates, so a violation reverts the commit.`),
 - A lint \`Diagnostic\` is a value the engine collects, not a thrown error — don't
   conflate "the artifact is invalid" (a finding to report) with "author failed"
   (an \`Err\`).`),
-    orient("5", `## Style & structure`),
-    direct("6", `- Prefer a \`clone\` or an owned \`String\`/\`PathBuf\` over a lifetime fight. This
+    ),
+    sectionOf("Style & structure",
+      direct("6", `- Prefer a \`clone\` or an owned \`String\`/\`PathBuf\` over a lifetime fight. This
   tool is I/O-bound over kilobyte files; zero-copy buys nothing and costs
   readability. Optimize only with a measured reason.
 - One artifact kind per module (\`skill\`, later \`hook\`, \`agent\`, …). The \`Rule\`
@@ -67,8 +66,9 @@ are flume gates, so a violation reverts the commit.`),
   and test fixtures stay out of reach, and run the full test suite — not just
   a build — before calling the pass done; a green build proves nothing about
   fixture strings.`),
-    orient("7", `## Navigation — semantic questions get semantic tools`),
-    direct("8", `- **Who calls/reads this** (blast radius, consolidation, an enumeration's
+    ),
+    sectionOf("Navigation — semantic questions get semantic tools",
+      direct("8", `- **Who calls/reads this** (blast radius, consolidation, an enumeration's
   other consumers) → LSP \`findReferences\`/\`incomingCalls\`, never \`rg\`
   alone: grep over-matches prose and strings and under-matches trait
   dispatch and re-exports — both errors are scope lies in an entry's
@@ -86,7 +86,7 @@ are flume gates, so a violation reverts the commit.`),
   with \`documentSymbol\` to confirm the server is up). Several
   questions amortize the warm-up; a single trivial lookup a grep
   answers doesn't warrant it.`),
-    direct("9", `- Markdown bodies and companion files are copied **byte-for-byte** — never
+      direct("9", `- Markdown bodies and companion files are copied **byte-for-byte** — never
   re-rendered. Only structured headers are rewritten, via \`toml_edit\` (preserves
   comments/order/formatting). Never reach for a lossy serialize-from-scratch on
   anything a human edits.
@@ -94,8 +94,9 @@ are flume gates, so a violation reverts the commit.`),
   Treat it as load-bearing, not bookkeeping.
 - \`import\` must be idempotent: re-importing an unchanged harness produces an
   identical workspace (assert this with an \`insta\` snapshot).`),
-    orient("10", `## Tests`),
-    direct("11", `- Prefer \`insta\` snapshots for parse output and lint diagnostics — they make the
+    ),
+    sectionOf("Tests",
+      direct("11", `- Prefer \`insta\` snapshots for parse output and lint diagnostics — they make the
   contract reviewable and catch incidental drift. A change that legitimately
   moves a snapshot accepts it with \`INSTA_UPDATE=always cargo test --test
   <name>\` — the crate reads the variable itself; \`cargo insta\` is not
@@ -110,5 +111,7 @@ are flume gates, so a violation reverts the commit.`),
   (\`.claude/skills/<name>/SKILL.md\`, \`.claude/rules/*.md\`) — never a layout
   invented for the test's convenience. A fixture shaped by the code's own
   assumption cannot falsify it.`),
+    ),
+    ),
   ),
 });

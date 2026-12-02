@@ -52,21 +52,44 @@ export type {
   TopicBody,
 } from "./playbook.js";
 export { playbook, procedure, standard } from "./playbook.js";
-export type { Holder, InvariantBlock, InvariantFields, InvariantInit, Words } from "./vocabulary.js";
+export type {
+  Child,
+  FactInit,
+  FactNode,
+  Holder,
+  Intent,
+  InvariantFields,
+  InvariantInit,
+  InvariantNode,
+  ProcedureFields,
+  ProcedureInit,
+  Section,
+  Step,
+  Words,
+} from "./vocabulary.js";
 export {
-  admitVocabulary,
-  contract,
-  contractOf,
+  admission,
   direct,
   directive,
+  doc,
+  fact,
+  factOf,
+  intentTrace,
   invariant,
-  invariantContract,
   invariantOf,
   orient,
   orientation,
-  step,
-  steps,
+  procedureAddress,
+  procedureNode,
+  procedureOf,
+  route,
+  routeTo,
+  section,
+  sectionOf,
+  summary,
+  summaryOf,
   vocabulary,
+  vocabularyContracts,
 } from "./vocabulary.js";
 
 /**

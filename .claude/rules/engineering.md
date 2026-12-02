@@ -24,7 +24,7 @@ is a fix that holds the property lower than before, and is residue.
 - A seam gate reads what the real writer wrote.
 - An export earns its consumer.
 - Narration is the ladder's bottom rung.
-- The tree stays flat.
-- The provider face is data.
+- The tree stays flat: `src/` is a flat module list, and a split lands as a new flat module.
+- The provider face is data: a documented provider fact lives in the provider face, never as a literal elsewhere.
 
 For a procedure in this area, use the `engineering` skill: it routes to one topic per procedure.

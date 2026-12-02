@@ -38,7 +38,7 @@ projections of it.
   hand-typed name or path: the mention resolves at emit and refuses when its target
   is gone.
 - To type a body, compose it with \`blocks()\` from embedded kinds and \`admit\` them
-  over the host kind (\`admitVocabulary\` from \`@dtmd/temper/patterns\`). An admitted
+  over the host kind (\`admission()\` from \`@dtmd/temper/patterns\`). An admitted
   host takes only its admitted kinds: untyped prose there refuses unless the admission
   sets \`prose: true\`.
 - A temper gate placement is \`gateHook({ event, matcher })\`, never \`hook()\` with a

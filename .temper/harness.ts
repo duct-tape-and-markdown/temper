@@ -1,15 +1,14 @@
 import { clause, count, harness, input, reference, requirement, telemetry, tool } from "@dtmd/temper";
-import { settings, supportingDoc } from "@dtmd/temper/claude-code";
-import { admitVocabulary, invariantContract } from "@dtmd/temper/patterns";
-import { memory, rule, skill } from "./kinds.ts";
+import { settings } from "@dtmd/temper/claude-code";
+import { admission, vocabularyContracts } from "@dtmd/temper/patterns";
 import { memory_CLAUDE } from "./memory/CLAUDE.ts";
 import { rule_collaboration } from "./rules/collaboration.ts";
 import { rule_publicProse } from "./rules/public-prose.ts";
-import { rule_release } from "./rules/release.ts";
 import { rule_rust } from "./rules/rust.ts";
 import { rule_sdk } from "./rules/sdk.ts";
 import { playbook_design } from "./playbooks/design.ts";
-import { playbook_engineering } from "./playbooks/engineering.ts";
+import { playbook_release } from "./playbooks/release.ts";
+import { cargo, playbook_engineering } from "./playbooks/engineering.ts";
 import { skill_blindReview } from "./skills/blind-review.ts";
 import { skill_captureFriction } from "./skills/capture-friction.ts";
 import {
@@ -64,11 +63,11 @@ const program = harness({
   // not read back to the model, so an advisory nudge is inert for an agent —
   // only a deny reaches it (specs/distribution.md, "Per tool call").
   mode: "block",
-  // Every body is typed: the vocabulary is the whole of each prose host's admission, so an
-  // untyped span anywhere in this harness refuses at emit.
-  admit: admitVocabulary(memory, rule, skill, supportingDoc),
+  // Every body is typed under temper's admission: an untyped span, or a node in a host
+  // that does not admit it, refuses at emit.
+  admit: admission(),
   // An invariant held by nothing reports at check rather than passing in silence.
-  expect: [invariantContract],
+  expect: [...vocabularyContracts],
   require: {
     // Exactly one: a second filing procedure is a second home for one job.
     "friction-capture-procedure": {
@@ -104,14 +103,15 @@ const program = harness({
   },
   members: [
     tsc,
+    cargo,
     memory_CLAUDE,
     rule_collaboration,
     rule_publicProse,
-    rule_release,
     rule_rust,
     rule_sdk,
     ...playbook_engineering.members,
     ...playbook_design.members,
+    ...playbook_release.members,
     skill_captureFriction,
     skill_blindReview,
     ...reference().members,

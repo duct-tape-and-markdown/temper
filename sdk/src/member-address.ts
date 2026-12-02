@@ -219,10 +219,12 @@ export function bareLookupKey(kind: string, key: string): string {
  * The key an authored edge address is looked up under: a one-element `to` set resolves a
  * bare address within its one admissible kind, so an unqualified address is lifted into a
  * {@link bareLookupKey}; an address already carrying a colon is the kind-qualified form
- * the author wrote and stands as it is.
+ * the author wrote, and one carrying a `/` is a nested member's own address (a root-hosted
+ * `root/tool/<key>` among them), so each stands as it is.
  */
 export function edgeLookupKey(address: string, to: readonly string[]): string {
-  return to.length === 1 && !address.includes(":") ? bareLookupKey(to[0], address) : address;
+  const qualified = address.includes(":") || address.includes("/");
+  return to.length === 1 && !qualified ? bareLookupKey(to[0], address) : address;
 }
 
 /**

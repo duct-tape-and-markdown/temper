@@ -74,7 +74,7 @@ projections of it.
   hand-typed name or path: the mention resolves at emit and refuses when its target
   is gone.
 - To type a body, compose it with `blocks()` from embedded kinds and `admit` them
-  over the host kind (`admitVocabulary` from `@dtmd/temper/patterns`). An admitted
+  over the host kind (`admission()` from `@dtmd/temper/patterns`). An admitted
   host takes only its admitted kinds: untyped prose there refuses unless the admission
   sets `prose: true`.
 - A temper gate placement is `gateHook({ event, matcher })`, never `hook()` with a
@@ -186,8 +186,8 @@ emit_hash = "91b938d6690fd4243ad70d28c5a58cf0d21451df41a86eaf7a5f8677ca2cfe73"
 [[rule]]
 name = "temper-sdk"
 source_path = ".claude/rules/temper-sdk.md"
-source_hash = "9c998983d94c82979e74491572956b59299a3f46ca2b9125146486218038ef9c"
-emit_hash = "9c998983d94c82979e74491572956b59299a3f46ca2b9125146486218038ef9c"
+source_hash = "6fbf50e05365df8109c0d48c0054263cd6b7e64c285af872850cae8c5517fa17"
+emit_hash = "6fbf50e05365df8109c0d48c0054263cd6b7e64c285af872850cae8c5517fa17"
 
 [[settings]]
 name = "settings"

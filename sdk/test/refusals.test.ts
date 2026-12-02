@@ -462,24 +462,28 @@ test("emit refuses an edge field whose address names no declared kind", () => {
   assert.throws(() => emit(citingHarness(citationKind(), "journal:ghost")), /resolves to no composed member/);
 });
 
-test("emit refuses an edge field naming a target that owns no projection", () => {
-  const citation = citationKind();
-  const h = harness({
-    members: [
-      memory({
-        name: "CLAUDE",
-        prose: blocks(
-          embeddedMemberValue({ kind: citation, key: "the-standard", leaves: { source: "hook:PreToolUse" } }),
-        ),
-      }),
-      hook({ event: "PreToolUse", hooks: [{ type: "command", command: "temper guard" }] }),
-    ],
-    admit: [{ host: memory, admits: [citation] }],
-  });
+test("emit refuses a render that links to an edge target owning no projection, and names one by its identity", () => {
+  const cited = (render: (value: ResolvedEmbeddedMemberValue) => string) => {
+    const citation = citationKind(render);
+    return harness({
+      members: [
+        memory({
+          name: "CLAUDE",
+          prose: blocks(
+            embeddedMemberValue({ kind: citation, key: "the-standard", leaves: { source: "hook:PreToolUse" } }),
+          ),
+        }),
+        hook({ event: "PreToolUse", hooks: [{ type: "command", command: "temper guard" }] }),
+      ],
+      admit: [{ host: memory, admits: [citation] }],
+    });
+  };
   // A registration member owns no artifact of its own, so there is no path to point at.
   // An *embedded* target is the resolvable case beside it: it owns no file either, yet
   // its host does, and the rendered path is that host's projection.
-  assert.throws(() => emit(h), /owns no projection to reference/);
+  assert.throws(() => emit(cited((value) => `[x](${value.targets.source!.path})`)), /owns no projection to reference/);
+  const named = emit(cited((value) => `Held by \`${value.targets.source!.name}\`.`));
+  assert.equal(named.members.find((m) => m.name === "CLAUDE")!.body, "Held by `PreToolUse`.\n");
 });
 
 test("emit refuses a bare nested key several hosts carry — an ambiguous address names nothing", () => {

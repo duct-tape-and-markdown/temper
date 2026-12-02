@@ -87,6 +87,7 @@ mod tool_kind;
 mod type_predicate;
 mod typed_body;
 mod version_parity;
+mod vocabulary_consumers;
 
 /// Every `tests/it/*.rs` suite beside this file is declared as a module above.
 /// An undeclared suite is a suite that stopped running: nothing compiles it, so

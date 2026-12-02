@@ -25,8 +25,8 @@ import type { Capability } from "./needs.js";
 import { blocks, joined, linked, linkedText, mentionOf } from "./prose.js";
 import type { Blocks, Mentionable, Prose, Text } from "./prose.js";
 import type { EmbeddedMemberValue, Input } from "./kind.js";
-import { direct, orient, routeTo, steps } from "./vocabulary.js";
-import type { InvariantBlock, Words } from "./vocabulary.js";
+import { direct, doc, procedureOf, routeTo, sectionOf } from "./vocabulary.js";
+import type { Child, Intent, InvariantNode, Step, Words } from "./vocabulary.js";
 import type { AreaMode, AreaRow } from "./generated/index.js";
 
 /**
@@ -71,42 +71,54 @@ export interface NestedTrigger {
  */
 export type PlaybookTrigger = PathsTrigger | NestedTrigger;
 
-/** A typed topic body — a {@link procedure} or a {@link standard}. */
+/** A typed topic body — a {@link procedure} or a {@link standard}, composed once the playbook names its topic. */
 export interface TopicBody {
   readonly form: "procedure" | "standard";
-  readonly prose: Blocks;
-  /** The files its invariants' holders fingerprint; the topic member declares them. */
+  /** The topic's body, given the topic's name. */
+  readonly compose: (topic: string) => Blocks;
+  /** The files its invariants' checks fingerprint; the topic member declares them. */
   readonly inputs: readonly Input[];
 }
 
 /**
- * Compose a procedure topic: its heading, the typed blocks that lead into it (an orientation,
- * or a directive where the lead instructs), then its numbered steps.
+ * Compose a procedure topic: under its title, the nodes that lead into it (an orientation,
+ * or a directive where the lead instructs), then one procedure node keyed by the topic's name — what
+ * done means, its steps in order, and the check that confirms it. An invariant's `fix`
+ * reaches it at {@link procedureAddress}.
  */
 export function procedure(init: {
   title: string;
-  before?: readonly EmbeddedMemberValue[];
-  steps: readonly [Words, ...Words[]];
+  before?: readonly Child[];
+  outcome: Words;
+  steps: readonly [Step, ...Step[]];
+  check: Words;
+  serves?: Intent;
 }): TopicBody {
+  const { before, title, ...rest } = init;
   return {
     form: "procedure",
-    prose: blocks(orient("title", `# ${init.title}`), ...(init.before ?? []), ...steps(...init.steps)),
+    compose: (topic) => doc(sectionOf(title, ...(before ?? []), procedureOf({ key: topic, ...rest }))),
     inputs: [],
   };
 }
 
 /**
- * Compose a standard topic: the typed blocks that lead into it, then its invariants, each
- * carrying its holder's inputs onto the topic member.
+ * Compose a standard topic: the nodes that lead into it, its invariants, then the nodes
+ * that follow them (the directives an invariant's rule entails), each invariant carrying
+ * its check's input onto the topic member. Under a `title`, the invariants nest one level
+ * beneath it.
  */
 export function standard(init: {
-  before?: readonly EmbeddedMemberValue[];
-  invariants: readonly [InvariantBlock, ...InvariantBlock[]];
+  title?: string;
+  before?: readonly Child[];
+  invariants: readonly [InvariantNode, ...InvariantNode[]];
+  after?: readonly Child[];
 }): TopicBody {
+  const children: Child[] = [...(init.before ?? []), ...init.invariants, ...(init.after ?? [])];
   return {
     form: "standard",
-    prose: blocks(...(init.before ?? []), ...init.invariants.map((block) => block.value)),
-    inputs: init.invariants.flatMap((block) => block.inputs),
+    compose: () => (init.title === undefined ? doc(...children) : doc(sectionOf(init.title, ...children))),
+    inputs: init.invariants.flatMap((node) => node.inputs),
   };
 }
 
@@ -576,12 +588,18 @@ export function playbook(init: PlaybookInit): Playbook {
   const routing = skill({
     ...fields,
     prose: typed
-      ? blocks(orient("title", `# ${name}`), direct("open", "Open the one topic the step at hand needs:"), ...routes)
+      ? doc(sectionOf(name, ...routes))
       : body,
   });
   const topics = init.topics.map((topic) =>
     isTopicBody(topic.prose)
-      ? supportingDoc({ name: topic.name, host: routing, ...claims(undefined), inputs: [...topic.prose.inputs], prose: topic.prose.prose })
+      ? supportingDoc({
+          name: topic.name,
+          host: routing,
+          ...claims(undefined),
+          inputs: [...topic.prose.inputs],
+          prose: topic.prose.compose(topic.name),
+        })
       : supportingDoc({ name: topic.name, host: routing, ...claims(undefined), prose: topic.prose }),
   );
   const pointing = pointer({ invocation, skill: mentionOf(routing) });

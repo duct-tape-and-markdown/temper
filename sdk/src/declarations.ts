@@ -681,6 +681,12 @@ export function kindsInPlay(harness: Harness): KindFacts[] {
       const child = template.kind.facts;
       if (child.locus.kind === "embedded" || child.base !== undefined) admit(child);
     }
+    // An edge names its target kind by import, so an embedded target is in play with the
+    // kind that declares the edge: an invariant's `fix` edge brings the procedure kind,
+    // whether or not this harness composes a procedure, and the edge stays resolvable.
+    for (const edge of facts.edgeFields ?? []) {
+      for (const target of edge.to) if (target.facts.locus.kind === "embedded") admit(target.facts);
+    }
   }
   return [...byName.values()].sort((a, b) => compareStrings(a.name, b.name));
 }

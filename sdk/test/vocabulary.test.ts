@@ -1,92 +1,188 @@
 /**
- * The block vocabulary: each kind renders its leaves, an invariant records its holders, and
- * a contract is derived from the invariants it rolls up.
+ * The block vocabulary: each node renders its own information, headings nest by position,
+ * an invariant draws its holder and fix as edges, a summary is derived from what it rolls
+ * up, and admission states which host holds which node.
  */
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { blocks, harness, input, mentionOf, text } from "../src/index.js";
+import { blocks, harness, input, mentionOf, text, tool } from "../src/index.js";
 import { emit } from "../src/emit.js";
-import { memory, skill } from "../src/claude-code.js";
-import { admitVocabulary, contractOf, direct, invariantContract, invariantOf, orient, steps } from "../src/patterns.js";
+import { memory, rule, skill, supportingDoc } from "../src/claude-code.js";
+import {
+  admission,
+  direct,
+  doc,
+  factOf,
+  intentTrace,
+  invariantOf,
+  orient,
+  procedureAddress,
+  procedureOf,
+  sectionOf,
+  summaryOf,
+  vocabularyContracts,
+} from "../src/patterns.js";
 
 const body = (h: ReturnType<typeof harness>, name: string) => emit(h).members.find((m) => m.name === name)!.body;
+const cargo = tool({ system: "cargo" });
 
-test("each block renders its words, a procedure's steps numbered in order", () => {
+test("headings nest by position: a section's level is its depth, never authored", () => {
   const h = harness({
     members: [
       memory({
         name: "CLAUDE",
-        prose: blocks(orient("about", "# Area\n\nWhat the area is."), direct("ask", "Ask before committing."), ...steps("Run the gate.", "Read its findings.")),
+        prose: doc(sectionOf("temper", orient("what", "A type system."), sectionOf("Commands", direct("fmt", "Run `cargo fmt`.")))),
       }),
     ],
-    admit: admitVocabulary(memory),
+    admit: admission(),
   });
-  assert.equal(body(h, "CLAUDE"), "# Area\n\nWhat the area is.\n\nAsk before committing.\n\n1. Run the gate.\n\n2. Read its findings.\n");
+  assert.equal(body(h, "CLAUDE"), "# temper\n\nA type system.\n\n## Commands\n\nRun `cargo fmt`.\n");
 });
 
-test("an invariant renders its heading, why, tell and holder; its title heads it where given", () => {
-  const titled = invariantOf({
-    key: "one-home",
-    rule: "One job, one home: extend the existing surface before adding one.",
-    title: "One job, one home",
-    why: "A second home drifts from the first.",
-    tell: "two functions doing one job.",
-    holder: { says: "review.", by: ["review"] },
+test("a node's words never open a heading: a heading is a section's", () => {
+  assert.throws(() => doc(orient("about", "# Area\n\nWhat the area is.")), /opens a markdown heading in its words/);
+});
+
+test("an invariant renders its rule, why, tell, holder and fix, under the heading its position gives it", () => {
+  const fixIt = procedureOf({ key: "fix-it", outcome: "the tree is flat.", steps: ["Move the module up."], check: "`ls src` shows no directory." });
+  const flat = invariantOf({
+    key: "flat",
+    title: "The tree stays flat",
+    rule: "`src/` is a flat module list.",
+    why: "A flat list reads at a glance.",
+    tell: "a directory under `src/`.",
+    held: { review: "review." },
+    fix: procedureAddress("area", "fix-it"),
   });
-  const bare = invariantOf({ key: "flat", rule: "The tree stays flat", tell: "a nested module.", holder: { says: "nothing yet.", by: ["none"] } });
-  const h = harness({ members: [memory({ name: "CLAUDE", prose: blocks(titled.value, bare.value) })], admit: admitVocabulary(memory) });
+  const area = skill({ name: "area", description: "Use in the area.", prose: blocks() });
+  const topic = supportingDoc({ name: "fix-it", host: area, prose: doc(fixIt) });
+  const standing = supportingDoc({ name: "flat", host: area, prose: doc(sectionOf("Code", flat)) });
+  const h = harness({ members: [area, topic, standing], admit: admission() });
   assert.equal(
-    body(h, "CLAUDE"),
-    "# One job, one home\n\nA second home drifts from the first.\n\n**Tell:** two functions doing one job. **Held by:** review.\n\n" +
-      "# The tree stays flat\n\n**Tell:** a nested module. **Held by:** nothing yet.\n",
+    body(h, "flat"),
+    "# Code\n\n## The tree stays flat\n\n`src/` is a flat module list.\n\nA flat list reads at a glance.\n\n" +
+      "**Tell:** a directory under `src/`. **Held by:** review.\n\n**Fix:** [fix-it](fix-it.md).\n",
   );
-  assert.equal(titled.value.leaves.held, "review");
-  assert.equal(bare.value.leaves.held, "none");
+  assert.equal(flat.value.leaves.held, "review");
 });
 
-test("a test or compiler holder is an input the host fingerprints; review and none are not", () => {
+test("a check holder is an edge to the tool that executes the judgment, and its file an input the host fingerprints", () => {
   const pin = input(import.meta.url, "./vocabulary.test.js");
-  const match = input(import.meta.url, "./emit.test.js");
-  const block = invariantOf({
+  const pinned = invariantOf({
     key: "pinned",
-    rule: "Pinned",
+    title: "Pinned",
+    rule: "A fix ships its test.",
     tell: "x.",
-    holder: { says: "the pin, the match and review.", by: [{ test: pin }, { compiler: match }, "review"] },
+    held: { check: cargo, in: pin, says: "the pin." },
   });
-  assert.deepEqual(block.inputs, [pin, match]);
-  assert.equal(block.value.leaves.held, "test, compiler, review");
-});
-
-test("none stands alone: an invariant cannot be both held and unheld", () => {
+  assert.equal(pinned.value.leaves.held, "check");
+  assert.equal(pinned.value.leaves.check, "root/tool/cargo");
+  assert.deepEqual(pinned.inputs, [pin]);
+  const none = invariantOf({ key: "free", title: "Free", rule: "Free.", tell: "x.", held: "none" });
+  assert.equal(none.value.leaves.held, "none");
+  assert.equal(none.value.leaves.check, undefined);
   assert.throws(
-    () => invariantOf({ key: "both", rule: "Both", tell: "x.", holder: { says: "y.", by: ["review", "none"] } }),
-    /invariant `both`: `"none"` says nothing holds it — list it alone/,
+    () => invariantOf({ key: "bad", title: "Bad", rule: "Bad.", tell: "x.", held: { check: memory({ name: "m" }), in: pin, says: "y." } }),
+    /invariant `bad`: `check` names what executes the judgment/,
+  );
+  const unfiled = { check: cargo, says: "y." } as unknown as { check: typeof cargo; in: typeof pin; says: string };
+  assert.throws(
+    () => invariantOf({ key: "unfiled", title: "U", rule: "U.", tell: "x.", held: unfiled }),
+    /invariant `unfiled`: a check holder names `in`/,
   );
 });
 
-test("a contract rolls up its invariants' rules, so the summary cannot disagree with them", () => {
-  const blocksOf = ["A first rule.", "A second rule."].map((rule, i) =>
-    invariantOf({ key: `r${i}`, rule, tell: "x.", holder: { says: "review.", by: ["review"] } }),
+test("a dangling fix edge refuses at emit: an edge's facts are derived, never fabricated", () => {
+  const broken = invariantOf({ key: "b", title: "B", rule: "B.", tell: "x.", held: "none", fix: procedureAddress("area", "gone") });
+  const area = skill({ name: "area", description: "Use in the area.", prose: blocks() });
+  const topic = supportingDoc({ name: "b", host: area, prose: doc(broken) });
+  assert.throws(() => emit(harness({ members: [area, topic], admit: admission() })), /edge field `fix` names .*resolves to no composed member/);
+});
+
+test("a procedure numbers its steps by position and gives a step's why where one is stated", () => {
+  const value = procedureOf({
+    key: "ship",
+    title: "Ship",
+    outcome: "the release is live.",
+    steps: ["Run the gate.", { do: "Push the tag.", why: "the tag push publishes." }],
+    check: "the registry serves it.",
+  });
+  assert.deepEqual(
+    value.collections.steps!.map((entry) => entry.key),
+    ["1", "2"],
   );
-  const h = harness({ members: [memory({ name: "CLAUDE", prose: blocks(contractOf("roll-up", blocksOf)) })], admit: admitVocabulary(memory) });
-  assert.equal(body(h, "CLAUDE"), "- A first rule.\n- A second rule.\n");
+  assert.equal(value.leaves.n, undefined);
+});
+
+test("a fact renders its claim as its heading, then what it means and its source", () => {
+  const nameMax = factOf({
+    key: "name-max",
+    claim: "Filesystem `NAME_MAX` is 255",
+    detail: "Size an identifier that becomes a filename off the tightest consumer.",
+    source: "ext4, APFS and NTFS documentation.",
+  });
+  const area = skill({ name: "area", description: "Use in the area.", prose: blocks() });
+  const h = harness({ members: [area, supportingDoc({ name: "name-max", host: area, prose: doc(nameMax) })], admit: admission() });
+  assert.equal(
+    body(h, "name-max"),
+    "# Filesystem `NAME_MAX` is 255\n\nSize an identifier that becomes a filename off the tightest consumer.\n\n**Source:** ext4, APFS and NTFS documentation.\n",
+  );
+});
+
+test("a fact names its source: a blank one refuses, since an external fact is cited or marked UNVERIFIED", () => {
+  assert.throws(() => factOf({ key: "x", claim: "X.", detail: "y.", source: " " }), /fact `x`: `source` is blank/);
+});
+
+test("an edge's embedded target kind is in play with the kind declaring it, so a harness composing none still resolves the edge", () => {
+  const free = invariantOf({ key: "free", title: "Free", rule: "Free.", tell: "x.", held: "none" });
+  const area = skill({ name: "area", description: "Use in the area.", prose: blocks() });
+  const { declarations } = emit(harness({ members: [area, supportingDoc({ name: "free", host: area, prose: doc(free) })], admit: admission() }));
+  assert.ok(declarations.kinds.some((row) => row.name === "invariant"), "the host's node is in play");
+  assert.ok(declarations.kinds.some((row) => row.name === "procedure"), "the fix edge's target kind is in play");
+});
+
+test("a summary rolls up rules and claims, so it cannot disagree with them", () => {
+  const nodes = [
+    invariantOf({ key: "a", title: "A", rule: "A first rule.", tell: "x.", held: "none" }),
+    factOf({ key: "b", claim: "A fact.", detail: "y.", source: "z." }),
+  ];
+  const h = harness({ members: [rule({ name: "area", prose: doc(summaryOf("roll-up", nodes)) })], admit: admission() });
+  assert.equal(body(h, "area"), "- A first rule.\n- A fact.\n");
 });
 
 test("a citation is a mention in a leaf: its text renders from the target", () => {
-  const target = skill({ name: "deploy", description: "Use when deploying.", prose: text`# Deploy` });
+  const target = skill({ name: "deploy", description: "Use when deploying.", prose: blocks() });
   const h = harness({
-    members: [target, memory({ name: "CLAUDE", prose: blocks(direct("route", text`Before a deploy, use the \`${mentionOf(target)}\` skill.`)) })],
-    admit: admitVocabulary(memory),
+    members: [target, memory({ name: "CLAUDE", prose: doc(direct("route", text`Before a deploy, use the \`${mentionOf(target)}\` skill.`)) })],
+    admit: admission(),
   });
   assert.equal(body(h, "CLAUDE"), "Before a deploy, use the `deploy` skill.\n");
 });
 
-test("the invariant contract is one advisory clause denying an unheld invariant", () => {
-  assert.equal(invariantContract.kind.key, "invariant");
+test("admission states the opinion: depth is gated, so memory and rules admit no invariant, procedure or fact, and only a topic holds an invariant or fact", () => {
+  const byHost = Object.fromEntries(admission().map((entry) => [entry.host.key, entry.admits.map((kind) => kind.key)]));
+  assert.deepEqual(byHost, {
+    memory: ["section", "orientation", "directive"],
+    rule: ["section", "orientation", "directive", "summary"],
+    skill: ["section", "orientation", "directive", "route", "procedure"],
+    "supporting-doc": ["section", "orientation", "directive", "procedure", "invariant", "fact", "summary"],
+  });
+  const held = invariantOf({ key: "i", title: "I", rule: "I.", tell: "x.", held: "none" });
+  assert.throws(
+    () => emit(harness({ members: [rule({ name: "area", prose: doc(held) })], admit: admission() })),
+    /embedded value `i` is of kind `invariant`, which does not nest within host kind `rule`/,
+  );
+});
+
+test("the shipped contracts: an unheld invariant is advisory; the intent trace ships unbound", () => {
   assert.deepEqual(
-    invariantContract.clauses.map((c) => [c.predicate, c.severity]),
-    [[{ key: "deny", field: "held", values: ["none"] }, "advisory"]],
+    vocabularyContracts.map((binding) => [binding.kind.key, binding.clauses.map((c) => [c.predicate, c.severity])]),
+    [["invariant", [[{ key: "deny", field: "held", values: ["none"] }, "advisory"]]]],
+  );
+  assert.deepEqual(
+    intentTrace.map((binding) => binding.kind.key),
+    ["invariant", "directive"],
   );
 });

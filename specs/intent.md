@@ -38,6 +38,12 @@ checks are well-formedness: the preconditions of checking at all
    matching is mining, and a check may read authored content but never
    derive model structure from it. The bound runs both ways: declaration
    is opt-in at every grain, and no check may demand declaration density.
+   A shape may require the slots of the one piece of information its type
+   represents (an invariant's holder, which may be an explicit none; a
+   fact's source); that is the type, not density. A check demanding an
+   edge beyond that information (every instruction tracing an intent,
+   every member reached) demands density: it may ship for an author to
+   bind, and no default binds it.
 2. **Decidable only.** A check enters temper iff it is expressible in the
    closed predicate vocabulary. What cannot be decided is behavior, and
    behavior is delegated to a wired verifier, never guessed. A gate that

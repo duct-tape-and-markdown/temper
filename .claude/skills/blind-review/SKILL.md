@@ -15,6 +15,8 @@ stranger would read it.
 
 The brief is the reviewer's only context, so it carries the whole setup:
 
+**Done means:** a brief that carries the whole setup and withholds the session's own answer.
+
 1. **Primary sources, not ours.** Point the reviewer at the external facts it
    should read itself: the current Claude Code docs pages, by URL. Tell it
    not to read the repository, since its docs may be stale and the point is a
@@ -35,6 +37,8 @@ The brief is the reviewer's only context, so it carries the whole setup:
    Avoid any question whose only good answer is yes.
 6. **Evidence rules.** Ask for a doc URL on every runtime claim, and for
    UNVERIFIED on anything the docs do not settle. Set a length cap.
+
+**Check:** nothing in the brief names your preferred answer, your ranking or the repository's own definition.
 
 ## Read the result
 

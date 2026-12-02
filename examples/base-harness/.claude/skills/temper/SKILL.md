@@ -77,19 +77,25 @@ the gate.
 ## Type a body
 
 A body composed with `blocks()` is a sequence of typed blocks, each a member of an
-embedded kind that its host kind `admit`s. `@dtmd/temper/patterns` ships a small
-vocabulary to start from: an **orientation** states, a **directive** instructs (the
-only block with imperative force), a **step** orders a procedure, a **route** links
-a router line to its topic, an **invariant**
-names what must hold, the tell a violation shows and what **holds** it (a test file,
-the compiler over a source file, a review, or an explicit none), and a **contract**
-is derived from invariants, so the summary cannot disagree with them. Cite a member
-with a mention inside a block's words; its text renders from the target.
+embedded kind that its host kind `admit`s. `@dtmd/temper/patterns` ships a vocabulary
+of nodes, each one piece of information with the edges it draws: a **section** heads
+the nodes beneath it, at the level its position gives it; an **orientation** states;
+a **directive** instructs (the only node with imperative force); a **route** links a
+router line to its topic; a **procedure** says what done means, its steps and its
+check; an **invariant** states its rule, why, the tell a violation shows and what
+holds it (a **check**, an edge to the tool that executes the judgment; a review; or an
+explicit none), and its **fix**, an edge to the procedure that restores it; a **fact**
+states an external fact with its source; and a **summary** is derived from the
+invariants or facts it rolls up, so it cannot disagree with them. Any node may draw a
+**serves** edge to the requirement whose intent it carries. Compose a body with
+`doc()` and `sectionOf()`; cite a member with a mention inside a node's words.
 
-Where a host declares admission, its bodies take only the admitted kinds: untyped
-prose there refuses at `emit` unless the admission sets `prose: true`. A test or
-compiler holder is a declared input, so deleting it refuses at `emit`; bind the
-vocabulary's `invariantContract` to make an invariant held by nothing a finding.
+`admission()` is temper's opinion of where each node belongs: memory and rules
+orient, instruct and summarize; a skill routes to its topics, or instructs and walks
+a procedure when it stands alone; only a topic holds invariants and facts. A node in a host that does not admit it, or untyped prose in an admitted
+host, refuses at `emit`. Bind `vocabularyContracts` to make an invariant held by
+nothing a finding; bind `intentTrace` to make every invariant and directive name
+the requirement it serves.
 
 ## Read a diagnostic
 
