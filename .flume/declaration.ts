@@ -24,6 +24,22 @@ const agent = {
   ],
 };
 
+/**
+ * Plan slices work in bounded chunks: a slice sweeps until its budget line says to
+ * put the work down, and the next tick resumes from the recorded cursor. Two levers
+ * make that bound real. A declared budget gives the slice its budget lines; without
+ * one, flume registers no hook and the slice judges the room alone. Denying the
+ * Agent tool keeps the work in the context the budget measures: a slice that fanned
+ * a 46-file frontier out to six subagents covered it in one $10 tick, outside its
+ * own context. The window is the model's (claude-opus-5-5: 1M tokens,
+ * platform.claude.com/docs/en/models/opus-5-5/overview, retrieved 2026-12-01).
+ */
+const planAgent = {
+  ...agent,
+  budget: { contextWindow: 1_000_000 },
+  extraArgs: [...agent.extraArgs, "--disallowedTools", "Agent"],
+};
+
 export const declaration = {
   specLocus: ["specs/*.md", "specs/**/*.md"],
 
@@ -85,9 +101,9 @@ export const declaration = {
 
   agents: {
     build: agent,
-    "plan-inbox": agent,
-    "plan-derive": agent,
-    "plan-sweep": agent,
+    "plan-inbox": planAgent,
+    "plan-derive": planAgent,
+    "plan-sweep": planAgent,
   },
 
   supervisor: { maxParallel: 2 },
