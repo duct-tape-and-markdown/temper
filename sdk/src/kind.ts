@@ -1861,7 +1861,7 @@ export type EdgeTargetRef = string | EmbeddedMemberValue;
 
 // Held beside the value, never on it, so a value's shape stays what its author composed.
 const ORIGIN = new WeakMap<EmbeddedMemberValue, EmbeddedMemberValue>();
-const VALUE_EDGES = new WeakMap<EmbeddedMemberValue, Readonly<Record<string, readonly EdgeTargetRef[]>>>();
+const VALUE_EDGES = new WeakMap<EmbeddedMemberValue, Readonly<Record<string, EdgeTargetRef | readonly EdgeTargetRef[]>>>();
 
 function originOf(value: EmbeddedMemberValue): EmbeddedMemberValue {
   return ORIGIN.get(value) ?? value;
@@ -1881,10 +1881,15 @@ export function copiedValue(value: EmbeddedMemberValue, leaves: EmbeddedMemberVa
 }
 
 /**
- * `value` drawing the `many` edge `field` to each of `targets`. A target named by value
- * resolves at emit to the address it is composed at ({@link withResolvedValueEdges}).
+ * `value` drawing the edge `field` to `targets`: a list for a `many` field, one target for
+ * a single one. A target named by value resolves at emit to the address it is composed at
+ * ({@link withResolvedValueEdges}).
  */
-export function withValueEdge(value: EmbeddedMemberValue, field: string, targets: readonly EdgeTargetRef[]): EmbeddedMemberValue {
+export function withValueEdge(
+  value: EmbeddedMemberValue,
+  field: string,
+  targets: EdgeTargetRef | readonly EdgeTargetRef[],
+): EmbeddedMemberValue {
   const copy = copiedValue(value, value.leaves);
   VALUE_EDGES.set(copy, { ...VALUE_EDGES.get(value), [field]: targets });
   return copy;
@@ -1922,7 +1927,7 @@ export function withResolvedValueEdges(value: EmbeddedMemberValue, composed: Com
   if (edges === undefined) return value;
   const leaves: Record<string, LeafValue> = { ...value.leaves };
   for (const [field, targets] of Object.entries(edges)) {
-    leaves[field] = targets.map((target) => {
+    const resolve = (target: EdgeTargetRef): string => {
       if (typeof target === "string") return target;
       const at = composed.get(originOf(target)) ?? [];
       const named = `${context}: edge field \`${field}\` names \`${target.kind}\` \`${target.key}\` by value`;
@@ -1933,9 +1938,14 @@ export function withResolvedValueEdges(value: EmbeddedMemberValue, composed: Com
         throw new Error(`${named}, which is composed in ${at.length} places (${at.map((a) => `\`${a}\``).join(", ")}) — compose it once.`);
       }
       return at[0]!;
-    });
+    };
+    leaves[field] = isTargetList(targets) ? targets.map(resolve) : resolve(targets);
   }
   return copiedValue(value, leaves);
+}
+
+function isTargetList(targets: EdgeTargetRef | readonly EdgeTargetRef[]): targets is readonly EdgeTargetRef[] {
+  return Array.isArray(targets);
 }
 
 /**

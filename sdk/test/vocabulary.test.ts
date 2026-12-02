@@ -344,3 +344,40 @@ test("the review remainder ships unbound: it admits every holder but review alon
   );
   assert.ok(!vocabularyContracts.some((binding) => binding.clauses.some((c) => c.predicate.key === "enum")));
 });
+
+/** An invariant whose fix names `fixIt` by value, hosted beside wherever `fixIt` is composed. */
+const fixByValue = (procedureHosts: number) => {
+  const fixIt = procedureOf({ key: "fix-it", outcome: "the tree is flat.", steps: ["Move the module up."], check: "`ls src` is flat." });
+  const flat = invariantOf({ key: "flat", title: "Flat", rule: "Flat.", tell: "a directory.", held: { review: "review." }, fix: fixIt });
+  const area = skill({ name: "area", description: "Use in the area.", prose: blocks() });
+  const topics = Array.from({ length: procedureHosts }, (_, i) => supportingDoc({ name: `fix-${i}`, host: area, prose: doc(fixIt) }));
+  const standing = supportingDoc({ name: "flat", host: area, prose: doc(sectionOf("Code", flat)) });
+  return harness({ members: [area, ...topics, standing], admit: admission() });
+};
+
+test("an invariant's fix named by value resolves to the address its procedure is composed at", () => {
+  const h = fixByValue(1);
+  const row = emit(h).declarations.nested_members.find((r) => r.key === "flat")!;
+  assert.equal(row.leaves.fix, "skill:area/supporting-doc/fix-0/procedure/fix-it");
+  assert.match(body(h, "flat"), /\*\*Fix:\*\* \[fix-it\]\(fix-0\.md\)\.\n$/);
+});
+
+test("a fix named by value but composed nowhere refuses at emit as dangling", () => {
+  assert.throws(() => emit(fixByValue(0)), /edge field `fix` names `procedure` `fix-it` by value, which is composed nowhere/);
+});
+
+test("a fix named by value but composed twice refuses at emit as ambiguous", () => {
+  assert.throws(() => emit(fixByValue(2)), /edge field `fix` names `procedure` `fix-it` by value, which is composed in 2 places/);
+});
+
+test("an invariant's fix named by address still resolves", () => {
+  const fixIt = procedureOf({ key: "fix-it", outcome: "flat.", steps: ["Move."], check: "flat." });
+  const flat = invariantOf({ key: "flat", title: "Flat", rule: "Flat.", tell: "x.", held: { review: "review." }, fix: procedureAddress("area", "fix-it") });
+  const area = skill({ name: "area", description: "Use in the area.", prose: blocks() });
+  const h = harness({
+    members: [area, supportingDoc({ name: "fix-it", host: area, prose: doc(fixIt) }), supportingDoc({ name: "flat", host: area, prose: doc(flat) })],
+    admit: admission(),
+  });
+  const row = emit(h).declarations.nested_members.find((r) => r.key === "flat")!;
+  assert.equal(row.leaves.fix, "skill:area/supporting-doc/fix-it/procedure/fix-it");
+});

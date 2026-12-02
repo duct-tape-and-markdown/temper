@@ -331,8 +331,11 @@ export interface InvariantInit {
   readonly tell: Words;
   /** What holds it. */
   readonly held: Holder;
-  /** The procedure that restores it — its address, as {@link procedureAddress} spells it. */
-  readonly fix?: string;
+  /**
+   * The procedure that restores it: the procedure value itself, resolved at emit to where
+   * it is composed, or its address as {@link procedureAddress} spells it.
+   */
+  readonly fix?: EmbeddedMemberValue | string;
   /** The requirement whose intent it carries. */
   readonly serves?: Intent | readonly Intent[];
 }
@@ -390,12 +393,13 @@ export function invariantOf(init: InvariantInit): InvariantNode {
     leaves.holder = held.says;
     leaves.check = memberAddress(held.check, isRootHosted);
   }
-  if (init.fix !== undefined) leaves.fix = init.fix;
+  if (typeof init.fix === "string") leaves.fix = init.fix;
   Object.assign(leaves, intentLeaf(init.serves));
   const beneath = standards.filter((standard): standard is InvariantNode => typeof standard !== "string");
   const inputs = [...(held !== "none" && "check" in held ? [held.in] : []), ...beneath.flatMap((standard) => standard.inputs)];
   const typed = leaves as Readonly<Record<keyof InvariantFields, LeafValue>>;
-  const node = embeddedMemberValue({ kind: invariant, key: init.key, leaves: typed });
+  const bare = embeddedMemberValue({ kind: invariant, key: init.key, leaves: typed });
+  const node = init.fix === undefined || typeof init.fix === "string" ? bare : withValueEdge(bare, "fix", init.fix);
   const value =
     standards.length === 0
       ? node
