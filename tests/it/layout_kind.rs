@@ -398,7 +398,7 @@ fn emit_derives_layout_members_into_the_lock_and_leaves_the_document_untouched()
         .iter()
         .filter(|row| row.host == "intent:intent" && row.kind == "invariant")
         .filter_map(|row| row.leaves.get(temper::layout::OWN_SPAN_LEAF))
-        .map(String::as_str)
+        .filter_map(temper::extract::Leaf::text)
         .collect();
     assert_eq!(
         spans,
@@ -451,7 +451,11 @@ fn a_keyless_retitle_of_a_collection_heading_is_a_delete_plus_a_create() {
             .into_iter()
             .filter(|row| row.host == "intent:intent" && row.kind == "invariant")
             .map(|row| {
-                let span = row.leaves.get(temper::layout::OWN_SPAN_LEAF).cloned();
+                let span = row
+                    .leaves
+                    .get(temper::layout::OWN_SPAN_LEAF)
+                    .and_then(temper::extract::Leaf::text)
+                    .map(str::to_string);
                 (row.key, span)
             })
             .collect()

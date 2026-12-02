@@ -2081,10 +2081,20 @@ fn from_kind_fact_row_rejects_an_out_of_vocabulary_shape() {
 /// value like `tests/it/nested_member.rs`'s `decision_body` composes: leaves plus one
 /// collection's entries, authored out of alphabetical order.
 fn nested_member_row() -> NestedMemberRow {
-    let leaves = BTreeMap::from([(
-        "chosen".to_string(),
-        "the composition surface is canonical".to_string(),
-    )]);
+    let leaves = BTreeMap::from([
+        (
+            "chosen".to_string(),
+            "the composition surface is canonical".into(),
+        ),
+        // A many edge field's list, authored out of alphabetical order.
+        (
+            "rests".to_string(),
+            temper::extract::Leaf::Addresses(vec![
+                "rule:typed".to_string(),
+                "rule:declared".to_string(),
+            ]),
+        ),
+    ]);
     let collections = vec![
         CollectionEntryRow {
             collection: "rejected".to_string(),
@@ -2152,8 +2162,18 @@ fn a_declared_embedded_members_facts_round_trip_through_the_lock_as_nested_membe
     assert_eq!(row.kind, "decision");
     assert_eq!(row.key, "surface-authority");
     assert_eq!(
-        row.leaves.get("chosen").map(String::as_str),
+        row.leaves
+            .get("chosen")
+            .and_then(temper::extract::Leaf::text),
         Some("the composition surface is canonical")
+    );
+    assert_eq!(
+        row.leaves.get("rests"),
+        Some(&temper::extract::Leaf::Addresses(vec![
+            "rule:typed".to_string(),
+            "rule:declared".to_string(),
+        ])),
+        "a list leaf round-trips as a list, in authored order"
     );
     // Authored out of alphabetical order (`read-only-lens` before `baked-projection`)
     // — the round trip through the lock preserves that authored order verbatim.
@@ -2189,7 +2209,7 @@ fn a_values_format_placement_record_round_trips_through_the_lock() {
             host: "memory:CLAUDE".to_string(),
             kind: "citation".to_string(),
             key: key.to_string(),
-            leaves: BTreeMap::from([("source".to_string(), "rule:rust".to_string())]),
+            leaves: BTreeMap::from([("source".to_string(), "rule:rust".into())]),
             collections: Vec::new(),
             placed_edges: placed,
             rendered_lines: span.map(|(lines, _)| lines),
@@ -2597,10 +2617,7 @@ fn a_lock_declared_nested_member_row_folds_a_builtin_hosts_embedded_member() {
                 host: "rule:uses-directive".to_string(),
                 kind: "directive".to_string(),
                 key: "at-import".to_string(),
-                leaves: BTreeMap::from([(
-                    "target".to_string(),
-                    "declared/not-rendered.md".to_string(),
-                )]),
+                leaves: BTreeMap::from([("target".to_string(), "declared/not-rendered.md".into())]),
                 collections: Vec::new(),
                 placed_edges: None,
                 rendered_lines: None,

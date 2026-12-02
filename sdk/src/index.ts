@@ -95,6 +95,7 @@ export type {
   Layout,
   LayoutRegion,
   LeafSet,
+  LeafValue,
   Locus,
   Member,
   MemberInit,

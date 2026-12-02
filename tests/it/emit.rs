@@ -1079,7 +1079,7 @@ fn runner_tools() -> Vec<temper::drift::NestedMemberRow> {
         key: key.to_string(),
         leaves: leaves
             .iter()
-            .map(|(name, value)| (name.to_string(), value.to_string()))
+            .map(|(name, value)| (name.to_string(), (*value).into()))
             .collect(),
         collections: Vec::new(),
         placed_edges: None,

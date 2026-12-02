@@ -14,7 +14,7 @@
  * projection. Both are authored per word and resolution-checked at emit, never mined.
  */
 
-import type { EmbeddedMemberValue, Member } from "./kind.js";
+import type { EmbeddedMemberValue, LeafValue, Member } from "./kind.js";
 import { isRootHosted, registrationOf, templatesOf } from "./kind.js";
 import { memberAddress, parseHostAddress } from "./member-address.js";
 
@@ -468,6 +468,8 @@ export interface ResolvedEmbeddedLeaves {
   readonly leaves: Record<string, string>;
   /** Sibling collections, each entry's leaves resolved, in authored order. */
   readonly collections: Record<string, { readonly key: string; readonly leaves: Record<string, string> }[]>;
+  /** Each `many` edge field's addresses, in authored order — a list carries no mention to resolve. */
+  readonly addresses: Record<string, readonly string[]>;
 }
 
 /**
@@ -490,8 +492,10 @@ export interface ResolvedEmbeddedLeaves {
 export function resolveEmbeddedLeaves(value: EmbeddedMemberValue, scope: MentionScope): ResolvedEmbeddedLeaves {
   const context = (childPath: string): string => `member.${value.kind} ${value.key}: leaf \`${childPath}\``;
   const leaves: Record<string, string> = {};
+  const addresses: Record<string, readonly string[]> = {};
   for (const [field, leaf] of Object.entries(value.leaves)) {
-    leaves[field] = resolveLeaf(leaf, scope, context(field));
+    if (isAddressList(leaf)) addresses[field] = [...leaf];
+    else leaves[field] = resolveLeaf(leaf, scope, context(field));
   }
   const collections: ResolvedEmbeddedLeaves["collections"] = {};
   for (const [collection, entries] of Object.entries(value.collections)) {
@@ -503,7 +507,12 @@ export function resolveEmbeddedLeaves(value: EmbeddedMemberValue, scope: Mention
       return { key: entry.key, leaves: entryLeaves };
     });
   }
-  return { leaves, collections };
+  return { leaves, collections, addresses };
+}
+
+/** Whether a leaf is a `many` edge field's address list rather than text. */
+function isAddressList(leaf: LeafValue): leaf is readonly string[] {
+  return Array.isArray(leaf);
 }
 
 /**

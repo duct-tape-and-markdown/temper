@@ -136,6 +136,15 @@ export interface EdgeField {
    * still takes the resolution. Omitted when the runtime supplies none, the common case.
    */
   readonly provided?: readonly string[];
+  /**
+   * The field holds a **list** of addresses rather than one: each element is one edge that
+   * resolves, refuses when it dangles and counts toward degree as a single edge does, and a
+   * `render` reads the resolved targets in authored order off `targetLists`. Declared on an
+   * embedded kind's edge field, whose leaf then takes a `readonly string[]`; a list is a
+   * typed value, never a delimiter inside a string (`specs/model/representation.md`,
+   * "kind"). Omitted, the field holds one address.
+   */
+  readonly many?: true;
 }
 
 /** The kind names an edge's `to` set lists, in declared order — the names the lock records. */
@@ -1703,17 +1712,21 @@ export interface EmbeddedMemberCollectionEntry {
  * (`pipeline.md`, "Emit"). There is no prescribed child-kind ontology — a
  * corpus that wants one declares its own child kind with the same machinery.
  */
+/** One authored leaf: text, or a `many` edge field's addresses. */
+export type LeafValue = string | Text | readonly string[];
+
 export interface EmbeddedMemberValue {
   /** The child kind this value instantiates — the fence info string's `member.<kind>`. */
   readonly kind: string;
   /** The value's key — the identity a leaf address carries (`surface-authority`). */
   readonly key: string;
   /**
-   * Prose leaves: authored strings, law-5 protected one by one, or a `Text`
-   * template carrying its own mentions — a leaf mention lifts into the host's
-   * mention rows and resolves the way a member-level `Text` body does.
+   * Leaves: authored strings, law-5 protected one by one, or a `Text` template carrying
+   * its own mentions — a leaf mention lifts into the host's mention rows and resolves the
+   * way a member-level `Text` body does — or, on an edge field declared `many`, the list
+   * of addresses it names.
    */
-  readonly leaves: Readonly<Record<string, string | Text>>;
+  readonly leaves: Readonly<Record<string, LeafValue>>;
   /** Sibling collections: collection name → its entries, in authored order. */
   readonly collections: Readonly<Record<string, readonly EmbeddedMemberCollectionEntry[]>>;
   /** The originating kind's `render` hook, when declared — resolved once at construction. */
@@ -1784,6 +1797,15 @@ export interface ResolvedEmbeddedMemberValue {
    * the program resolves it or the gate does.
    */
   readonly targets: Readonly<Record<string, EdgeTargetFacts>>;
+  /**
+   * The target facts of each `many` edge field this value fills and resolves, keyed by
+   * field, one entry per address in authored order. Reads like {@link targets}: an unfilled
+   * field is absent, and a field any of whose addresses defers to `check` refuses by name
+   * when read.
+   */
+  readonly targetLists: Readonly<Record<string, readonly EdgeTargetFacts[]>>;
+  /** Each `many` edge field's authored addresses, in order; {@link targetLists} carries their facts. */
+  readonly addresses: Readonly<Record<string, readonly string[]>>;
 }
 
 /**
@@ -1797,19 +1819,19 @@ export interface ResolvedEmbeddedMemberValue {
 export function embeddedMemberValue<T extends object>(init: {
   kind: KindDefinition<T>;
   key: string;
-  leaves: Readonly<Record<keyof T, string | Text>>;
+  leaves: Readonly<Record<keyof T, LeafValue>>;
   collections?: EmbeddedMemberValue["collections"];
 }): EmbeddedMemberValue;
 export function embeddedMemberValue(init: {
   kind: string;
   key: string;
-  leaves: Readonly<Record<string, string | Text>>;
+  leaves: Readonly<Record<string, LeafValue>>;
   collections?: EmbeddedMemberValue["collections"];
 }): EmbeddedMemberValue;
 export function embeddedMemberValue(init: {
   kind: string | KindDefinition<any>;
   key: string;
-  leaves: Readonly<Record<string, string | Text>>;
+  leaves: Readonly<Record<string, LeafValue>>;
   collections?: EmbeddedMemberValue["collections"];
 }): EmbeddedMemberValue {
   const definition = typeof init.kind === "string" ? undefined : init.kind;
@@ -1823,6 +1845,7 @@ export function embeddedMemberValue(init: {
   }
   const render = definition?.render;
   const edgeFields = definition?.facts.edgeFields;
+  refuseLeafShapes(kindKey, init.key, init.leaves, edgeFields ?? []);
   return {
     kind: kindKey,
     key: init.key,
@@ -1831,6 +1854,44 @@ export function embeddedMemberValue(init: {
     ...(render !== undefined ? { render } : {}),
     ...(edgeFields !== undefined ? { edgeFields } : {}),
   };
+}
+
+/**
+ * Refuse a leaf whose shape its field does not take: a list on any field but an edge field
+ * declared `many`, an element that is no non-empty address, or a single value on a `many`
+ * field. A prose leaf is one string; splitting it would be mining, so only a declared list
+ * edge carries a list (`specs/model/representation.md`, "kind").
+ *
+ * # Throws
+ * On the first leaf whose shape its field does not take.
+ */
+function refuseLeafShapes(
+  kind: string,
+  key: string,
+  leaves: Readonly<Record<string, LeafValue>>,
+  edgeFields: readonly EdgeField[],
+): void {
+  const context = `embedded value \`${key}\` of kind \`${kind}\``;
+  for (const [field, leaf] of Object.entries(leaves)) {
+    const many = edgeFields.some((edge) => edge.field === field && edge.many === true);
+    if (Array.isArray(leaf)) {
+      if (!many) {
+        throw new Error(
+          `${context}: leaf \`${field}\` is a list, but only an edge field its kind declares \`many\` ` +
+            "takes one — a prose leaf is one string, never a delimited list.",
+        );
+      }
+      (leaf as readonly unknown[]).forEach((address, index) => {
+        if (typeof address !== "string" || address === "") {
+          throw new Error(`${context}: edge field \`${field}\` element ${index} is no address — each element names one member.`);
+        }
+      });
+    } else if (many && leaf !== undefined) {
+      throw new Error(
+        `${context}: edge field \`${field}\` is declared \`many\` — pass its addresses as a list, one element per edge.`,
+      );
+    }
+  }
 }
 
 /**
@@ -1876,7 +1937,7 @@ function refuseSegmentedKey(kind: string, key: string): void {
 function refuseReservedLeaf(
   kind: string,
   key: string,
-  leaves: Readonly<Record<string, string | Text>>,
+  leaves: Readonly<Record<string, LeafValue>>,
 ): void {
   if (!Object.hasOwn(leaves, RESERVED_LEAF)) return;
   throw new Error(

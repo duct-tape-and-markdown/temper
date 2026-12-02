@@ -31,6 +31,7 @@ import {
 import type { Clause, Predicate, Requirement, Verifier } from "./contract.js";
 import type { Include, MentionScope } from "./prose.js";
 import { isTextSpan, resolveEmbeddedLeaves, span } from "./prose.js";
+import type { Text } from "./prose.js";
 import { isReferenceProse } from "./reference.js";
 import * as shippedBuiltins from "./builtins.js";
 import { dial } from "./dial.js";
@@ -1198,8 +1199,9 @@ function embeddedLeafMentionRows(host: string, value: EmbeddedMemberValue): Ment
   const rows: MentionRow[] = [];
   const addressed = (childPath: string): string => leafAddress(host, value.kind, value.key, childPath);
   for (const [field, leaf] of Object.entries(value.leaves)) {
-    if (typeof leaf === "string") continue;
-    for (const mention of leaf.mentions) {
+    // A string names no mention, and an address list is edges, which the graph carries.
+    if (typeof leaf === "string" || Array.isArray(leaf)) continue;
+    for (const mention of (leaf as Text).mentions) {
       rows.push({ member: addressed(field), target: mention.target.address });
  }
  }
@@ -1317,7 +1319,7 @@ function nestedMemberRow(
   placements: EdgePlacements | undefined,
   extents: RenderedExtents | undefined,
 ): NestedMemberRow {
-  const { leaves, collections } = resolveEmbeddedLeaves(value, scope);
+  const { leaves, collections, addresses } = resolveEmbeddedLeaves(value, scope);
   const key = nestedAddress(host, value.kind, value.key);
   const placed = placements?.get(key);
   const extent = extents?.get(key);
@@ -1325,7 +1327,8 @@ function nestedMemberRow(
     host,
     kind: value.kind,
     key: value.key,
-    leaves,
+    // A `many` edge field's addresses ride beside the text leaves as the wire's list leaf.
+    leaves: { ...leaves, ...Object.fromEntries(Object.entries(addresses).map(([field, list]) => [field, [...list]])) },
     collections,
     // Omitted, never `undefined`-valued: an absent column is the wire's own spelling of
     // "no format placement was observed here", so a value with no edge to place keeps

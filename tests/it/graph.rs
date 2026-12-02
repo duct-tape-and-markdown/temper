@@ -1833,7 +1833,7 @@ mod embedded_edge_targets {
     /// `mention-reachable` clause can read off it, exactly as a file member's frontmatter.
     fn gated_domain_row(paths: &str) -> NestedMemberRow {
         NestedMemberRow {
-            leaves: BTreeMap::from([("paths".to_string(), paths.to_string())]),
+            leaves: BTreeMap::from([("paths".to_string(), paths.into())]),
             ..domain_row("billing")
         }
     }
@@ -2025,7 +2025,7 @@ mod embedded_edge_sources {
             host: "article:article".to_string(),
             kind: "citation".to_string(),
             key: "the-standard".to_string(),
-            leaves: BTreeMap::from([("source".to_string(), source.to_string())]),
+            leaves: BTreeMap::from([("source".to_string(), source.into())]),
             collections: Vec::new(),
             placed_edges: None,
             rendered_lines: None,
@@ -2177,7 +2177,7 @@ mod embedded_edge_source_scope {
             host: "manual:manual".to_string(),
             kind: "consult".to_string(),
             key: "cite-service".to_string(),
-            leaves: BTreeMap::from([("target".to_string(), "skill:data-access".to_string())]),
+            leaves: BTreeMap::from([("target".to_string(), "skill:data-access".into())]),
             collections: Vec::new(),
             placed_edges: None,
             rendered_lines: None,
@@ -2925,7 +2925,7 @@ mod target_set {
                 host: "note:note".to_string(),
                 kind: "requirement".to_string(),
                 key: key.to_string(),
-                leaves: BTreeMap::from([("chosen".to_string(), leaf.to_string())]),
+                leaves: BTreeMap::from([("chosen".to_string(), leaf.into())]),
                 collections: Vec::new(),
                 placed_edges: None,
                 rendered_lines: None,

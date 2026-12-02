@@ -454,7 +454,9 @@ function refuseHeadingWords(value: EmbeddedMemberValue): void {
     ...Object.values(value.collections).flatMap((entries) => entries.flatMap((entry) => Object.values(entry.leaves))),
   ];
   for (const word of words) {
-    const textual = typeof word === "string" ? word : word.template;
+    // An address list is edges, never words a heading could open.
+    if (Array.isArray(word)) continue;
+    const textual = typeof word === "string" ? word : (word as Text).template;
     if (/^#{1,6} /m.test(textual)) {
       throw new Error(
         `doc(): \`${value.kind}\` \`${value.key}\` opens a markdown heading in its words — a heading is a ` +

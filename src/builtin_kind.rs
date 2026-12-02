@@ -1107,7 +1107,7 @@ disable-model-invocation: true\n\
                 host: "rule:uses-directive".to_string(),
                 kind: "directive".to_string(),
                 key: "at-import".to_string(),
-                leaves: BTreeMap::from([("target".to_string(), "some/path.md".to_string())]),
+                leaves: BTreeMap::from([("target".to_string(), "some/path.md".into())]),
                 collections: Vec::new(),
                 placed_edges: None,
                 rendered_lines: None,
@@ -1131,7 +1131,10 @@ disable-model-invocation: true\n\
         assert_eq!(nested.kind, "directive");
         assert_eq!(nested.key, "at-import");
         assert_eq!(
-            nested.leaves.get("target").map(String::as_str),
+            nested
+                .leaves
+                .get("target")
+                .and_then(crate::extract::Leaf::text),
             Some("some/path.md")
         );
     }

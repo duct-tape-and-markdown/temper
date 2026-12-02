@@ -1416,21 +1416,26 @@ impl<'a> RunnerTools<'a> {
             .ok_or_else(|| {
                 format!("it names tool `{address}`, which the program does not compose")
             })?;
-        let leaf = |name: &str| tool.leaves.get(name).filter(|value| !value.is_empty());
+        let leaf = |name: &str| {
+            tool.leaves
+                .get(name)
+                .and_then(crate::extract::Leaf::text)
+                .filter(|value| !value.is_empty())
+        };
         if let Some(bin) = leaf(TOOL_BIN_LEAF).filter(|_| leaf(TOOL_PACKAGE_LEAF).is_some()) {
             return Ok(self.package_bin(bin));
         }
         if let Some(file) = leaf(TOOL_FILE_LEAF) {
             return Ok(
                 if file.starts_with('/') || file.starts_with("./") || file.starts_with("../") {
-                    file.clone()
+                    file.to_string()
                 } else {
                     format!("./{file}")
                 },
             );
         }
         leaf(TOOL_SYSTEM_LEAF)
-            .cloned()
+            .map(str::to_string)
             .ok_or_else(|| format!("its tool `{address}` carries no command"))
     }
 
@@ -2389,7 +2394,12 @@ fn typecheck_command(
                     == typecheck.tool
         })
         .ok_or_else(refused)?;
-    let leaf = |name: &str| tool.leaves.get(name).filter(|value| !value.is_empty());
+    let leaf = |name: &str| {
+        tool.leaves
+            .get(name)
+            .and_then(crate::extract::Leaf::text)
+            .filter(|value| !value.is_empty())
+    };
     if let Some(bin) = leaf(TOOL_BIN_LEAF).filter(|_| leaf(TOOL_PACKAGE_LEAF).is_some()) {
         // npm lays a package bin out as `node_modules/.bin/<bin>`, and on Windows as the
         // `<bin>.cmd` shim beside it, which `Command` names exactly (it never consults
@@ -2397,7 +2407,7 @@ fn typecheck_command(
         let bin = if cfg!(windows) {
             format!("{bin}.cmd")
         } else {
-            bin.clone()
+            bin.to_string()
         };
         return Ok(workspace_dir.join("node_modules").join(".bin").join(bin));
     }
@@ -4119,7 +4129,13 @@ pub fn lower_layout_reading(
             host: host.clone(),
             kind: member.member_kind,
             key: member.key,
-            leaves: member.leaves,
+            // A layout reads each sub-heading as one span, so its leaves are text; an
+            // address list reaches a row only off the SDK's typed value.
+            leaves: member
+                .leaves
+                .into_iter()
+                .map(|(field, span)| (field, crate::extract::Leaf::Text(span)))
+                .collect(),
             collections: Vec::new(),
             // A member embedded in a layout document is read off its host's declared
             // layout — source, never projection — so no format rendered it: none could
@@ -4247,7 +4263,11 @@ fn resolve_tool_files(
         if row.kind != TOOL_KIND || row.host != contract::ROOT_OWNER {
             continue;
         }
-        let Some(file) = row.leaves.get(TOOL_FILE_LEAF) else {
+        let Some(file) = row
+            .leaves
+            .get(TOOL_FILE_LEAF)
+            .and_then(crate::extract::Leaf::text)
+        else {
             continue;
         };
         let member = crate::member_address::nested_address(&row.host, &row.kind, &row.key);
@@ -6974,9 +6994,10 @@ pub struct NestedMemberRow {
     pub kind: String,
     /// The value's key — the identity a leaf address carries.
     pub key: String,
-    /// Prose leaves, keyed by field name.
+    /// Leaves, keyed by field name: authored text, or a many edge field's ordered
+    /// address list ([`crate::extract::Leaf`]).
     #[serde(default)]
-    pub leaves: BTreeMap<String, String>,
+    pub leaves: BTreeMap<String, crate::extract::Leaf>,
     /// Sibling collections, one row per entry, in authored order — the SDK's
     /// collection-name-keyed wire shape flattened by [`deserialize_collections`].
     /// The Rust side flattens the map to a `Vec`; the seam type carries the wire
@@ -8582,7 +8603,7 @@ impl NestedMemberRow {
         table.insert("kind", value(self.kind.clone()));
         table.insert("key", value(self.key.clone()));
         if !self.leaves.is_empty() {
-            table.insert("leaves", value(string_map_table(&self.leaves)));
+            table.insert("leaves", value(leaf_map_table(&self.leaves)));
         }
         if !self.collections.is_empty() {
             table.insert("collections", value(collections_array(&self.collections)));
@@ -8614,7 +8635,7 @@ impl NestedMemberRow {
             rendered_lines: opt_usize(table, "rendered_lines")?,
             rendered_chars: opt_usize(table, "rendered_chars")?,
             leaves: match opt_table(table, "leaves")? {
-                Some(leaves) => string_map_from_table(leaves)?,
+                Some(leaves) => leaf_map_from_table(leaves)?,
                 None => BTreeMap::new(),
             },
             collections: match table.get("collections") {
@@ -8638,6 +8659,46 @@ fn string_map_table(map: &BTreeMap<String, String>) -> InlineTable {
         table.insert(key.as_str(), Value::from(text.clone()));
     }
     table
+}
+
+/// Build the inline table a [`NestedMemberRow`]'s `leaves` column writes: text as a
+/// string, a many edge field's addresses as an array in authored order.
+fn leaf_map_table(map: &BTreeMap<String, crate::extract::Leaf>) -> InlineTable {
+    let mut table = InlineTable::new();
+    for (key, leaf) in map {
+        let item = match leaf {
+            crate::extract::Leaf::Text(text) => Value::from(text.clone()),
+            crate::extract::Leaf::Addresses(addresses) => {
+                Value::Array(addresses.iter().map(|a| Value::from(a.clone())).collect())
+            }
+        };
+        table.insert(key.as_str(), item);
+    }
+    table
+}
+
+/// Read a [`NestedMemberRow`]'s `leaves` column back: a string is text, an array of
+/// strings an address list, and anything else a [`RowError`] naming the key.
+fn leaf_map_from_table(
+    table: &dyn TableLike,
+) -> Result<BTreeMap<String, crate::extract::Leaf>, RowError> {
+    let mut out = BTreeMap::new();
+    for (key, item) in table.iter() {
+        let leaf = if let Some(text) = item.as_str() {
+            crate::extract::Leaf::Text(text.to_string())
+        } else if let Some(array) = item.as_array() {
+            let addresses = array
+                .iter()
+                .map(|element| element.as_str().map(str::to_string))
+                .collect::<Option<Vec<_>>>()
+                .ok_or_else(|| RowError::wrong(key, "array of strings"))?;
+            crate::extract::Leaf::Addresses(addresses)
+        } else {
+            return Err(RowError::wrong(key, "string or array of strings"));
+        };
+        out.insert(key.to_string(), leaf);
+    }
+    Ok(out)
 }
 
 /// Read a string map back off a declaration row column — a non-string value under any
@@ -8736,7 +8797,13 @@ fn embedded_member_from_row(row: &NestedMemberRow) -> crate::extract::EmbeddedMe
                 member: EmbeddedMember {
                     kind: entry.collection.clone(),
                     key: entry.key.clone(),
-                    leaves: entry.leaves.clone(),
+                    leaves: entry
+                        .leaves
+                        .iter()
+                        .map(|(field, text)| {
+                            (field.clone(), crate::extract::Leaf::Text(text.clone()))
+                        })
+                        .collect(),
                     members: Vec::new(),
                 },
             })
@@ -9050,7 +9117,7 @@ mod tests {
             key: "surface-authority".to_string(),
             leaves: BTreeMap::from([(
                 "chosen".to_string(),
-                "the composition surface is canonical".to_string(),
+                "the composition surface is canonical".into(),
             )]),
             collections: vec![CollectionEntryRow {
                 collection: "rejected".to_string(),
@@ -9084,7 +9151,10 @@ mod tests {
         assert_eq!(member.kind, "decision");
         assert_eq!(member.key, "surface-authority");
         assert_eq!(
-            member.leaves.get("chosen").map(String::as_str),
+            member
+                .leaves
+                .get("chosen")
+                .and_then(crate::extract::Leaf::text),
             Some("the composition surface is canonical")
         );
 
@@ -9094,7 +9164,11 @@ mod tests {
             .find(|entry| entry.collection == "rejected" && entry.key == "baked-projection")
             .expect("the collection entry is lifted");
         assert_eq!(
-            entry.member.leaves.get("because").map(String::as_str),
+            entry
+                .member
+                .leaves
+                .get("because")
+                .and_then(crate::extract::Leaf::text),
             Some("a stamping projector breaks law 5")
         );
     }
