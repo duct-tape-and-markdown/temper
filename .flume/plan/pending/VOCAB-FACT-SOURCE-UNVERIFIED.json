@@ -1,0 +1,29 @@
+{
+  "tag": "VOCAB-FACT-SOURCE-UNVERIFIED",
+  "gate": { "kind": "open" },
+  "summary": "Type a fact's source as a citation or an explicit unverified marker naming what is missing; the shipped vocabulary contracts report the marker at advisory",
+  "per": { "path": "specs/distribution.md", "section": "What ships — three channels" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/vocabulary.ts", "description": "FactInit.source takes the typed unverified marker; fact kind carries it; render; factOf's blank refusal stops advising the UNVERIFIED prefix; vocabularyContracts gains the advisory clause" },
+      { "path": "sdk/test/vocabulary.test.ts", "description": "marker render and refusal message" },
+      { "path": "tests/it/vocabulary_consumers.rs", "description": "advisory finding under the bound vocabulary contracts" }
+    ]
+  },
+  "acceptance": "A fact declared with an unverified source draws one advisory finding under vocabularyContracts; a cited fact and a source whose words begin UNVERIFIED draw none",
+  "tests": [
+    "a fact whose source is typed unverified is an advisory finding under the shipped vocabulary contracts",
+    "an unverified fact renders what is missing as its source",
+    "a blank fact source refuses naming the unverified marker rather than an UNVERIFIED prefix"
+  ],
+  "pins": [
+    "a cited fact draws no unverified finding under the shipped vocabulary contracts",
+    "a fact source whose words begin UNVERIFIED reads as cited"
+  ],
+  "interface": {
+    "changes": "FactInit.source accepts a typed unverified marker beside a cited Words value; vocabularyContracts carries one more advisory clause",
+    "hides": "no caller spells a prefix convention in prose for the gate to find",
+    "rejected": "matching an UNVERIFIED prefix in the source text: mining prose (intent invariant 1)"
+  },
+  "notes": "Shares sdk/src/vocabulary.ts and sdk/test/vocabulary.test.ts with VOCAB-SERVES-DEFAULT-IS-A-FIELD-FACT; the collision serializes them. Migration note for adopters' UNVERIFIED strings is the release cut's."
+}

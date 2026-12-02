@@ -1,0 +1,33 @@
+{
+  "tag": "TOOL-PACKAGE-PROJECT",
+  "gate": { "kind": "open" },
+  "summary": "Let a { package, bin } tool name the project, relative to the repository root, whose packageManager and lockfile record its version and whose anchored .bin lays out its path",
+  "per": { "path": "specs/builtins.md", "section": "Tool" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/builtins.ts", "description": "Tool package variant and ToolFields gain optional project; tool kind leaves" },
+      { "path": "src/builtin_lock.toml", "description": "tool kind's leaves list gains project" },
+      { "path": "src/tool.rs", "description": "PackageTool carries project; unlocked_findings reads the named project's manager and lockfile, program's by default" },
+      { "path": "src/gate.rs", "description": "pass the repository root beside the workspace to unlocked_findings" },
+      { "path": "src/drift.rs", "description": "RunnerTools renders a project tool's bin from that project's anchored node_modules/.bin" },
+      { "path": "tests/it/tool_kind.rs", "description": "project lockfile, refusal and rendered path cases" }
+    ]
+  },
+  "acceptance": "A package tool naming a project is locked by that project's lockfile and renders that project's anchored bin path; a tool naming none behaves as before",
+  "tests": [
+    "a package bin tool naming a project reads its version from that project's lockfile",
+    "a package bin tool naming a project is not locked by the program's lockfile",
+    "a tap handler whose tool names a project renders that project's anchored bin path",
+    "a project with no package manager field refuses the tool read naming the project"
+  ],
+  "pins": [
+    "a package bin tool reads its version from package lock json",
+    "the embedded builtin lock byte equals the sdk modules own memberless emit"
+  ],
+  "interface": {
+    "changes": "tool({ package, bin, project }) accepts an optional repository-relative project directory",
+    "hides": "a check runner the project's suite already pins needs no second copy installed beside the program",
+    "rejected": "falling back to the repository root's lockfile when the program's lacks the package: choosing an unnamed lockfile is a guess"
+  },
+  "notes": "Declaration seam: kind leaves move in sdk builtins and the embedded lock together (PROTOCOL, seam change). Install.rs's typecheck bin path is the program's own and stays."
+}

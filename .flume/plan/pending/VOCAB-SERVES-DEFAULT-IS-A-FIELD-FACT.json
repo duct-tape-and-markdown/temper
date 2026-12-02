@@ -1,0 +1,32 @@
+{
+  "tag": "VOCAB-SERVES-DEFAULT-IS-A-FIELD-FACT",
+  "gate": { "kind": "open" },
+  "summary": "Move the enclosing-intent default off the field name serves: an edge field to the requirement kind declares it, emit reads that declaration, and the vocabulary's serves field declares it",
+  "per": { "path": "specs/model/representation.md", "section": "kind" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/kind.ts", "description": "EdgeField gains the enclosing-intent declaration; the generic derivation lives with the kind model" },
+      { "path": "sdk/src/vocabulary.ts", "description": "serves declares the default; withEnclosingIntent leaves the vocabulary" },
+      { "path": "sdk/src/declarations.ts", "description": "row writer reads the field declaration, no vocabulary import for it" },
+      { "path": "sdk/src/emit.ts", "description": "render reads the field declaration, no vocabulary import for it" },
+      { "path": "sdk/test/vocabulary.test.ts", "description": "existing enclosing-intent cases stay green" },
+      { "path": "sdk/test/many-edges.test.ts", "description": "adopter kind declaring or omitting the default" }
+    ]
+  },
+  "acceptance": "Emit derives inherited edges from any edge field declaring the default and from no field by its name; the vocabulary's enclosing-intent tests stay green",
+  "tests": [
+    "an adopter kind's requirement edge field declaring the enclosing default takes its host's satisfies on its lock row",
+    "an edge field named serves that declares no enclosing default draws no inherited edge"
+  ],
+  "pins": [
+    "a direct or orient node with no serves inside a playbook carries serves to the requirement the playbook satisfies on its lock row",
+    "a node in a skill topic with no serves takes its skill's satisfies",
+    "a node with an explicit serves keeps its own"
+  ],
+  "interface": {
+    "changes": "EdgeField takes an optional declaration that the field, left absent, takes the nearest enclosing member's satisfies",
+    "hides": "core emit no longer knows the vocabulary's field name or calls into the patterns",
+    "rejected": "moving the name-keyed derivation into the patterns module: the row writer would still call into the vocabulary"
+  },
+  "notes": "Amends the VOCAB-SERVES-FROM-ENCLOSING-MEMBER build (b586f747). Shares sdk/src/vocabulary.ts and sdk/test/vocabulary.test.ts with VOCAB-FACT-SOURCE-UNVERIFIED."
+}
