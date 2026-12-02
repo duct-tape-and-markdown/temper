@@ -686,6 +686,51 @@ fn duplicate_prose_region_diagnostic(kind: &CustomKind) -> Option<check::Diagnos
     ))
 }
 
+/// The diagnostic `rule` id a layout reports under when two of its field slots reduce to
+/// one [`crate::layout::slot_key`]: a field binds the heading naming its slot, and no
+/// heading can name just one of the two.
+const LAYOUT_SLOT_KEY_COLLISION_RULE: &str = "layout.slot-key-collision";
+
+/// A [`LAYOUT_SLOT_KEY_COLLISION_RULE`] error per group of field slots in one kind's
+/// layout that share a slot key.
+pub fn layout_slot_key_collision_admissibility(
+    declared_kinds: &BTreeMap<String, CustomKind>,
+) -> Vec<check::Diagnostic> {
+    let mut diagnostics = Vec::new();
+    for kind in declared_kinds.values() {
+        let crate::kind::Content::Layout(layout) = &kind.content else {
+            continue;
+        };
+        let mut by_key: BTreeMap<String, Vec<&str>> = BTreeMap::new();
+        for region in &layout.regions {
+            if let crate::layout::LayoutRegion::Field { slot } = region {
+                by_key
+                    .entry(crate::layout::slot_key(slot))
+                    .or_default()
+                    .push(slot);
+            }
+        }
+        for (key, slots) in by_key.into_iter().filter(|(_, slots)| slots.len() > 1) {
+            let named = slots
+                .iter()
+                .map(|slot| format!("`{slot}`"))
+                .collect::<Vec<_>>()
+                .join(", ");
+            diagnostics.push(check::Diagnostic::error(
+                LAYOUT_SLOT_KEY_COLLISION_RULE,
+                &kind.name,
+                format!(
+                    "kind `{}` declares field slots {named}, which all reduce to `{key}` once \
+                     case and punctuation are dropped, so no heading can name just one of \
+                     them; rename the slots so each is distinct",
+                    kind.name,
+                ),
+            ));
+        }
+    }
+    diagnostics
+}
+
 /// The diagnostic `rule` id for two distinct kinds resolving to the same `at`
 /// (root+glob) locus. Sibling of [`KIND_COLLISION_RULE`], which guards the bare-name
 /// namespace; this one guards the locus namespace — a document's kind is its position

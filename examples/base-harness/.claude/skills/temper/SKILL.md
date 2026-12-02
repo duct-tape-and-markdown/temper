@@ -63,8 +63,9 @@ each with the target to ask next. Then ask about the one your change touches:
 When a host document interleaves prose and typed members — a spec with its
 invariants, a rule with its clauses — declare a **layout** on the kind and author
 the document in place. A layout types the body's heading tree in three
-primitives: **prose** (verbatim words), a **field section** (a heading whose span
-fills a named field, intent among them), and a **member collection** (a heading
+primitives: **prose** (verbatim words), a **field section** (the heading naming a
+field, whose span fills it: `## Depends on` fills `dependsOn`; a missing section
+reads empty), and a **member collection** (a heading
 whose child headings are each one member of a named kind). A field section the
 kind marks as an edge field declares the member's edges, `satisfies` among them.
 

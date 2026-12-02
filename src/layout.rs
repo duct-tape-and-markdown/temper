@@ -147,7 +147,11 @@ pub enum LayoutError {
 
     /// The document carries a top-level heading the layout's regions never admit —
     /// structure no primitive covers (`representation.md`: "two kinds, or it is prose").
-    #[error("{path}: heading `{heading}` fits no declared layout region")]
+    #[error(
+        "{path}: heading `{heading}` fits no declared layout region; a field section's \
+         heading names its slot, case and punctuation aside (`## Depends on` names \
+         `dependsOn`)"
+    )]
     #[diagnostic(code(temper::layout::unadmitted))]
     Unadmitted {
         /// The layout document at fault.
@@ -259,7 +263,7 @@ impl Layout {
         // means that heading's structure was swallowed, however far downstream.
         let mut swallowed: Option<(String, String)> = None;
 
-        for region in &self.regions {
+        for (index, region) in self.regions.iter().enumerate() {
             match region {
                 LayoutRegion::Prose { import } => {
                     let span = if import.is_none() && !preamble_taken {
@@ -271,8 +275,13 @@ impl Layout {
                     reading.prose.push(span);
                 }
                 LayoutRegion::Field { slot } => {
-                    // No heading left for the slot: it reads absent, not loud.
-                    let Some(node) = next_heading(tree, &mut cursor) else {
+                    // A field binds only the heading that names it, so a missing section
+                    // reads absent and the next heading stays for the region it names.
+                    // A name-bound field is never a swallow, so it records none.
+                    let Some(node) = tree
+                        .get(cursor)
+                        .filter(|node| names_slot(&node.heading, slot))
+                    else {
                         if let Some((swallowed, consumed)) = swallowed {
                             return Err(LayoutError::SwallowedHeading {
                                 path: source_path.to_path_buf(),
@@ -283,9 +292,7 @@ impl Layout {
                         }
                         continue;
                     };
-                    if swallowed.is_none() && !node.children.is_empty() {
-                        swallowed = Some((node.heading.clone(), slot.clone()));
-                    }
+                    cursor += 1;
                     if edge_fields.contains(slot) {
                         reading
                             .edges
@@ -297,8 +304,11 @@ impl Layout {
                     }
                 }
                 LayoutRegion::Collection { member_kind, key } => {
-                    // No heading left for the collection: it reads with zero members.
-                    let Some(node) = next_heading(tree, &mut cursor) else {
+                    // No heading left for the collection, or the next one names a later
+                    // field: it reads with zero members, leaving that heading to its field.
+                    let Some(node) = tree.get(cursor).filter(|node| {
+                        !names_later_field(&node.heading, &self.regions[index + 1..])
+                    }) else {
                         if let Some((swallowed, consumed)) = swallowed {
                             let collection_name = format!("{member_kind} (collection)");
                             return Err(LayoutError::SwallowedHeading {
@@ -310,6 +320,7 @@ impl Layout {
                         }
                         continue;
                     };
+                    cursor += 1;
                     if swallowed.is_none() && !node.children.is_empty() {
                         swallowed = Some((node.heading.clone(), member_kind.clone()));
                     }
@@ -336,16 +347,28 @@ impl Layout {
     }
 }
 
-/// The next unconsumed top-level heading a field/collection region binds to, advancing
-/// the cursor — or `None` when the document has run out of headings, leaving the region
-/// to read empty.
-fn next_heading<'a>(
-    tree: &'a [extract::HeadingNode],
-    cursor: &mut usize,
-) -> Option<&'a extract::HeadingNode> {
-    let node = tree.get(*cursor)?;
-    *cursor += 1;
-    Some(node)
+/// Whether `heading` names the field `slot`: both reduce to the same [`slot_key`], so
+/// case and punctuation aside (`Depends on` names `dependsOn`).
+fn names_slot(heading: &str, slot: &str) -> bool {
+    slot_key(heading) == slot_key(slot)
+}
+
+/// Whether `heading` names any field region in `later`.
+fn names_later_field(heading: &str, later: &[LayoutRegion]) -> bool {
+    later
+        .iter()
+        .any(|region| matches!(region, LayoutRegion::Field { slot } if names_slot(heading, slot)))
+}
+
+/// The key a heading and a field slot are compared on: their ASCII alphanumerics,
+/// lower-cased, everything else dropped. Two slots of one layout sharing a key cannot
+/// both be named, which admissibility refuses.
+#[must_use]
+pub fn slot_key(text: &str) -> String {
+    text.chars()
+        .filter(char::is_ascii_alphanumeric)
+        .map(|ch| ch.to_ascii_lowercase())
+        .collect()
 }
 
 /// Read one collection member off its child heading `node`: its identity is the
