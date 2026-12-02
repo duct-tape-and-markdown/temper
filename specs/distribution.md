@@ -93,7 +93,8 @@ program, riding the lock or embedded in the engine — none can drift.
    links. A **procedure** carries what done means, its steps ordered by
    position (each with an optional why) and the check that confirms it. An
    **invariant** carries its rule, why it holds, the tell a violation
-   shows, and its holder: a **check**, a review, or an explicit none. A
+   shows, and its holder: a **check**, a review, an explicit none, or the
+   **standards** it is held through. A
    check is an edge to the tool that executes the judgment plus the file
    that carries it, required and a declared input the lock fingerprints,
    so a deleted holder refuses at emit. The edge reaches the runner and
@@ -101,7 +102,18 @@ program, riding the lock or embedded in the engine — none can drift.
    target; a contract can ask which invariants a tool holds, never which
    a given file holds. An invariant read off a spec document's layout
    declares no input, so its check edge names the runner and its words
-   name the test. Its
+   name the test. An
+   invariant held through its standards draws a many edge to each. A
+   standard is an invariant at a lower altitude, the same node type with
+   its own holder, so a principle no check can reach is held where the
+   project checks what lies beneath it (a type, a test, a lint rule, a
+   structure check), and review stays only as the remainder its holder
+   names after them. A standard is composed a heading beneath the
+   principle it holds, and the edge names it by the node itself. A
+   principle whose standards lead back to it refuses at emit, since
+   nothing would hold the cycle. Each standard is judged as the invariant
+   it is, so an unheld standard reports where it stands, never on the
+   principle above it. Its
    **fix** edge names the procedure that restores it, the edge a loop reads
    as a violation that is its to repair. One invariant type serves a
    standard's topic and a spec document's layout, so a product invariant
@@ -125,7 +137,10 @@ program, riding the lock or embedded in the engine — none can drift.
    fix edge reaches a procedure by its declared target, and a dangling one
    refuses at emit; a topic nothing reaches is the `supporting-doc` kind's
    own default. The intent trace, every invariant and directive drawing a
-   serves edge, ships unbound. A node type ships with its first consumer,
+   serves edge, ships unbound. So does the review remainder, every
+   invariant held by review alone, reported for an author pushing its
+   holders lower: a review holder is a declared floor, and a default
+   finding on each would fire on every honest review. A node type ships with its first consumer,
    temper's own harness.
    The vocabulary is shape, never content: a node carries the consumer's
    words, and a consumer that wants other types or another admission
