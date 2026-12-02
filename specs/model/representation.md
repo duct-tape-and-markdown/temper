@@ -160,8 +160,10 @@ declares admission, the admitted kinds are the whole of its members' bodies:
 a bare prose span in a composed body, or a body that is prose alone, refuses
 at emit unless the admission names prose, so a block type's admission is a
 check an untyped span cannot step around. Text the product writes in full
-(a member it synthesizes, or wording the product supplies in full) is not
-the corpus's prose and takes no admission check. A host that declares no
+(its counsel, or wording the product supplies in full) is not the corpus's
+prose and takes no admission check. Nor does a guidance rule: it projects a
+kind's counsel, a typed fact of the kind judged as kind data
+(`contract.md`), never an untyped span of a member's body. A host that declares no
 admission composes prose alone. The engine
 ships no block vocabulary: the member types a body grains into (an
 orientation, a directive, a step) are declared kinds, which the engine
