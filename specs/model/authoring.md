@@ -34,7 +34,11 @@ its `event`, never its `name`. A delta that moves a kind's locus is spelled
 as the locus it replaces. A clause's id joins its owner, its predicate in
 kebab-case, and the field's own declared name; a kind's default contract is
 exported under the kind's name; every verb takes its workspace the same way.
-A count the docs state is true of the code. A spec-internal term may stay
+A count the docs state is true of the code. A clause's severity is `required` or `advisory` wherever an author reads
+it, never error or warn, and a requirement is a requirement wherever an
+author reads it, never a domain, which is a kind's word. A generic word
+keeps its name; a secondary sense of it is renamed only where an author
+meets it. A spec-internal term may stay
 precise; a name an author meets is defined where they meet it.
 
 The program's module **exports its harness as its default**. The engine runs
@@ -57,9 +61,11 @@ at emit; the toolchain is held by its version and packages by their
 lockfile, so neither is the program's own. An import is
 a reference the authoring language executes, declared by being written, so
 a value computed from an imported module is never fresher than that
-module. A member may also declare **inputs**: non-code files its claims
-rest on, fingerprinted by the lock like an include's target and moved
-nowhere — no bytes reach the projection. A committed file temper does not
+module. A member may also declare **inputs**: files outside the program's
+closure that its claims rest on, fingerprinted by the lock like an include's
+target and moved nowhere — no bytes reach the projection. An input's grain
+is the whole file: a line range false-fires on every edit above it, and a
+range found by matching content is mining. A committed file temper does not
 write joins the roster this way: a member whose record temper writes,
 declaring the file as its input.
 
