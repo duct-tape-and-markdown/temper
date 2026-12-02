@@ -357,7 +357,7 @@ test("a principle whose standards lead back to it refuses at emit", () => {
     held: { standards: ["skill:area/supporting-doc/posture/invariant/principle"] },
   });
   const principle = invariantOf({ key: "principle", title: "Principle", rule: "P.", tell: "z.", held: { standards: [back] } });
-  assert.throws(() => emit(ladderHarness(principle)), /held through standards that lead back to it/);
+  assert.throws(() => emit(ladderHarness(principle)), /`through` edges lead back to it/);
 });
 
 test("the review remainder ships unbound: it admits every holder but review alone", () => {

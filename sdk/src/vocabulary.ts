@@ -13,12 +13,12 @@
 
 import type { Admission, ExpectBinding } from "./assembly.js";
 import { clause, degree, deny, enumOf } from "./contract.js";
-import type { ComposedValues, EmbeddedMemberValue, Input, KindDefinition, LeafValue, Member } from "./kind.js";
-import { copiedValue, embeddedMemberValue, isTool, kind, withResolvedValueEdges, withValueEdge } from "./kind.js";
-import { memberAddress, nestedAddress } from "./member-address.js";
+import type { EmbeddedMemberValue, Input, KindDefinition, LeafValue, Member } from "./kind.js";
+import { copiedValue, embeddedMemberValue, isTool, kind, withValueEdge } from "./kind.js";
+import { memberAddress } from "./member-address.js";
 import { isRootHosted } from "./kind.js";
 import type { Text } from "./prose.js";
-import { blocks, isTextSpan } from "./prose.js";
+import { blocks } from "./prose.js";
 import type { Blocks } from "./prose.js";
 import { memory, requirement, rule, skill, supportingDoc, tool } from "./builtins.js";
 
@@ -168,6 +168,7 @@ export const invariant: KindDefinition<InvariantFields> = kind<InvariantFields>(
           return [invariant] as const;
         },
         many: true,
+        acyclic: true,
       },
       { field: "fix", to: [procedureNode] },
       serves,
@@ -233,40 +234,6 @@ function intentLeaf(serves: Intent | readonly Intent[] | undefined): { serves?: 
   const intents: readonly Intent[] = Array.isArray(serves) ? serves : [serves as Intent];
   if (intents.length === 0) return {};
   return { serves: intents.map((intent) => (typeof intent === "string" ? intent : memberAddress(intent, isRootHosted))) };
-}
-
-/**
- * Refuse a principle whose standards lead back to it: nothing would hold the cycle.
- *
- * # Throws
- * Naming the cycle's invariants in order, from the first one reached.
- */
-export function refuseHoldingCycles(members: readonly Member[], composed: ComposedValues): void {
-  const through = new Map<string, readonly string[]>();
-  for (const member of members) {
-    if (member.prose?.kind !== "blocks") continue;
-    const host = memberAddress(member, isRootHosted);
-    for (const value of member.prose.values) {
-      if (isTextSpan(value) || value.kind !== invariant.key) continue;
-      const resolved = withResolvedValueEdges(value, composed, `member.${value.kind} ${value.key}`);
-      const edges = resolved.leaves.through;
-      if (Array.isArray(edges)) through.set(nestedAddress(host, value.kind, value.key), edges);
-    }
-  }
-  const done = new Set<string>();
-  const visit = (address: string, path: readonly string[]): void => {
-    const at = path.indexOf(address);
-    if (at !== -1) {
-      throw new Error(
-        `invariant \`${address}\` is held through standards that lead back to it ` +
-          `(${[...path.slice(at), address].map((a) => `\`${a}\``).join(" → ")}) — nothing would hold the cycle.`,
-      );
-    }
-    if (done.has(address)) return;
-    for (const next of through.get(address) ?? []) visit(next, [...path, address]);
-    done.add(address);
-  };
-  for (const address of through.keys()) visit(address, []);
 }
 
 /** Compose an orientation node. */

@@ -14,7 +14,7 @@ import type { Prose, Text } from "./prose.js";
 import { isTextSpan, memberProse } from "./prose.js";
 import type { Capability } from "./needs.js";
 import type { RequirementValue } from "./contract.js";
-import { REQUIREMENT_KIND, ROOT_HOSTED_KINDS, TOOL_KIND, isOneSegment, memberAddress, nestedAddress } from "./member-address.js";
+import { REQUIREMENT_KIND, ROOT_HOSTED_KINDS, TOOL_KIND, edgeLookupKey, isOneSegment, memberAddress, nestedAddress } from "./member-address.js";
 import type { EnforcementMode } from "./assembly.js";
 
 /** The brand {@link Remedy} keys on — unexported, so no value outside this module can carry it. */
@@ -154,6 +154,14 @@ export interface EdgeField {
    * several (`specs/model/representation.md`, "kind"). Omitted, an absent field stays absent.
    */
   readonly enclosingSatisfies?: true;
+  /**
+   * The field's edges never lead back to where they start: emit refuses a composition
+   * whose edges through it cycle, naming the cycle ({@link refuseAcyclicCycles}). Declared
+   * only on a field between members of one kind — its one target is a kind carrying this
+   * very field, so a kind declaring it names itself through a `to` getter
+   * (`specs/model/representation.md`, "kind"). Omitted, the field's edges may cycle.
+   */
+  readonly acyclic?: true;
 }
 
 /** The kind names an edge's `to` set lists, in declared order — the names the lock records. */
@@ -999,6 +1007,33 @@ function refuseEnclosingSatisfiesOff(facts: KindFacts): void {
   }
 }
 
+/**
+ * Refuse an `acyclic` edge field of kind `name` that runs anywhere but between members of
+ * one kind: its one target must carry this very field, declared or inherited, or no edge
+ * through it could ever lead back. A `to` getter naming the kind it is declared on cannot
+ * be read while that kind is still being declared; such a field is judged when emit reads
+ * it ({@link refuseAcyclicCycles}).
+ */
+function refuseAcyclicOff(name: string, edgeFields: readonly EdgeField[]): void {
+  for (const edge of edgeFields) {
+    if (edge.acyclic !== true) continue;
+    let to: EdgeField["to"];
+    try {
+      to = edge.to;
+    } catch (error) {
+      if (error instanceof ReferenceError) continue;
+      throw error;
+    }
+    if (to.length !== 1 || !(to[0].facts.edgeFields ?? []).includes(edge)) {
+      throw new Error(
+        `kind \`${name}\`: edge field \`${edge.field}\` declares \`acyclic\`, so its one target ` +
+          `must be its own kind — an acyclic edge runs between members of one kind, and an edge ` +
+          `into another kind never leads back through this field (specs/model/representation.md, "kind").`,
+      );
+    }
+  }
+}
+
 /** {@link kind} over the whole facts union — the body every overload shares, and the entry
  * {@link relocate} takes, since a relocated facts value is any locus's. */
 function defineKind<T extends object>(typed: KindFacts<T>, options: DefineOptions): KindDefinition<T> {
@@ -1009,6 +1044,7 @@ function defineKind<T extends object>(typed: KindFacts<T>, options: DefineOption
   const facts = typed as KindFacts;
   if (collectionAddressOf(facts) !== undefined) manifestOf(facts);
   refuseEnclosingSatisfiesOff(facts);
+  refuseAcyclicOff(facts.name, facts.edgeFields ?? []);
   const body = options.body;
   const plain = new Set(body?.plain ?? []);
   const construct = (init: MemberInit<T>): Member => ({
@@ -1109,10 +1145,10 @@ export function manifestOf(facts: KindFacts): string {
 export interface KindRelocation<T extends object> {
   /**
    * The edge fields this relocation adds, each over a field of the kind's own surface and
-   * taking {@link EdgeField}'s own `many` and `enclosingSatisfies`, refused as
+   * taking {@link EdgeField}'s own `many`, `enclosingSatisfies` and `acyclic`, refused as
    * {@link kind} refuses them.
    */
-  readonly edgeFields?: readonly (Pick<EdgeField, "to" | "many" | "enclosingSatisfies"> & {
+  readonly edgeFields?: readonly (Pick<EdgeField, "to" | "many" | "enclosingSatisfies" | "acyclic"> & {
     readonly field: keyof T & string;
   })[];
   /**
@@ -1933,6 +1969,61 @@ export function withEnclosingSatisfies(host: Member, value: EmbeddedMemberValue)
     );
   }
   return copiedValue(value, leaves);
+}
+
+/**
+ * Refuse a composition whose edges through an `acyclic` edge field lead back to where they
+ * start. Each such field is its own graph, its nodes every composed member and embedded
+ * value carrying it, so a cycle may run through values composed in several hosts.
+ *
+ * # Throws
+ * Naming the field and the cycle's addresses in order, from the first one reached; or
+ * where an `acyclic` field's target is not its own kind ({@link refuseAcyclicOff}).
+ */
+export function refuseAcyclicCycles(members: readonly Member[], composed: ComposedValues): void {
+  const graphs = new Map<EdgeField, Map<string, readonly string[]>>();
+  const draw = (kindName: string, address: string, edgeFields: readonly EdgeField[], read: (field: string) => unknown): void => {
+    const acyclic = edgeFields.filter((edge) => edge.acyclic === true);
+    if (acyclic.length === 0) return;
+    refuseAcyclicOff(kindName, acyclic);
+    for (const edge of acyclic) {
+      const value = read(edge.field);
+      const targets = typeof value === "string" ? [value] : Array.isArray(value) ? (value as string[]) : [];
+      if (targets.length === 0) continue;
+      const names = edgeTargetNames(edge);
+      let graph = graphs.get(edge);
+      if (graph === undefined) graphs.set(edge, (graph = new Map()));
+      graph.set(address, targets.map((target) => edgeLookupKey(target, names)));
+    }
+  };
+  for (const member of members) {
+    const host = memberAddress(member, isRootHosted);
+    const fields = new Map(member.fields);
+    draw(member.kind, host, member.facts.edgeFields ?? [], (field) => fields.get(field));
+    if (member.prose?.kind !== "blocks") continue;
+    for (const value of member.prose.values) {
+      if (isTextSpan(value)) continue;
+      const resolved = withResolvedValueEdges(value, composed, `member.${value.kind} ${value.key}`);
+      draw(value.kind, nestedAddress(host, value.kind, value.key), value.edgeFields ?? [], (field) => resolved.leaves[field]);
+    }
+  }
+  for (const [edge, graph] of graphs) {
+    const done = new Set<string>();
+    const visit = (address: string, path: readonly string[]): void => {
+      const at = path.indexOf(address);
+      if (at !== -1) {
+        throw new Error(
+          `\`${address}\`: its \`${edge.field}\` edges lead back to it ` +
+            `(${[...path.slice(at), address].map((a) => `\`${a}\``).join(" → ")}), and the field declares ` +
+            `\`acyclic\` — break the cycle at one of its edges.`,
+        );
+      }
+      if (done.has(address)) return;
+      for (const next of graph.get(address) ?? []) visit(next, [...path, address]);
+      done.add(address);
+    };
+    for (const address of graph.keys()) visit(address, []);
+  }
 }
 
 /**

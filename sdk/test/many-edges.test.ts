@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ResolvedEmbeddedMemberValue } from "../src/index.js";
+import type { KindDefinition, ResolvedEmbeddedMemberValue } from "../src/index.js";
 import { blocks, embeddedMemberValue, extend, harness, kind, requirement, text } from "../src/index.js";
 import { emit } from "../src/emit.js";
 import { memory, rule } from "../src/claude-code.js";
@@ -196,4 +196,74 @@ test("a subkind edge field declaring the enclosing default that is not many over
       }),
     /edge field `rests` declares `enclosingSatisfies`, so it must be declared `many` with the requirement kind/,
   );
+});
+
+/** An adopter kind whose `next` edges run between its own nodes and declare they never cycle. */
+const linked: KindDefinition<Noted> = kind<Noted>({
+  name: "linked",
+  locus: { kind: "embedded" },
+  unitShape: "file",
+  leaves: { says: true, next: true },
+  edgeFields: [
+    {
+      field: "next",
+      get to() {
+        return [linked] as const;
+      },
+      many: true,
+      acyclic: true,
+    },
+  ],
+});
+
+/** `CLAUDE` composing one `node` value per entry of `edges`, each drawing its `next` edges by key. */
+function chained(node: KindDefinition<Noted>, field: string, edges: Readonly<Record<string, readonly string[]>>) {
+  const values = Object.entries(edges).map(([key, next]) =>
+    embeddedMemberValue({ kind: node, key, leaves: { says: key, [field]: next.map((to) => `memory:CLAUDE/${node.key}/${to}`) } }),
+  );
+  return harness({ members: [memory({ name: "CLAUDE", prose: blocks(...values) })], admit: [{ host: memory, admits: [node] }] });
+}
+
+test("an adopter kind's edge field declaring acyclic refuses a composition whose edges through it cycle, naming the cycle", () => {
+  assert.doesNotThrow(() => emit(chained(linked, "next", { a: ["b"], b: ["c"], c: [] })));
+  assert.throws(
+    () => emit(chained(linked, "next", { a: ["b"], b: ["c"], c: ["a"] })),
+    /`memory:CLAUDE\/linked\/a`: its `next` edges lead back to it \(`memory:CLAUDE\/linked\/a` → `memory:CLAUDE\/linked\/b` → `memory:CLAUDE\/linked\/c` → `memory:CLAUDE\/linked\/a`\)/,
+  );
+});
+
+test("an edge field declaring acyclic whose target is not its own kind is refused", () => {
+  assert.throws(
+    () =>
+      kind<Noted>({
+        name: "outward",
+        locus: { kind: "embedded" },
+        unitShape: "file",
+        leaves: { says: true, rests: true },
+        edgeFields: [{ field: "rests", to: [rule], many: true, acyclic: true }],
+      }),
+    /kind `outward`: edge field `rests` declares `acyclic`, so its one target must be its own kind/,
+  );
+  assert.throws(
+    () => extend<Noted, Noted>(notedBase, { name: "noted-outward", edgeFields: [{ field: "rests", to: [notedBase], many: true, acyclic: true }] }),
+    /kind `noted-outward`: edge field `rests` declares `acyclic`, so its one target must be its own kind/,
+  );
+});
+
+test("a subkind adds an edge field declaring acyclic that refuses its cycle at emit", () => {
+  const sub: KindDefinition<Noted> = extend<Noted, Noted>(notedBase, {
+    name: "noted-chain",
+    edgeFields: [
+      {
+        field: "rests",
+        get to() {
+          return [sub] as const;
+        },
+        many: true,
+        acyclic: true,
+      },
+    ],
+  });
+  assert.doesNotThrow(() => emit(chained(sub, "rests", { a: ["b"], b: [] })));
+  assert.throws(() => emit(chained(sub, "rests", { a: ["b"], b: ["a"] })), /`rests` edges lead back to it/);
 });

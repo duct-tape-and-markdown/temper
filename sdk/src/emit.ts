@@ -23,7 +23,7 @@ import type {
   Member,
   ResolvedEmbeddedMemberValue,
 } from "./kind.js";
-import { composedValues, edgeTargetNames, isRootHosted, templatesOf, withEnclosingSatisfies, withResolvedValueEdges } from "./kind.js";
+import { composedValues, edgeTargetNames, isRootHosted, refuseAcyclicCycles, templatesOf, withEnclosingSatisfies, withResolvedValueEdges } from "./kind.js";
 import type { Mentionable, MentionScope, Text } from "./prose.js";
 import { checkMentions, defersToGate, isTextSpan, renderText, resolveEmbeddedLeaves } from "./prose.js";
 import { permissionUnion, withDerivedPermissions } from "./needs.js";
@@ -44,7 +44,6 @@ import {
 } from "./declarations.js";
 import type { PayloadMember } from "./generated/index.js";
 import { withReference } from "./reference.js";
-import { refuseHoldingCycles } from "./vocabulary.js";
 import { requirement } from "./builtins.js";
 import {
   bareLookupKey,
@@ -1231,7 +1230,7 @@ export function emit(program: Harness): EmitResult {
   const harness = withDerivedPermissions(withGuidanceRules(withReference(program)));
   refuseBrokenSource(harness);
   const composed = composedValues(harness.members);
-  refuseHoldingCycles(harness.members, composed);
+  refuseAcyclicCycles(harness.members, composed);
   const resolve: ResolveOptions = {
     mentionable: declaredAddresses(harness),
     deferrableKinds: declaredAtLocusKinds(harness),
