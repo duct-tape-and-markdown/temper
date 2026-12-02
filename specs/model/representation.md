@@ -49,7 +49,9 @@ The type of a member. A kind declares
   takes each requirement the nearest enclosing member satisfies; the
   program writes those edges to the lock as the node's own. It is a fact
   of the field, so emit branches on no field's name, and any kind may
-  declare it,
+  declare it. So is refusing a cycle: an edge field between members of one
+  kind may declare its edges acyclic, and emit refuses a composition whose
+  edges through it lead back to where they start, naming the cycle,
 - a **format**, one of a closed set the engine implements
   (`yaml-frontmatter`, `json-document`, `toml-document`), each with two
   one-way faces: the canonical writer for projections and the lenient reader

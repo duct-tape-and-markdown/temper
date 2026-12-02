@@ -109,9 +109,10 @@ program, riding the lock or embedded in the engine — none can drift.
    project checks what lies beneath it (a type, a test, a lint rule, a
    structure check), and review stays only as the remainder its holder
    names after them. A standard is composed a heading beneath the
-   principle it holds, and the edge names it by the node itself. A
-   principle whose standards lead back to it refuses at emit, since
-   nothing would hold the cycle. Each standard is judged as the invariant
+   principle it holds, and the edge names it by the node itself. The
+   standards field declares its edges acyclic (`model/representation.md`,
+   "kind"), so a principle whose standards lead back to it refuses at
+   emit, since nothing would hold the cycle. Each standard is judged as the invariant
    it is, so an unheld standard reports where it stands, never on the
    principle above it. Its
    **fix** edge names the procedure that restores it, the edge a loop reads
