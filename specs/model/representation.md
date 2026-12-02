@@ -159,8 +159,10 @@ that admits it, a shipped kind's included (`../builtins.md`). Where a host
 declares admission, the admitted kinds are the whole of its members' bodies:
 a bare prose span in a composed body, or a body that is prose alone, refuses
 at emit unless the admission names prose, so a block type's admission is a
-check an untyped span cannot step around. A host that declares no admission
-composes prose alone. The engine
+check an untyped span cannot step around. Text the product writes in full
+(a member it synthesizes, or wording the product supplies in full) is not
+the corpus's prose and takes no admission check. A host that declares no
+admission composes prose alone. The engine
 ships no block vocabulary: the member types a body grains into (an
 orientation, a directive, a step) are declared kinds, which the engine
 resolves without understanding them. The opt-in patterns ship one
