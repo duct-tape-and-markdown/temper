@@ -33,7 +33,14 @@ The type of a member. A kind declares
 - the **field schema**,
 - the **content** — `file`: the body is one verbatim prose value (the
   default; what install hoists), or a **layout** (below),
-- the **edge fields** — which fields are references, and to what,
+- the **edge fields** — which fields are references, and to what. An
+  embedded kind's edge field may be declared **many**: its value is an
+  ordered list of addresses, each element one edge that resolves, refuses
+  when it dangles and counts toward degree as a single edge does, and a
+  render reads the resolved targets in that order. The list is a typed
+  value on the wire, never a delimiter inside a string leaf, since
+  splitting a leaf is mining. Only an edge field takes a list; a prose leaf
+  is one string,
 - a **format**, one of a closed set the engine implements
   (`yaml-frontmatter`, `json-document`, `toml-document`), each with two
   one-way faces: the canonical writer for projections and the lenient reader
