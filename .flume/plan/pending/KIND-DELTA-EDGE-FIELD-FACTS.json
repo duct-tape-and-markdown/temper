@@ -1,0 +1,41 @@
+{
+  "tag": "KIND-DELTA-EDGE-FIELD-FACTS",
+  "gate": {
+    "kind": "open"
+  },
+  "dependsOnForks": [],
+  "kind": "work",
+  "files": {
+    "new": [],
+    "edit": [
+      {
+        "path": "sdk/src/kind.ts",
+        "description": "KindRelocation.edgeFields takes EdgeField's many and enclosingSatisfies; the extended facts pass the enclosingSatisfies refusal kind() runs"
+      },
+      {
+        "path": "sdk/test/many-edges.test.ts",
+        "description": "subkind-added many and enclosing-default edge fields; the refusal"
+      }
+    ],
+    "retire": []
+  },
+  "summary": "Let a relocation or subkind delta add an edge field declaring many or the enclosing-intent default, under the same refusal kind() holds",
+  "per": {
+    "path": "specs/model/representation.md",
+    "section": "kind"
+  },
+  "acceptance": "extend() adds a many edge field and an enclosing-default edge field that emit resolves as kind() would; a misdeclared enclosing default on a delta is refused",
+  "tests": [
+    "a subkind adds a many edge field that resolves a list of targets",
+    "a subkind adds an edge field that takes its enclosing member's requirements when absent",
+    "a subkind edge field declaring the enclosing default that is not many over the requirement kind is refused"
+  ],
+  "pins": [],
+  "laneTests": [],
+  "notes": "Delta edge fields are typed { field, to } only (kind.ts KindRelocation), and the extension path never runs refuseEnclosingSatisfiesOff. Reported by the VOCAB-SERVES-DEFAULT-IS-A-FIELD-FACT ship note.",
+  "interface": {
+    "changes": "a KindRelocation/KindExtension edge field may carry many and enclosingSatisfies",
+    "hides": "no adopter must author a fresh kind() to get a list-valued or defaulting edge on a subkind",
+    "rejected": "a separate delta field for the default: the default is a fact of the edge field, so the delta takes the field's own shape"
+  }
+}
