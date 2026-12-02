@@ -38,7 +38,7 @@ program, riding the lock or embedded in the engine — none can drift.
    the edit's path against the area the lock records; a fence of `ask`
    permissions over paths that need an owner present; an allowlisted task
    script whose allow rule is derived from the command as it is invoked; or a
-   **precondition** (0124), one per area, opt-in: the area's file tools refuse
+   **precondition**, one per area, opt-in: the area's file tools refuse
    until the playbook's skill is in this context (invoked, typed, or preloaded,
    in this session and agent since the last compaction), through a guard that
    fails closed. It is a context gate, never a security boundary, and `check`
@@ -101,7 +101,7 @@ program, riding the lock or embedded in the engine — none can drift.
    the kernel nouns, because an agent cannot operate a verdict spoken in
    words it does not hold. It never teaches taste: opinions live in default
    contracts, per the spine rule. It is product text, the same in every
-   harness (0125), and the bundle carries the same text. The CLI is the
+   harness, and the bundle carries the same text. The CLI is the
    representation of a harness: `explain` answers what is contracted, live,
    from the current program, and the skill teaches the agent to ask it. No
    committed member renders the harness's kinds, requirements or patterns,
@@ -126,7 +126,7 @@ program, riding the lock or embedded in the engine — none can drift.
    descriptions are cut short", retrieved 2026-11-30), routes to it, and
    every finding points to it. The skill says to run temper the way the
    routing rule names it. The rule, already rendered per harness, names the
-   harness's own temper command, the tool member its gate hooks run (0126).
+   harness's own temper command, the tool member its gate hooks run.
    A harness that declares a settings member also allows that command's
    `explain` as a read-only command, so a query never prompts. Emit refuses
    when the gate hooks run different tool members. A harness without a

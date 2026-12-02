@@ -131,7 +131,7 @@ pub struct Edge {
     /// The names the **runtime itself** answers at the far end, with no member behind
     /// them — Claude Code's built-in output styles for a settings `outputStyle`. A value
     /// naming one resolves to no member and is no dangling route either: the runtime
-    /// loads what it names (decision 0101). A member of the same name still wins the
+    /// loads what it names. A member of the same name still wins the
     /// resolution, so the set only ever silences a finding. Empty for most edges.
     pub provided: Vec<String>,
 }
@@ -528,7 +528,7 @@ struct KindUnits {
 /// the group was read from.
 ///
 /// The two sources are two, not one, because a registration row drops its `fields` at the
-/// lock (0018, "the projection is not the database"): a handler's values live in the
+/// lock: a handler's values live in the
 /// projected `settings.json` and nowhere else, exactly as its host hook's own fields
 /// already do, so the manifest read is the only place they can come from. What the two
 /// sources share is where they land — the one by-kind embedded corpus
@@ -2003,7 +2003,7 @@ fn read_layers(layers: &[PathBuf]) -> miette::Result<JoinedLayers> {
 /// One joined clause row and every row under it, re-addressed under the layer that
 /// carried it.
 ///
-/// A guard's body rows are ordinary clauses with addresses of their own (decision 0057),
+/// A guard's body rows are ordinary clauses with addresses of their own,
 /// stamped under the *host's* address, so leaving them bare would hand a layer's body
 /// clause the same address the host's identical one already wears. A body clause may not
 /// itself be a `when` ([`contract::Predicate::When`]), so one descent reaches every row a
@@ -2126,7 +2126,7 @@ pub fn assemble_lock_family(
             load_faults: _,
             layout_rows: rows,
             // This pass assembles declaration ROWS; a composed embedded member declares
-            // none — its values never reach a lock (0018) — and the corpus that judges it
+            // none — its values never reach a lock — and the corpus that judges it
             // is assembled off the same read in [`kind_units_and_features`].
             composed_embedded: _,
         } = resolve_kind_units(kind, disc, committed, cache, &all_declared)?;
@@ -2371,7 +2371,7 @@ fn retire_stale_builtin_rows(
 /// host declares it — a `templates` column entry, or a layout member collection's
 /// `member_kind` — and this admission/discovery seam, never a kind-fact row, is how its
 /// members enter the corpus: an embedded kind may carry a locus-optional row of its own
-/// now (its declared `guidance`/`cite`, decision 0045), but that row is silent on
+/// now (its declared `guidance`/`cite`), but that row is silent on
 /// membership. Its members are the run's assembled `nested_member` rows of that kind
 /// — a committed host's off the lock, a local host's derived at [`assemble_lock_family`],
 /// so a clause over it selects a local host's members and a committed host's alike — each

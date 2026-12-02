@@ -1,5 +1,5 @@
 //! The `installed-plugin` built-in kind: a `settings.json` `enabledPlugins` registration
-//! member (`specs/builtins.md`, "The shipped kinds"; 0031).
+//! member (`specs/builtins.md`, "The shipped kinds").
 //!
 //! The third manifest kind, and the first whose entries are **scalars** — fields-only,
 //! discovered off the `.claude/settings.json` manifest at the `enabledPlugins.*`

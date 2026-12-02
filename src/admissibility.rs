@@ -240,7 +240,7 @@ const MEMBER_ADMISSIBILITY_RULE: &str = "member.admissibility";
 ///
 /// What can coincide follows the kind's shape, and the distinction is the whole reason
 /// this judges names rather than keys. A `GroupArray` collection is
-/// many-members-per-key by construction (0063, 0074): a hook member is one matcher group,
+/// many-members-per-key by construction: a hook member is one matcher group,
 /// its name is its event joined to its matcher, and three groups keyed `PostToolUse` are
 /// three legal members — only an identical (event, matcher) pair coincides, and that pair
 /// *is* one Claude Code group. The 09-03 refusal that keyed on the event alone failed this
@@ -466,8 +466,8 @@ pub fn clause_collision_diagnostics(
     let mut sites: BTreeMap<&str, Vec<String>> = BTreeMap::new();
     for (site, row) in own.chain(nested).chain(layered) {
         record_site(&mut sites, row, &site);
-        // A guard's body rows are ordinary clauses with addresses of their own (decision
-        // 0057), so two of them under one label are the same unaddressable pair a kind's
+        // A guard's body rows are ordinary clauses with addresses of their own,
+        // so two of them under one label are the same unaddressable pair a kind's
         // own twins are. Guards do not nest, so one descent reaches every body row.
         for body_row in row.body.iter().flatten() {
             record_site(&mut sites, body_row, &guard_body_site(row));

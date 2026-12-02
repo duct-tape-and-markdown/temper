@@ -118,8 +118,8 @@ pub fn requirement_owner(name: &str) -> String {
 /// A `when` row's `field` column is its *guard's* field, so two guards over one field
 /// (the `github`/`url`/`npm`/`git-subdir` source forms, the stdio/remote transports)
 /// compile one address unless the values that distinguish them are in it: a label is a
-/// clause's address and carries every argument that distinguishes the clause
-/// (decision 0049). The value set is the discriminator, so it is what the segment adds.
+/// clause's address and carries every argument that distinguishes the clause.
+/// The value set is the discriminator, so it is what the segment adds.
 ///
 /// Composed into the `field` *argument*, never written to the `field` *column*:
 /// [`predicate_from_row`] rebuilds the guard from that column, so the column stays the
@@ -457,8 +457,8 @@ pub enum Predicate {
         /// the member. `Some` ⇒ the union of the named fields' edges, and an empty set
         /// names none of them — vacuous, rejected at admissibility.
         ///
-        /// The same shape [`Predicate::ReachedFrom`]'s via set carries
-        /// (`specs/decisions/0056-…`): one concept, one type, one lock column
+        /// The same shape [`Predicate::ReachedFrom`]'s via set carries:
+        /// one concept, one type, one lock column
         /// ([`crate::drift::ClauseRow::fields`]).
         fields: Option<Vec<String>>,
     },
@@ -471,8 +471,7 @@ pub enum Predicate {
     /// Distinct from [`Predicate::Reachable`], which is world-rooted over the whole
     /// forest and closes over registration channels and `@import` directives: this one
     /// is **author-rooted** at a requirement's satisfiers and closes over the declared
-    /// field edges the author names
-    /// (`specs/decisions/0056-reached-from-joins-the-vocabulary.md`).
+    /// field edges the author names.
     ///
     /// A root holds trivially, by construction. The closure is well-defined over
     /// cycles — the walk visits each node once — so a ring inside it terminates and
@@ -596,8 +595,7 @@ pub enum Predicate {
     /// needs the committed lock and the bytes on disk, neither of which the member in
     /// hand carries. Bound to the **root member's** selection, like
     /// [`Predicate::Reachable`]: freshness is a fact about the harness, and a per-kind
-    /// binding beside the root's would double-report one row
-    /// (`specs/decisions/0054-the-root-member-carries-a-contract.md`).
+    /// binding beside the root's would double-report one row.
     Fresh,
     /// `locus-declared`: every document discovery finds at a **governed locus** is one
     /// the lock declares a member for — a file-content kind's committed document joined
@@ -613,9 +611,7 @@ pub enum Predicate {
     /// Kept apart from [`Predicate::Fresh`] rather than folded into it: a stale pin and
     /// an undeclared document are different facts with different remedies — re-emit
     /// versus declare the member — and a read-only ground kind draws the second
-    /// routinely while its pins stay fresh, so hardening one must not harden the other
-    /// (`specs/decisions/0054-the-root-member-carries-a-contract.md`, its first rejected
-    /// alternative).
+    /// routinely while its pins stay fresh, so hardening one must not harden the other.
     ///
     /// Judged by the two [`crate::drift`] undeclared-member judges —
     /// [`crate::drift::undeclared_locus_members`] and

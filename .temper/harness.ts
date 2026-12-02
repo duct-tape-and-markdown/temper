@@ -28,7 +28,7 @@ import {
 // so KindDefinition<Skill> fails that assignment on real variance grounds
 // (a KindDefinition<object> slot must be callable with no T fields at all).
 // Only all-optional-field kinds (rule, memory) can fill `kind:` today.
-// The committed `.claude/settings.json` as one member (0050): every key is
+// The committed `.claude/settings.json` as one member: every key is
 // authored here and the file renders whole from it. The permission allowlist
 // stays authored until members declare capability needs and the derived union
 // takes over (specs/model/pipeline.md, "Emit").

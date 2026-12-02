@@ -119,12 +119,12 @@ test("a reachedFrom clause rides the same severity/guidance/cite channels as any
   const demand = clause(reachedFrom("entrypoint", ["routes_to"]), {
     severity: "advisory",
     guidance: "every flow hangs off an entrypoint",
-    cite: "specs/decisions/0056-reached-from-joins-the-vocabulary.md",
+    cite: "specs/model/contract.md",
  });
   assert.equal(demand.predicate.key, "reached-from");
   assert.equal(demand.severity, "advisory");
   assert.equal(demand.guidance, "every flow hangs off an entrypoint");
-  assert.equal(demand.cite, "specs/decisions/0056-reached-from-joins-the-vocabulary.md");
+  assert.equal(demand.cite, "specs/model/contract.md");
 });
 
 test("every set-/edge-scope predicate composes into a clause value like any other", () => {

@@ -3,7 +3,7 @@
 //! An embedded member's facts are declaration rows the lock carries
 //! (`Declarations::nested_members`), matched to their host member by its own
 //! `kind:name` address — never mined by re-parsing the host's rendered TOML fence
-//! (0018, "the projection is not the database"). `builtin_kind::features` is the
+//! (the projection is not the database). `builtin_kind::features` is the
 //! **sole choke point** every custom/built-in member's `Features` builds through, so
 //! these proofs drive it directly.
 
@@ -729,7 +729,7 @@ fn write_skill_with_companions(harness: &std::path::Path, name: &str) -> std::pa
 
 #[test]
 fn a_matching_file_under_a_hosts_unit_is_discovered_as_that_hosts_file_child() {
-    // 0027's read half: an adopted harness's file is classified through the *host*
+    // The read half: an adopted harness's file is classified through the *host*
     // template's pattern, the host's own declared fact — the child kind governs no glob
     // for the walk to have keyed on instead.
     let harness = common::tmpdir("nested-file-discovery");
@@ -798,7 +798,7 @@ fn a_file_the_hosts_pattern_does_not_match_is_discovered_as_no_member() {
 
 #[test]
 fn a_declared_kinds_exact_path_carves_its_path_out_of_a_host_template() {
-    // 0038's gauntlet cell: a declared locus meets a host template's glob at one path.
+    // The gauntlet cell: a declared locus meets a host template's glob at one path.
     // The declared exact-path kind is that path's sole home — the host template's
     // discovery carves it out, so no phantom `supporting-doc` twin materializes for the
     // coverage/`explain`/`degree` consumers to each have to un-see.

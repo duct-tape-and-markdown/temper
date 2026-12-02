@@ -651,8 +651,8 @@ fn undeclared_corpus(label: &str, root_rows: &str) -> PathBuf {
 /// and the dial reaches the clause by its label: the same corpus is advisory undialed and
 /// **blocking** once a `.temper/dial.toml` reads the label at `required`.
 ///
-/// The drifted projection beside them is what makes the separation observable. Decision
-/// 0054 rejected bundling all five fixed pushes under one predicate, because a read-only
+/// The drifted projection beside them is what makes the separation observable. Bundling
+/// all five fixed pushes under one predicate is rejected, because a read-only
 /// ground kind draws undeclared-document notes routinely while its pins stay fresh —
 /// so hardening `locus-declared` must leave `fresh` exactly where the author left it,
 /// which is the last arm below.
@@ -716,7 +716,7 @@ fn the_locus_declared_clause_weighs_both_undeclared_facts_and_dials_apart_from_f
         "so an undeclared document fails CI with no flag at all, got:\n{findings:#?}"
     );
 
-    // 0054's rejected alternative, pinned: the sibling clause is untouched by the dial
+    // The rejected bundling, pinned: the sibling clause is untouched by the dial
     // entry that hardened this one.
     let fresh = common::findings_for(&findings, "root.fresh");
     assert_eq!(

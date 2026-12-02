@@ -1,5 +1,5 @@
 //! The `hook` built-in kind: a `settings.json` `hooks.<Event>` registration member
-//! (`specs/builtins.md`, "The coverage bar"; 0021, "the manifest authoring surface").
+//! (`specs/builtins.md`, "The coverage bar").
 //!
 //! The first manifest kind — fields-only, discovered off the `.claude/settings.json`
 //! manifest at the `hooks.<Event>` collection address and read through the JSON manifest
@@ -327,7 +327,7 @@ fn a_two_handler_group_re_nests_to_the_settings_json_it_was_read_from() {
 /// A program authoring ONE `hook` member whose group fires two handlers — the authoring
 /// twin of the read fixtures above. `hook()` types the **group**: the `matcher` is the
 /// group's own field and the handlers are its ordered `hooks` array, so one call mints one
-/// group whatever the handler count (0075).
+/// group whatever the handler count.
 const TWO_HANDLER_PROGRAM: &str = r#"
 import { harness } from "@dtmd/temper";
 import { hook } from "@dtmd/temper/claude-code";
@@ -963,7 +963,7 @@ const DISTINCT_MATCHER_SETTINGS: &str = r#"{
 fn two_groups_on_one_event_wearing_one_matcher_refuse_loud_naming_the_address_and_both() {
     // The refusal's subject is MEMBER IDENTITY, not the registration key: these two groups
     // both compose to `hook:PostToolUse:Edit`, so a clause finding, an edge target and the
-    // lock's own row would each answer with whichever was read last. 0063 rules that a
+    // lock's own row would each answer with whichever was read last. A
     // coincidence here is one Claude Code group authored twice.
     let harness = common::tmpdir("hook-duplicate-matcher");
     write_settings(&harness, DUPLICATE_MATCHER_SETTINGS);

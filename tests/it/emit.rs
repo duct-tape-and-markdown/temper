@@ -2317,8 +2317,8 @@ fn a_lock_carried_to_a_second_root_owns_that_root_and_strands_nothing() {
 fn a_payload_owning_nothing_over_a_live_tree_refuses_the_total_reap_wave() {
     // Every member gone from the program at once, while the lock's projections all sit
     // byte-faithful on disk: the whole prior tree reads ownerless and would be deleted
-    // with nothing emitted in its place. That teardown refuses at the cliff (decision
-    // 0024) and deletes nothing, unless the author spells it.
+    // with nothing emitted in its place. That teardown refuses at the cliff and
+    // deletes nothing, unless the author spells it.
     let (harness, into) = workspace("total-wave");
     drift::emit(&with_both_members(), &into, EmitOptions::default()).unwrap();
 
@@ -2400,7 +2400,7 @@ fn embedded(host: &str, key: &str) -> NestedMemberRow {
 fn a_re_read_dropping_a_whole_declared_layer_refuses_unless_teardown_is_spelled() {
     // A harness whose committed lock declares an embedded-member layer under a host,
     // re-emitted from a source that now mines zero members for it: the whole layer
-    // would vanish silently. That drop refuses at the cliff (decision 0024), the finding stated,
+    // would vanish silently. That drop refuses at the cliff, the finding stated,
     // unless the author spells the teardown.
     let (_harness, into) = workspace("layer-drop");
 
@@ -2504,8 +2504,8 @@ fn emitting_into_a_dot_slash_workspace_never_reaps_a_projection_a_bare_lock_owns
 #[test]
 fn a_lock_whose_rows_are_dot_slash_spelled_matches_its_live_projections_and_reaps_none() {
     // A pre-normalization engine wrote `./`-prefixed source paths into the lock; the
-    // current pass keys the bare spelling. Reading the older lock robustly (decision
-    // 0024) must normalize both sides of the reap join, or every live projection reads
+    // current pass keys the bare spelling. Reading the older lock robustly
+    // must normalize both sides of the reap join, or every live projection reads
     // ownerless and the sweep mass-reaps the very bytes it just wrote.
     let harness = common::tmpdir("reap-dot-slash-lock");
     fs::create_dir_all(harness.join(".temper")).unwrap();
@@ -3478,7 +3478,7 @@ fn emit_cli_resolves_the_default_relative_workspace_without_doubling_the_path() 
 }
 
 /// `emit` takes its workspace as a positional argument, the way `check` and `bundle` take
-/// theirs: one spelling for one concept across the verbs (decision 0114). Run from a cwd
+/// theirs: one spelling for one concept across the verbs. Run from a cwd
 /// that holds no workspace, so only the positional can be what names it.
 #[test]
 fn emit_takes_its_workspace_positionally() {

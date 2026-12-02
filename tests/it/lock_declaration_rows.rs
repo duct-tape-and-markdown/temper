@@ -1323,7 +1323,7 @@ fn contract_marker(kind: Option<&str>) -> AssemblyFactRow {
 /// The `contract` assembly fact survives the writer and the reader, and it is what
 /// `compose::builtin_contract` keys the rows-or-default branch on — so `expect(kind, [])`
 /// composes a contract with no clauses where the same rowless, unmarked kind keeps its
-/// embedded floor (decision 0072).
+/// embedded floor.
 #[test]
 fn a_declared_contract_marker_round_trips_and_empties_the_kinds_contract() {
     // `skill` is marked and carries no clause row: an authored empty clause array, the
@@ -2011,7 +2011,7 @@ fn a_registration_member_surfaces_in_the_lock_and_reaches_the_read_graph() {
 
     // The lock records the registration member as a declaration row; `read_declarations`
     // reads it back with its identity and address, the fields left to the projected
-    // manifest artifact (0018).
+    // manifest artifact.
     let declarations = drift::read_declarations(&into).unwrap();
     let server = declarations
         .registrations
@@ -2493,7 +2493,7 @@ fn check_walks_the_locks_declared_governs_locus_not_the_kinds_embedded_default()
 
 /// A bare `satisfies` label (the shape an older engine wrote, before the row carried
 /// the filler's `kind:name` address) qualifies against the live corpus where exactly one
-/// kind bears the name — the robust read decision 0024 owes a committed lock — but a name
+/// kind bears the name — the robust read a committed lock is owed — but a name
 /// two kinds share is the malformed lock the compiled-label identity forbids, refused loud
 /// rather than cross-attributed to both members.
 #[test]
@@ -2554,7 +2554,7 @@ fn a_bare_satisfies_label_qualifies_where_unambiguous_and_a_cross_kind_collision
 }
 
 /// A `rule` member whose projected body carries one `member.directive` fence keyed
-/// `rendered-key` — inert prose under 0018 (the projection is write-only), kept here
+/// `rendered-key` — inert prose (the projection is write-only), kept here
 /// only to prove `explain` never re-reads it for facts: the lock's own
 /// `nested_member` row below declares the same child kind under a *different* key
 /// (`at-import`), so a fold-through-fence read and a lock-row read would disagree.
@@ -2574,7 +2574,7 @@ fn a_lock_declared_nested_member_row_folds_a_builtin_hosts_embedded_member() {
     // declared, non-empty `templates` a legitimate extension, never a collision) —
     // but the member's embedded facts come from its own `[[declaration.nested_member]]`
     // row, addressed by `kind:name`, never by re-parsing the rule's rendered fence
-    // (0018, "the projection is not the database"). The row below names a *different*
+    // (the projection is not the database). The row below names a *different*
     // key than the rendered fence does, so `explain` narrating the row's key alone
     // proves the fence is never re-read.
     let root = common::tmpdir("nested-member-row-overlay");

@@ -914,7 +914,7 @@ mod mention_narration {
     }
 }
 
-/// `why` narrates the **containment** family in its own voice (decision 0052): a host
+/// `why` narrates the **containment** family in its own voice: a host
 /// contains the embedded members its body composes, and an embedded member is contained
 /// by its host. It is a derived incidence over the admission and the composed members —
 /// never a declared reference field — so the narration must not spell it "via its
@@ -1150,7 +1150,7 @@ fn explain_omits_governing_contract_guidance_when_absent() {
 
 #[test]
 fn explain_narrates_a_bare_kinds_guidance_with_no_member_of_it_in_the_corpus() {
-    // The pre-member surface (0045's embedded-delivery ruling): a bare kind name
+    // The pre-member surface (embedded delivery): a bare kind name
     // resolves and narrates its declared guidance/cite even though no member of that
     // kind exists anywhere in the corpus — the whole point of teaching at authoring
     // time rather than at a member's own moment of failure.
@@ -1689,7 +1689,7 @@ fn explain_narrates_a_kind_absent_guidance_cleanly() {
 }
 
 /// A custom embedded kind declaring `guidance`/`cite`, admitted over `memory` with no
-/// member of it ever instantiated — the exact shape 0045's ruling exists for: a kind
+/// member of it ever instantiated — the exact shape embedded delivery exists for: a kind
 /// absent a unit is not a kind absent counsel.
 const EMBEDDED_KIND_GUIDANCE_PROGRAM: &str = r#"
 import { harness, kind, text } from "@dtmd/temper";
@@ -1712,7 +1712,7 @@ export default harness({
 
 #[test]
 fn explain_narrates_a_custom_embedded_kinds_guidance_after_a_full_sdk_round_trip() {
-    // 0045's embedded-delivery ruling, proven end to end rather than by hand-built
+    // Embedded delivery, proven end to end rather than by hand-built
     // `Contract`s: a custom embedded kind's declared guidance/cite ride a
     // locus-optional kind-fact row through the real SDK `emit`, reconstruct as a
     // `CustomKind` off the lock, and `explain kind:<name>` narrates them with no
@@ -1739,7 +1739,7 @@ fn explain_narrates_a_custom_embedded_kinds_guidance_after_a_full_sdk_round_trip
 /// A `.claude/settings.json` whose one `PreToolUse` matcher group carries one clean
 /// `command` handler — the smallest harness where an embedded member exists **only**
 /// because a host kind's own read composed it. A registration row drops its `fields` at
-/// the lock (0018), so no `nested_member` row carries this handler: the lock-only corpus
+/// the lock, so no `nested_member` row carries this handler: the lock-only corpus
 /// cannot see it, and the gate's two-contributor one can.
 const ONE_HANDLER_SETTINGS: &str = r#"{
   "hooks": {

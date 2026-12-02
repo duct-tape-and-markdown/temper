@@ -10,7 +10,7 @@
  *
  * **Seam-inbound with `fields`.** The lock's `registration` declaration family records
  * only the identity and address: the fields live in the projected manifest artifact, never
- * a second copy the engine reads back (0018, "the projection is not the database"), so a
+ * a second copy the engine reads back, so a
  * row read back off the lock carries an empty `fields`.
  */
 export type RegistrationRow = { 

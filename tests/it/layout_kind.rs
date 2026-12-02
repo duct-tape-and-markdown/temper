@@ -213,7 +213,7 @@ A failure temper can detect is an error message at author-time.\n\
     let member = &reading.members[0];
     assert_eq!(member.key, "loud-or-nothing");
 
-    // Non-vacuity first (0048's conservation bar): the span the reader captured carries
+    // Non-vacuity first (the conservation bar): the span the reader captured carries
     // the member's authored words — a green assertion over an empty capture would prove
     // nothing.
     let own_span = member
@@ -295,7 +295,7 @@ nested under the rationale\n";
 #[test]
 fn a_sub_heading_slugging_to_the_reserved_leaf_refuses_loud() {
     // The reserved key is one leaf name, so a sub-heading slugging to it is a coincident
-    // leaf address — refused, never resolved by precedence (0051).
+    // leaf address — refused, never resolved by precedence.
     let layout = Layout {
         regions: vec![LayoutRegion::Collection {
             member_kind: "invariant".to_string(),
@@ -392,7 +392,7 @@ fn emit_derives_layout_members_into_the_lock_and_leaves_the_document_untouched()
 
     // Each member's own span rides that same row as its reserved `prose` leaf, so the one
     // leaf family leaf predicates, leaf addresses, and `explain` range over carries the
-    // member's paragraph exactly as it carries a sub-heading's (0051).
+    // member's paragraph exactly as it carries a sub-heading's.
     let spans: Vec<&str> = declarations
         .nested_members
         .iter()
@@ -690,7 +690,7 @@ fn a_lone_leading_heading_is_the_title_binding_the_regions_to_its_children() {
         )
         .unwrap();
 
-    // The title's own span — cut at its first child heading, 0051's cut one level up —
+    // The title's own span — cut at its first child heading, the leaf cut one level up —
     // is what the verbatim prose region takes, in place of the (blank) preamble.
     assert_eq!(
         reading.prose,

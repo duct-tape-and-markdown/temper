@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use crate::extract;
 
 /// The reserved leaf key a nested member's **own span** lands under — the text directly
-/// under the member's heading, before its first child heading (0051). The name is the
+/// under the member's heading, before its first child heading. The name is the
 /// one `representation.md` and the SDK already spell a member's verbatim authored words
 /// with, so the leaf key names at leaf grain what the member-level value names at member
 /// grain: `<host-address>/<kind>/<key>/prose`. It is reserved on both halves — a child
@@ -94,7 +94,7 @@ pub struct LayoutMember {
     /// The member's own prose leaves — its immediate deeper sub-headings' spans, keyed
     /// by the slug of each sub-heading, plus the member's **own span** under the
     /// reserved [`OWN_SPAN_LEAF`] key when it authored one: the text directly under its
-    /// heading, cut at the first child heading (0051). An own span that is blank
+    /// heading, cut at the first child heading. An own span that is blank
     /// authored nothing, so it declares no leaf.
     pub leaves: BTreeMap<String, String>,
 }
@@ -162,7 +162,7 @@ pub enum LayoutError {
 
     /// A collection member carries a sub-heading slugging to the reserved
     /// [`OWN_SPAN_LEAF`] key, which the member's own span already claims — a coincident
-    /// leaf address, refused the way a coincident lock address is (0049, 0051), never
+    /// leaf address, refused the way a coincident lock address is, never
     /// resolved by precedence.
     #[error(
         "{path}: collection member `{heading}` has a `{leaf}` sub-heading, the reserved key its own span lands under"
@@ -376,7 +376,7 @@ pub fn slot_key(text: &str) -> String {
 /// the value under the member's `key` sub-heading, which a heading retitle leaves
 /// untouched. Its leaves are the member's immediate sub-headings' spans, keyed by slug,
 /// plus its **own span** under the reserved [`OWN_SPAN_LEAF`] key — the text directly
-/// under the member's heading, cut at the first child heading (0051), which `node.body`
+/// under the member's heading, cut at the first child heading, which `node.body`
 /// carries the sub-headings' text along with. Every authored span reaches a leaf this
 /// way (invariant 6), so a member's own paragraph is addressable exactly as a
 /// sub-heading's is.

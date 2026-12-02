@@ -97,8 +97,7 @@ modules: Array<string>,
 typecheck: TypecheckRow | null, 
 /**
  * The host members' declared embedded-member facts — captured as declaration
- * rows rather than a second copy the engine reads back off the rendered fence
- * (0018, "the projection is not the database").
+ * rows rather than a second copy the engine reads back off the rendered fence.
  */
 nested_members: Array<NestedMemberRow>, 
 /**
@@ -106,7 +105,7 @@ nested_members: Array<NestedMemberRow>,
  * seam-inbound carrying their folded fields, so `emit` routes each host manifest whole
  * through the canonical write face. The lock's `registration` family records only each
  * member's identity and collection address; the fields live in the projected manifest
- * artifact, never a second copy read back (0018), so a lock round-trip reads them
+ * artifact, never a second copy read back, so a lock round-trip reads them
  * fieldless.
  */
 registrations: Array<RegistrationRow>, 

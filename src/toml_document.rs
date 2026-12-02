@@ -6,8 +6,8 @@
 //! module's; only the grammar is here, and `toml_edit` owns it.
 //!
 //! **Read-only, and that is the face — not a stage.** No `write_document` twin exists and
-//! none is coming: a member of this format is read and gated in place, never projected
-//! (decision 0034). `emit` refuses a member declaring it rather than reaching for a writer
+//! none is coming: a member of this format is read and gated in place, never projected.
+//! `emit` refuses a member declaring it rather than reaching for a writer
 //! that is not there.
 
 use std::path::{Path, PathBuf};

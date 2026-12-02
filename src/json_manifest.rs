@@ -655,7 +655,7 @@ fn render_object(members: &[(&str, JsonValue)]) -> String {
 ///   [`hook_group_members`]).
 ///
 /// The read and write faces ride this grammar — that invariant is the answer to the
-/// lock-row lifter's contract-edge challenge (decision 0040): the grammar is the one
+/// lock-row lifter's contract-edge challenge: the grammar is the one
 /// channel, the divergence the write face mirrors.
 fn manifest_members(
     manifest: &JsonMap<String, JsonValue>,

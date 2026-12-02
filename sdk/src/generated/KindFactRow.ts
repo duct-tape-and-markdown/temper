@@ -108,7 +108,7 @@ content?: LayoutRow,
 shape?: string, 
 /**
  * The kind's **leaf set** — the leaf names a member of it carries, derived at emit
- * from the member value type the SDK knows, never authored twice (decision 0053).
+ * from the member value type the SDK knows, never authored twice.
  * Empty for a kind whose declaration carries none, the same tolerant round-trip
  * [`registration`](KindFactRow::registration) takes, so a committed lock written
  * before the column existed re-reads byte-identically.

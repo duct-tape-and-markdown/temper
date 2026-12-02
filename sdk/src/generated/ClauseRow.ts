@@ -94,7 +94,7 @@ target?: string,
 degree?: DegreeBoundRow, 
 /**
  * The **field set** a by-incidence clause filters its selection to — `degree`'s
- * bound and `reached-from`'s via set (`specs/decisions/0056-…`) — and the fields a
+ * bound and `reached-from`'s via set — and the fields a
  * `listing` clause lists. Shared rather
  * than nested inside [`DegreeBoundRow`] because the filter is the *clause's*, not
  * either direction's, and the two consumers name one concept: a lock spelling it

@@ -9,15 +9,14 @@
 # (each naming its kind in `from`; no marker names no kind, because the program
 # declares no root `contract` of its own and an undeclared contract writes none), the
 # `runs` edges into `tool` — a hook handler's and the `settings` status line's, each naming
-# the tool its command runs (decision 0104) — the `outputStyle` edges into
+# the tool its command runs — the `outputStyle` edges into
 # `output-style`, `settings`'s and `settings-local`'s, each carrying the built-in style
-# names the runtime itself answers (`provided`, decision 0101) — and the `installed-plugin` →
+# names the runtime itself answers (`provided`) — and the `installed-plugin` →
 # `known-marketplace` edge, the marketplace half of an enablement's
-# `<plugin>@<marketplace>` key (decision 0039). No requirements,
+# `<plugin>@<marketplace>` key. No requirements,
 # no satisfies, no provenance or emit-fingerprint rows — nothing was emitted, no members.
 #
-# Derived, never transcribed (specs/distribution.md, "Decision: the built-in
-# lock is derived from the SDK module, never transcribed"): this is the
+# Derived, never transcribed: this is the
 # real `[declaration.*]` family `drift::emit` writes for a memberless `Payload` whose
 # declarations come from a memberless harness over the whole shipped std-lib:
 # `@dtmd/temper/claude-code`'s
@@ -94,7 +93,7 @@
 # `agent`, `command`, `memory`, `memory-local`, `output-style` and `rule` each cede a
 # skill's directory: each
 # locus reaches at any depth into it, which `skill`'s template holds, so each row's `ceded`
-# column cedes that subtree to `skill` (decision 0102). `memory` and `memory-local` also
+# column cedes that subtree to `skill`. `memory` and `memory-local` also
 # cede every
 # `.claude/output-styles/*.md` to `output-style` and every `.md` under a `.claude/rules/` to
 # `rule`: the folder claim is the more specific one.
@@ -119,7 +118,7 @@
 # that key is `mcp-server`'s collection address, so the container types nothing, gates nothing,
 # and closes no key set — the whole remainder rides as opaque residue. Its row below is a kind
 # fact alone, and the file is still governed whole: the member's byte fingerprint makes a hand
-# edit to either half drift (decision 0050).
+# edit to either half drift.
 
 [[declaration.kind]]
 name = "agent"
@@ -1647,7 +1646,7 @@ id = "root.locus-declared"
 predicate = "locus-declared"
 severity = "advisory"
 guidance = "A document sits at a governed locus that your program declares no member for. temper maintains nothing about it: `emit` never reaps it; `guard` never bound it, and every address under it resolves to nothing — so it reads as governed configuration while being governed by no one. Where the locus is one the harness itself loads — a built-in kind's — it is live context on top of that; where the kind is your own, who reads it is yours to know and not temper's to claim. Declare the member in the program and re-emit; for a directory whose documents are authored in place rather than projected, declare its kind `local` so `check` derives the rows at read time instead. Advisory because a tree mid-adoption legitimately carries documents the program has not reached yet; dial this label to `required` — or re-declare the clause — once every document at a governed locus should be one you declared."
-cite = "https://github.com/duct-tape-and-markdown/temper/blob/main/specs/decisions/0054-the-root-member-carries-a-contract.md (retrieved 2026-11-26)"
+cite = "https://github.com/duct-tape-and-markdown/temper/blob/main/specs/model/contract.md#clause (retrieved 2026-12-01)"
 
 [[declaration.clause]]
 id = "root.engine-matches"

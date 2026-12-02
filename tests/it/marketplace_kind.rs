@@ -1,8 +1,8 @@
 //! The `marketplace` built-in kind: `.claude-plugin/marketplace.json`, the catalog a
-//! marketplace distributes plugins through (`specs/builtins.md`, "The shipped kinds"; 0031).
+//! marketplace distributes plugins through (`specs/builtins.md`, "The shipped kinds").
 //!
-//! The second built-in at the `json-document` format and the tenth kind of the roster
-//! decision 0031 ratified. It shares the `.claude-plugin` root with `plugin-manifest` and
+//! The second built-in at the `json-document` format and the tenth kind of the shipped
+//! roster. It shares the `.claude-plugin` root with `plugin-manifest` and
 //! is told apart by its glob alone, so the two file kinds never contend — the fact this
 //! module drives first.
 //!

@@ -8,7 +8,7 @@ import type { CollectionEntryWire } from "./CollectionEntryWire.js";
  * `blocks()` renders into the host's `member.<kind> <key>` fence. The sole fact
  * source the read side consumes (`crate::builtin_kind::features`, matched by
  * `host` address) — never a second copy of a value the engine reads back off its
- * own rendering (0018, "the projection is not the database").
+ * own rendering.
  */
 export type NestedMemberRow = { 
 /**

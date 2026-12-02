@@ -91,7 +91,7 @@ pub fn to_canonical_spelling(path: &Path) -> String {
 /// The leading `./` is the engine's own fork rather than the host's: an engine before
 /// the workspace path was lexically normalized spelled a root-`.` member `./CLAUDE.md`
 /// where the current pass keys the bare `CLAUDE.md`. Both sides must normalize at read
-/// time (decision 0024) or an older lock's every live projection reads ownerless —
+/// time or an older lock's every live projection reads ownerless —
 /// mass-reaped by the reap sweep, and bound by no guard.
 #[must_use]
 fn canonical_spelling(path: &str) -> String {
@@ -273,7 +273,7 @@ mod tests {
             "harness/dir/file.md"
         );
         // And the `./` an older engine's lock rows carry is erased, so a row spelled
-        // `./CLAUDE.md` meets a reader keying the bare name (decision 0024).
+        // `./CLAUDE.md` meets a reader keying the bare name.
         assert_eq!(canonical_spelling("./CLAUDE.md"), "CLAUDE.md");
         assert_eq!(
             to_canonical_spelling(&PathBuf::from(".\\.claude\\skills\\x\\SKILL.md")),
@@ -284,7 +284,7 @@ mod tests {
     #[test]
     fn the_harness_relative_door_canonicalizes_what_it_is_handed() {
         // The type's declared form is its constructor's job, not each reader's: a raw
-        // lock row arrives through this door, so the `./` an engine before decision 0024
+        // lock row arrives through this door, so the `./` an older engine
         // wrote and the host separator a Windows `Path::join` inserts are both gone
         // before any judge compares the column.
         assert_eq!(

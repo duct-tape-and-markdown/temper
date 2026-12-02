@@ -318,7 +318,7 @@ fn root_contract_marker() -> AssemblyFactRow {
 
 #[test]
 fn an_authored_empty_root_contract_composes_no_clauses_where_silence_composes_the_default() {
-    // The whole of decision 0072 at the root: `contract: []` and an absent `contract`
+    // The empty-contract rule at the root: `contract: []` and an absent `contract`
     // both write zero kind-less clause rows, so rows alone cannot tell them apart. The
     // marker is what does — and it has to, or the one array surgery an author is
     // likeliest to try reads as the silence it is the opposite of.
@@ -330,7 +330,7 @@ fn an_authored_empty_root_contract_composes_no_clauses_where_silence_composes_th
     );
 
     // The same rowless lock without the marker is silence, and silence still gets the
-    // shipped floor — 0024's read-time normalization, which is what makes the upgrade
+    // shipped floor — the read-time normalization, which is what makes the upgrade
     // lossless for a lock compiled before the marker shipped.
     let shipped = temper::builtin::root_contract();
     assert!(

@@ -187,7 +187,7 @@ fn declared_bare_root_file(kind: &str) -> Option<&'static str> {
 /// stdio server (code.claude.com/docs/en/mcp, retrieved 2026-07-15 — the default
 /// `McpServer.type` cites in `sdk/src/builtins.ts`). A `when` guard reads the field at this
 /// value, so the stdio transport's `command` requirement binds a `type`-less entry exactly
-/// as Claude Code does (decision 0101).
+/// as Claude Code does.
 fn declared_field_defaults(kind: &str) -> &'static [(&'static str, &'static str)] {
     match kind {
         "mcp-server" => &[("type", "stdio")],
@@ -308,7 +308,7 @@ pub fn rule_features(unit: &Unit) -> Features {
 ///
 /// The **sole choke point** every custom/built-in member's [`Features`] is built
 /// through — nested-member facts are declared, never re-derived by re-parsing a
-/// rendered fence (0018, "the projection is not the database"). Takes the resolved
+/// rendered fence. Takes the resolved
 /// [`CustomKind`] rather than a name (the `check` gate holds it from [`definitions`]),
 /// so it is total — the extraction cannot fail once the definition is in hand.
 /// [`skill_features`]/[`rule_features`] stay the thin callers over `skill`/`rule`,
@@ -414,7 +414,7 @@ pub const TAP_HOOK_BINDINGS: [TapHookBinding; 5] = [
 /// An `InstructionsLoaded` payload also carries `trigger_file_path` on a lazy load and
 /// `parent_file_path` on an `include` load, an external fact: code.claude.com/docs/en/hooks,
 /// "InstructionsLoaded input" (retrieved 2026-09-24). Both are read; the same payload's
-/// `globs` and `memory_type` are not (0062 — the lock already holds the first, and the
+/// `globs` and `memory_type` are not (the lock already holds the first, and the
 /// second follows from the path).
 ///
 /// Returns `None` if the payload does not parse, names no recognized event, or lacks the
@@ -508,7 +508,7 @@ pub(crate) fn hook_payload_session_id(value: &JsonValue) -> String {
 
 /// The subagent id a Claude Code hook payload carries (`agent_id`), present only when the
 /// hook fires inside a subagent — a fork included — and absent for the main agent. An
-/// external fact, probed: Claude Code 2.1.332, 2026-11-30, headless (0124).
+/// external fact, probed: Claude Code 2.1.332, 2026-11-30, headless.
 #[must_use]
 pub(crate) fn hook_payload_agent_id(value: &JsonValue) -> Option<String> {
     value
@@ -518,12 +518,12 @@ pub(crate) fn hook_payload_agent_id(value: &JsonValue) -> Option<String> {
 }
 
 /// The `agent_type` a fork's hook payloads carry ([`hook_payload_agent_type`]). An
-/// external fact, probed: Claude Code 2.1.332, 2026-11-30, headless (0124).
+/// external fact, probed: Claude Code 2.1.332, 2026-11-30, headless.
 pub const FORK_AGENT_TYPE: &str = "fork";
 
 /// The subagent type a Claude Code hook payload carries (`agent_type`) beside its
 /// `agent_id`: the subagent definition's name, or [`FORK_AGENT_TYPE`] for a fork. An external fact,
-/// probed: Claude Code 2.1.332, 2026-11-30, headless (0124).
+/// probed: Claude Code 2.1.332, 2026-11-30, headless.
 #[must_use]
 pub(crate) fn hook_payload_agent_type(value: &JsonValue) -> Option<String> {
     value

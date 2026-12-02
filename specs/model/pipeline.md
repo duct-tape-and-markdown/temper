@@ -81,7 +81,7 @@ unreleased build from the release it follows, and from another unreleased
 build whose built-in facts differ, by carrying a digest of those facts, so
 it moves exactly when a snapshot goes stale. So a release reads a lock its own
 unreleased build wrote as its own: `X+unreleased.<d>` matches engine `X`
-exactly when `X`'s built-in facts digest is `d` (0128), since the finding
+exactly when `X`'s built-in facts digest is `d`, since the finding
 exists to name a lock whose built-in snapshot this engine does not share,
 and equal digests mean it does. And an engine reads the stamp
 before any row, so a lock it cannot read is reported as written by another
@@ -162,7 +162,7 @@ and never gates one. It keeps no health marker of its own, since a second
 machine-written surface shares the log's failure domain; a discarded record
 surfaces on the read side, as the absence stated above. The tap runs
 synchronously, because an async hook races the next tool call and can lose its
-record when the session exits (0124), and it records a compaction as an event
+record when the session exits, and it records a compaction as an event
 of its own.
 Interpretation happens at read
 time alone: the reader joins raw events to members through the lock's own

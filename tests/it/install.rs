@@ -8,7 +8,7 @@
 //! - **no-path** — declining wires the `SessionStart` reporter alone, Node-free,
 //!   never creating `.temper/`;
 //! - **yes-path** — the lift scaffolds a member module per discovered artifact, a
-//!   **whole conversion** (0016): every present frontmatter field hoists into a
+//!   **whole conversion**: every present frontmatter field hoists into a
 //!   typed property and prose moves module-side (inline or a module-adjacent
 //!   file, never a `file()` back-reference to the original `.claude/` path),
 //!   plus `harness.ts`, and the first real `emit` (over the built SDK, `node` and
@@ -1279,7 +1279,7 @@ fn representing_hoists_every_field_and_regenerates_every_member_as_a_guard_claim
     assert!(temper_dir.join("rules").join("collaboration.ts").is_file());
     assert!(temper_dir.join("lock.toml").is_file());
 
-    // Every present field hoists into a typed property (0016, whole
+    // Every present field hoists into a typed property (whole
     // conversion) — `description` (a skill's required field) and `paths` (a
     // hoisted non-description field on a rule); a rule carries no description
     // line, since its source declares none.
@@ -1653,7 +1653,7 @@ fn install_lifts_two_nested_memory_files_as_two_members() {
 /// A skill whose body is a document — well past the SDK's three-line inline
 /// threshold (`sdk/src/prose.ts`) — the lift's other prose placement: a
 /// module-adjacent file, never a `file()` back-reference to the original
-/// `.claude/` path (0016).
+/// `.claude/` path.
 const DOCUMENT_SKILL: &str = "---\n\
 name: deepdive\n\
 description: Use for a documented multi-paragraph walkthrough.\n\
@@ -2242,7 +2242,7 @@ fn a_hand_deepened_member_is_emit_owned_exactly_like_a_scaffolded_one() {
 
     let discovery = install::discover(&root).unwrap();
     let first = install::run(&root, &discovery, Represent::Yes, false).unwrap();
-    // Every scaffolded member is emit-owned from its first emit (0016, whole
+    // Every scaffolded member is emit-owned from its first emit (whole
     // conversion) — the guard already has a constituency before any hand
     // deepening happens; the lifted/deepened distinction the retired own-path
     // lift drew has collapsed.
@@ -2615,7 +2615,7 @@ fn a_manifests_registration_entries_each_lift_to_their_own_module_and_survive_th
     );
     // The group's handler array survives the lift as read, at every handler count: the
     // single-handler hoist that used to flatten these keys onto the module retired with
-    // the authoring surface that demanded it (0075).
+    // the authoring surface that demanded it.
     assert!(
         hook_module.contains("hooks: [{\"command\":\"echo authored\",\"type\":\"command\"}],"),
         "got:\n{hook_module}"
@@ -3090,7 +3090,7 @@ fn an_unreadable_emit_owned_projection_makes_the_installed_gate_check_report_rat
 }
 
 /// A retired spelling of temper's session-start command: the bytes before the
-/// PATH-resolvability guard joined them. Exactly the shape 0073's Context describes — a
+/// PATH-resolvability guard joined them. Exactly the shape the advisory exists for — a
 /// scaffolded module froze a literal, the command was respelled, and the member kept
 /// running yesterday's bytes.
 const RETIRED_SESSION_START_COMMAND: &str = "temper check . --reporter session-start";
@@ -3099,8 +3099,8 @@ const RETIRED_SESSION_START_COMMAND: &str = "temper check . --reporter session-s
 fn gate_installed_names_a_gate_hook_member_running_a_retired_command_as_stale() {
     // The member holds temper's gate address — `(SessionStart, no matcher)` — and runs
     // something else. That is a *stale* gate hook, not a settled one: skipping it is what
-    // let a represented harness run a retired command spelling and read green forever
-    // (0073), so the advisory names it and names the module to fix.
+    // let a represented harness run a retired command spelling and read green forever,
+    // so the advisory names it and names the module to fix.
     //
     // The fixture replaces the default patterns' `SessionStart` gate hook rather than adding a
     // second member beside it: a hook authored *alongside* temper's leaves the gate wired,
@@ -3412,7 +3412,7 @@ fn a_hook_at_a_gate_address_that_is_not_a_gate_hook_member_is_reported_stale() {
 
 #[test]
 fn gate_installed_names_a_deleted_gate_hook_member_with_its_module_and_import_line() {
-    // The author deleted the member — install never re-adds it (0073), so the advisory is
+    // The author deleted the member — install never re-adds it, so the advisory is
     // the whole intervention and owes both halves of the remedy: the module to author *and*
     // the `harness.ts` import line that reaches it. Naming only the module would have the
     // author write the unreached member `reached-from` indicts.
@@ -4172,7 +4172,7 @@ fn guard_matches_a_projection_by_path_equality_not_suffix() {
 /// A declared projection whose lock row carries the older `./` spelling is bound exactly
 /// as the bare spelling is. An engine before the workspace path was lexically normalized
 /// wrote a root-`.` member as `./CLAUDE.md`, and both sides of the projection compare
-/// normalize at read time (decision 0024) — through
+/// normalize at read time — through
 /// [`temper::path::to_canonical_spelling`], the one home for the spelling. Left
 /// un-canonicalized, the candidate matched no relativized `file_path` and the write to a
 /// live projection passed unchecked.
@@ -5260,7 +5260,7 @@ fn no_represent_against_a_program_that_has_never_been_emitted_refuses_loud() {
     // A harness carrying an authored program and no lock is represented — never emitted.
     // Reading the fork off the lock alone let this shape answer No, and the unrepresented
     // writer then spliced the `SessionStart` row into a file the program owns whole: install
-    // re-adding a gate hook to a represented harness, which 0073 forbids outright.
+    // re-adding a gate hook to a represented harness, which is forbidden outright.
     let root = write_harness("cli-program-no-lock", true);
     let temper_dir = root.join(".temper");
     fs::create_dir_all(&temper_dir).unwrap();

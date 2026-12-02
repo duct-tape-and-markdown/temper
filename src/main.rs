@@ -531,7 +531,7 @@ fn main() -> miette::Result<ExitCode> {
             // (`install::represented_by`): a harness carrying a program it has never
             // emitted carries no lock, and answering No there would send `install` down the
             // unrepresented writer to splice `.claude/settings.json` — re-adding a gate hook
-            // to a file the program owns whole, which 0073 forbids. The lock settles it too,
+            // to a file the program owns whole, which is forbidden. The lock settles it too,
             // for a harness whose program was emitted and then deleted from under it.
             let settled = install::represented_by(&path).or(lock);
 

@@ -103,8 +103,8 @@ export interface Harness {
    * filled it.
    *
    * The distinction {@link contract} itself cannot hold: an empty array is a declared
-   * contract with no clauses, and the default applies only where nothing is declared
-   * (decision 0072, `specs/builtins.md`, "Default contracts"). Row presence alone cannot
+   * contract with no clauses, and the default applies only where nothing is declared.
+   * Row presence alone cannot
    * say it — an authored `[]` writes no clause row, exactly like silence — so
    * `assemblyFactRows` lowers this flag to a kind-less `contract` assembly fact and
    * `compose::root_contract` reads it instead of guessing from the rows.
@@ -150,7 +150,7 @@ export function harness(init: {
     contract: init.contract ?? rootDefaultContract,
     // …and the last place the distinction the line above erases is still visible: an
     // authored `[]` is a declared contract with no clauses, so declaredness is recorded
-    // rather than re-derived from a row count downstream (decision 0072).
+    // rather than re-derived from a row count downstream.
     contractDeclared: init.contract !== undefined,
   };
 }
@@ -287,7 +287,7 @@ export const rootDefaultContract: readonly Clause[] = [
     severity: "advisory",
     guidance:
       "A document sits at a governed locus that your program declares no member for. temper maintains nothing about it: `emit` never reaps it; `guard` never bound it, and every address under it resolves to nothing — so it reads as governed configuration while being governed by no one. Where the locus is one the harness itself loads — a built-in kind's — it is live context on top of that; where the kind is your own, who reads it is yours to know and not temper's to claim. Declare the member in the program and re-emit; for a directory whose documents are authored in place rather than projected, declare its kind `local` so `check` derives the rows at read time instead. Advisory because a tree mid-adoption legitimately carries documents the program has not reached yet; dial this label to `required` — or re-declare the clause — once every document at a governed locus should be one you declared.",
-    cite: "https://github.com/duct-tape-and-markdown/temper/blob/main/specs/decisions/0054-the-root-member-carries-a-contract.md (retrieved 2026-11-26)",
+    cite: "https://github.com/duct-tape-and-markdown/temper/blob/main/specs/model/contract.md#clause (retrieved 2026-12-01)",
   }),
   clause(engineMatches(), {
     severity: "advisory",

@@ -420,7 +420,7 @@ test("a kind's and a member's own enforcement modes lower to `mode` rows beneath
 });
 
 test("the declared-contract marker rides every `expect` binding and an authored root contract, and omits itself where the author declared none", () => {
-  // Decision 0072's whole mechanism at the writer. An authored empty clause array writes
+  // The declared-contract mechanism at the writer. An authored empty clause array writes
   // no clause row — identical to a kind the program never bound — so declaredness needs a
   // fact of its own, and this is where it is written.
   const empties = harness({
@@ -863,8 +863,8 @@ test("a settings permissions authored as undefined joins the derived permission 
 
 // ---------------------------------------------------------------------------
 // Kinds in play — an embedded kind takes a locus-optional kind-fact row only when it
-// declares something of its own for one to carry: `guidance`/`cite` (decision 0045) or a
-// leaf set (decision 0053). Either way it takes no standalone projection, since its
+// declares something of its own for one to carry: `guidance`/`cite` or a
+// leaf set. Either way it takes no standalone projection, since its
 // members reach the corpus through their host alone.
 // ---------------------------------------------------------------------------
 
@@ -944,8 +944,7 @@ test("an embedded kind declaring only a leaf set takes a fact row carrying it in
     unitShape: "file",
     leaves: { verdict: true, rationale: true },
   });
-  // No member of the kind is in this surface — the adopter's actual moment (decision
-  // 0053). The kind is in play through the admission alone, and the leaf set is the only
+  // No member of the kind is in this surface — the adopter's actual moment. The kind is in play through the admission alone, and the leaf set is the only
   // thing it declares of its own: an embedded kind declaring nothing takes no row at all,
   // so without this the column would never reach the lock for the very kinds it exists to
   // teach.
@@ -977,8 +976,8 @@ test("a leaf-set witness is exhaustive over the kind's surface — a partial one
   const whole: LeafSet<DecisionLeaves> = { verdict: true, rationale: true };
   // @ts-expect-error a witness omitting one key of the surface does not type-check: the
   // record's stripped optionality is what makes a partial set *unwritable* rather than
-  // merely discouraged, which is what keeps it off decision 0053's rejected list (a
-  // free-hand leaf schema — a second place to be wrong about the member type).
+  // merely discouraged, which is what keeps it from being a
+  // free-hand leaf schema — a second place to be wrong about the member type.
   const partial: LeafSet<DecisionLeaves> = { verdict: true };
   // Nothing at runtime tells the two apart — the refusal is `tsc`'s alone, and this
   // suite's `tsc -p` pass is where it is held.
@@ -1974,7 +1973,7 @@ test("an edge field resolves an embedded target by either spelling — the bare 
   // `law-5` is the bare key, lifted into `invariant:law-5` by the one-element `to` set;
   // the full spelling composes through the host. Both name the one nested member, so both
   // render the same reference — and the rendered address is the canonical nested one,
-  // whichever spelling the leaf authored (decision 0049).
+  // whichever spelling the leaf authored.
   const rendered = "See [law-5](.claude/rules/surface.md) — the invariant at `rule:surface/invariant/law-5`.\n";
   assert.equal(build("law-5"), rendered);
   assert.equal(build("rule:surface/invariant/law-5"), rendered);
@@ -2655,7 +2654,7 @@ test("a telemetry declaration reaching a tool the harness does not compose is re
 });
 
 test("a hook() carrying two handlers is one registration row — one call, one matcher group", () => {
-  // The group is the member grain (0075): however many handlers a group fires, it is one
+  // The group is the member grain: however many handlers a group fires, it is one
   // row at one address, and the handlers are its `hooks` array keyed by position.
   const h = harness({
     members: [
@@ -2690,7 +2689,7 @@ test("a hook() carrying two handlers is one registration row — one call, one m
 });
 
 test("a tap hook joins an authored group at the same (event, matcher) as a further handler, never a second row", () => {
-  // 0075's second consequence. `SkillInvoked` taps `PostToolUse`/`Skill`; the program
+  // A tap joins a claimed group. `SkillInvoked` taps `PostToolUse`/`Skill`; the program
   // already authors a group at exactly that pair, so the synthesized handler appends to it
   // — one group on the wire, two handlers — while the `InstructionsLoaded` tap, whose pair
   // nothing claims, still mints a row of its own.
@@ -2754,7 +2753,7 @@ test("a tap hook joins an authored group at the same (event, matcher) as a furth
 });
 
 test("two matcher groups on one event are two members at one collection key", () => {
-  // 0074's split. The group is the member, and one event keys every group under it, so
+  // The group is the member, and one event keys every group under it, so
   // the member's name joins the matcher's authored bytes onto the event while the row
   // keeps keying `hooks.<Event>` — where the group still writes. On the bare-event name
   // these two were one address twice.

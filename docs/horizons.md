@@ -93,7 +93,7 @@ that evidence, not preference, is the bite condition.
   hero asserts a single developer's session history as the project's, and the
   static entry above wants exactly that hero; (b) a **live localhost UI**, the
   form this arrived in, collides with the kernel's "still offline, still no
-  runtime" (0032) and inherits the delivery-posture note's version-and-secure
+  runtime" and inherits the delivery-posture note's version-and-secure
   half, though not its duplicate-transport half — that objection was about an
   *agent* transport, and a human-facing view duplicates none; (c) the
   longitudinal value ("never loads") needs weeks of history, so the live crawl
@@ -218,7 +218,7 @@ that evidence, not preference, is the bite condition.
   kinds, and the spec → plan → build loop — components and processes tested
   together, graduating into the public starter plus its documentation. Full
   design material: `docs/base-harness-primer.md` (pre-intent, same standing
-  as this file). *Rents:* layout content (0019), `install`'s conversion,
+  as this file). *Rents:* layout content, `install`'s conversion,
   `bundle`, the requirement machinery, the demo posture
   (`specs/distribution.md`). *Tensions:* the second-corpus clause
   (`specs/model/representation.md`, "Reach" — a second corpus is a feature,
@@ -290,12 +290,13 @@ that evidence, not preference, is the bite condition.
   base-harness implemented-by mapping.
 
 - `(field-reach)` — RATIFIED 2026-09-22; current home
-  `specs/decisions/0056` (a predicate; the corpus does not enumerate the
-  vocabulary).
+  `specs/model/contract.md`, "clause" (a predicate; the corpus does not
+  enumerate the vocabulary).
 
 - `(declared-input)` — RATIFIED 2026-09-22; current home
   `specs/model/authoring.md`, "The SDK" (inputs), and `pipeline.md`,
-  "Drift". Its severity rides 0054's root contract.
+  "Drift". Its severity rides the root member's contract
+  (`specs/model/contract.md`, "clause").
 
 - `(surface-authority-lock)` — RATIFIED 2026-07-03 ("surface authority is a
   declared posture, never a baked stance"); current home `specs/intent.md`

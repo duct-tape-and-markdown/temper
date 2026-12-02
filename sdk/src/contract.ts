@@ -432,8 +432,7 @@ export const degree = (bounds: {
  * Each-grain over the **selection** the clause binds to, and judged by the reference
  * graph rather than any member's own fields. It belongs in **no default contract**: a
  * clause demanding every member be reached is the declaration-density demand
- * `specs/intent.md`'s invariant 1 forbids unless the author declares it
- * (`specs/decisions/0056-reached-from-joins-the-vocabulary.md`).
+ * `specs/intent.md`'s invariant 1 forbids unless the author declares it.
  */
 export const reachedFrom = (roots: string, via?: readonly string[]): Predicate =>
   via === undefined

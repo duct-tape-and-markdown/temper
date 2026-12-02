@@ -720,7 +720,7 @@ fn two_field_skill(name: &str, routes_to: &str, cites: &str) -> String {
     )
 }
 
-/// The dead-chain corpus decision 0056 names: the skill `a` routes to `b`, `b` to `c`
+/// The dead-chain corpus: the skill `a` routes to `b`, `b` to `c`
 /// (optionally back to `b`, closing a ring inside the closure), and `d` routes nowhere.
 /// The requirement `entrypoint`'s one satisfier is `a`, so the forward closure over
 /// `routes_to` is `{a, b, c}` and `d` alone sits outside it.
@@ -817,7 +817,7 @@ fn a_one_hop_degree_floor_fires_on_the_root_the_closure_holds() {
     // The same dead chain, judged by a one-hop `degree` floor instead: `incoming >= 1`
     // reads the arcs *at* each member, so the root `a` — which nothing points at — fires
     // beside `d`. That false positive on a declared entrypoint is exactly what the
-    // closure predicate exists to retire (0056).
+    // closure predicate exists to retire.
     write_dead_chain_harness(&root, false);
     common::write_lock(
         &root,
@@ -1007,7 +1007,7 @@ fn a_selection_with_no_reached_from_clause_produces_no_finding() {
 /// The `gate` requirement bound to `rule`, carrying an **advisory** `mention-reachable`
 /// clause over `paths` → `paths`: the source rule's own scope field, and the field read
 /// off the *mentioned* member for its gate. Advisory is the shipped severity — literal
-/// containment can be wrong, so the check must not block (0028).
+/// containment can be wrong, so the check must not block.
 fn mention_reachable_requirement() -> RequirementRow {
     RequirementRow {
         clauses: vec![ClauseRow {
@@ -1082,7 +1082,7 @@ fn a_scoped_source_outside_the_mentioned_targets_gate_is_an_advisory_finding() {
 /// The second diagnosis: an **unscoped** source mentioning a gated target. The rule is
 /// always loaded, the skill only after a `docs/**` read — so every session outside the
 /// gate carries an obligation it cannot act on. Killed the session's "the mention is
-/// just early" position: the probe showed the sad path is a hard error (0028).
+/// just early" position: the probe showed the sad path is a hard error.
 #[test]
 fn an_unscoped_source_mentioning_a_gated_target_is_an_advisory_finding() {
     let run = mention_reachable_run("mr-unscoped", None, Some("docs/**"), true);
@@ -3173,7 +3173,7 @@ mod target_set {
     }
 }
 
-/// **Containment is an incidence** (decision 0052): a host carries one derived edge to
+/// **Containment is an incidence**: a host carries one derived edge to
 /// each embedded member its body composes, under `contains:<kind>` for the admitted
 /// kind. The adopter's floor — "every rule body carries at least one directive or
 /// consult" — is one `degree` bound over the union of two `contains:` fields, and the

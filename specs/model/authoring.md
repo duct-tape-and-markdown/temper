@@ -90,7 +90,7 @@ merge the SDK already speaks — later layers win by array surgery, one
 algebra for every layer. Which slots exist, and how each kind composes across
 them, is the provider's documented fact, carried as cited data on the provider
 face per kind, never one stack for all. In the claude-code face, the user
-slot and the project co-reside in one session (0127). Memory, rules, hooks
+slot and the project co-reside in one session. Memory, rules, hooks
 and list-valued settings are additive: both load, and nothing reconciles a
 conflict. Same-name skills resolve personal over project, same-name
 subagents project over personal, and scalar settings project over user.
@@ -120,7 +120,7 @@ fails admissibility fails the check, fail-closed. `check` announces every
 active local member, every dialed clause, every joined lock, and the
 harness root it resolved where that differs from the path it was given.
 
-The user level joins the same way and no other (0127). A user-level harness
+The user level joins the same way and no other. A user-level harness
 is a temper program with its own lock, and naming that lock with `--layer`
 joins its declaration rows, members and requirements included, as a layer
 over this corpus. It is never joined by default, since a verdict that depends
@@ -131,4 +131,4 @@ its kind's cited precedence. Whether two differently named domains overlap
 is review, so `explain` narrates both scopes' requirements, patterns and
 context members side by side, each marked by scope. Temper reads the user
 level and never writes it: delivering into `~/.claude` stays with source
-control (0034).
+control.

@@ -109,7 +109,7 @@ fn whole_grain_bounds_the_selections_summed_extent_in_both_units() {
 
 #[test]
 fn an_extent_clause_bound_to_an_embedded_kind_judges_the_captured_span() {
-    // 0035's load-bearing case: an embedded kind's members carry a rendered span captured
+    // The load-bearing case: an embedded kind's members carry a rendered span captured
     // at emit, so `extent` is admissible over the embedded locus rather than fenced bodyless
     // — the fence that once let a hardcoded zero pass every budget. The judging that follows
     // is the file-side algebra unchanged: one `extent`, one type, decided over a captured
@@ -190,7 +190,7 @@ fn a_lock_carrying_the_retired_max_lines_predicate_refuses_at_load() {
 #[test]
 fn an_extent_row_naming_an_unknown_unit_refuses_at_load() {
     // The unit is a closed set too: an `extent` row whose unit is outside it is no clause,
-    // refused at load rather than measuring nothing. `tokens` is the tempting one 0035
+    // refused at load rather than measuring nothing. `tokens` is the tempting one,
     // rejected for instability.
     let bad_unit = row("extent", Some("tokens"), Some(200));
     assert!(matches!(

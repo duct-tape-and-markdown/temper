@@ -336,7 +336,7 @@ pub struct Announcement {
     /// its findings at the skill ([`Announcement::skill_pointer`]), the skill that teaches
     /// how to read a finding and when to challenge the contract instead of fixing the
     /// member. `None` names nothing, since a pointer is only true for a reader who has the
-    /// skill it names (decision 0103).
+    /// skill it names.
     pub temper_skill: Option<String>,
 }
 
