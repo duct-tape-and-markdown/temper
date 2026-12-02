@@ -160,6 +160,10 @@ The only fixed checks — preconditions of judging, never opinions:
   no dangling verifier. Every finding is an error.
 - **acyclicity** — the import relation is well-founded; a cyclic graph makes
   evaluation itself ill-defined.
+- **non-emptiness** — `check` judges at least one member: a root it resolves
+  to no member fails as an error naming that root, since a verdict over
+  nothing reads exactly as a clean pass. A path that does not exist names no
+  root at all, and `check` refuses it as a usage fault before judging.
 
 If anyone could ever want to dial a check's severity, it is a clause.
 
