@@ -13,6 +13,12 @@ import { direct, doc, invariantOf, orient, playbook, sectionOf, standard, summar
 /** The tool a test or compiler holder runs: an invariant it holds draws its `check` edge here. */
 export const cargo = tool({ system: "cargo" });
 
+/**
+ * flume, whose judge runs each build entry's test lines on the merge and the base. It is the
+ * repository's own dependency (the root `pnpm-lock.yaml` pins it), never the program's.
+ */
+export const flume = tool({ package: "@dtmd/flume", bin: "flume", project: "." });
+
 const serves = "root/requirement/engineering-standard";
 
 const inv_oneJobOneHome = invariantOf({
@@ -142,6 +148,18 @@ field or finding.`,
   serves,
 });
 
+const std_entryTestsRedOnBase = invariantOf({
+  key: "entry-tests-red-on-base",
+  title: "A build entry's test lines fail on the base",
+  rule: "Every `tests[]` line of a build entry names a test that passes on the merged tree and fails on the base.",
+  tell: "a `tests[]` line the judge reports green on the base, or unnamed.",
+  held: {
+    check: flume,
+    in: input(import.meta.url, "../../.flume/runner.mjs"),
+    says: "flume's judge, through the runner that finds each line's test.",
+  },
+});
+
 const inv_fixShipsItsTest = invariantOf({
   key: "fix-ships-its-test",
   title: "A fix ships the test that would have caught it",
@@ -150,7 +168,10 @@ const inv_fixShipsItsTest = invariantOf({
 walk fix with its walk-count pin, a seam fix with its gauntlet cell, a false green
 with its real assertion.`,
   tell: "a fix whose tests pass on the pre-fix tree.",
-  held: { review: "the tests judge (`named lines`)." },
+  held: {
+    standards: [std_entryTestsRedOnBase],
+    review: "the read of a fix landed by hand, which no judge runs.",
+  },
   serves,
 });
 

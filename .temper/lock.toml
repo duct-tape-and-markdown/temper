@@ -167,8 +167,8 @@ emit_hash = "b10bebecb7fd54b6949b15d74a900da1a2a693e5357fc82382ce523e19325357"
 name = "fix-ships-its-test"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/fix-ships-its-test.md"
-source_hash = "0ff6f11a1cf8c075c62a0240d9daac8847c2ff8df692197f8183a9f2fdd56d45"
-emit_hash = "0ff6f11a1cf8c075c62a0240d9daac8847c2ff8df692197f8183a9f2fdd56d45"
+source_hash = "26cab3bcb2189dd00e5fa956ed96fa8f71a93a06b71c3db6559b4d38483aff8e"
+emit_hash = "26cab3bcb2189dd00e5fa956ed96fa8f71a93a06b71c3db6559b4d38483aff8e"
 
 [[supporting-doc]]
 name = "flat-tree"
@@ -1030,6 +1030,12 @@ host = "root"
 kind = "tool"
 key = "cargo"
 leaves = { system = "cargo" }
+
+[[declaration.nested_member]]
+host = "root"
+kind = "tool"
+key = "flume"
+leaves = { bin = "flume", package = "@dtmd/flume", project = "." }
 
 [[declaration.nested_member]]
 host = "root"
@@ -2433,14 +2439,23 @@ rendered_chars = 136
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/fix-ships-its-test"
 kind = "invariant"
+key = "entry-tests-red-on-base"
+leaves = { check = "root/tool/flume", held = "check", holder = "flume's judge, through the runner that finds each line's test.", level = "2", rule = "Every `tests[]` line of a build entry names a test that passes on the merged tree and fails on the base.", tell = "a `tests[]` line the judge reports green on the base, or unnamed.", title = "A build entry's test lines fail on the base" }
+placed_edges = []
+rendered_lines = 5
+rendered_chars = 305
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/fix-ships-its-test"
+kind = "invariant"
 key = "fix-ships-its-test"
-leaves = { held = "review", holder = "the tests judge (`named lines`).", level = "1", rule = "A fix ships the test that would have caught it.", serves = ["root/requirement/engineering-standard"], tell = "a fix whose tests pass on the pre-fix tree.", title = "A fix ships the test that would have caught it", why = """
+leaves = { held = "standards", level = "1", remainder = "the read of a fix landed by hand, which no judge runs.", rule = "A fix ships the test that would have caught it.", serves = ["root/requirement/engineering-standard"], tell = "a fix whose tests pass on the pre-fix tree.", through = ["skill:engineering/supporting-doc/fix-ships-its-test/invariant/entry-tests-red-on-base"], title = "A fix ships the test that would have caught it", why = """
 The cost section's "lands with its count-pin," generalized past performance: a
 walk fix with its walk-count pin, a seam fix with its gauntlet cell, a false green
 with its real assertion.""" }
-placed_edges = []
+placed_edges = ["through"]
 rendered_lines = 9
-rendered_chars = 386
+rendered_chars = 433
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/flat-tree"
@@ -3067,6 +3082,10 @@ member = "root/tool/cargo"
 source_path = ".temper/playbooks/engineering.ts"
 
 [[declaration.member_source]]
+member = "root/tool/flume"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
 member = "root/tool/tsc"
 source_path = ".temper/harness.ts"
 
@@ -3230,6 +3249,11 @@ source_path = "tests/it/check_cost.rs"
 import_hash = "00ddfb5736f135d102a5dd07a374aba1186c2d4b04f8301b3a8ef7e53ac2496b"
 
 [[declaration.input]]
+member = "skill:engineering/supporting-doc/fix-ships-its-test"
+source_path = ".flume/runner.mjs"
+import_hash = "6106f5134a1b88f8b01215e132a243954eec84d80040e464e74ef1dd1122535a"
+
+[[declaration.input]]
 member = "skill:engineering/supporting-doc/seam-gate"
 source_path = "tests/it/builtin_lock_frozen.rs"
 import_hash = "cdcc29d8dc03b6d4e3f976a3143090c7bc0dff2aebac1c64aa4781454ba5c6a2"
@@ -3242,7 +3266,7 @@ import_hash = "3513a2dd05c72537a95430096150cb3880a14abcfae52295ebdc64ce3306cc37"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/harness.ts"
-import_hash = "8982de74289e702f2110270ddb744c5bf4ca2168f0615c1866f15fe3999c938d"
+import_hash = "7fd7080d9045b130277e029621f2135db99013e23c79540d12cf98e1739206f7"
 
 [[declaration.module]]
 member = "root"
@@ -3267,7 +3291,7 @@ import_hash = "709bf21fd24ec9cfc67515afdc879a115050fe64c4754cdc38f194f15958d7c5"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/engineering.ts"
-import_hash = "7f51bb8601db18b1850036ee1eb0d4e26c6b747fdd826bb371d645c798dbdc3a"
+import_hash = "3dbe646e9d19e559c3ac7c16954658df9c22ef9f481c5acbcdf647105f244734"
 
 [[declaration.module]]
 member = "root"
