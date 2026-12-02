@@ -128,8 +128,10 @@ program, riding the lock or embedded in the engine — none can drift.
    keeps it beside the node. Any
    node may draw **serves**, a many edge to each requirement whose intent
    it carries (one rule often rests on several); serving is not satisfying, so a node traces intent without
-   counting toward a requirement's fill. A node that draws no serves edge
-   serves what the nearest member enclosing it satisfies: the member it is
+   counting toward a requirement's fill. The serves field declares the
+   enclosing-intent default (`model/representation.md`, "kind"), so a node
+   that draws no serves edge serves what the nearest member enclosing it
+   satisfies: the member it is
    composed into, or, where that one satisfies nothing, the member nesting
    it (a skill's topic takes its skill's). The edges are written to the
    lock as the node's own, so the gate judges only edges the lock carries,
