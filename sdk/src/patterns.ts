@@ -65,6 +65,7 @@ export type {
   ProcedureInit,
   Section,
   Step,
+  Unverified,
   Words,
 } from "./vocabulary.js";
 export {

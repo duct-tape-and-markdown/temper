@@ -196,18 +196,23 @@ export const invariant: KindDefinition<InvariantFields> = kind<InvariantFields>(
 
 /**
  * An external fact: a claim about a tool or platform this code depends on, what it means
- * for the work, and its source — a cited document or a probe with its version.
+ * for the work, and its source — a cited document or a probe with its version, or, where
+ * `sourced` is `unverified`, what is missing before it can be cited.
  */
-export const fact = kind<{ claim: string; level: string; detail: string; source: string; serves: string }>(
+export const fact = kind<{ claim: string; level: string; detail: string; source: string; sourced: string; serves: string }>(
   {
     name: "fact",
     ...embedded,
-    leaves: { claim: true, level: true, detail: true, source: true, serves: true },
+    leaves: { claim: true, level: true, detail: true, source: true, sourced: true, serves: true },
     edgeFields: [serves],
   },
   {
     render: (value) =>
-      paragraphs(heading(value.leaves.level, value.leaves.claim), value.leaves.detail, `**Source:** ${value.leaves.source ?? ""}`),
+      paragraphs(
+        heading(value.leaves.level, value.leaves.claim),
+        value.leaves.detail,
+        `**Source:** ${value.leaves.sourced === "unverified" ? "unverified — " : ""}${value.leaves.source ?? ""}`,
+      ),
   },
 );
 
@@ -396,9 +401,18 @@ export interface FactInit {
   readonly claim: string;
   /** What it means for the work: the consequence, and what to do instead. */
   readonly detail: Words;
-  /** Where it was learned: a document with its retrieval date, or a probe with its version. */
-  readonly source: Words;
+  /**
+   * Where it was learned: a document with its retrieval date, or a probe with its version.
+   * A fact not yet cited is `{ unverified: <what is missing> }`, typed so the gate reads the
+   * marker, never a word in the source's text.
+   */
+  readonly source: Words | Unverified;
   readonly serves?: Intent | readonly Intent[];
+}
+
+/** A fact source not yet cited: what is missing before it can be. */
+export interface Unverified {
+  readonly unverified: Words;
 }
 
 /** A fact node, and the field a summary reads off it: its claim. */
@@ -411,19 +425,34 @@ export interface FactNode {
  * Compose a fact node.
  *
  * # Throws
- * If `source` is blank: an external fact is cited, or marked `UNVERIFIED`.
+ * If `source` is blank, or an unverified marker names nothing missing: an external fact is
+ * cited, or typed unverified naming what is missing.
  */
 export function factOf(init: FactInit): FactNode {
-  const source = typeof init.source === "string" ? init.source : init.source.template;
-  if (source.trim() === "") {
+  const unverified = typeof init.source !== "string" && "unverified" in init.source;
+  const words: Words = unverified ? (init.source as Unverified).unverified : (init.source as Words);
+  if ((typeof words === "string" ? words : words.template).trim() === "") {
     throw new Error(
-      `fact \`${init.key}\`: \`source\` is blank — cite the document (with its retrieval date) or the probe ` +
-        "(with its version) it was learned from, or write `UNVERIFIED`.",
+      unverified
+        ? `fact \`${init.key}\`: \`unverified\` is blank — name what is missing before it can be cited.`
+        : `fact \`${init.key}\`: \`source\` is blank — cite the document (with its retrieval date) or the probe ` +
+            "(with its version) it was learned from, or pass `{ unverified: <what is missing> }`.",
     );
   }
-  const leaves = { claim: init.claim, level: "1", detail: init.detail, source: init.source, ...intentLeaf(init.serves) };
+  const leaves = {
+    claim: init.claim,
+    level: "1",
+    detail: init.detail,
+    source: words,
+    sourced: unverified ? "unverified" : "cited",
+    ...intentLeaf(init.serves),
+  };
   return {
-    value: embeddedMemberValue({ kind: fact, key: init.key, leaves: leaves as Record<"claim" | "level" | "detail" | "source" | "serves", LeafValue> }),
+    value: embeddedMemberValue({
+      kind: fact,
+      key: init.key,
+      leaves: leaves as Record<"claim" | "level" | "detail" | "source" | "sourced" | "serves", LeafValue>,
+    }),
     claim: init.claim,
   };
 }
@@ -600,7 +629,7 @@ export function admission(): Admission[] {
 
 /**
  * The contracts the vocabulary's edges allow, advisory as every shipped default enters:
- * an invariant held by nothing is a finding. A `fix` edge reaches a procedure by its
+ * an invariant held by nothing is a finding, and so is a fact typed unverified. A `fix` edge reaches a procedure by its
  * declared target, so resolution holds it, and a topic nothing reaches is already the
  * `supporting-doc` kind's own default finding.
  */
@@ -612,6 +641,16 @@ export const vocabularyContracts: readonly ExpectBinding[] = [
         severity: "advisory",
         guidance:
           "An invariant held by nothing is a promise no check keeps: name the tool that executes the judgment, or the review that holds it.",
+      }),
+    ],
+  },
+  {
+    kind: fact as KindDefinition<never>,
+    clauses: [
+      clause(deny("sourced", ["unverified"]), {
+        severity: "advisory",
+        guidance:
+          "A fact typed unverified is a claim nobody has cited yet: fetch the document or run the probe its marker names, then cite it as the source.",
       }),
     ],
   },

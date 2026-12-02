@@ -134,8 +134,28 @@ test("a fact renders its claim as its heading, then what it means and its source
   );
 });
 
-test("a fact names its source: a blank one refuses, since an external fact is cited or marked UNVERIFIED", () => {
-  assert.throws(() => factOf({ key: "x", claim: "X.", detail: "y.", source: " " }), /fact `x`: `source` is blank/);
+test("a blank fact source refuses naming the unverified marker rather than the prefix convention", () => {
+  assert.throws(
+    () => factOf({ key: "x", claim: "X.", detail: "y.", source: " " }),
+    (err: Error) => /fact `x`: `source` is blank/.test(err.message) && /\{ unverified: /.test(err.message) && !/`UNVERIFIED`/.test(err.message),
+  );
+  assert.throws(() => factOf({ key: "x", claim: "X.", detail: "y.", source: { unverified: " " } }), /fact `x`: `unverified` is blank/);
+});
+
+test("an unverified fact renders what is missing as its source", () => {
+  const nameMax = factOf({
+    key: "name-max",
+    claim: "Filesystem `NAME_MAX` is 255",
+    detail: "Size an identifier off the tightest consumer.",
+    source: { unverified: "the NTFS limit is uncited." },
+  });
+  assert.equal(nameMax.value.leaves.sourced, "unverified");
+  const area = skill({ name: "area", description: "Use in the area.", prose: blocks() });
+  const h = harness({ members: [area, supportingDoc({ name: "name-max", host: area, prose: doc(nameMax) })], admit: admission() });
+  assert.equal(
+    body(h, "name-max"),
+    "# Filesystem `NAME_MAX` is 255\n\nSize an identifier off the tightest consumer.\n\n**Source:** unverified — the NTFS limit is uncited.\n",
+  );
 });
 
 test("an edge's embedded target kind is in play with the kind declaring it, so a harness composing none still resolves the edge", () => {
@@ -203,7 +223,10 @@ test("admission states the opinion: depth is gated, so memory and rules admit no
 test("the shipped contracts: an unheld invariant is advisory; the intent trace ships unbound", () => {
   assert.deepEqual(
     vocabularyContracts.map((binding) => [binding.kind.key, binding.clauses.map((c) => [c.predicate, c.severity])]),
-    [["invariant", [[{ key: "deny", field: "held", values: ["none"] }, "advisory"]]]],
+    [
+      ["invariant", [[{ key: "deny", field: "held", values: ["none"] }, "advisory"]]],
+      ["fact", [[{ key: "deny", field: "sourced", values: ["unverified"] }, "advisory"]]],
+    ],
   );
   assert.deepEqual(
     intentTrace.map((binding) => binding.kind.key),

@@ -601,7 +601,7 @@ fn a_spec_invariant_naming_no_runner_or_none_at_all_fails_check() {
 /// the rule carrying their claims as a summary.
 const FLUME_FACTS: &str = r#"
 import { harness } from "@dtmd/temper";
-import { admission, doc, factOf, orient, playbook, sectionOf, summaryOf } from "@dtmd/temper/patterns";
+import { admission, doc, factOf, orient, playbook, sectionOf, summaryOf, vocabularyContracts } from "@dtmd/temper/patterns";
 
 const facts = [
   factOf({
@@ -643,6 +643,7 @@ export default harness({
   require: { "platform-knowledge": { prose: "a session writing code that meets the platform finds the facts this repository has paid to learn" } },
   members: [...platformFacts.members],
   admit: admission(),
+  expect: [...vocabularyContracts],
 });
 "#;
 
@@ -665,6 +666,54 @@ fn flume_platform_facts_are_cited_nodes_one_topic_each_with_their_claims_summari
     );
     let (findings, ok) = common::check_harness(&harness);
     assert!(ok, "{findings:?}");
+}
+
+/// The `fact.deny.sourced` findings `check` reports on the harness `program` emits.
+fn unverified_findings(label: &str, program: &str) -> Vec<String> {
+    let (harness, into) = common::wire_sdk_harness(label, program);
+    emitted(&into);
+    let (findings, ok) = common::check_harness(&harness);
+    assert!(
+        ok,
+        "an unverified fact is advisory, never a failure: {findings:?}"
+    );
+    findings
+        .into_iter()
+        .filter(|line| line.contains("fact.deny.sourced"))
+        .collect()
+}
+
+#[test]
+fn a_fact_whose_source_is_typed_unverified_is_an_advisory_finding_under_the_shipped_vocabulary_contracts()
+ {
+    let program = FLUME_FACTS.replace(
+        r#"source: "Measured on vitest 2.1.9.","#,
+        r#"source: { unverified: "the vitest version it was measured on" },"#,
+    );
+    let unverified = unverified_findings("flume-facts-unverified", &program);
+    assert_eq!(unverified.len(), 1, "{unverified:?}");
+    assert!(
+        unverified[0].contains("chai-truncation"),
+        "{}",
+        unverified[0]
+    );
+}
+
+#[test]
+fn a_cited_fact_draws_no_unverified_finding_under_the_shipped_vocabulary_contracts() {
+    let cited = FLUME_FACTS.replace(
+        r#"source: "UNVERIFIED: shared across ext4, APFS and NTFS by their documented limits.","#,
+        r#"source: "ext4, APFS and NTFS documentation, retrieved 2026-12-02.","#,
+    );
+    let unverified = unverified_findings("flume-facts-cited", &cited);
+    assert!(unverified.is_empty(), "{unverified:?}");
+}
+
+#[test]
+fn a_fact_source_whose_words_begin_with_the_unverified_prefix_reads_as_cited() {
+    assert!(FLUME_FACTS.contains(r#"source: "UNVERIFIED: "#));
+    let unverified = unverified_findings("flume-facts-prefix", FLUME_FACTS);
+    assert!(unverified.is_empty(), "{unverified:?}");
 }
 
 #[test]
