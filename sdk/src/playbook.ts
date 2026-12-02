@@ -1,7 +1,10 @@
 /**
  * The playbook — one area of guidance emitted across the surfaces Claude Code loads for
  * it: a `rule` holding the area's standing facts, and a `skill` whose `SKILL.md` routes to
- * one `supporting-doc` topic per procedure, every reference between them a typed mention.
+ * one `supporting-doc` topic per procedure or standard, every reference between them a
+ * typed mention. Each part takes the form its input takes: typed `facts` (a `blocks()`
+ * body) type the rule's pointer and the skill's router as directives, and a
+ * {@link procedure} or {@link standard} topic is typed while a plain one stays prose.
  * The consumer supplies the content (the name, the facts, the description, the topics);
  * the shape supplies the wiring and the wording, whose router is a default the consumer
  * replaces.
@@ -20,7 +23,10 @@ import { recordPattern } from "./pattern-origin.js";
 import { bash, capability } from "./needs.js";
 import type { Capability } from "./needs.js";
 import { blocks, joined, linked, linkedText, mentionOf } from "./prose.js";
-import type { Mentionable, Prose, Text } from "./prose.js";
+import type { Blocks, Mentionable, Prose, Text } from "./prose.js";
+import type { Input } from "./kind.js";
+import { direct, orient, routeTo, steps } from "./vocabulary.js";
+import type { InvariantBlock, Words } from "./vocabulary.js";
 import type { AreaMode, AreaRow } from "./generated/index.js";
 
 /**
@@ -65,14 +71,52 @@ export interface NestedTrigger {
  */
 export type PlaybookTrigger = PathsTrigger | NestedTrigger;
 
-/** One procedure the skill routes to — its own file beside `SKILL.md`. */
+/** A typed topic body — a {@link procedure} or a {@link standard}. */
+export interface TopicBody {
+  readonly form: "procedure" | "standard";
+  readonly prose: Blocks;
+  /** The files its invariants' holders fingerprint; the topic member declares them. */
+  readonly inputs: readonly Input[];
+}
+
+/** Compose a procedure topic: its heading, an optional orientation, then its numbered steps. */
+export function procedure(init: { title: string; about?: Words; steps: readonly [Words, ...Words[]] }): TopicBody {
+  return {
+    form: "procedure",
+    prose: blocks(
+      orient("title", `# ${init.title}`),
+      ...(init.about === undefined ? [] : [orient("about", init.about)]),
+      ...steps(...init.steps),
+    ),
+    inputs: [],
+  };
+}
+
+/**
+ * Compose a standard topic: an optional orientation, then its invariants, each carrying its
+ * holder's inputs onto the topic member.
+ */
+export function standard(init: { about?: Words; invariants: readonly [InvariantBlock, ...InvariantBlock[]] }): TopicBody {
+  return {
+    form: "standard",
+    prose: blocks(...(init.about === undefined ? [] : [orient("about", init.about)]), ...init.invariants.map((block) => block.value)),
+    inputs: init.invariants.flatMap((block) => block.inputs),
+  };
+}
+
+/** One topic the skill routes to — its own file beside `SKILL.md`. */
 export interface PlaybookTopic {
   /** The topic's file stem — `<name>.md` beside `SKILL.md`. */
   readonly name: string;
   /** The moment the router sends Claude to it — "deploying to staging". */
   readonly when: string;
-  /** The procedure itself. */
-  readonly prose: Prose;
+  /** The topic itself: a typed {@link procedure} or {@link standard}, or plain prose. */
+  readonly prose: Prose | TopicBody;
+}
+
+/** Whether a topic's body is typed. */
+function isTopicBody(prose: Prose | TopicBody): prose is TopicBody {
+  return "form" in prose;
 }
 
 /** What the router renderer receives: the skill's name and a link per topic. */
@@ -185,8 +229,11 @@ export interface PlaybookInit {
    * playbook, since its rule loads only on a read and never before.
    */
   readonly description: string;
-  /** The area's standing facts — the rule's body, before its pointer to the skill. */
-  readonly facts: Text;
+  /**
+   * The area's standing facts — the rule's body, before its pointer to the skill. A
+   * `blocks()` body types the playbook: its pointer and router render as directives.
+   */
+  readonly facts: Text | Blocks;
   /** The procedures, one topic file each. At least one. */
   readonly topics: readonly PlaybookTopic[];
   /** What the area loads on; absent, its rule loads at launch. */
@@ -508,10 +555,30 @@ export function playbook(init: PlaybookInit): Playbook {
       link: { address: nestedAddress(host, supportingDoc.key, topic.name), display: topic.name, form: "path" },
     })),
   });
-  const routing = skill({ ...fields, prose: body });
-  const topics = init.topics.map((topic) =>
-    supportingDoc({ name: topic.name, host: routing, ...claims(undefined), prose: topic.prose }),
+  // Typed facts type the playbook's own lines too: the author's words in them (topic names
+  // and their moments) then face the same admission as every other block.
+  const typed = init.facts.kind === "blocks";
+  if (typed && init.render?.router !== undefined) {
+    throw new Error(
+      `playbook \`${name}\`: a custom \`render.router\` returns text whose links are path mentions, which a ` +
+        "typed block cannot carry — drop it, or give the playbook plain `text` facts.",
+    );
+  }
+  const routes = init.topics.map((topic) =>
+    routeTo(topic.when, nestedAddress(host, supportingDoc.key, topic.name), `route-${topic.name}`),
   );
+  const routing = skill({
+    ...fields,
+    prose: typed
+      ? blocks(orient("title", `# ${name}`), direct("open", "Open the one topic the step at hand needs:"), ...routes)
+      : body,
+  });
+  const topics = init.topics.map((topic) =>
+    isTopicBody(topic.prose)
+      ? supportingDoc({ name: topic.name, host: routing, ...claims(undefined), inputs: [...topic.prose.inputs], prose: topic.prose.prose })
+      : supportingDoc({ name: topic.name, host: routing, ...claims(undefined), prose: topic.prose }),
+  );
+  const pointing = pointer({ invocation, skill: mentionOf(routing) });
   const standing = rule({
     name: id,
     ...claims(init.satisfies?.rule),
@@ -519,7 +586,10 @@ export function playbook(init: PlaybookInit): Playbook {
     ...needs(fence),
     ...(paths === undefined ? {} : { paths }),
     ...(placement.rule === undefined ? {} : { location: placement.rule }),
-    prose: blocks(init.facts, pointer({ invocation, skill: mentionOf(routing) })),
+    prose:
+      init.facts.kind === "blocks"
+        ? blocks(...init.facts.values, direct("pointer", pointing))
+        : blocks(init.facts, pointing),
   });
   const { guard: guarding, precondition } = attached;
   const surfaces: [Member, string][] = [

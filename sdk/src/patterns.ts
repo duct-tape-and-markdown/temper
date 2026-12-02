@@ -49,8 +49,9 @@ export type {
   PlaybookTrigger,
   PointerView,
   RouterView,
+  TopicBody,
 } from "./playbook.js";
-export { playbook } from "./playbook.js";
+export { playbook, procedure, standard } from "./playbook.js";
 export type { Holder, InvariantBlock, InvariantFields, InvariantInit, Words } from "./vocabulary.js";
 export {
   admitVocabulary,

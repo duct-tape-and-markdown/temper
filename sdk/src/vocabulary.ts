@@ -14,6 +14,7 @@ import { clause, deny } from "./contract.js";
 import type { EmbeddedMemberValue, Input, KindDefinition } from "./kind.js";
 import { embeddedMemberValue, kind } from "./kind.js";
 import type { Text } from "./prose.js";
+import { supportingDoc } from "./builtins.js";
 
 /** A leaf's authored words: a plain string, or a `text` carrying mentions. */
 export type Words = string | Text;
@@ -73,8 +74,22 @@ export const contract = kind<{ rules: string }>(
   { render: (value) => value.leaves.rules ?? "" },
 );
 
+/**
+ * One line of a router: the moment to open a topic, and a link to it rendered from the
+ * resolved target, so a renamed or moved topic re-renders its link.
+ */
+export const route = kind<{ when: string; topic: string }>(
+  { name: "route", ...embedded, leaves: { when: true, topic: true }, edgeFields: [{ field: "topic", to: [supportingDoc] }] },
+  {
+    render: (value) => {
+      const target = value.targets.topic;
+      return target === undefined ? "" : `- When ${value.leaves.when}: read [${target.name}](${target.path}).`;
+    },
+  },
+);
+
 /** Every kind in the vocabulary, in declaration order. */
-export const vocabulary = [orientation, directive, step, invariant, contract] as const;
+export const vocabulary = [orientation, directive, step, route, invariant, contract] as const;
 
 /**
  * What holds an invariant. A `test` is a test or script file that executes the judgment; a
@@ -149,6 +164,10 @@ export const orient = (key: string, says: Words): EmbeddedMemberValue =>
 /** Compose a directive block. */
 export const direct = (key: string, says: Words): EmbeddedMemberValue =>
   embeddedMemberValue({ kind: directive, key, leaves: { says } });
+
+/** Compose a route to the topic at `address` — its host-qualified address. */
+export const routeTo = (when: Words, address: string, key: string): EmbeddedMemberValue =>
+  embeddedMemberValue({ kind: route, key, leaves: { when, topic: address } });
 
 /** Compose a procedure's steps, numbered in order and keyed `step-<n>`. */
 export function steps(...says: readonly Words[]): EmbeddedMemberValue[] {
