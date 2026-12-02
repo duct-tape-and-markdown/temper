@@ -362,7 +362,7 @@ test("a member authored on its own records no pattern row", () => {
 
 import { blocks, input } from "../src/index.js";
 import { rule as ruleKind, skill as skillKind, supportingDoc } from "../src/claude-code.js";
-import { admitVocabulary, invariantOf, orient, procedure, standard } from "../src/patterns.js";
+import { admitVocabulary, direct, invariantOf, orient, procedure, standard } from "../src/patterns.js";
 
 const typedHosts = () => admitVocabulary(ruleKind, skillKind, supportingDoc);
 const bodies = (members: ReturnType<typeof playbook>["members"], admit = typedHosts()) =>
@@ -416,12 +416,12 @@ test("a procedure renders its heading and numbered steps; a standard its invaria
     description: "Use in the area.",
     facts: blocks(orient("about", "# Area")),
     topics: [
-      { name: "ship", when: "shipping", prose: procedure({ title: "Ship", steps: ["Run the gate.", "Push."] }) },
+      { name: "ship", when: "shipping", prose: procedure({ title: "Ship", before: [direct("lead", "Ship from main only.")], steps: ["Run the gate.", "Push."] }) },
       { name: "pinned", when: "fixing a bug", prose: standard({ invariants: [held] }) },
     ],
   });
   const out = bodies(book.members);
-  assert.equal(out["supporting-doc:ship"], "# Ship\n\n1. Run the gate.\n\n2. Push.\n");
+  assert.equal(out["supporting-doc:ship"], "# Ship\n\nShip from main only.\n\n1. Run the gate.\n\n2. Push.\n");
   assert.equal(out["supporting-doc:pinned"], "# A fix ships its test\n\n**Tell:** a green pre-fix tree. **Held by:** the pin.\n");
   assert.deepEqual(book.topics.find((t) => t.name === "pinned")!.inputs, [pin]);
 });

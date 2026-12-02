@@ -24,7 +24,7 @@ import { bash, capability } from "./needs.js";
 import type { Capability } from "./needs.js";
 import { blocks, joined, linked, linkedText, mentionOf } from "./prose.js";
 import type { Blocks, Mentionable, Prose, Text } from "./prose.js";
-import type { Input } from "./kind.js";
+import type { EmbeddedMemberValue, Input } from "./kind.js";
 import { direct, orient, routeTo, steps } from "./vocabulary.js";
 import type { InvariantBlock, Words } from "./vocabulary.js";
 import type { AreaMode, AreaRow } from "./generated/index.js";
@@ -79,27 +79,33 @@ export interface TopicBody {
   readonly inputs: readonly Input[];
 }
 
-/** Compose a procedure topic: its heading, an optional orientation, then its numbered steps. */
-export function procedure(init: { title: string; about?: Words; steps: readonly [Words, ...Words[]] }): TopicBody {
+/**
+ * Compose a procedure topic: its heading, the typed blocks that lead into it (an orientation,
+ * or a directive where the lead instructs), then its numbered steps.
+ */
+export function procedure(init: {
+  title: string;
+  before?: readonly EmbeddedMemberValue[];
+  steps: readonly [Words, ...Words[]];
+}): TopicBody {
   return {
     form: "procedure",
-    prose: blocks(
-      orient("title", `# ${init.title}`),
-      ...(init.about === undefined ? [] : [orient("about", init.about)]),
-      ...steps(...init.steps),
-    ),
+    prose: blocks(orient("title", `# ${init.title}`), ...(init.before ?? []), ...steps(...init.steps)),
     inputs: [],
   };
 }
 
 /**
- * Compose a standard topic: an optional orientation, then its invariants, each carrying its
- * holder's inputs onto the topic member.
+ * Compose a standard topic: the typed blocks that lead into it, then its invariants, each
+ * carrying its holder's inputs onto the topic member.
  */
-export function standard(init: { about?: Words; invariants: readonly [InvariantBlock, ...InvariantBlock[]] }): TopicBody {
+export function standard(init: {
+  before?: readonly EmbeddedMemberValue[];
+  invariants: readonly [InvariantBlock, ...InvariantBlock[]];
+}): TopicBody {
   return {
     form: "standard",
-    prose: blocks(...(init.about === undefined ? [] : [orient("about", init.about)]), ...init.invariants.map((block) => block.value)),
+    prose: blocks(...(init.before ?? []), ...init.invariants.map((block) => block.value)),
     inputs: init.invariants.flatMap((block) => block.inputs),
   };
 }
