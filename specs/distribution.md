@@ -20,9 +20,9 @@ program, riding the lock or embedded in the engine — none can drift.
    consumer hydrates**: typed constructors in which temper supplies the
    structure, wiring, edges, rendering and default contract, and the
    consumer supplies the content (names, prose, paths, and its own field
-   vocabulary through a type parameter). A required parameter is where taste
-   lives and has no default; an optional one is mechanics, with a sensible
-   default. The shapes are the mechanics of using temper well (the gate
+   vocabulary through a type parameter). A required parameter is where the
+   consumer's content lives and has no default; an optional one is
+   mechanics, with a sensible default. The shapes are the mechanics of using temper well (the gate
    hooks, the typecheck, the emitted harness reference, whose description
    the consumer may hydrate)
    and the **playbook**, the central pattern: one area of guidance emitted
@@ -82,8 +82,13 @@ program, riding the lock or embedded in the engine — none can drift.
    calls, never fixed members it prunes: a consumer wanting fewer shapes
    composes the ones it wants, because an omit list is a second override
    mechanism and fixed members collide under one kind per name. Customization is typed options, with
-   `extend()` the escape hatch, and the patterns carry no taste: no memory
-   content, no conventions, telemetry opt-in. The patterns also ship a
+   `extend()` the escape hatch, and the patterns carry no content: no memory
+   content, no conventions, telemetry opt-in. Their opinion is their
+   shape: what a piece of information must carry, the edges it may draw,
+   and which surface admits it. That opinion binds only through admission
+   and contracts the consumer composes, dials or replaces, so the engine
+   still judges nothing the author did not declare (`intent.md`, "The
+   spine rule"). The patterns also ship a
    **block vocabulary**: the embedded kinds a body is typed into (an
    orientation, a directive, a step, a route to a topic, an invariant, and
    a contract derived from invariants), each with its leaves and render, and the admission that
