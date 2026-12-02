@@ -1,4 +1,4 @@
-engine = "0.0.30+unreleased.5ab38af60962"
+engine = "0.0.30+unreleased.573bfa09febe"
 
 [[memory]]
 name = "CLAUDE"
@@ -111,8 +111,8 @@ emit_hash = "02b0b9ca59162a3027f1de72d9d1988e6b2bcd5fa61c563b6ee16690482bd587"
 [[skill]]
 name = "temper"
 source_path = ".claude/skills/temper/SKILL.md"
-source_hash = "31d30586784b748431cfcba07486067aa4fb6691baa5043112ec65b761faf748"
-emit_hash = "31d30586784b748431cfcba07486067aa4fb6691baa5043112ec65b761faf748"
+source_hash = "c0dbeb3c6f5b54f91ae8007ab29063d8393773d7cddd784281f841ddb09cca93"
+emit_hash = "c0dbeb3c6f5b54f91ae8007ab29063d8393773d7cddd784281f841ddb09cca93"
 
 [[supporting-doc]]
 name = "check-the-neighbors"
@@ -262,7 +262,7 @@ leaves = ["says", "serves"]
 [[declaration.kind]]
 name = "fact"
 unit_shape = "file"
-leaves = ["claim", "level", "detail", "source", "serves"]
+leaves = ["claim", "level", "detail", "source", "sourced", "serves"]
 
 [[declaration.kind]]
 name = "handler"
@@ -284,7 +284,7 @@ guidance = "keep a handler's `type` among `command`/`http`/`mcp_tool`/`prompt`/`
 [[declaration.kind]]
 name = "invariant"
 unit_shape = "file"
-leaves = ["title", "level", "rule", "why", "tell", "holder", "held", "check", "fix", "serves"]
+leaves = ["title", "level", "rule", "why", "tell", "holder", "held", "check", "through", "remainder", "fix", "serves"]
 
 [[declaration.kind]]
 name = "memory"
@@ -368,7 +368,16 @@ cite = "https://code.claude.com/docs/en/skills (retrieved 2026-11-25)"
 name = "tool"
 unit_shape = "file"
 shape = "fields"
-leaves = ["package", "bin", "file", "system"]
+leaves = ["package", "bin", "project", "file", "system"]
+
+[[declaration.clause]]
+id = "fact.deny.sourced"
+kind = "fact"
+predicate = "deny"
+field = "sourced"
+severity = "advisory"
+guidance = "A fact typed unverified is a claim nobody has cited yet: fetch the document or run the probe its marker names, then cite it as the source."
+values = ["unverified"]
 
 [[declaration.clause]]
 id = "invariant.deny.held"
@@ -496,6 +505,10 @@ value = "block"
 
 [[declaration.assembly]]
 fact = "contract"
+from = "fact"
+
+[[declaration.assembly]]
+fact = "contract"
 from = "invariant"
 
 [[declaration.assembly]]
@@ -521,6 +534,12 @@ fact = "edge"
 from = "invariant"
 field = "check"
 to = ["tool"]
+
+[[declaration.assembly]]
+fact = "edge"
+from = "invariant"
+field = "through"
+to = ["invariant"]
 
 [[declaration.assembly]]
 fact = "edge"
@@ -1172,7 +1191,8 @@ rendered_chars = 16
 host = "rule:design"
 kind = "directive"
 key = "pointer"
-leaves = { says = "For a procedure in this area, use the `design` skill: it routes to one topic per procedure." }
+leaves = { says = "For a procedure in this area, use the `design` skill: it routes to one topic per procedure.", serves = ["root/requirement/design-standard"] }
+placed_edges = []
 rendered_lines = 1
 rendered_chars = 91
 
@@ -1182,7 +1202,8 @@ kind = "orientation"
 key = "about"
 leaves = { says = """
 How a design lands in `specs/`. Each line is a discipline the corpus has paid
-for; the design skill holds the disciplines whole and the procedure that restores each.""" }
+for; the design skill holds the disciplines whole and the procedure that restores each.""", serves = ["root/requirement/design-standard"] }
+placed_edges = []
 rendered_lines = 2
 rendered_chars = 165
 
@@ -1211,7 +1232,8 @@ rendered_chars = 683
 host = "rule:engineering"
 kind = "directive"
 key = "pointer"
-leaves = { says = "For a procedure in this area, use the `engineering` skill: it routes to one topic per procedure." }
+leaves = { says = "For a procedure in this area, use the `engineering` skill: it routes to one topic per procedure.", serves = ["root/requirement/engineering-standard"] }
+placed_edges = []
 rendered_lines = 1
 rendered_chars = 96
 
@@ -1225,7 +1247,8 @@ engineering skill holds its full section: its **tell** (the observable sign of
 a break at one place) and its **holder** (the strongest thing that holds it
 today, on the ladder: a type, then a test or pin, then a clause, then prose and
 review). A **misfit** is code the next holder up would refuse. A **downgrade**
-is a fix that holds the property lower than before, and is residue.""" }
+is a fix that holds the property lower than before, and is residue.""", serves = ["root/requirement/engineering-standard"] }
+placed_edges = []
 rendered_lines = 6
 rendered_chars = 455
 
@@ -1812,7 +1835,8 @@ kind = "directive"
 key = "2"
 leaves = { says = """
 Two channels, one skill. Check the target first — never re-file a capture
-that is already there.""" }
+that is already there.""", serves = ["root/requirement/friction-capture-procedure"] }
+placed_edges = []
 rendered_lines = 2
 rendered_chars = 96
 
@@ -1823,7 +1847,8 @@ key = "3"
 leaves = { says = """
 **The bar: exceptional, never a duty.** Most ticks and sessions file nothing.
 A capture names something you actually hit or touched this tick, with its
-actual cost — never speculative, never a substitute for finishing the job.""" }
+actual cost — never speculative, never a substitute for finishing the job.""", serves = ["root/requirement/friction-capture-procedure"] }
+placed_edges = []
 rendered_lines = 3
 rendered_chars = 226
 
@@ -1837,7 +1862,8 @@ process, missing operational knowledge, or a gate firing on a false positive
 — the test is recurrence × cost: something the next tick would likely hit
 too. Three parts: `## Symptom`, `## Cost this tick`, `## Suggested fix`. A
 fix you can ground in a named invariant may carry an apply-ready diff. The
-channel is gitignored; the inbox slice routes each note.""" }
+channel is gitignored; the inbox slice routes each note.""", serves = ["root/requirement/friction-capture-procedure"] }
+placed_edges = []
 rendered_lines = 6
 rendered_chars = 430
 
@@ -1851,7 +1877,8 @@ scaffolding copied once more (the engineering playbook's `one-job-one-home` topi
 touched but could not fix in your entry's scope. Consolidation inside your
 own entry's surface needs no note. A build tick writes only the note its own
 tag names; outside a build tick, the same finding is an inbox record,
-`.flume/inbox/<YYYY-MM-DD>-<slug>.md`.""" }
+`.flume/inbox/<YYYY-MM-DD>-<slug>.md`.""", serves = ["root/requirement/friction-capture-procedure"] }
+placed_edges = []
 rendered_lines = 6
 rendered_chars = 429
 
@@ -3190,7 +3217,7 @@ project = ".temper/tsconfig.json"
 [[declaration.input]]
 member = "skill:engineering/supporting-doc/shared-concept"
 source_path = "src/drift.rs"
-import_hash = "9b76955c1d5e6ed254458f4009735b2e207948d5b2af000d230a0b27826cee5d"
+import_hash = "7226f518a786754e82782ccbf33355b89ac517995dd83edfa5e8bc931b19e047"
 
 [[declaration.input]]
 member = "skill:engineering/supporting-doc/gauntlet"
