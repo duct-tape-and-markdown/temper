@@ -259,8 +259,8 @@ impl Layout {
         let mut cursor = 0;
         let mut preamble_taken = false;
         // The first field/collection that bound a heading with children, held until
-        // every later region is judged: any later heading-bound region left unbound
-        // means that heading's structure was swallowed, however far downstream.
+        // every later region is judged: any later collection left unbound means that
+        // heading's structure was swallowed, however far downstream.
         let mut swallowed: Option<(String, String)> = None;
 
         for (index, region) in self.regions.iter().enumerate() {
@@ -277,19 +277,12 @@ impl Layout {
                 LayoutRegion::Field { slot } => {
                     // A field binds only the heading that names it, so a missing section
                     // reads absent and the next heading stays for the region it names.
-                    // A name-bound field is never a swallow, so it records none.
+                    // A name-bound field is never a swallow, neither recording one nor
+                    // starved by one: no collection can take the heading naming it.
                     let Some(node) = tree
                         .get(cursor)
                         .filter(|node| names_slot(&node.heading, slot))
                     else {
-                        if let Some((swallowed, consumed)) = swallowed {
-                            return Err(LayoutError::SwallowedHeading {
-                                path: source_path.to_path_buf(),
-                                swallowed,
-                                consumed_slot: consumed,
-                                starved_slot: slot.clone(),
-                            });
-                        }
                         continue;
                     };
                     cursor += 1;
