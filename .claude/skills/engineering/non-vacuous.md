@@ -18,5 +18,4 @@ invariant 6) gets its code-level enforcement here:
   case **explicitly**, in its own test — vacuous-by-design is spelled,
   never inherited.
 
-**Tell:** a judge test with no populated-set assertion before its verdict.
-**Held by:** vacuity pins, and review where one is missing.
+**Tell:** a judge test with no populated-set assertion before its verdict. **Held by:** vacuity pins, and review where one is missing.

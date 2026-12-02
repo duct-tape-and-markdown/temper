@@ -1,5 +1,7 @@
-import { harness, input, reference, requirement, telemetry, tool } from "@dtmd/temper";
-import { settings } from "@dtmd/temper/claude-code";
+import { clause, count, harness, input, reference, requirement, telemetry, tool } from "@dtmd/temper";
+import { settings, supportingDoc } from "@dtmd/temper/claude-code";
+import { admitVocabulary, invariantContract } from "@dtmd/temper/patterns";
+import { memory, rule, skill } from "./kinds.ts";
 import { memory_CLAUDE } from "./memory/CLAUDE.ts";
 import { rule_collaboration } from "./rules/collaboration.ts";
 import { rule_publicProse } from "./rules/public-prose.ts";
@@ -48,6 +50,9 @@ const settings_project = settings({
   residue: { worktree: { bgIsolation: "none" } },
 });
 
+// Exactly one satisfier, at the shipped fill default's severity.
+const exactlyOne = clause(count({ min: 1, max: 1 }), { severity: "required" });
+
 // The harness program's own compiler: emit runs it before the program, so
 // the SDK's types reach whoever edits this tree.
 const tsc = tool({ package: "typescript", bin: "tsc" });
@@ -59,9 +64,26 @@ const program = harness({
   // not read back to the model, so an advisory nudge is inert for an agent —
   // only a deny reaches it (specs/distribution.md, "Per tool call").
   mode: "block",
+  // Every body is typed: the vocabulary is the whole of each prose host's admission, so an
+  // untyped span anywhere in this harness refuses at emit.
+  admit: admitVocabulary(memory, rule, skill, supportingDoc),
+  // An invariant held by nothing reports at check rather than passing in silence.
+  expect: [invariantContract],
   require: {
+    // Exactly one: a second filing procedure is a second home for one job.
     "friction-capture-procedure": {
       prose: "an agent that hits harness friction or touches structural debt it can't fix now needs a description-triggered procedure (a skill) for filing the capture",
+      clauses: [exactlyOne],
+    },
+    // Each area's standard is one rule: a second rule claiming the same area splits its
+    // invariants between two homes, and losing the one strands the area.
+    "engineering-standard": {
+      prose: "code entering src/, tests/, benches/ or sdk/ meets one standard naming the invariants it must hold, each with its tell and its holder, loaded when that code is read",
+      clauses: [exactlyOne],
+    },
+    "design-standard": {
+      prose: "a design landing in specs/ meets one standard naming the disciplines a ruling holds to, loaded when a spec is read",
+      clauses: [exactlyOne],
     },
     // The behavioral remainder the gate cannot decide (intent.md invariant 2):
     // whether a declared member ever reaches the model. Its verifier is the
