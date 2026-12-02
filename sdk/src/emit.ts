@@ -1065,6 +1065,19 @@ function requirementTargets(harness: Harness): Array<[string, EdgeTarget]> {
 }
 
 /**
+ * The one address a member-table entry names: a member's own, or the nested address of the
+ * embedded value one host carries. `undefined` for no entry, or a bare key several hosts
+ * carry, which names no one node.
+ */
+function nodeAddress(target: EdgeTarget | undefined): string | undefined {
+  if (target === undefined) return undefined;
+  if (!isNested(target)) return memberAddress(target, isRootHosted);
+  if (target.length !== 1) return undefined;
+  const { host, value } = target[0]!;
+  return nestedAddress(memberAddress(host, isRootHosted), value.kind, value.key);
+}
+
+/**
  * Every composed embedded value as member-table entries, under both of its spellings: the
  * full `<host-address>/<kind>/<key>` address, whose one carrier is the host whose body
  * composed it — two of those coincident are a malformed lock, refused by the shared
@@ -1230,11 +1243,13 @@ export function emit(program: Harness): EmitResult {
   const harness = withDerivedPermissions(withGuidanceRules(withReference(program)));
   refuseBrokenSource(harness);
   const composed = composedValues(harness.members);
-  refuseAcyclicCycles(harness.members, composed);
+  let table: Map<string, EdgeTarget> | undefined;
+  const tableOnce = (): Map<string, EdgeTarget> => (table ??= memberTable(harness));
+  refuseAcyclicCycles(harness.members, composed, (lookup) => nodeAddress(tableOnce().get(lookup)));
   const resolve: ResolveOptions = {
     mentionable: declaredAddresses(harness),
     deferrableKinds: declaredAtLocusKinds(harness),
-    members: memberTable(harness),
+    members: tableOnce(),
     composed,
   };
   // Read once, ahead of both passes: the set is a fact about this run, not the harness.

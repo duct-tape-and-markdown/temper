@@ -232,6 +232,27 @@ test("an adopter kind's edge field declaring acyclic refuses a composition whose
   );
 });
 
+/** `CLAUDE` composing one `linked` value per entry of `edges`, each `next` edge spelled as written. */
+function chainedAsWritten(edges: Readonly<Record<string, readonly string[]>>) {
+  const values = Object.entries(edges).map(([key, next]) => embeddedMemberValue({ kind: linked, key, leaves: { says: key, next } }));
+  return harness({ members: [memory({ name: "CLAUDE", prose: blocks(...values) })], admit: [{ host: memory, admits: [linked] }] });
+}
+
+test("an acyclic edge field refuses a cycle whose edges name their targets by bare key", () => {
+  assert.throws(
+    () => emit(chainedAsWritten({ a: ["b"], b: ["linked:c"], c: ["a"] })),
+    /`memory:CLAUDE\/linked\/a`: its `next` edges lead back to it \(`memory:CLAUDE\/linked\/a` → `memory:CLAUDE\/linked\/b` → `memory:CLAUDE\/linked\/c` → `memory:CLAUDE\/linked\/a`\)/,
+  );
+  assert.throws(
+    () => emit(chainedAsWritten({ a: ["b"], b: ["memory:CLAUDE/linked/a"] })),
+    /`memory:CLAUDE\/linked\/a` → `memory:CLAUDE\/linked\/b` → `memory:CLAUDE\/linked\/a`/,
+  );
+});
+
+test("an acyclic edge field admits a chain whose edges name their targets by bare key", () => {
+  assert.doesNotThrow(() => emit(chainedAsWritten({ a: ["b"], b: ["linked:c"], c: [] })));
+});
+
 test("an edge field declaring acyclic whose target is not its own kind is refused", () => {
   assert.throws(
     () =>

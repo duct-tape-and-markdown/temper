@@ -1976,11 +1976,21 @@ export function withEnclosingSatisfies(host: Member, value: EmbeddedMemberValue)
  * start. Each such field is its own graph, its nodes every composed member and embedded
  * value carrying it, so a cycle may run through values composed in several hosts.
  *
+ * `nodeOf` reads a lookup key the way the edge resolver does, to the one node address it
+ * names, so an edge spelled by bare key reaches the same node its full address would. A
+ * key it names no one node for (dangling, or a bare key several hosts carry) stays as it
+ * is and leads nowhere: refusing it is the resolver's job. It is read only once every edge
+ * is drawn, so a value edge's own refusal (dangling, ambiguous) comes first.
+ *
  * # Throws
  * Naming the field and the cycle's addresses in order, from the first one reached; or
  * where an `acyclic` field's target is not its own kind ({@link refuseAcyclicOff}).
  */
-export function refuseAcyclicCycles(members: readonly Member[], composed: ComposedValues): void {
+export function refuseAcyclicCycles(
+  members: readonly Member[],
+  composed: ComposedValues,
+  nodeOf: (lookup: string) => string | undefined,
+): void {
   const graphs = new Map<EdgeField, Map<string, readonly string[]>>();
   const draw = (kindName: string, address: string, edgeFields: readonly EdgeField[], read: (field: string) => unknown): void => {
     const acyclic = edgeFields.filter((edge) => edge.acyclic === true);
@@ -2019,7 +2029,7 @@ export function refuseAcyclicCycles(members: readonly Member[], composed: Compos
         );
       }
       if (done.has(address)) return;
-      for (const next of graph.get(address) ?? []) visit(next, [...path, address]);
+      for (const next of graph.get(address) ?? []) visit(nodeOf(next) ?? next, [...path, address]);
       done.add(address);
     };
     for (const address of graph.keys()) visit(address, []);
