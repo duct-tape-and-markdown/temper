@@ -9,6 +9,98 @@ breaking changes. Releases are small and frequent.
 
 ## [Unreleased]
 
+## [0.0.30] — 2026-12-02
+
+### Upgrading from 0.0.29
+
+Each line is what a 0.0.29 setup may see first, then what to do.
+[`docs/MIGRATING-0.0.30.md`](docs/MIGRATING-0.0.30.md) walks each one.
+
+- **`emit` or `check` refuses a layout document with
+  `layout::unadmitted`.** A field section's heading must now name its
+  slot. Rename the heading or the slot so they match, case and
+  punctuation aside.
+- **`emit` refuses a member of an admitted host kind** with "a bare prose
+  span sits in the composed body" or "a text() body is prose alone".
+  Compose the span from the admitted kinds, or add `prose: true` to the
+  host's admission.
+- **`tsc` reports `PlaybookExecution`, `execution` or `preloadedBy`.**
+  Delete them. Setting either field already refused at emit, so no
+  working program loses behavior.
+- **`check` reports `root.engine-matches` on your lock.** Re-emit with
+  `temper emit .temper` and commit the lock.
+
+### Breaking
+
+- **A layout field section binds only the heading that names its slot.**
+  A heading names a slot when the two agree in their ASCII letters and
+  digits, case aside (`## Depends on` names `dependsOn`). A heading that
+  names no slot (slot `intent`, heading `## Purpose`) no longer fills the
+  next field: the slot reads empty and the heading is refused as
+  `layout::unadmitted`. A layout declaring two field slots that reduce to
+  one name (`depends_on`, `dependsOn`) is refused as
+  `layout.slot-key-collision`.
+- **An admitted host kind's members compose only what the admission
+  names.** Where a host kind declares an admission, a bare text span
+  inside `blocks(...)`, or a body that is a plain `text` or `file()`
+  value, refuses at emit unless the admission sets `prose: true`. Hosts
+  with no admission compose prose as before. Text temper writes in full
+  (the counsel and guidance rules, the `temper` reference skill and its
+  routing rule) takes no admission check.
+- **`PlaybookInit.execution`, `PlaybookInit.preloadedBy` and the
+  `PlaybookExecution` type are removed** from `@dtmd/temper/patterns`.
+
+### Added
+
+- **A block vocabulary in `@dtmd/temper/patterns`.** Ordinary embedded
+  kinds a typed body is composed from, each one piece of information
+  with edges a contract can judge: `section`, `orientation`, `directive`,
+  `route`, `procedure`, `invariant`, `fact` and `summary`, with their
+  constructors (`doc`, `sectionOf`, `orient`, `direct`, `invariantOf`,
+  `factOf`, `procedure`, `standard`, `summaryOf` and others).
+  - An invariant records how it is held (`check`, `review` or `none`).
+    Its `check` edge names the tool that executes the judgment, and the
+    file that carries the judgment (named by `in`) is a declared input,
+    so deleting it refuses at emit. Its `fix`
+    edge names the procedure that restores it.
+  - Any node may draw `serves` edges to the requirements whose intent it
+    carries.
+  - A summary is derived from the invariants or facts it rolls up.
+- **`admission()`**, the vocabulary's placement: memory admits sections,
+  orientations and directives; a rule adds summaries; a skill adds
+  routes and procedures; only a topic holds invariants and facts.
+- **`vocabularyContracts`** (an invariant held by nothing is an advisory
+  finding) and **`intentTrace`**, shipped unbound, which reports a
+  binding statement that serves no requirement.
+- **Typed playbooks.** `playbook({ facts: blocks(...) })` types the
+  rule's pointer and the skill's router, one `route` per topic, its link
+  rendered from the topic's path. A topic's prose may be a `procedure()`
+  or a `standard()`. Plain `text` facts and topics emit as before.
+- **List-valued edge fields.** An embedded kind may declare an edge field
+  `many: true`. Its value is a list of addresses, each element one edge
+  that resolves, refuses when it names nothing and counts toward degree.
+  A render reads the resolved targets in order from `targetLists`, and
+  the lock records the list as a TOML array.
+- **The `temper` reference skill teaches typed bodies** in a new section,
+  "Type a body".
+
+### Changed
+
+- **The root contract's `locus-declared` clause cites
+  `specs/model/contract.md#clause`.** Its previous cite pointed into a
+  directory the repository no longer has.
+
+### Fixed
+
+- **A missing layout field section reads empty** instead of letting the
+  next heading fill its slot, so a `required` clause on that slot now
+  fires (temper#44).
+- **An embedded edge resolves to a tool or a requirement.** A qualified
+  nested address (`root/tool/cargo`) stands as written instead of being
+  re-keyed into a dangling one. An edge to a member that owns no
+  projection resolves, and refuses only when a render reads its path.
+  Declared requirements resolve as edge targets.
+
 ## [0.0.29] — 2026-12-01
 
 ### Upgrading from 0.0.28
