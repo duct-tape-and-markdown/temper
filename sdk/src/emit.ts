@@ -43,6 +43,7 @@ import {
 } from "./declarations.js";
 import type { PayloadMember } from "./generated/index.js";
 import { withReference } from "./reference.js";
+import { withEnclosingIntent } from "./vocabulary.js";
 import { requirement } from "./builtins.js";
 import {
   bareLookupKey,
@@ -559,13 +560,15 @@ function resolvedTargetFacts(host: Member, target: EdgeTarget, reference: string
  * own job — the edge fields' target facts derived off the resolved top-level leaves.
  * Called on both the default-TOML and the `render`-hook path before either reads a
  * leaf, so refusing on a dangling embedded-kind leaf mention never depends on whether
- * the kind declares `render` (`pipeline.md`, "Emit", the "Refusing" bullet).
+ * the kind declares `render` (`pipeline.md`, "Emit", the "Refusing" bullet). The value
+ * is read with the `serves` edges it inherits from `host` ({@link withEnclosingIntent}).
  */
 function resolveMemberLeaves(
   host: Member,
-  value: EmbeddedMemberValue,
+  authored: EmbeddedMemberValue,
   options: ResolveOptions,
 ): ResolvedEmbeddedMemberValue {
+  const value = withEnclosingIntent(host, authored);
   const { leaves, collections, addresses } = resolveEmbeddedLeaves(value, scopeOf(options));
   const edges = edgeTargetFacts(host, value, leaves, addresses, options);
   return {

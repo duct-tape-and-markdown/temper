@@ -57,6 +57,7 @@ import {
 import { ROOT_ADDRESS, leafAddress, memberAddress, nestedAddress } from "./member-address.js";
 import { patternUnits } from "./pattern-origin.js";
 import { playbookArea } from "./playbook.js";
+import { withEnclosingIntent } from "./vocabulary.js";
 
 import type {
   AreaRow,
@@ -1461,7 +1462,7 @@ function nestedMemberRows(
             `(specs/model/representation.md, "nesting").`,
         );
       }
-      rows.push(nestedMemberRow(host, value, scope, placements, extents));
+      rows.push(nestedMemberRow(host, withEnclosingIntent(member, value), scope, placements, extents));
  }
  }
   rows.push(...requirementHostedRows(harness));

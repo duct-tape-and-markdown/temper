@@ -589,3 +589,122 @@ fn flume_engineering_invariants_summarize_title_led_from_their_own_nodes() {
     let (findings, ok) = common::check_harness(&harness);
     assert!(ok, "{findings:?}");
 }
+
+/// flume's engineering playbook content (origin/main 4132be2c), abridged to three of its
+/// topics, written with `direct` and `orient` as they come: no local helper restates the
+/// requirement the playbook satisfies, and the intent trace is bound.
+const FLUME_ENGINEERING_TRACED: &str = r#"
+import { harness } from "@dtmd/temper";
+import { admission, direct, doc, intentTrace, invariantOf, orient, playbook, sectionOf, standard, summaryOf } from "@dtmd/temper/patterns";
+
+const derivedState = invariantOf({
+  key: "derived-state",
+  title: "Derived state is computed, never restated beside its source",
+  rule: "A value computable from existing state enters the tree as a computation, never a second stored copy kept in sync by discipline.",
+  why: "These files are re-injected verbatim into every tick, so a restated fact is both a per-tick token tax and a second thing that can go stale against the source it paraphrases.",
+  tell: "two fields updated together; a tick-written file listing what another on-disk artifact already holds; a sync step.",
+  held: { review: "the sweep's read." },
+});
+const engineReports = invariantOf({
+  key: "engine-reports",
+  title: "A fact the engine holds is reported, never rediscovered",
+  rule: "Any value the engine computes or decodes that changes what it does next is on a surface a chain reads.",
+  why: "A rebuilt copy reads as mechanism, so nothing re-litigates it, and it fails silently the moment the engine changes shape.",
+  tell: "a chain re-parsing, copying or inferring a fact the engine holds; dispatch state on no reporting surface.",
+  held: { review: "the sweep's consumer-restatement lens." },
+});
+const loudOrNothing = invariantOf({
+  key: "loud-or-nothing",
+  title: "Loud or nothing",
+  rule: "No path silently degrades, reconciles, or **proceeds over an unresolved input**.",
+  why: "A degraded input produces a confident wrong answer, which costs more than the failure it was avoiding.",
+  tell: "a placeholder for content that failed to resolve that nothing downstream refuses; a degraded path with no cited bound.",
+  held: { review: "the sweep's read." },
+});
+const invariants = [derivedState, engineReports, loudOrNothing] as const;
+
+const engineering = playbook({
+  name: "engineering",
+  description: "The engineering shape of this repository: each rule code here must hold, one section per rule. Use before adding or changing code under src/ or tests/.",
+  satisfies: { rule: ["engineering-posture"], skill: ["engineering-posture"] },
+  trigger: { paths: ["src/**", "tests/**"] },
+  facts: doc(
+    sectionOf(
+      "Engineering shape",
+      direct("about", "How code enters this repository: the form standard plan derives against and build ships to."),
+      orient("index", "Each line below is one rule. Its full section is a topic of the engineering skill, and a per cites that topic."),
+      summaryOf("rules", invariants, (i) => `**${i.title}.** ${i.rule}`),
+    ),
+  ),
+  topics: [
+    {
+      name: "derived-state",
+      when: "storing or restating a value another value already determines",
+      prose: standard({
+        invariants: [derivedState],
+        after: [
+          direct("1", "Two copies of one truth is a bug class no compiler checks."),
+          direct("2", "- In code: a field derivable from other fields is a getter, not storage."),
+        ],
+      }),
+    },
+    {
+      name: "engine-reports",
+      when: "a consumer or hook would re-derive a fact the engine already holds",
+      prose: standard({
+        invariants: [engineReports],
+        after: [direct("1", "The bar above does not stop at the package boundary.")],
+      }),
+    },
+    {
+      name: "loud-or-nothing",
+      when: "a path could degrade, reconcile or proceed over an unresolved input",
+      prose: standard({
+        invariants: [loudOrNothing],
+        after: [direct("1", "A failure the harness can detect is an error at the point of detection.")],
+      }),
+    },
+  ],
+});
+
+export default harness({
+  require: {
+    "engineering-posture": {
+      prose: "the shape code in this repository must take: each rule stated in one line, with its full reasoning reachable on demand",
+      required: true,
+    },
+  },
+  members: [...engineering.members],
+  admit: admission(),
+  expect: [...intentTrace],
+});
+"#;
+
+#[test]
+fn flume_engineering_playbook_content_with_the_intent_trace_bound_reports_no_directive_degree_serves()
+ {
+    let (harness, into) =
+        common::wire_sdk_harness("flume-engineering-traced", FLUME_ENGINEERING_TRACED);
+    emitted(&into);
+    let lock = read(&harness, ".temper/lock.toml");
+    let pointer = lock
+        .split("[[nested_members]]")
+        .find(|row| {
+            row.contains("host = \"rule:engineering\"") && row.contains("key = \"pointer\"")
+        })
+        .unwrap_or_else(|| panic!("the playbook composes its pointer directive: {lock}"));
+    assert!(
+        pointer.contains(r#"serves = ["root/requirement/engineering-posture"]"#),
+        "the pointer serves what its rule satisfies, on its own lock row: {pointer}"
+    );
+    let (findings, ok) = common::check_harness(&harness);
+    assert!(ok, "{findings:?}");
+    let untraced: Vec<_> = findings
+        .iter()
+        .filter(|line| line.contains("degree"))
+        .collect();
+    assert!(
+        untraced.is_empty(),
+        "every node serves what its enclosing member satisfies: {untraced:?}"
+    );
+}

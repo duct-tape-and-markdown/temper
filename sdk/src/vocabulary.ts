@@ -204,6 +204,30 @@ function intentLeaf(serves: Intent | readonly Intent[] | undefined): { serves?: 
   return { serves: intents.map((intent) => (typeof intent === "string" ? intent : memberAddress(intent, isRootHosted))) };
 }
 
+/**
+ * `value` as composed into `host`, with the `serves` edges it draws: its own where it
+ * names any, else each requirement the nearest enclosing member satisfies — `host`, or,
+ * where `host` satisfies nothing, the member nesting it, and so on outward (a skill's
+ * topic takes its skill's). A value whose kind declares no `serves` edge to a
+ * requirement, or whose enclosing members satisfy nothing, is returned as authored.
+ *
+ * Emit's render and the lock's row both read a value through this, so the derived edges
+ * are the node's own on the wire and the gate judges them as any edge.
+ */
+export function withEnclosingIntent(host: Member, value: EmbeddedMemberValue): EmbeddedMemberValue {
+  const draws = (value.edgeFields ?? []).some(
+    (edge) => edge.field === serves.field && edge.many === true && edge.to.some((target) => target.key === requirement.key),
+  );
+  if (!draws || value.leaves[serves.field] !== undefined) return value;
+  let enclosing: Member | undefined = host;
+  while (enclosing !== undefined && enclosing.satisfies.length === 0) enclosing = enclosing.host;
+  if (enclosing === undefined) return value;
+  const addresses = enclosing.satisfies.map((name) =>
+    memberAddress({ kind: requirement.key, name, facts: requirement.facts } as unknown as Member, isRootHosted),
+  );
+  return { ...value, leaves: { ...value.leaves, [serves.field]: addresses } };
+}
+
 /** Compose an orientation node. */
 export const orient = (key: string, says: Words, init: { serves?: Intent | readonly Intent[] } = {}): EmbeddedMemberValue =>
   embeddedMemberValue({ kind: orientation, key, leaves: { says, ...intentLeaf(init.serves) } as Record<"says" | "serves", LeafValue> });

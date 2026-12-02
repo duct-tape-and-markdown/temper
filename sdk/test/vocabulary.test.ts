@@ -18,9 +18,11 @@ import {
   intentTrace,
   invariantOf,
   orient,
+  playbook,
   procedureAddress,
   procedureOf,
   sectionOf,
+  standard,
   summaryOf,
   vocabularyContracts,
 } from "../src/patterns.js";
@@ -206,4 +208,64 @@ test("the shipped contracts: an unheld invariant is advisory; the intent trace s
     intentTrace.map((binding) => binding.kind.key),
     ["invariant", "directive"],
   );
+});
+
+/** The `serves` leaf of each nested row emit writes for `h`, by `<host>/<kind>/<key>`. */
+const servesRows = (h: ReturnType<typeof harness>) =>
+  Object.fromEntries(
+    emit(h).declarations.nested_members.map((row) => [`${row.host}/${row.kind}/${row.key}`, row.leaves.serves]),
+  );
+
+const engineeringPlaybook = (extra: { serves?: string } = {}) =>
+  playbook({
+    name: "engineering",
+    description: "Use before adding code under src/.",
+    trigger: { paths: ["src/**"] },
+    satisfies: { rule: ["posture"], skill: ["routing"] },
+    facts: doc(sectionOf("Engineering", direct("about", "How code enters."), orient("index", "Each line is one rule."))),
+    topics: [
+      {
+        name: "one-job",
+        when: "adding code",
+        prose: standard({
+          invariants: [invariantOf({ key: "one-job", title: "One job", rule: "One home.", tell: "a twin", held: { review: "the read" } })],
+          after: [direct("1", "Extend before adding.", extra)],
+        }),
+      },
+    ],
+  });
+
+const playbookHarness = (extra: { serves?: string } = {}) =>
+  harness({
+    require: { posture: { prose: "code takes the posture" }, routing: { prose: "a session finds the topic" }, own: { prose: "its own intent" } },
+    members: [...engineeringPlaybook(extra).members],
+    admit: admission(),
+  });
+
+test("a direct or orient node with no serves inside a playbook carries serves to the requirement the playbook satisfies on its lock row", () => {
+  const rows = servesRows(playbookHarness());
+  assert.deepEqual(rows["rule:engineering/directive/about"], ["root/requirement/posture"]);
+  assert.deepEqual(rows["rule:engineering/orientation/index"], ["root/requirement/posture"]);
+});
+
+test("a playbook pointer directive carries serves to the requirement its rule satisfies", () => {
+  assert.deepEqual(servesRows(playbookHarness())["rule:engineering/directive/pointer"], ["root/requirement/posture"]);
+});
+
+test("a node in a skill topic with no serves takes its skill's satisfies", () => {
+  const rows = servesRows(playbookHarness());
+  const topic = "skill:engineering/supporting-doc/one-job";
+  assert.deepEqual(rows[`${topic}/invariant/one-job`], ["root/requirement/routing"]);
+  assert.deepEqual(rows[`${topic}/directive/1`], ["root/requirement/routing"]);
+});
+
+test("a node with an explicit serves keeps its own", () => {
+  const rows = servesRows(playbookHarness({ serves: "root/requirement/own" }));
+  assert.deepEqual(rows["skill:engineering/supporting-doc/one-job/directive/1"], ["root/requirement/own"]);
+  assert.deepEqual(rows["skill:engineering/supporting-doc/one-job/invariant/one-job"], ["root/requirement/routing"]);
+});
+
+test("a node whose enclosing members satisfy nothing draws no serves, so the trace still reports it", () => {
+  const h = harness({ members: [memory({ name: "CLAUDE", prose: doc(direct("fmt", "Run `cargo fmt`.")) })], admit: admission() });
+  assert.equal(servesRows(h)["memory:CLAUDE/directive/fmt"], undefined);
 });
