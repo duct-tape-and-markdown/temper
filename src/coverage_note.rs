@@ -80,6 +80,17 @@ pub fn off_tree_targets(references: &[crate::graph::OffTreeReference]) -> Option
     ))
 }
 
+/// How many members a run checked: every discovered member plus every embedded one,
+/// since the embedded dispatcher runs an embedded member through the same two greens.
+/// The one count `coverage.checked` discloses and `harness.empty` refuses at zero.
+#[must_use]
+pub fn checked_total(
+    member_counts: &BTreeMap<String, usize>,
+    nested_member_counts: &BTreeMap<String, usize>,
+) -> usize {
+    member_counts.values().sum::<usize>() + nested_member_counts.values().sum::<usize>()
+}
+
 /// Compute the wedge's coverage note over the harness at `root`.
 ///
 /// `member_counts` is the per-kind count of members discovered at a `governs` locus,
@@ -124,12 +135,9 @@ pub fn check(
     // `BTreeMap`, so the summary is stable. `member_counts` already folds in every
     // locked custom kind's members alongside the built-ins, so the message names no
     // "built-in" qualifier that would misdescribe a custom-kind count.
-    // The total sums BOTH maps, because an embedded member is a checked member: the
-    // embedded dispatcher runs it through the same two greens an at-locus member takes.
     // Count and enumeration are one fact, so a kind carrying both a discovered and an
     // embedded count renders both parts below rather than hiding one from the arithmetic.
-    let total: usize =
-        member_counts.values().sum::<usize>() + nested_member_counts.values().sum::<usize>();
+    let total = checked_total(member_counts, nested_member_counts);
     let mut all_kinds: BTreeSet<&String> = member_counts.keys().collect();
     all_kinds.extend(nested_member_counts.keys());
     let per_kind: Vec<String> = all_kinds

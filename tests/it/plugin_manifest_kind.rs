@@ -468,6 +468,8 @@ fn this_repo_authors_no_plugin_manifest_so_the_kind_counts_zero_members() {
     // has nothing to govern here — the `supporting-doc (0)` precedent.
     let harness = common::tmpdir("plugin-manifest-absent");
     fs::create_dir_all(harness.join(".claude")).unwrap();
+    // One member, so the root is a harness: an empty root is `harness.empty`.
+    std::fs::write(harness.join("CLAUDE.md"), "# Project\n").unwrap();
 
     let (findings, ok) = check_harness(&harness);
     assert!(ok, "no manifest is no finding: {findings:?}");

@@ -408,6 +408,8 @@ fn a_committed_kinds_member_under_the_same_ignore_rule_stays_undiscovered() {
         "committed-gitignored",
         discovery_probe(".claude/local", "*.md", None),
     );
+    // One member, so the root is a harness: an empty root is `harness.empty`.
+    std::fs::write(harness.join("CLAUDE.md"), "# Project\n").unwrap();
     common::write_sibling(&harness, ".gitignore", ".claude/local/\n");
     common::write_sibling(&harness, ".claude/local/knob.md", PROBE_DOC);
 
