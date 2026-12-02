@@ -132,6 +132,14 @@ export const sdkVerdicts = (lines, passed, fileOfTitle) =>
   });
 
 /** Build the SDK and run its suite filtered to the lines; the passing titles, or none when the build fails. */
+/**
+ * node's `--test-name-pattern` for `lines`: case-insensitive, since `lineRegex` lowercases
+ * a line's words and a title may capitalize one (`UNVERIFIED`). node reads a value written
+ * as a regex literal with its flags (probed on node v22.23.5, 2026-12-02); `carries`
+ * still decides the verdict.
+ */
+export const namePattern = (lines) => `/${lines.map(lineRegex).join("|")}/i`;
+
 const runSdk = (lines) => {
   if (!existsSync("sdk/package.json")) return [];
   const build = spawnSync("npm", ["--prefix", "sdk", "run", "build", "--silent"], { encoding: "utf8", stdio: ["ignore", "ignore", "inherit"] });
@@ -139,8 +147,7 @@ const runSdk = (lines) => {
     process.stderr.write("runner: the SDK build failed, so no SDK line passes\n");
     return [];
   }
-  const pattern = lines.map(lineRegex).join("|");
-  const run = spawnSync("node", ["--test", "--test-reporter=tap", `--test-name-pattern=${pattern}`, "dist/test/**/*.test.js"], {
+  const run = spawnSync("node", ["--test", "--test-reporter=tap", `--test-name-pattern=${namePattern(lines)}`, "dist/test/**/*.test.js"], {
     cwd: "sdk",
     encoding: "utf8",
     maxBuffer: 256 * 1024 * 1024,
