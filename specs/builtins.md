@@ -216,7 +216,11 @@ same path (`cat <path>`, `sed -n <range> <path>`) also opens it, while a
 pipeline (`cat <path> | head`) and a search (`grep … <path>`) open none
 (probed on 2.1.333, 2026-12-01, one probe per form, so the boundary between
 them is UNVERIFIED; on 2.1.281 no shell read opened one). A reach judgment
-over a path gate states that it cannot see reads made any other way. The gate is the field's documented semantics,
+over a path gate states that it cannot see reads made any other way.
+temper judges reach and never delivers: it ships no hook that injects a
+gated rule the runtime did not load, since a second loader works from a
+heuristic over shell text and can deliver a rule twice. An adopter who wants
+one authors it as a hook member, typed and gated like any other. The gate is the field's documented semantics,
 carried with the field, never a channel entry. A gate may also be a
 document's absence: an `AGENTS.md` opens its channels only where the
 `CLAUDE.md` the runtime would load instead is absent, a gate carried with
@@ -338,8 +342,10 @@ corpus never enumerates them. What it binds instead is the bar every shipped
 clause must clear:
 
 - **decidable** — unambiguously true or false of the surface, so a violation
-  is always a true positive;
-- **severity-declared** — the clause's author dials error versus advisory,
+  is always a true positive. A shipped clause whose check approximates the
+  runtime declares that leniency in its guidance and ships advisory, since a
+  check that can be wrong must not block;
+- **severity-declared** — the clause's author dials required versus advisory,
   never the tool;
 - **guided** — the teaching prose rides the clause value itself, so it cannot
   dangle from the check it explains;
@@ -360,7 +366,13 @@ the typecheck and script verifiers reach it through edges, and its default
 contract is one advisory `degree` clause, incoming at least one, so a tool
 nothing runs is reported. Its default is the temper package's bin, rendered
 as the anchored `.bin` path; an unrepresented harness keeps `temper` on the
-PATH. An unrepresented harness declares no tools, so it keeps each unclaimed
+PATH. A `{ package, bin }` tool runs at the version its program's lockfile
+records, the lockfile named by the program's `packageManager` field, read and
+never guessed: npm's or pnpm's. A field that is absent or names another
+manager refuses by name, and a package the lockfile does not record, or no
+lockfile at all, is an advisory finding on the tool. A command has no home
+beside its tool member, because runners reach a command through edges and
+edges need members. An unrepresented harness declares no tools, so it keeps each unclaimed
 entry's own finding (its remedy may work there), and where settings carry a
 hook or status-line command it adds one note that scripts become `{ file }`
 tools once represented. That note counts nothing it cannot see.
