@@ -4045,10 +4045,7 @@ mod impact_tests {
         features.nested_members = vec![EmbeddedMember {
             kind: "decision".to_string(),
             key: "surface-authority".to_string(),
-            leaves: BTreeMap::from([(
-                "chosen".to_string(),
-                "the surface is canonical".to_string(),
-            )]),
+            leaves: BTreeMap::from([("chosen".to_string(), "the surface is canonical".into())]),
             members: Vec::new(),
         }];
         features

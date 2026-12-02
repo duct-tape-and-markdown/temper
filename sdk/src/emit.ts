@@ -15,6 +15,7 @@ import { sep } from "node:path";
 
 import type { Harness } from "./assembly.js";
 import type {
+  EdgeField,
   EdgeTargetFacts,
   EmbeddedMemberValue,
   KindFacts,
@@ -400,15 +401,17 @@ function edgeTargetFacts(
   host: Member,
   value: EmbeddedMemberValue,
   leaves: Readonly<Record<string, string>>,
+  addresses: Readonly<Record<string, readonly string[]>>,
   options: ResolveOptions,
 ): EdgeTargets {
   const facts: Record<string, EdgeTargetFacts> = {};
+  const lists: Record<string, EdgeTargetFacts[]> = {};
   const deferred = new Map<string, string>();
   const { deferrableKinds } = scopeOf(options);
   const context = `member \`${host.name}\`: embedded value \`${value.key}\` of kind \`${value.kind}\``;
-  for (const edge of value.edgeFields ?? []) {
-    const address = leaves[edge.field];
-    if (address === undefined || address === "") continue;
+  // One address, one edge: the same resolution a single field and each element of a
+  // `many` field take, so a list element resolves, defers or refuses exactly as one does.
+  const resolveOne = (edge: EdgeField, address: string): EdgeTargetFacts | string => {
     const lookup = edgeLookupKey(address, edgeTargetNames(edge));
     const target = options.members?.get(lookup);
     const reference = `${context}: edge field \`${edge.field}\` names \`${address}\``;
@@ -416,18 +419,34 @@ function edgeTargetFacts(
       // Judged on `lookup`: a one-element `to` set makes a bare name and its `kind:name`
       // spelling one address, so both defer alike; a bare name in a wider set stays bare,
       // names no discoverable member, and refuses.
-      if (defersToGate(lookup, deferrableKinds)) {
-        deferred.set(edge.field, reference);
-        continue;
-      }
+      if (defersToGate(lookup, deferrableKinds)) return reference;
       throw new Error(
         `${reference}, which resolves to no composed member — an edge target's facts are ` +
           `derived, never fabricated (specs/model/pipeline.md, "Emit", the "Refusing" bullet).`,
       );
     }
-    facts[edge.field] = resolvedTargetFacts(host, target, reference);
+    return resolvedTargetFacts(host, target, reference);
+  };
+  for (const edge of value.edgeFields ?? []) {
+    if (edge.many === true) {
+      const list = addresses[edge.field];
+      if (list === undefined || list.length === 0) continue;
+      const resolved = list.map((address) => resolveOne(edge, address));
+      // Every element resolves, refusing on the first dangling one, before the field is
+      // judged: a list with one deferred element derives no facts, since a format reading
+      // it would spell a reference off an element emit could not resolve.
+      const deferral = resolved.find((element): element is string => typeof element === "string");
+      if (deferral !== undefined) deferred.set(edge.field, deferral);
+      else lists[edge.field] = resolved as EdgeTargetFacts[];
+      continue;
+    }
+    const address = leaves[edge.field];
+    if (address === undefined || address === "") continue;
+    const resolved = resolveOne(edge, address);
+    if (typeof resolved === "string") deferred.set(edge.field, resolved);
+    else facts[edge.field] = resolved;
   }
-  return { facts, deferred };
+  return { facts, lists, deferred };
 }
 
 /**
@@ -438,6 +457,7 @@ function edgeTargetFacts(
  */
 interface EdgeTargets {
   readonly facts: Record<string, EdgeTargetFacts>;
+  readonly lists: Record<string, readonly EdgeTargetFacts[]>;
   readonly deferred: ReadonlyMap<string, string>;
 }
 
@@ -454,9 +474,10 @@ interface EdgeTargets {
  * field stays invisible to {@link placedEdges}'s `Object.keys` and earns no
  * `format-places-edges` obligation.
  */
-function deferringTargets(targets: EdgeTargets): Readonly<Record<string, EdgeTargetFacts>> {
-  if (targets.deferred.size === 0) return targets.facts;
-  return new Proxy(targets.facts, {
+function deferringTargets<V>(record: Record<string, V>, deferred: ReadonlyMap<string, string>): Readonly<Record<string, V>> {
+  if (deferred.size === 0) return record;
+  const targets = { deferred };
+  return new Proxy(record, {
     get(record, property, receiver) {
       const reference = typeof property === "string" ? targets.deferred.get(property) : undefined;
       if (reference !== undefined) {
@@ -545,13 +566,16 @@ function resolveMemberLeaves(
   value: EmbeddedMemberValue,
   options: ResolveOptions,
 ): ResolvedEmbeddedMemberValue {
-  const { leaves, collections } = resolveEmbeddedLeaves(value, scopeOf(options));
+  const { leaves, collections, addresses } = resolveEmbeddedLeaves(value, scopeOf(options));
+  const edges = edgeTargetFacts(host, value, leaves, addresses, options);
   return {
     kind: value.kind,
     key: value.key,
     leaves,
     collections,
-    targets: deferringTargets(edgeTargetFacts(host, value, leaves, options)),
+    targets: deferringTargets(edges.facts, edges.deferred),
+    targetLists: deferringTargets(edges.lists, edges.deferred),
+    addresses,
   };
 }
 
@@ -563,8 +587,10 @@ function resolveMemberLeaves(
  */
 function renderMemberToml(value: ResolvedEmbeddedMemberValue): string {
   const lines: string[] = [];
-  for (const [key, leaf] of Object.entries(value.leaves)) {
-    lines.push(`${key} = ${tomlString(leaf)}`);
+  // Text leaves in authored order, then each `many` edge field's list as a TOML array.
+  const leaves: [string, string | readonly string[]][] = [...Object.entries(value.leaves), ...Object.entries(value.addresses)];
+  for (const [key, leaf] of leaves) {
+    lines.push(`${key} = ${typeof leaf === "string" ? tomlString(leaf) : `[${leaf.map(tomlString).join(", ")}]`}`);
   }
   for (const [collection, entries] of Object.entries(value.collections)) {
     for (const entry of entries) {
@@ -619,7 +645,13 @@ function recordingView(
         return Reflect.get(target, property, receiver);
       },
     });
-  return { ...resolved, leaves: watch(resolved.leaves), targets: watch(resolved.targets) };
+  return {
+    ...resolved,
+    leaves: watch(resolved.leaves),
+    targets: watch(resolved.targets),
+    targetLists: watch(resolved.targetLists),
+    addresses: watch(resolved.addresses),
+  };
 }
 
 /**
@@ -650,7 +682,7 @@ function placedEdges(
   const resolved = resolveMemberLeaves(host, value, options);
   // `targets` carries exactly the filled, resolved edge fields — an unfilled one and a
   // deferred one each derive no facts.
-  const edgeFields = new Set(Object.keys(resolved.targets));
+  const edgeFields = new Set([...Object.keys(resolved.targets), ...Object.keys(resolved.targetLists)]);
   if (edgeFields.size === 0) return undefined;
   if (value.render === undefined) return [...edgeFields].sort(compareStrings);
   const placed = new Set<string>();

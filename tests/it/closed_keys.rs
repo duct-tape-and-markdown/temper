@@ -232,7 +232,7 @@ fn the_writers_own_embedded_members_carry_no_key_for_a_closed_set_to_indict() {
         key: "on-enter".to_string(),
         leaves: leaves
             .into_iter()
-            .map(|(name, text)| (name.to_string(), text.to_string()))
+            .map(|(name, text)| (name.to_string(), text.into()))
             .collect(),
         collections: Vec::new(),
         placed_edges: None,

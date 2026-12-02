@@ -29,8 +29,8 @@ use temper::drift::{
     SectionContainsRow, SettingsRow, TemplateRow, TypecheckRow,
 };
 use temper::extract::{
-    EmbeddedMember, EmbeddedMemberCollectionEntry, FeatureValue, Features, FencedBlock, Section,
-    ValueType,
+    EmbeddedMember, EmbeddedMemberCollectionEntry, FeatureValue, Features, FencedBlock, Leaf,
+    Section, ValueType,
 };
 
 /// The one binding home — the directory every seam type exports into.
@@ -163,6 +163,7 @@ fn fresh_bindings() -> BTreeMap<String, String> {
         FeatureValue,
         Section,
         FencedBlock,
+        Leaf,
         EmbeddedMember,
         EmbeddedMemberCollectionEntry,
         Features,

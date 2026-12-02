@@ -24,6 +24,7 @@ export type { InputRow } from "./InputRow.js";
 export type { KindFactRow } from "./KindFactRow.js";
 export type { LayoutRegionRow } from "./LayoutRegionRow.js";
 export type { LayoutRow } from "./LayoutRow.js";
+export type { Leaf } from "./Leaf.js";
 export type { MemberSourceRow } from "./MemberSourceRow.js";
 export type { MentionRow } from "./MentionRow.js";
 export type { NestedMemberRow } from "./NestedMemberRow.js";

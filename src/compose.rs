@@ -1773,7 +1773,7 @@ fn entry_value(member: &extract::EmbeddedMember) -> serde_json::Value {
     let mut object: serde_json::Map<String, serde_json::Value> = member
         .leaves
         .iter()
-        .map(|(leaf, value)| (leaf.clone(), serde_json::Value::String(value.clone())))
+        .map(|(leaf, value)| (leaf.clone(), value.to_json()))
         .collect();
     for entry in &member.members {
         let slot = object
@@ -2517,7 +2517,7 @@ fn embedded_member_features(
     let fields: BTreeMap<String, serde_json::Value> = row
         .leaves
         .iter()
-        .map(|(name, text)| (name.clone(), serde_json::Value::String(text.clone())))
+        .map(|(name, leaf)| (name.clone(), leaf.to_json()))
         .collect();
     extract::Features {
         // The member's identity is its address, and a nested member's address carries its
@@ -2547,7 +2547,7 @@ fn embedded_member_features(
         edge_placements: row.placed_edges.as_ref().map(|placed| {
             edge_fields
                 .iter()
-                .filter(|field| row.leaves.get(*field).is_some_and(|text| !text.is_empty()))
+                .filter(|field| row.leaves.get(*field).is_some_and(|leaf| !leaf.is_empty()))
                 .map(|field| (field.clone(), placed.contains(field)))
                 .collect()
         }),
@@ -3464,7 +3464,7 @@ mod tests {
                 key: "the-standard".to_string(),
                 leaves: leaves
                     .iter()
-                    .map(|leaf| ((*leaf).to_string(), "rule:rust".to_string()))
+                    .map(|leaf| ((*leaf).to_string(), "rule:rust".into()))
                     .collect(),
                 collections: Vec::new(),
                 placed_edges: placed,
@@ -3525,7 +3525,7 @@ mod tests {
         let mut empty_leaf = citation_row(&["source"], &["source"], Some(Vec::new()));
         empty_leaf.nested_members[0]
             .leaves
-            .insert("source".to_string(), String::new());
+            .insert("source".to_string(), String::new().into());
         assert_eq!(placement_feature(&empty_leaf), Some(BTreeMap::new()));
     }
 

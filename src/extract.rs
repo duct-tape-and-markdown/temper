@@ -196,6 +196,84 @@ pub struct FencedBlock {
     pub content: String,
 }
 
+/// One leaf of an embedded member: the authored **text** of a field, or, on an edge
+/// field its kind declares many, the ordered **addresses** it names. The list is a typed
+/// value on the wire, never a delimiter convention inside a string, so an address list
+/// reaches the graph as one edge per element and a prose leaf is always one string
+/// (`specs/model/representation.md`, "kind").
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    serde::Deserialize,
+    serde::Serialize,
+    schemars::JsonSchema,
+    ts_rs::TS,
+)]
+#[serde(untagged)]
+pub enum Leaf {
+    /// A field's authored text.
+    Text(String),
+    /// A many edge field's addresses, in authored order.
+    Addresses(Vec<String>),
+}
+
+impl Leaf {
+    /// The leaf's text, when it is one: an address list has none.
+    #[must_use]
+    pub fn text(&self) -> Option<&str> {
+        match self {
+            Leaf::Text(text) => Some(text),
+            Leaf::Addresses(_) => None,
+        }
+    }
+
+    /// Whether the leaf names nothing: empty text, or an empty address list.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        match self {
+            Leaf::Text(text) => text.is_empty(),
+            Leaf::Addresses(addresses) => addresses.is_empty(),
+        }
+    }
+
+    /// The leaf as a member field: text a string, an address list an array, which the
+    /// graph resolves one edge per element exactly as a list-valued frontmatter field.
+    #[must_use]
+    pub fn to_json(&self) -> JsonValue {
+        match self {
+            Leaf::Text(text) => JsonValue::String(text.clone()),
+            Leaf::Addresses(addresses) => {
+                JsonValue::Array(addresses.iter().cloned().map(JsonValue::String).collect())
+            }
+        }
+    }
+}
+
+/// For a human-read page: text as authored, an address list comma-separated. Never a
+/// wire form; the lock and the seam carry the list as a list.
+impl std::fmt::Display for Leaf {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Leaf::Text(text) => f.write_str(text),
+            Leaf::Addresses(addresses) => f.write_str(&addresses.join(", ")),
+        }
+    }
+}
+
+impl From<String> for Leaf {
+    fn from(text: String) -> Self {
+        Leaf::Text(text)
+    }
+}
+
+impl From<&str> for Leaf {
+    fn from(text: &str) -> Self {
+        Leaf::Text(text.to_string())
+    }
+}
+
 /// A **nested member** folded from its parent's body at the **embedded locus**,
 /// extracted from a member fence
 /// at the floor. It carries the child kind it instantiates (`decision`) and the fence
@@ -207,8 +285,9 @@ pub struct FencedBlock {
 /// citations survive rewording ([`EmbeddedMember::addressed_leaves`]).
 ///
 /// Floor leaves carry no mentions: an edge is declared at a position, never matched as
-/// a pattern within prose, so no floor mention syntax can exist and a leaf is
-/// permanently a plain [`String`], never a mention-bearing span.
+/// a pattern within prose, so no floor mention syntax can exist and a leaf is plain
+/// text or, on a many edge field, an address list ([`Leaf`]), never a mention-bearing
+/// span.
 #[derive(Debug, Clone, PartialEq, Eq, schemars::JsonSchema, ts_rs::TS)]
 pub struct EmbeddedMember {
     /// The child kind this member instantiates — the fence info string's
@@ -218,9 +297,10 @@ pub struct EmbeddedMember {
     /// host member — the info string's second token (`surface-authority`). Part of a
     /// leaf's address, so it is keyed, never positional.
     pub key: String,
-    /// This member's own top-level **prose leaves** — field name → authored string,
-    /// in stable (sorted) key order so serialization is deterministic.
-    pub leaves: BTreeMap<String, String>,
+    /// This member's own top-level **leaves** — field name → authored text, or a many
+    /// edge field's address list, in stable (sorted) key order so serialization is
+    /// deterministic.
+    pub leaves: BTreeMap<String, Leaf>,
     /// This member's own **nested members**, one layer deeper — one entry per
     /// collection member, in authored order, so a collection leaf addresses as
     /// `<collection>.<entry>.<field>` (`rejected.baked-projection.because`). Each
@@ -257,8 +337,11 @@ impl EmbeddedMember {
     #[must_use]
     pub fn addressed_leaves(&self) -> Vec<(String, &str)> {
         let mut out = Vec::new();
+        // An address list is edges, which the graph carries, never a span of prose.
         for (field, value) in &self.leaves {
-            out.push((field.clone(), value.as_str()));
+            if let Some(text) = value.text() {
+                out.push((field.clone(), text));
+            }
         }
         for entry in &self.members {
             for (path, value) in entry.member.addressed_leaves() {

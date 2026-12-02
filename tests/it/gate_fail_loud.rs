@@ -346,7 +346,7 @@ fn write_embedded_citation_harness(
                 key: "the-standard".to_string(),
                 leaves: std::collections::BTreeMap::from([(
                     "source".to_string(),
-                    "the-charter".to_string(),
+                    "the-charter".into(),
                 )]),
                 collections: Vec::new(),
                 placed_edges: Some(placed_edges),

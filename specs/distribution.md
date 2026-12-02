@@ -108,8 +108,8 @@ program, riding the lock or embedded in the engine — none can drift.
    and a harness invariant are one node in two hosts. A **fact** carries an
    external claim, what it means and its source, refused blank. A
    **summary** is derived from the invariants or facts it rolls up. Any
-   node may draw a **serves** edge to the requirement whose intent it
-   carries; serving is not satisfying, so a node traces intent without
+   node may draw **serves**, a many edge to each requirement whose intent
+   it carries (one rule often rests on several); serving is not satisfying, so a node traces intent without
    counting toward a requirement's fill. A citation is a mention inside a
    leaf, never a node of its own, so its text renders from its target and
    counts as the edge it is. A node renders the same in every host.

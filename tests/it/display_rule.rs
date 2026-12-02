@@ -19,7 +19,7 @@ fn rejected_entry(key: &str, because: &str) -> EmbeddedMember {
     EmbeddedMember {
         kind: "rejected".to_string(),
         key: key.to_string(),
-        leaves: BTreeMap::from([("because".to_string(), because.to_string())]),
+        leaves: BTreeMap::from([("because".to_string(), because.into())]),
         members: Vec::new(),
     }
 }
@@ -41,11 +41,11 @@ fn decision_member() -> EmbeddedMember {
     let leaves = BTreeMap::from([
         (
             "chosen".to_string(),
-            "the composition surface is canonical".to_string(),
+            "the composition surface is canonical".into(),
         ),
         (
             "because".to_string(),
-            "law 7 needs an authored surface".to_string(),
+            "law 7 needs an authored surface".into(),
         ),
     ]);
     let rejected = vec![
@@ -80,7 +80,7 @@ fn a_leaves_only_member_renders_its_leaves_and_no_collection_block() {
         key: "leaves-only".to_string(),
         leaves: BTreeMap::from([(
             "chosen".to_string(),
-            "one authored leaf, no siblings".to_string(),
+            "one authored leaf, no siblings".into(),
         )]),
         members: Vec::new(),
     };
@@ -135,11 +135,11 @@ fn every_authored_leaf_is_rendered_verbatim_as_connective_tissue() {
     let member = decision_member();
     let rendered = render_member(&member);
     for leaf in member.leaves.values() {
-        assert!(rendered.contains(leaf.as_str()), "leaf missing: {leaf}");
+        assert!(rendered.contains(&leaf.to_string()), "leaf missing: {leaf}");
     }
     for entry in &member.members {
         for leaf in entry.member.leaves.values() {
-            assert!(rendered.contains(leaf.as_str()), "leaf missing: {leaf}");
+            assert!(rendered.contains(&leaf.to_string()), "leaf missing: {leaf}");
         }
     }
 }

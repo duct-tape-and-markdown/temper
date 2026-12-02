@@ -40,7 +40,7 @@ fn surface_authority_row(host: &str) -> NestedMemberRow {
         key: "surface-authority".to_string(),
         leaves: BTreeMap::from([(
             "chosen".to_string(),
-            "the composition surface is canonical".to_string(),
+            "the composition surface is canonical".into(),
         )]),
         collections: vec![
             CollectionEntryRow {
@@ -90,7 +90,10 @@ fn a_lock_row_addressed_to_this_member_resolves_with_its_own_leaves_and_children
     // Leaves are top-level authored strings, keyed by field name — the member's own
     // prose.
     assert_eq!(
-        member.leaves.get("chosen").map(String::as_str),
+        member
+            .leaves
+            .get("chosen")
+            .and_then(temper::extract::Leaf::text),
         Some("the composition surface is canonical")
     );
 
@@ -112,7 +115,11 @@ fn a_lock_row_addressed_to_this_member_resolves_with_its_own_leaves_and_children
         .find(|entry| entry.collection == "rejected" && entry.key == "baked-projection")
         .expect("the collection entry is lifted");
     assert_eq!(
-        entry.member.leaves.get("because").map(String::as_str),
+        entry
+            .member
+            .leaves
+            .get("because")
+            .and_then(temper::extract::Leaf::text),
         Some("a stamping projector breaks law 5")
     );
 }
@@ -157,7 +164,7 @@ fn a_leaf_carrying_a_resolved_mentions_display_text_reads_as_a_plain_string() {
         key: "surface-authority".to_string(),
         leaves: BTreeMap::from([(
             "chosen".to_string(),
-            "the composition surface is canonical, per the read-only lens rejection".to_string(),
+            "the composition surface is canonical, per the read-only lens rejection".into(),
         )]),
         collections: Vec::new(),
         placed_edges: None,
@@ -671,7 +678,10 @@ fn a_lock_reconstructed_kind_resolves_the_same_embedded_members_as_its_live_decl
     assert_eq!(reconstructed.nested_members.len(), 1);
     let member = &reconstructed.nested_members[0];
     assert_eq!(
-        member.leaves.get("chosen").map(String::as_str),
+        member
+            .leaves
+            .get("chosen")
+            .and_then(temper::extract::Leaf::text),
         Some("the composition surface is canonical")
     );
     assert_eq!(
@@ -987,7 +997,7 @@ mod host_qualified_addresses {
             host: host.to_string(),
             kind: "domain".to_string(),
             key: key.to_string(),
-            leaves: BTreeMap::from([("purpose".to_string(), "a domain".to_string())]),
+            leaves: BTreeMap::from([("purpose".to_string(), "a domain".into())]),
             collections: Vec::new(),
             placed_edges: None,
             rendered_lines: None,

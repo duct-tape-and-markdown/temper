@@ -264,7 +264,7 @@ fn a_leaf_address_walks_impact_and_context_at_leaf_grain_and_discloses_coverage(
     leafy.nested_members = vec![EmbeddedMember {
         kind: "decision".to_string(),
         key: "surface-authority".to_string(),
-        leaves: BTreeMap::from([("chosen".to_string(), "the surface is canonical".to_string())]),
+        leaves: BTreeMap::from([("chosen".to_string(), "the surface is canonical".into())]),
         members: Vec::new(),
     }];
     let members = [leafy];
@@ -326,7 +326,7 @@ fn an_address_qualified_target_is_read_at_leaf_grain_however_it_is_spelled() {
     leafy.nested_members = vec![EmbeddedMember {
         kind: "decision".to_string(),
         key: "surface-authority".to_string(),
-        leaves: BTreeMap::from([("chosen".to_string(), "the surface is canonical".to_string())]),
+        leaves: BTreeMap::from([("chosen".to_string(), "the surface is canonical".into())]),
         members: Vec::new(),
     }];
     let members = [leafy];

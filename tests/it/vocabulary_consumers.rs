@@ -1,6 +1,8 @@
 //! The block vocabulary written by its consumers, with no local wrapper: Cascade's standards
 //! and one of its spec invariants, and flume's platform facts. Each fixture passes `emit`
 //! and `check` as written, then breaks one edge or slot and shows what refuses or reports.
+//! Cascade's "Modules are deep" rests on two tenets, so its `serves` is a list: each
+//! element one edge that resolves, refuses when it dangles, and counts toward degree.
 
 use crate::common;
 
@@ -8,9 +10,9 @@ use crate::common;
 /// standard topic, the rule carrying their summary, an invariant's holder an edge to the
 /// tool that executes it, and its fix an edge to the procedure that restores it.
 const CASCADE_STANDARDS: &str = r#"
-import { harness, input, requirement, tool } from "@dtmd/temper";
+import { clause, degree, harness, input, requirement, tool } from "@dtmd/temper";
 import {
-  admission, direct, doc, invariantOf, orient, playbook, procedure, procedureAddress,
+  admission, direct, doc, invariant, invariantOf, orient, playbook, procedure, procedureAddress,
   sectionOf, standard, summaryOf, vocabularyContracts,
 } from "@dtmd/temper/patterns";
 
@@ -24,7 +26,7 @@ const deep = invariantOf({
   why: "A caller passes what it knows and gets back what it needs; a function that only forwards its arguments is removed, and a package boundary exists only where a dependency direction must hold.",
   tell: "an export that forwards to another, or a caller that must know how an answer is reached",
   held: { check: knip, in: input(import.meta.url, "../tools/knip.mjs"), says: "deps (knip) for unused exports; the read for the rest" },
-  serves: "root/requirement/tenet-13",
+  serves: ["root/requirement/tenet-13", "root/requirement/tenet-14"],
 });
 const comments = invariantOf({
   key: "comments-say-only-what-types-cant",
@@ -139,11 +141,16 @@ export default harness({
     "structural-fix": { prose: "a change that meets a structural refusal finds the standard naming the sanctioned moves" },
     "tenet-6": requirement({ prose: "Every fact has exactly one home.", required: false }),
     "tenet-13": requirement({ prose: "Modules are deep.", required: false }),
+    "tenet-14": requirement({ prose: "Information is hidden behind the interface that owns it.", required: false }),
     "tenet-15": requirement({ prose: "Every change leaves the system looking designed that way.", required: false }),
   },
   members: [structure, knip, ...architecture.members, ...gaps.members],
   admit: admission(),
-  expect: [...vocabularyContracts],
+  expect: [
+    ...vocabularyContracts,
+    // An invariant rests on two tenets or more: each `serves` element is one outgoing edge.
+    { kind: invariant, clauses: [clause(degree({ outgoing: { min: 2 }, fields: ["serves"] }), { severity: "advisory" })] },
+  ],
 });
 "#;
 
@@ -201,6 +208,102 @@ fn cascade_standards_are_written_in_the_vocabulary_and_check_clean_but_for_the_u
     assert!(
         !findings.iter().any(|line| line.contains("tool.degree")),
         "each check tool is reached by the holder edges naming it: {findings:?}"
+    );
+
+    // The two tenets "Modules are deep" rests on travel as one list leaf, in authored
+    // order, and each element is an edge: it meets a two-edge degree bound only because
+    // both elements count, while every invariant serving one tenet or none reports.
+    let lock = read(&harness, ".temper/lock.toml");
+    assert!(
+        lock.contains(r#"serves = ["root/requirement/tenet-13", "root/requirement/tenet-14"]"#),
+        "the list rides the lock as a list, never a delimited string: {lock}"
+    );
+    let thin: Vec<_> = findings
+        .iter()
+        .filter(|line| line.contains("invariant.degree"))
+        .collect();
+    assert!(
+        !thin.iter().any(|line| line.contains("modules-are-deep")),
+        "both elements count toward degree: {findings:?}"
+    );
+    assert!(
+        thin.iter()
+            .any(|line| line.contains("tiers-depend-only-downward")),
+        "the degree clause is live: an invariant serving one tenet reports: {findings:?}"
+    );
+}
+
+/// The standards with one edit to the program text.
+fn cascade_standards_edited(
+    label: &str,
+    from: &str,
+    to: &str,
+) -> (std::path::PathBuf, std::path::PathBuf) {
+    assert!(
+        CASCADE_STANDARDS.contains(from),
+        "the fixture spells `{from}`"
+    );
+    let (harness, into) = common::wire_sdk_harness(label, &CASCADE_STANDARDS.replace(from, to));
+    common::write_sibling(&harness, "tools/structure.mjs", "export {};\n");
+    common::write_sibling(&harness, "tools/knip.mjs", "export {};\n");
+    (harness, into)
+}
+
+#[test]
+fn a_list_element_naming_no_tenet_refuses_emit_by_its_own_address() {
+    let (_harness, into) = cascade_standards_edited(
+        "cascade-rests-dangling",
+        r#""root/requirement/tenet-14"]"#,
+        r#""root/requirement/tenet-99"]"#,
+    );
+    let err = temper::drift::emit_program(&into, temper::drift::EmitOptions::default())
+        .expect_err("one dangling element is one dangling edge");
+    let rendered = format!("{err:?}");
+    assert!(
+        rendered.contains("edge field `serves` names `root/requirement/tenet-99`")
+            && rendered.contains("resolves to no composed member"),
+        "the refusal names the element, not the list: {rendered}"
+    );
+}
+
+#[test]
+fn dropping_a_list_element_drops_one_edge_from_its_degree() {
+    let (harness, into) = cascade_standards_edited(
+        "cascade-rests-dropped",
+        r#"serves: ["root/requirement/tenet-13", "root/requirement/tenet-14"],"#,
+        r#"serves: ["root/requirement/tenet-13"],"#,
+    );
+    emitted(&into);
+    let (findings, _) = common::check_harness(&harness);
+    assert!(
+        findings
+            .iter()
+            .any(|line| line.contains("invariant.degree") && line.contains("modules-are-deep")),
+        "one element left is one edge, under the bound: {findings:?}"
+    );
+}
+
+#[test]
+fn a_lock_whose_list_names_no_tenet_fails_check_on_that_element() {
+    let (harness, into) = cascade_standards("cascade-rests-lock-dangling");
+    emitted(&into);
+    let lock = harness.join(".temper/lock.toml");
+    let committed = std::fs::read_to_string(&lock).unwrap();
+    let listed = r#"serves = ["root/requirement/tenet-13", "root/requirement/tenet-14"]"#;
+    assert!(committed.contains(listed), "the lock carries the list");
+    std::fs::write(
+        &lock,
+        committed.replace(
+            listed,
+            r#"serves = ["root/requirement/tenet-13", "root/requirement/tenet-99"]"#,
+        ),
+    )
+    .unwrap();
+    let (findings, ok) = common::check_harness(&harness);
+    assert!(!ok, "the engine resolves each element: {findings:?}");
+    assert!(
+        findings.iter().any(|line| line.contains("tenet-99")),
+        "the finding names the dangling element: {findings:?}"
     );
 }
 

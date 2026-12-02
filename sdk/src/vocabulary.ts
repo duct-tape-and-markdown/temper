@@ -13,7 +13,7 @@
 
 import type { Admission, ExpectBinding } from "./assembly.js";
 import { clause, degree, deny } from "./contract.js";
-import type { EmbeddedMemberValue, Input, KindDefinition, Member } from "./kind.js";
+import type { EmbeddedMemberValue, Input, KindDefinition, LeafValue, Member } from "./kind.js";
 import { embeddedMemberValue, isTool, kind } from "./kind.js";
 import { memberAddress } from "./member-address.js";
 import { isRootHosted } from "./kind.js";
@@ -27,8 +27,11 @@ export type Words = string | Text;
 
 const embedded = { locus: { kind: "embedded" }, unitShape: "file" } as const;
 
-/** The `serves` edge every node may draw: to the requirement whose intent it carries. */
-const serves = { field: "serves", to: [requirement] } as const;
+/**
+ * The `serves` edge every node may draw: to each requirement whose intent it carries. A
+ * list, since one rule often rests on several principles; each element is its own edge.
+ */
+const serves = { field: "serves", to: [requirement], many: true } as const;
 
 /** A heading at `level`, the depth {@link doc} gave the node from its position. */
 function heading(level: string | undefined, title: string | undefined): string {
@@ -50,13 +53,13 @@ export const section = kind<{ title: string; level: string }>(
 );
 
 /** Context a reader needs, stated without imperative force. */
-export const orientation = kind<{ says: string; serves: string }>(
+export const orientation = kind<{ says: string; serves: readonly string[] }>(
   { name: "orientation", ...embedded, leaves: { says: true, serves: true }, edgeFields: [serves] },
   { render: (value) => value.leaves.says ?? "" },
 );
 
 /** An instruction: the one node that carries imperative force. */
-export const directive = kind<{ says: string; serves: string }>(
+export const directive = kind<{ says: string; serves: readonly string[] }>(
   { name: "directive", ...embedded, leaves: { says: true, serves: true }, edgeFields: [serves] },
   { render: (value) => value.leaves.says ?? "" },
 );
@@ -81,7 +84,7 @@ export interface ProcedureFields {
   level: string;
   outcome: string;
   check: string;
-  serves: string;
+  serves: readonly string[];
 }
 
 /**
@@ -121,7 +124,7 @@ export interface InvariantFields {
   held: string;
   check: string;
   fix: string;
-  serves: string;
+  serves: readonly string[];
 }
 
 /**
@@ -194,18 +197,20 @@ export const vocabulary = [section, orientation, directive, route, procedureNode
 /** What a node may name as its intent: a requirement member, or its `root/requirement/<name>` address. */
 export type Intent = Member | string;
 
-function intentLeaf(serves: Intent | undefined): { serves?: string } {
+function intentLeaf(serves: Intent | readonly Intent[] | undefined): { serves?: readonly string[] } {
   if (serves === undefined) return {};
-  return { serves: typeof serves === "string" ? serves : memberAddress(serves, isRootHosted) };
+  const intents: readonly Intent[] = Array.isArray(serves) ? serves : [serves as Intent];
+  if (intents.length === 0) return {};
+  return { serves: intents.map((intent) => (typeof intent === "string" ? intent : memberAddress(intent, isRootHosted))) };
 }
 
 /** Compose an orientation node. */
-export const orient = (key: string, says: Words, init: { serves?: Intent } = {}): EmbeddedMemberValue =>
-  embeddedMemberValue({ kind: orientation, key, leaves: { says, ...intentLeaf(init.serves) } as Record<"says" | "serves", Words> });
+export const orient = (key: string, says: Words, init: { serves?: Intent | readonly Intent[] } = {}): EmbeddedMemberValue =>
+  embeddedMemberValue({ kind: orientation, key, leaves: { says, ...intentLeaf(init.serves) } as Record<"says" | "serves", LeafValue> });
 
 /** Compose a directive node. */
-export const direct = (key: string, says: Words, init: { serves?: Intent } = {}): EmbeddedMemberValue =>
-  embeddedMemberValue({ kind: directive, key, leaves: { says, ...intentLeaf(init.serves) } as Record<"says" | "serves", Words> });
+export const direct = (key: string, says: Words, init: { serves?: Intent | readonly Intent[] } = {}): EmbeddedMemberValue =>
+  embeddedMemberValue({ kind: directive, key, leaves: { says, ...intentLeaf(init.serves) } as Record<"says" | "serves", LeafValue> });
 
 /** Compose a route to the topic at `address` — its host-qualified address. */
 export const routeTo = (when: Words, address: string, key: string): EmbeddedMemberValue =>
@@ -239,7 +244,7 @@ export interface InvariantInit {
   /** The procedure that restores it — its address, as {@link procedureAddress} spells it. */
   readonly fix?: string;
   /** The requirement whose intent it carries. */
-  readonly serves?: Intent;
+  readonly serves?: Intent | readonly Intent[];
 }
 
 /** An invariant node, the rule a summary rolls up, and the inputs its check fingerprints on the host member. */
@@ -258,7 +263,7 @@ export interface InvariantNode {
  */
 export function invariantOf(init: InvariantInit): InvariantNode {
   const held = init.held;
-  const leaves: Record<string, Words> = { title: init.title, level: "1", rule: init.rule, tell: init.tell };
+  const leaves: Record<string, LeafValue> = { title: init.title, level: "1", rule: init.rule, tell: init.tell };
   if (init.why !== undefined) leaves.why = init.why;
   if (held === "none") {
     leaves.held = "none";
@@ -283,7 +288,7 @@ export function invariantOf(init: InvariantInit): InvariantNode {
   if (init.fix !== undefined) leaves.fix = init.fix;
   Object.assign(leaves, intentLeaf(init.serves));
   const inputs = held !== "none" && "check" in held ? [held.in] : [];
-  const typed = leaves as Readonly<Record<keyof InvariantFields, Words>>;
+  const typed = leaves as Readonly<Record<keyof InvariantFields, LeafValue>>;
   return { value: embeddedMemberValue({ kind: invariant, key: init.key, leaves: typed }), line: init.rule, inputs };
 }
 
@@ -296,7 +301,7 @@ export interface FactInit {
   readonly detail: Words;
   /** Where it was learned: a document with its retrieval date, or a probe with its version. */
   readonly source: Words;
-  readonly serves?: Intent;
+  readonly serves?: Intent | readonly Intent[];
 }
 
 /** A fact node, and the claim a summary rolls up. */
@@ -321,7 +326,7 @@ export function factOf(init: FactInit): FactNode {
   }
   const leaves = { claim: init.claim, level: "1", detail: init.detail, source: init.source, ...intentLeaf(init.serves) };
   return {
-    value: embeddedMemberValue({ kind: fact, key: init.key, leaves: leaves as Record<"claim" | "level" | "detail" | "source" | "serves", Words> }),
+    value: embeddedMemberValue({ kind: fact, key: init.key, leaves: leaves as Record<"claim" | "level" | "detail" | "source" | "serves", LeafValue> }),
     line: init.claim,
   };
 }
@@ -340,7 +345,7 @@ export interface ProcedureInit {
   readonly steps: readonly [Step, ...Step[]];
   /** How the one doing it confirms it is done. */
   readonly check: Words;
-  readonly serves?: Intent;
+  readonly serves?: Intent | readonly Intent[];
 }
 
 /** Compose a procedure node: its steps are a collection keyed by position. */
@@ -359,7 +364,7 @@ export function procedureOf(init: ProcedureInit): EmbeddedMemberValue {
   return embeddedMemberValue({
     kind: procedureNode,
     key: init.key,
-    leaves: leaves as Record<keyof ProcedureFields, Words>,
+    leaves: leaves as Record<keyof ProcedureFields, LeafValue>,
     collections: { steps },
   });
 }
@@ -454,7 +459,9 @@ function refuseHeadingWords(value: EmbeddedMemberValue): void {
     ...Object.values(value.collections).flatMap((entries) => entries.flatMap((entry) => Object.values(entry.leaves))),
   ];
   for (const word of words) {
-    const textual = typeof word === "string" ? word : word.template;
+    // An address list is edges, never words a heading could open.
+    if (Array.isArray(word)) continue;
+    const textual = typeof word === "string" ? word : (word as Text).template;
     if (/^#{1,6} /m.test(textual)) {
       throw new Error(
         `doc(): \`${value.kind}\` \`${value.key}\` opens a markdown heading in its words — a heading is a ` +

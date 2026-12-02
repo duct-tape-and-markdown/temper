@@ -227,7 +227,7 @@ pub fn package_tools(rows: &[NestedMemberRow]) -> Vec<PackageTool<'_>> {
             let leaf = |name: &str| {
                 row.leaves
                     .get(name)
-                    .map(String::as_str)
+                    .and_then(crate::extract::Leaf::text)
                     .filter(|value| !value.is_empty())
             };
             Some(PackageTool {
