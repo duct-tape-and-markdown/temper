@@ -539,6 +539,37 @@ pub fn gate(
     gate_in(&import::Discovery::new(harness_root), workspace, layers)
 }
 
+/// The rule id of the non-emptiness refusal (`specs/model/contract.md`,
+/// "well-formedness"): a fixed check, never a clause, so it reports under its own
+/// `<area>.<check>` id.
+pub const HARNESS_EMPTY_RULE: &str = "harness.empty";
+
+/// What [`verdict_in`] makes of a root that resolved to no member.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EmptyHarness {
+    /// `check`'s reading: a verdict over nothing reads exactly as a clean pass, so an
+    /// empty root is a [`HARNESS_EMPTY_RULE`] error.
+    Refuse,
+    /// `install`'s discovery report: an unadopted project is where adoption starts, so
+    /// an empty one is the report's ordinary input, not a failure to show before the
+    /// question.
+    Admit,
+}
+
+/// The non-emptiness refusal over `root`: one error naming the root the run resolved.
+fn empty_harness(root: &Path) -> check::Diagnostic {
+    check::Diagnostic::error(
+        HARNESS_EMPTY_RULE,
+        root.display().to_string(),
+        format!(
+            "no member to check under `{}`: a verdict over nothing would read as a clean \
+             pass. Point `check` at the root that holds the harness (its `.claude/`, \
+             `CLAUDE.md` or `.temper/`)",
+            root.display()
+        ),
+    )
+}
+
 /// The gate's verdict over a caller-held run: [`gate_in`] with a load fault lowered to
 /// its one `error` diagnostic ([`check::load_fault`]) rather than propagated, so a
 /// harness that cannot be *loaded* still reaches the reporter as a verdict. `subject` is
@@ -557,11 +588,15 @@ pub fn verdict_in(
     workspace: &Path,
     layers: &[std::path::PathBuf],
     subject: &Path,
+    empty: EmptyHarness,
 ) -> (Vec<check::Diagnostic>, check::Announcement) {
-    match gate_in(discovery, workspace, layers) {
-        Ok((diagnostics, mut announcement)) => {
+    match gate_counted(discovery, workspace, layers) {
+        Ok((mut diagnostics, mut announcement, checked)) => {
             if discovery.harness() != subject {
                 announcement.harness_root = Some(discovery.harness().display().to_string());
+            }
+            if checked == 0 && empty == EmptyHarness::Refuse {
+                diagnostics.push(empty_harness(discovery.harness()));
             }
             (diagnostics, announcement)
         }
@@ -597,6 +632,18 @@ pub fn gate_in(
     workspace: &Path,
     layers: &[std::path::PathBuf],
 ) -> miette::Result<(Vec<check::Diagnostic>, check::Announcement)> {
+    gate_counted(discovery, workspace, layers)
+        .map(|(diagnostics, announcement, _)| (diagnostics, announcement))
+}
+
+/// [`gate_in`] that also returns how many members the run checked
+/// ([`coverage_note::checked_total`]), the count [`verdict_in`] reads its non-emptiness
+/// refusal off.
+fn gate_counted(
+    discovery: &import::Discovery,
+    workspace: &Path,
+    layers: &[std::path::PathBuf],
+) -> miette::Result<(Vec<check::Diagnostic>, check::Announcement, usize)> {
     let harness_root = discovery.harness();
     // The gate's one read and one parse of the committed lock, shared by every consumer
     // below — the declaration rows this tier judges against and the source-dependency
@@ -1523,6 +1570,7 @@ pub fn gate_in(
             .into_iter()
             .map(|input| crate::path::normalize_path(&harness_root.join(&*input.source_path))),
     );
+    let checked = coverage_note::checked_total(&member_counts, &nested_member_counts);
     diagnostics.extend(coverage_note::check(
         discovery,
         &declared_kinds,
@@ -1657,7 +1705,7 @@ pub fn gate_in(
         }
     }
 
-    Ok((diagnostics, announcement))
+    Ok((diagnostics, announcement, checked))
 }
 
 /// The labels of the `supporting-doc` by-kind selection's incoming-bounded `degree`

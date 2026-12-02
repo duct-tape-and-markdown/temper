@@ -27,6 +27,12 @@ use temper::reporter;
 use temper::schema;
 use temper::tap;
 
+/// The rule id of `check`'s refusal of a path that does not exist.
+const HARNESS_MISSING_RULE: &str = "harness.missing";
+
+/// sysexits `EX_NOINPUT`: `check`'s exit over a path that does not exist.
+const EX_NOINPUT: u8 = 66;
+
 /// The SDK surface workspace under the cwd — the `emit` workspace default and the
 /// path `schema` / `explain` / `bundle` read the committed lock from.
 ///
@@ -282,7 +288,27 @@ fn main() -> miette::Result<ExitCode> {
             // different place than it discovers the corpus from, nor from a different
             // place than the session-start reporter does.
             let harness_path = harness.or(root).unwrap_or_else(|| PathBuf::from("."));
-            let (diagnostics, announced) = gate_verdict(&harness_path, &layers);
+            // A path that does not exist is an input that does not exist: no root to
+            // judge, so it is refused before judging and exits `EX_NOINPUT`, so a caller reading the exit code
+            // alone tells "nothing to check" from "checked and failed"
+            // (`specs/model/contract.md`, "well-formedness"). It still reaches the
+            // selected reporter, so the session-start payload shows it.
+            let missing = !harness_path.exists();
+            let (diagnostics, announced) = if missing {
+                (
+                    vec![check::Diagnostic::error(
+                        HARNESS_MISSING_RULE,
+                        harness_path.display().to_string(),
+                        format!(
+                            "`{}` does not exist, so there is no harness to check",
+                            harness_path.display()
+                        ),
+                    )],
+                    check::Announcement::default(),
+                )
+            } else {
+                gate_verdict(&harness_path, &layers)
+            };
 
             match reporter {
                 Reporter::Terminal => print!("{}", check::render(&diagnostics, &announced)),
@@ -302,15 +328,15 @@ fn main() -> miette::Result<ExitCode> {
                 && diagnostics
                     .iter()
                     .any(|diagnostic| diagnostic.severity == Severity::Warn);
-            Ok(
-                if reporter != Reporter::SessionStart
-                    && (check::any_error(&diagnostics) || advisory_blocks)
-                {
-                    ExitCode::FAILURE
-                } else {
-                    ExitCode::SUCCESS
-                },
-            )
+            Ok(if reporter == Reporter::SessionStart {
+                ExitCode::SUCCESS
+            } else if missing {
+                ExitCode::from(EX_NOINPUT)
+            } else if check::any_error(&diagnostics) || advisory_blocks {
+                ExitCode::FAILURE
+            } else {
+                ExitCode::SUCCESS
+            })
         }
         Command::Schema { kind } => {
             // The keystroke placement of the gate:
@@ -684,6 +710,7 @@ fn gate_verdict(
                 &workspace,
                 layers,
                 harness_path,
+                gate::EmptyHarness::Refuse,
             )
         }
         Err(report) => (

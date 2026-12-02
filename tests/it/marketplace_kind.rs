@@ -467,6 +467,8 @@ fn this_repo_authors_no_marketplace_so_the_kind_counts_zero_members() {
     // kind has nothing to govern here — the `plugin-manifest`/`supporting-doc` precedent.
     let harness = common::tmpdir("marketplace-absent");
     fs::create_dir_all(harness.join(".claude")).unwrap();
+    // One member, so the root is a harness: an empty root is `harness.empty`.
+    std::fs::write(harness.join("CLAUDE.md"), "# Project\n").unwrap();
 
     let (findings, ok) = check_harness(&harness);
     // Vacuous by design, spelled: the census names the kind and counts it empty.

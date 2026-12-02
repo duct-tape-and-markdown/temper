@@ -60,6 +60,8 @@ fn a_governs_none_kind_declaring_a_non_empty_registration_is_a_fault() {
 fn a_governs_none_kind_with_empty_registration_is_clean() {
     // A nested-file kind with an empty registration is clean — that is its correct form.
     let harness = common::tmpdir("registration-locus-clean");
+    // One member, so the root is a harness: an empty root is `harness.empty`.
+    std::fs::write(harness.join("CLAUDE.md"), "# Project\n").unwrap();
     std::fs::create_dir_all(harness.join(".temper")).unwrap();
 
     let kind = posture_kind_facts();
@@ -91,6 +93,8 @@ fn every_shipped_builtin_stays_clean_under_the_new_gate() {
     // The sole shipped governs-None built-in, supporting-doc, has an empty registration
     // by design. The gate must not break it.
     let harness = common::tmpdir("registration-locus-builtins");
+    // One member, so the root is a harness: an empty root is `harness.empty`.
+    std::fs::write(harness.join("CLAUDE.md"), "# Project\n").unwrap();
     std::fs::create_dir_all(harness.join(".temper")).unwrap();
 
     // Write a minimal lock with no custom kinds — the gate checks both builtins and

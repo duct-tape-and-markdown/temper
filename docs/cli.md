@@ -27,10 +27,21 @@ instead. `--reporter` switches the output format for machines (GitHub Actions
 annotations, SARIF) without changing the verdict, and `--deny-advisories`
 fails on advisory findings too, the strict CI posture.
 
+`check` exits with one of three codes:
+
+- `0`: it checked at least one member and nothing blocks.
+- `1`: it checked and failed. A required clause fired, or `--deny-advisories`
+  saw an advisory. A root with no member to check also exits 1, with a
+  `harness.empty` error naming the root, because a pass over nothing reads
+  exactly like a healthy one.
+- `66` (sysexits `EX_NOINPUT`): the path does not exist, so there was nothing
+  to check. The `harness.missing` error names the path.
+
 One reporter is special: `--reporter session-start` is the advisory form a
 Claude Code `SessionStart` hook runs. It reads the path as a harness root,
 always exits zero, and surfaces a failing contract to the session for
-approval instead of blocking it.
+approval instead of blocking it. That includes the `harness.empty` and
+`harness.missing` refusals.
 
 ## explain
 

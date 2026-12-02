@@ -3744,6 +3744,8 @@ fn a_kind_named_for_a_reserved_lock_root_key_is_refused_and_any_other_name_is_no
 
     // A kind name that merely neighbours a reserved key in the root namespace is free.
     let root = common::tmpdir("reserved-lock-key-free");
+    // One member, so the root is a harness: an empty root is `harness.empty`.
+    std::fs::write(root.join("CLAUDE.md"), "# Project\n").unwrap();
     common::write_lock(
         &root,
         Declarations {
@@ -4152,6 +4154,8 @@ fn a_stale_built_in_row_keeps_the_authors_relocation_until_the_re_emit() {
     );
 
     let root = harness("stale-builtin-relocation", vec!["vendor".to_string()]);
+    // One member, so the root is a harness: an empty root is `harness.empty`.
+    std::fs::write(root.join("CLAUDE.md"), "# Project\n").unwrap();
     let (findings, ok) = common::check_harness(&root);
     assert!(
         common::findings_for(&findings, "kind.admissibility").is_empty(),

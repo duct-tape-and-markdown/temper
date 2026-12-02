@@ -925,6 +925,8 @@ fn write_claude_worktree(name: &str) -> std::path::PathBuf {
 #[test]
 fn the_claude_worktrees_unclaimed_entry_quotes_the_docs_gitignore_advice() {
     let harness = write_claude_worktree("worktrees-unignored");
+    // One member, so the root is a harness: an empty root is `harness.empty`.
+    std::fs::write(harness.join("CLAUDE.md"), "# Project\n").unwrap();
 
     let run = common::check_harness_in(&harness, None);
 
@@ -954,6 +956,8 @@ fn a_gitignored_claude_worktrees_folder_fires_no_unclaimed_entry() {
     // The remedy the finding quotes, followed as the docs spell it: the harness root's
     // `.gitignore` names the folder, and the scan reads that file.
     let harness = write_claude_worktree("worktrees-gitignored");
+    // One member, so the root is a harness: an empty root is `harness.empty`.
+    std::fs::write(harness.join("CLAUDE.md"), "# Project\n").unwrap();
     common::write_sibling(&harness, ".gitignore", ".claude/worktrees/\n");
     fs::write(harness.join(".claude/stray.md"), "").unwrap();
 

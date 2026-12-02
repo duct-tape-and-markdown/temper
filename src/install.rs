@@ -1095,7 +1095,13 @@ pub fn execute(
 ) -> miette::Result<InstallOutcome> {
     let disc = import::Discovery::new(root);
     let report = discover_in(&disc)?;
-    let (findings, announcement) = crate::gate::verdict_in(&disc, workspace, &[], root);
+    let (findings, announcement) = crate::gate::verdict_in(
+        &disc,
+        workspace,
+        &[],
+        root,
+        crate::gate::EmptyHarness::Admit,
+    );
     let represent = decide(&report, &findings, &announcement)?;
     run_in(&disc, &report, represent, dry_run)
 }

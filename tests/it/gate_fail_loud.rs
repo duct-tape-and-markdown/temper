@@ -500,16 +500,18 @@ fn the_body_fence_leaves_an_embedded_kinds_decidable_clauses_judging() {
 }
 
 #[test]
-fn a_genuinely_empty_harness_stays_silent() {
-    // No declared requirements at all: the assembly declares nothing, so zero resolved
-    // members is legitimate and the check exits clean.
-    let root = common::tmpdir("genuinely-empty");
+fn a_harness_declaring_no_requirement_stays_silent() {
+    // No declared requirements at all: the assembly declares nothing, so no requirement
+    // can be unfilled and the check exits clean. One member keeps the root a harness:
+    // a root with none is `harness.empty`, pinned above.
+    let root = common::tmpdir("no-requirements");
+    fs::write(root.join("CLAUDE.md"), "# Project\n").unwrap();
 
     let (findings, success) = check_in(&root, &[]);
 
     assert!(
         success,
-        "a genuinely empty harness's check must exit zero, got: {findings:#?}"
+        "a harness declaring no requirement must exit zero, got: {findings:#?}"
     );
 }
 
@@ -778,5 +780,94 @@ fn unparseable_skill_frontmatter_draws_the_non_portable_yaml_advisory() {
     assert!(
         coverage.iter().any(|line| line.contains("skill (1")),
         "the skill is a checked member: {coverage:#?}"
+    );
+}
+
+/// Run `temper check --harness <harness> [--reporter <reporter>]`, returning `(exit
+/// code, stdout)`. The exact code is the assertion: a caller that reads the exit code
+/// alone must tell "nothing to check" (66) from "checked and failed" (1)
+/// (`specs/model/contract.md`, "well-formedness").
+fn check_exit(harness: &Path, reporter: Option<&str>) -> (Option<i32>, String) {
+    let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_temper"));
+    cmd.arg("check").arg("--harness").arg(harness);
+    if let Some(reporter) = reporter {
+        cmd.arg("--reporter").arg(reporter);
+    }
+    let out = cmd.output().unwrap();
+    (
+        out.status.code(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    )
+}
+
+#[test]
+fn a_harness_path_that_does_not_exist_is_a_usage_fault_exiting_66() {
+    let missing = common::tmpdir("missing-harness").join("nope");
+
+    let (code, stdout) = check_exit(&missing, Some("github"));
+
+    assert_eq!(
+        code,
+        Some(66),
+        "a missing path exits EX_NOINPUT, got: {stdout}"
+    );
+    assert!(
+        stdout
+            .lines()
+            .any(|line| line.starts_with("::error ") && line.contains("harness.missing")),
+        "the missing path is one error finding through the reporter, got: {stdout}"
+    );
+    assert!(
+        stdout.contains(&missing.display().to_string()),
+        "the finding names the path, got: {stdout}"
+    );
+}
+
+#[test]
+fn session_start_shows_a_missing_harness_path_and_exits_zero() {
+    let missing = common::tmpdir("missing-harness-ss").join("nope");
+
+    let (code, stdout) = check_exit(&missing, Some("session-start"));
+
+    assert_eq!(code, Some(0), "session-start never blocks, got: {stdout}");
+    assert!(
+        stdout.contains("[harness.missing]"),
+        "the session sees the finding, got: {stdout}"
+    );
+}
+
+#[test]
+fn an_empty_harness_root_fails_check_with_harness_empty() {
+    let empty = common::tmpdir("empty-harness");
+
+    let (code, stdout) = check_exit(&empty, Some("github"));
+
+    assert_eq!(
+        code,
+        Some(1),
+        "an empty root fails like any failed check, got: {stdout}"
+    );
+    let refusal: Vec<&str> = stdout
+        .lines()
+        .filter(|line| line.contains("harness.empty"))
+        .collect();
+    assert_eq!(refusal.len(), 1, "one refusal, got: {stdout}");
+    assert!(
+        refusal[0].starts_with("::error ") && refusal[0].contains(&empty.display().to_string()),
+        "the refusal is an error naming the resolved root, got: {}",
+        refusal[0]
+    );
+}
+
+#[test]
+fn session_start_shows_an_empty_harness_root_and_exits_zero() {
+    let empty = common::tmpdir("empty-harness-ss");
+
+    let (code, stdout) = check_exit(&empty, Some("session-start"));
+
+    assert_eq!(code, Some(0), "session-start never blocks, got: {stdout}");
+    assert!(
+        stdout.contains("[harness.empty]"),
+        "the session sees the finding, got: {stdout}"
     );
 }
