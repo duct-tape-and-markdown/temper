@@ -29,8 +29,9 @@ Each line is what a 0.0.28 setup may see first, then what to do.
   to check now exits 1 with a `harness.empty` error naming the root. A
   path that does not exist exits 66 (sysexits `EX_NOINPUT`) with a
   `harness.missing` error naming the path. Both exited 0 before, which
-  read exactly like a clean pass. A script can now tell "checked and
-  failed" (1) from "nothing to check" (66). `--reporter session-start`
+  read exactly like a clean pass. Exit 66 means only that the path does
+  not exist; exit 1 means `check` ran and failed, including over a root
+  with no member. `--reporter session-start`
   shows either finding and still exits 0.
 
 ### Changed

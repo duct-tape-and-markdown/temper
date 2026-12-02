@@ -44,9 +44,9 @@ What to do:
 - **A step that now fails with `harness.empty` or `harness.missing`** was
   checking nothing. Point it at the directory that holds the harness: the
   one with `.claude/`, `CLAUDE.md` or `.temper/`.
-- **A script that branches on the exit code** can tell the two apart: 1
-  means `check` ran and found a failure, and 66 means there was nothing to
-  check.
+- **A script that branches on the exit code** reads 66 as "the path does
+  not exist" and 1 as "`check` ran and failed". An existing root with no
+  member is a failed check, so it exits 1, not 66.
 - **The `SessionStart` hook needs no change.** `--reporter session-start`
   shows either finding to the session and still exits 0.
 

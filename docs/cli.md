@@ -34,8 +34,9 @@ fails on advisory findings too, the strict CI posture.
   saw an advisory. A root with no member to check also exits 1, with a
   `harness.empty` error naming the root, because a pass over nothing reads
   exactly like a healthy one.
-- `66` (sysexits `EX_NOINPUT`): the path does not exist, so there was nothing
-  to check. The `harness.missing` error names the path.
+- `66` (sysexits `EX_NOINPUT`): the path does not exist. The
+  `harness.missing` error names the path. An existing root with no member
+  exits 1, not 66.
 
 One reporter is special: `--reporter session-start` is the advisory form a
 Claude Code `SessionStart` hook runs. It reads the path as a harness root,
