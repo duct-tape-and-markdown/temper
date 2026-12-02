@@ -57,7 +57,30 @@ lock 0.0.28 wrote reports a `root.engine-matches` advisory naming both
 versions. It is a warning, so the exit code does not change unless you
 run with `--deny-advisories`.
 
-Run `temper emit .temper` and commit the lock. The re-emit also picks up
-the shipped `paths` guidance, which now says a simple single-file shell
-read (`cat <path>`, `sed -n <range> <path>`) opens a path-gated member,
-while a pipeline or a search opens none.
+Run `temper emit .temper` and commit the lock. The re-emit changes only
+the lock's engine stamp; no projection moves.
+
+## 3. Changed `paths` guidance
+
+The shipped guidance on `paths` gates comes with the 0.0.29 engine, so no
+re-emit is involved. It now says a simple single-file shell read
+(`cat <path>`, `sed -n <range> <path>`) opens a path-gated member, while a
+pipeline or a search opens none.
+
+You see the new wording on the help line of a
+`rule.mention-reachable.paths` or `skill.mention-reachable.paths` finding,
+in the default terminal reporter (output from 0.0.29, condensed):
+
+```
+rule.mention-reachable.paths
+
+  ! `style`'s `paths` glob `src/**` is not in the `paths` gate of the member it mentions, `skill:standards` (`docs/**`), so the mention can fire where that member cannot be invoked
+  help: severity: advisory
+        artifact: style
+        A mention of a gated member is actionable only where that member can be invoked. ...
+        ... A file tool (read, edit, write) opens a path gate, and so does a simple shell read of one matching file (`cat <path>`, `sed -n <range> <path>`); a pipeline (`cat <path> | head`) and a search (`grep … <path>`) open ...
+```
+
+`temper explain kind:rule` and `temper explain kind:skill` list the
+clause (`rule.mention-reachable.paths`, `skill.mention-reachable.paths`)
+without its guidance text.
