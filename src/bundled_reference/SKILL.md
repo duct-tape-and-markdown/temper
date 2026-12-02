@@ -86,8 +86,8 @@ check; an **invariant** states its rule, why, the tell a violation shows and wha
 holds it (a **check**, an edge to the tool that executes the judgment; a review; or an
 explicit none), and its **fix**, an edge to the procedure that restores it; a **fact**
 states an external fact with its source; and a **summary** is derived from the
-invariants or facts it rolls up, so it cannot disagree with them. Any node may draw a
-**serves** edge to the requirement whose intent it carries. Compose a body with
+invariants or facts it rolls up, so it cannot disagree with them. Any node may draw
+**serves** edges, a list naming each requirement whose intent it carries. Compose a body with
 `doc()` and `sectionOf()`; cite a member with a mention inside a node's words.
 
 `admission()` is temper's opinion of where each node belongs: memory and rules
