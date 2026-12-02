@@ -1,0 +1,28 @@
+{
+  "tag": "VOCAB-STANDARDS-HOLDER",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/vocabulary.ts", "description": "invariant holder may be the standards it is held through (many edge, node named by value) plus review remainder; cycle refusal; review-remainder contract shipped unbound" },
+      { "path": "sdk/src/emit.ts", "description": "resolve an edge naming a composed node value to its address; refuse one composed nowhere or twice (representation.md, kind)" },
+      { "path": "sdk/src/patterns.ts", "description": "export the review-remainder contract beside intentTrace" },
+      { "path": "sdk/src/index.ts", "description": "root export of the review-remainder contract" },
+      { "path": "sdk/test/root_exports.test.ts", "description": "the new root export" },
+      { "path": "sdk/test/vocabulary.test.ts", "description": "SDK-level holder cases" },
+      { "path": "tests/it/vocabulary_consumers.rs", "description": "Cascade tiers and flume narration demonstrations" }
+    ]
+  },
+  "summary": "An invariant may be held through the standards beneath it: many edge to each standard node, optional review remainder, cycle refusal, unbound review-remainder contract",
+  "per": { "path": "specs/distribution.md", "section": "What ships — three channels" },
+  "acceptance": "Cascade's 'Tiers depend only downward' (structure check + no-require + literal-dynamic-import) and flume's narration (three citation pins + 'the sweep's read for the rest') emit as principles over their standards a heading deeper, through edges on the lock row; existing Cascade breaks stay green",
+  "tests": [
+    "the cascade tiers invariant emits with its three standards beneath it and three through edges on its lock row",
+    "deleting a lint rule file a cascade standard is held by refuses emit",
+    "a standard held by none reports on the standard never on the principle",
+    "the flume narration principle emits with its three citation pins a heading deeper and its lock row carries three through edges and the remainder",
+    "deleting one citation pin test file refuses emit",
+    "a standard whose edge leads back to its principle refuses emit",
+    "with the review remainder contract bound a principle held through standards does not report and a review only invariant does"
+  ],
+  "notes": "Covers spec commit 0c321442; the by-value edge resolution is 71d0d8c5 (specs/model/representation.md, kind) applied to the through edge — the fix edge's move onto it stays derive's. Fixture content: Cascade .temper/standards/architecture.ts @7da4b1c, flume engineering.ts @4132be2c. vitest's root-lockfile pin is c28a4586's; the fixture locks it as the harness fixture does today."
+}

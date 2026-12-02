@@ -1,0 +1,18 @@
+{
+  "tag": "VOCAB-NODE-CARRIES-SUMMARY-FIELDS",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/vocabulary.ts", "description": "invariant node carries title and rule, fact node its claim; summaryOf maps nodes by their own fields" },
+      { "path": "sdk/test/vocabulary.test.ts", "description": "SDK-level node field cases" },
+      { "path": "tests/it/vocabulary_consumers.rs", "description": "flume title-led summary demonstration, no invariant wrapper" }
+    ]
+  },
+  "summary": "An invariant node carries its title and rule, a fact its claim, so a summary line is written from the node's own fields with no wrapper",
+  "per": { "path": "specs/distribution.md", "section": "What ships — three channels" },
+  "acceptance": "flume's engineering playbook invariants summarize as **<title>.** <rule> from invariantOf nodes directly, with no local invariant wrapper",
+  "tests": [
+    "a summary maps flume invariant nodes to their bold title and rule from each node's own fields"
+  ],
+  "notes": "Covers spec commit 18f30da7 (closes #86). The rejected lead option stays rejected: no line-shape option on summaryOf."
+}
