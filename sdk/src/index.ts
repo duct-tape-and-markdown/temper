@@ -101,6 +101,7 @@ export type {
   MemberInit,
   Registration,
   Remedy,
+  ComposedValues,
   GatedTemplate,
   Templates,
   Residue,

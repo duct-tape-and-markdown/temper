@@ -11,10 +11,10 @@
  */
 
 import type { Prose, Text } from "./prose.js";
-import { memberProse } from "./prose.js";
+import { isTextSpan, memberProse } from "./prose.js";
 import type { Capability } from "./needs.js";
 import type { RequirementValue } from "./contract.js";
-import { ROOT_HOSTED_KINDS, TOOL_KIND, isOneSegment } from "./member-address.js";
+import { ROOT_HOSTED_KINDS, TOOL_KIND, isOneSegment, memberAddress, nestedAddress } from "./member-address.js";
 import type { EnforcementMode } from "./assembly.js";
 
 /** The brand {@link Remedy} keys on — unexported, so no value outside this module can carry it. */
@@ -1854,6 +1854,88 @@ export function embeddedMemberValue(init: {
     ...(render !== undefined ? { render } : {}),
     ...(edgeFields !== undefined ? { edgeFields } : {}),
   };
+}
+
+/** One element of an edge that names its target: an address, or the composed value itself. */
+export type EdgeTargetRef = string | EmbeddedMemberValue;
+
+// Held beside the value, never on it, so a value's shape stays what its author composed.
+const ORIGIN = new WeakMap<EmbeddedMemberValue, EmbeddedMemberValue>();
+const VALUE_EDGES = new WeakMap<EmbeddedMemberValue, Readonly<Record<string, readonly EdgeTargetRef[]>>>();
+
+function originOf(value: EmbeddedMemberValue): EmbeddedMemberValue {
+  return ORIGIN.get(value) ?? value;
+}
+
+/**
+ * `value` with `leaves` in place of its own, still the value it copies: an edge naming
+ * either by value finds where the copy is composed. A composer that restamps a value (a
+ * heading's depth, an inherited edge) copies it through this.
+ */
+export function copiedValue(value: EmbeddedMemberValue, leaves: EmbeddedMemberValue["leaves"]): EmbeddedMemberValue {
+  const copy = { ...value, leaves };
+  ORIGIN.set(copy, originOf(value));
+  const edges = VALUE_EDGES.get(value);
+  if (edges !== undefined) VALUE_EDGES.set(copy, edges);
+  return copy;
+}
+
+/**
+ * `value` drawing the `many` edge `field` to each of `targets`. A target named by value
+ * resolves at emit to the address it is composed at ({@link withResolvedValueEdges}).
+ */
+export function withValueEdge(value: EmbeddedMemberValue, field: string, targets: readonly EdgeTargetRef[]): EmbeddedMemberValue {
+  const copy = copiedValue(value, value.leaves);
+  VALUE_EDGES.set(copy, { ...VALUE_EDGES.get(value), [field]: targets });
+  return copy;
+}
+
+/** Each composed embedded value → every `<host-address>/<kind>/<key>` it is composed at. */
+export type ComposedValues = ReadonlyMap<EmbeddedMemberValue, readonly string[]>;
+
+/** Where every embedded value in `members`' bodies is composed. */
+export function composedValues(members: readonly Member[]): ComposedValues {
+  const at = new Map<EmbeddedMemberValue, string[]>();
+  for (const member of members) {
+    if (member.prose?.kind !== "blocks") continue;
+    const host = memberAddress(member, isRootHosted);
+    for (const value of member.prose.values) {
+      if (isTextSpan(value)) continue;
+      const address = nestedAddress(host, value.kind, value.key);
+      const addresses = at.get(originOf(value));
+      if (addresses === undefined) at.set(originOf(value), [address]);
+      else addresses.push(address);
+    }
+  }
+  return at;
+}
+
+/**
+ * `value` with each edge it names by value written as the address its target is composed
+ * at, in authored order beside the elements it names by address.
+ *
+ * # Throws
+ * If a target is composed nowhere (a dangling edge) or in two places (an ambiguous one).
+ */
+export function withResolvedValueEdges(value: EmbeddedMemberValue, composed: ComposedValues, context: string): EmbeddedMemberValue {
+  const edges = VALUE_EDGES.get(value);
+  if (edges === undefined) return value;
+  const leaves: Record<string, LeafValue> = { ...value.leaves };
+  for (const [field, targets] of Object.entries(edges)) {
+    leaves[field] = targets.map((target) => {
+      if (typeof target === "string") return target;
+      const at = composed.get(originOf(target)) ?? [];
+      const named = `${context}: edge field \`${field}\` names \`${target.kind}\` \`${target.key}\` by value`;
+      if (at.length === 0) {
+        throw new Error(`${named}, which is composed nowhere — compose it into a body, or the edge dangles.`);
+      }
+      if (at.length > 1) {
+        throw new Error(`${named}, which is composed in ${at.length} places (${at.map((a) => `\`${a}\``).join(", ")}) — compose it once.`);
+      }
+      return at[0]!;
+    });
+  }
+  return copiedValue(value, leaves);
 }
 
 /**

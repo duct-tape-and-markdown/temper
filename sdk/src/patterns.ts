@@ -75,6 +75,7 @@ export {
   fact,
   factOf,
   intentTrace,
+  reviewRemainder,
   invariant,
   invariantOf,
   orient,

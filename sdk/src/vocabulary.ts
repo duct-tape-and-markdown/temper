@@ -12,13 +12,13 @@
  */
 
 import type { Admission, ExpectBinding } from "./assembly.js";
-import { clause, degree, deny } from "./contract.js";
-import type { EmbeddedMemberValue, Input, KindDefinition, LeafValue, Member } from "./kind.js";
-import { embeddedMemberValue, isTool, kind } from "./kind.js";
-import { memberAddress } from "./member-address.js";
+import { clause, degree, deny, enumOf } from "./contract.js";
+import type { ComposedValues, EmbeddedMemberValue, Input, KindDefinition, LeafValue, Member } from "./kind.js";
+import { copiedValue, embeddedMemberValue, isTool, kind, withResolvedValueEdges, withValueEdge } from "./kind.js";
+import { memberAddress, nestedAddress } from "./member-address.js";
 import { isRootHosted } from "./kind.js";
 import type { Text } from "./prose.js";
-import { blocks } from "./prose.js";
+import { blocks, isTextSpan } from "./prose.js";
 import type { Blocks } from "./prose.js";
 import { memory, requirement, rule, skill, supportingDoc, tool } from "./builtins.js";
 
@@ -113,7 +113,7 @@ export const procedureNode = kind<ProcedureFields>(
   },
 );
 
-/** An invariant's leaves; `why`, `check`, `fix` and `serves` may be absent. */
+/** An invariant's leaves; `why`, `check`, `through`, `remainder`, `fix` and `serves` may be absent. */
 export interface InvariantFields {
   title: string;
   level: string;
@@ -123,19 +123,23 @@ export interface InvariantFields {
   holder: string;
   held: string;
   check: string;
+  through: readonly string[];
+  remainder: string;
   fix: string;
   serves: readonly string[];
 }
 
 /**
  * What must always hold: its rule, why, the tell a violation shows, and what holds it. A
- * check holder is an edge to the `tool` that executes the judgment; `held` is the species
- * the gate judges. One node type in two hosts: composed into a topic, or read off a spec
+ * check holder is an edge to the `tool` that executes the judgment; a principle held
+ * through its standards draws a `through` edge to each invariant beneath it, and
+ * `remainder` names the review that holds what they leave; `held` is the species the gate
+ * judges. One node type in two hosts: composed into a topic, or read off a spec
  * document as a layout collection entry, whose sub-headings (`Rule`, `Tell`, `Holder`,
  * `Check`, `Fix`, `Serves`) name its leaves and its edges. The `fix` edge names the procedure that restores it, which is where a
  * loop learns a violation is its to fix.
  */
-export const invariant = kind<InvariantFields>(
+export const invariant: KindDefinition<InvariantFields> = kind<InvariantFields>(
   {
     name: "invariant",
     ...embedded,
@@ -148,20 +152,40 @@ export const invariant = kind<InvariantFields>(
       holder: true,
       held: true,
       check: true,
+      through: true,
+      remainder: true,
       fix: true,
       serves: true,
     },
-    edgeFields: [{ field: "check", to: [tool] }, { field: "fix", to: [procedureNode] }, serves],
+    edgeFields: [
+      { field: "check", to: [tool] },
+      // A getter: the edge targets the kind it is declared on, read only once emit runs.
+      {
+        field: "through",
+        get to() {
+          return [invariant] as const;
+        },
+        many: true,
+      },
+      { field: "fix", to: [procedureNode] },
+      serves,
+    ],
   },
   {
     render: (value) => {
-      const { level, title, rule, why, tell, holder } = value.leaves;
+      const { level, title, rule, why, tell, holder, remainder } = value.leaves;
+      const standards = value.leaves.held === "standards" ? (value.targetLists.through ?? []) : undefined;
+      const held =
+        standards === undefined
+          ? (holder ?? "")
+          : `the ${standards.length === 1 ? "standard" : `${standards.length} standards`} beneath it` +
+            (remainder === undefined ? "." : `; ${remainder}`);
       const fix = value.targets.fix;
       return paragraphs(
         heading(level, title),
         rule,
         why,
-        `**Tell:** ${tell ?? ""} **Held by:** ${holder ?? ""}`,
+        `**Tell:** ${tell ?? ""} **Held by:** ${held}`,
         fix === undefined ? undefined : `**Fix:** [${fix.name}](${fix.path}).`,
       );
     },
@@ -225,7 +249,41 @@ export function withEnclosingIntent(host: Member, value: EmbeddedMemberValue): E
   const addresses = enclosing.satisfies.map((name) =>
     memberAddress({ kind: requirement.key, name, facts: requirement.facts } as unknown as Member, isRootHosted),
   );
-  return { ...value, leaves: { ...value.leaves, [serves.field]: addresses } };
+  return copiedValue(value, { ...value.leaves, [serves.field]: addresses });
+}
+
+/**
+ * Refuse a principle whose standards lead back to it: nothing would hold the cycle.
+ *
+ * # Throws
+ * Naming the cycle's invariants in order, from the first one reached.
+ */
+export function refuseHoldingCycles(members: readonly Member[], composed: ComposedValues): void {
+  const through = new Map<string, readonly string[]>();
+  for (const member of members) {
+    if (member.prose?.kind !== "blocks") continue;
+    const host = memberAddress(member, isRootHosted);
+    for (const value of member.prose.values) {
+      if (isTextSpan(value) || value.kind !== invariant.key) continue;
+      const resolved = withResolvedValueEdges(value, composed, `member.${value.kind} ${value.key}`);
+      const edges = resolved.leaves.through;
+      if (Array.isArray(edges)) through.set(nestedAddress(host, value.kind, value.key), edges);
+    }
+  }
+  const done = new Set<string>();
+  const visit = (address: string, path: readonly string[]): void => {
+    const at = path.indexOf(address);
+    if (at !== -1) {
+      throw new Error(
+        `invariant \`${address}\` is held through standards that lead back to it ` +
+          `(${[...path.slice(at), address].map((a) => `\`${a}\``).join(" → ")}) — nothing would hold the cycle.`,
+      );
+    }
+    if (done.has(address)) return;
+    for (const next of through.get(address) ?? []) visit(next, [...path, address]);
+    done.add(address);
+  };
+  for (const address of through.keys()) visit(address, []);
 }
 
 /** Compose an orientation node. */
@@ -245,9 +303,17 @@ export const routeTo = (when: Words, address: string, key: string): EmbeddedMemb
  * the file that carries it, an input the lock fingerprints so deleting it refuses at emit),
  * a **review** naming the reader whose judgment holds it, or `"none"`. The edge reaches the
  * runner, a member; the file is no member, so it rides as the input.
+ *
+ * Or the **standards** it is held through: invariants at a lower altitude, each its own
+ * holder, with `review` naming what they leave to a reader. A standard named by its node is
+ * composed a heading beneath the principle; one named by address is composed elsewhere.
  */
 export type Holder =
   | { readonly check: Member; readonly in: Input; readonly says: Words }
+  | {
+      readonly standards: readonly [InvariantNode | string, ...(InvariantNode | string)[]];
+      readonly review?: Words;
+    }
   | { readonly review: Words }
   | "none";
 
@@ -272,14 +338,16 @@ export interface InvariantInit {
 }
 
 /**
- * An invariant node, the fields a summary reads off it (its title and rule), and the
- * inputs its check fingerprints on the host member.
+ * An invariant node, the fields a summary reads off it (its title and rule), the
+ * inputs its check — and every standard's beneath it — fingerprints on the host member,
+ * and the standards {@link doc} composes a heading beneath it.
  */
 export interface InvariantNode {
   readonly value: EmbeddedMemberValue;
   readonly title: string;
   readonly rule: string;
   readonly inputs: readonly Input[];
+  readonly standards: readonly InvariantNode[];
 }
 
 /**
@@ -287,15 +355,24 @@ export interface InvariantNode {
  * composed by hand spreads them into the hosting member's.
  *
  * # Throws
- * If a check names no `tool(...)` member, or no file it holds the invariant in.
+ * If a check names no `tool(...)` member, or no file it holds the invariant in, or a
+ * standards holder names none.
  */
 export function invariantOf(init: InvariantInit): InvariantNode {
   const held = init.held;
   const leaves: Record<string, LeafValue> = { title: init.title, level: "1", rule: init.rule, tell: init.tell };
   if (init.why !== undefined) leaves.why = init.why;
+  let standards: readonly (InvariantNode | string)[] = [];
   if (held === "none") {
     leaves.held = "none";
     leaves.holder = "nothing.";
+  } else if ("standards" in held) {
+    standards = held.standards;
+    if (standards.length === 0) {
+      throw new Error(`invariant \`${init.key}\`: \`standards\` names none — a principle held through standards names each one.`);
+    }
+    leaves.held = "standards";
+    if (held.review !== undefined) leaves.remainder = held.review;
   } else if ("review" in held) {
     leaves.held = "review";
     leaves.holder = held.review;
@@ -315,9 +392,19 @@ export function invariantOf(init: InvariantInit): InvariantNode {
   }
   if (init.fix !== undefined) leaves.fix = init.fix;
   Object.assign(leaves, intentLeaf(init.serves));
-  const inputs = held !== "none" && "check" in held ? [held.in] : [];
+  const beneath = standards.filter((standard): standard is InvariantNode => typeof standard !== "string");
+  const inputs = [...(held !== "none" && "check" in held ? [held.in] : []), ...beneath.flatMap((standard) => standard.inputs)];
   const typed = leaves as Readonly<Record<keyof InvariantFields, LeafValue>>;
-  return { value: embeddedMemberValue({ kind: invariant, key: init.key, leaves: typed }), title: init.title, rule: init.rule, inputs };
+  const node = embeddedMemberValue({ kind: invariant, key: init.key, leaves: typed });
+  const value =
+    standards.length === 0
+      ? node
+      : withValueEdge(
+          node,
+          "through",
+          standards.map((standard) => (typeof standard === "string" ? standard : standard.value)),
+        );
+  return { value, title: init.title, rule: init.rule, inputs, standards: beneath };
 }
 
 /** What {@link factOf} takes. */
@@ -458,8 +545,9 @@ function slug(title: string): string {
 
 /**
  * Lower a document tree to a typed body. A titled node's heading level is its depth: a
- * top-level one is `#`, each section nests its children one deeper. Headings nest by
- * position, so no node's words open a heading of their own.
+ * top-level one is `#`, each section nests its children one deeper, and an invariant's
+ * standards follow it one deeper. Headings nest by position, so no node's words open a
+ * heading of their own.
  *
  * # Throws
  * If two sections at once slug to one key, or a node's words open a markdown heading.
@@ -480,8 +568,9 @@ export function doc(...children: readonly Child[]): Blocks {
       const value = valueOf(child);
       refuseHeadingWords(value);
       values.push(
-        TITLED.has(value.kind) ? { ...value, leaves: { ...value.leaves, level: String(level) } } : value,
+        TITLED.has(value.kind) ? copiedValue(value, { ...value.leaves, level: String(level) }) : value,
       );
+      if ("standards" in child) walk(child.standards ?? [], level + 1);
     }
   };
   walk(children, 1);
@@ -541,6 +630,25 @@ export const vocabularyContracts: readonly ExpectBinding[] = [
         severity: "advisory",
         guidance:
           "An invariant held by nothing is a promise no check keeps: name the tool that executes the judgment, or the review that holds it.",
+      }),
+    ],
+  },
+];
+
+/**
+ * The review remainder, unbound: every invariant held by review alone, for an author
+ * pushing its holders lower. A review holder is a declared floor, so no default binds it.
+ * Spelled as the holders that pass, since the shipped `deny` on `held` already owns that
+ * clause's address on the invariant kind.
+ */
+export const reviewRemainder: readonly ExpectBinding[] = [
+  {
+    kind: invariant as KindDefinition<never>,
+    clauses: [
+      clause(enumOf("held", ["check", "standards", "none"]), {
+        severity: "advisory",
+        guidance:
+          "An invariant held by review alone: name the standards beneath it a check holds, and keep review only as the remainder they leave.",
       }),
     ],
   },

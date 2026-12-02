@@ -19,6 +19,7 @@ import {
 
 const structure = tool({ file: "tools/structure.mjs" });
 const knip = tool({ file: "tools/knip.mjs" });
+const lint = tool({ file: "tools/lint.mjs" });
 
 const deep = invariantOf({
   key: "modules-are-deep",
@@ -38,13 +39,38 @@ const comments = invariantOf({
   held: { review: "the read" },
   serves: "root/requirement/tenet-15",
 });
+// "Tiers depend only downward" is a principle held through the standards beneath it: the
+// structure check, and the two lint rules that keep every edge visible to it.
+const tierEdges = invariantOf({
+  key: "structure-refuses-an-upward-edge",
+  title: "Structure refuses an upward edge",
+  rule: "Every package's dependencies point only at tiers below it, or at another domain from a domain.",
+  tell: "structure refuses an edge",
+  held: { check: structure, in: input(import.meta.url, "../tools/structure.mjs"), says: "structure" },
+});
+const noRequire = invariantOf({
+  key: "no-require",
+  title: "No require()",
+  rule: "Code imports with a static import declaration, never require().",
+  why: "A require() call is an edge structure cannot see.",
+  tell: "lint reports `require() is refused`",
+  held: { check: lint, in: input(import.meta.url, "../tools/lint/no-require.grit"), says: "lint (no-require)" },
+});
+const literalImport = invariantOf({
+  key: "literal-dynamic-import",
+  title: "A dynamic import names a literal",
+  rule: "import() takes a string literal specifier only.",
+  why: "A computed specifier is an edge structure cannot see.",
+  tell: "lint reports `import() takes a string literal specifier only`",
+  held: { check: lint, in: input(import.meta.url, "../tools/lint/literal-dynamic-import.grit"), says: "lint (literal-dynamic-import)" },
+});
 const tiers = invariantOf({
   key: "tiers-depend-only-downward",
   title: "Tiers depend only downward",
   rule: "A package depends only on tiers below it: db, platform, domain, then app.",
   why: "A domain may also depend on another domain, and nothing depends on tools. New code goes in the lowest tier that holds everything it reads.",
   tell: "structure refuses an edge",
-  held: { check: structure, in: input(import.meta.url, "../tools/structure.mjs"), says: "structure; lint (no-require, literal-dynamic-import) keeps every edge visible to it" },
+  held: { standards: [tierEdges, noRequire, literalImport] },
   fix: procedureAddress("architecture", "restore-a-tier-edge"),
   serves: "root/requirement/tenet-6",
 });
@@ -145,7 +171,7 @@ export default harness({
     "tenet-14": requirement({ prose: "Information is hidden behind the interface that owns it.", required: false }),
     "tenet-15": requirement({ prose: "Every change leaves the system looking designed that way.", required: false }),
   },
-  members: [structure, knip, ...architecture.members, ...gaps.members],
+  members: [structure, knip, lint, ...architecture.members, ...gaps.members],
   admit: admission(),
   expect: [
     ...vocabularyContracts,
@@ -159,7 +185,134 @@ fn cascade_standards(label: &str) -> (std::path::PathBuf, std::path::PathBuf) {
     let (harness, into) = common::wire_sdk_harness(label, CASCADE_STANDARDS);
     common::write_sibling(&harness, "tools/structure.mjs", "export {};\n");
     common::write_sibling(&harness, "tools/knip.mjs", "export {};\n");
+    write_lint_rules(&harness);
     (harness, into)
+}
+
+/// The lint runner and the two Grit rules (Cascade `tools/lint/`) its standards are held by.
+fn write_lint_rules(harness: &std::path::Path) {
+    common::write_sibling(harness, "tools/lint.mjs", "export {};\n");
+    common::write_sibling(
+        harness,
+        "tools/lint/no-require.grit",
+        "`require($arg)` where {\n  register_diagnostic(span=$arg, message=\"require() is refused: use a static import declaration. (architecture: Tiers depend only downward)\", severity=\"error\")\n}\n",
+    );
+    common::write_sibling(
+        harness,
+        "tools/lint/literal-dynamic-import.grit",
+        "`import($spec)` where {\n  not $spec <: string(),\n  register_diagnostic(span=$spec, message=\"import() takes a string literal specifier only. (architecture: Tiers depend only downward)\", severity=\"error\")\n}\n",
+    );
+}
+
+/// The `[[declaration.nested_member]]` row the lock carries for `key` in `host`.
+fn nested_row(lock: &str, host: &str, key: &str) -> String {
+    lock.split("[[declaration.nested_member]]")
+        .find(|row| {
+            row.contains(&format!("host = \"{host}\"")) && row.contains(&format!("key = \"{key}\""))
+        })
+        .unwrap_or_else(|| panic!("the lock carries `{host}` `{key}`: {lock}"))
+        .to_string()
+}
+
+const CASCADE_TOPIC: &str = "skill:architecture/supporting-doc/invariants";
+
+#[test]
+fn the_cascade_tiers_invariant_emits_with_its_three_standards_beneath_it_and_three_through_edges_on_its_lock_row()
+ {
+    let (harness, into) = cascade_standards("cascade-tiers-ladder");
+    emitted(&into);
+    let topic = read(&harness, ".claude/skills/architecture/invariants.md");
+    let principle = topic
+        .find("## Tiers depend only downward")
+        .expect("the principle heads its ladder");
+    for standard in [
+        "### Structure refuses an upward edge",
+        "### No require()",
+        "### A dynamic import names a literal",
+    ] {
+        let at = topic
+            .find(standard)
+            .unwrap_or_else(|| panic!("`{standard}` sits a heading deeper: {topic}"));
+        assert!(
+            at > principle,
+            "`{standard}` follows its principle: {topic}"
+        );
+    }
+    assert!(
+        topic.contains("**Held by:** the 3 standards beneath it."),
+        "the principle names what holds it: {topic}"
+    );
+
+    let lock = read(&harness, ".temper/lock.toml");
+    let row = nested_row(&lock, CASCADE_TOPIC, "tiers-depend-only-downward");
+    let through = format!(
+        "through = [\"{CASCADE_TOPIC}/invariant/structure-refuses-an-upward-edge\", \
+         \"{CASCADE_TOPIC}/invariant/no-require\", \"{CASCADE_TOPIC}/invariant/literal-dynamic-import\"]"
+    );
+    assert!(
+        row.contains(&through),
+        "three through edges by address: {row}"
+    );
+    assert!(row.contains("held = \"standards\""), "{row}");
+
+    let (findings, ok) = common::check_harness(&harness);
+    assert!(ok, "every through edge resolves at check: {findings:?}");
+}
+
+#[test]
+fn deleting_a_lint_rule_file_a_cascade_standard_is_held_by_refuses_emit() {
+    let (harness, into) = cascade_standards("cascade-tiers-rule-gone");
+    std::fs::remove_file(harness.join("tools/lint/no-require.grit")).unwrap();
+    let err = temper::drift::emit_program(&into, temper::drift::EmitOptions::default())
+        .expect_err("the standard's holder names a file that is gone");
+    let rendered = format!("{err:?}");
+    assert!(
+        rendered.contains("no-require.grit"),
+        "the refusal names the rule file: {rendered}"
+    );
+}
+
+#[test]
+fn a_standard_held_by_none_reports_on_the_standard_never_on_the_principle() {
+    let (harness, into) = cascade_standards_edited(
+        "cascade-tiers-standard-unheld",
+        r#"held: { check: lint, in: input(import.meta.url, "../tools/lint/no-require.grit"), says: "lint (no-require)" },"#,
+        r#"held: "none","#,
+    );
+    emitted(&into);
+    let (findings, _) = common::check_harness(&harness);
+    let unheld: Vec<_> = findings
+        .iter()
+        .filter(|line| line.contains("invariant.deny.held"))
+        .collect();
+    assert!(
+        unheld
+            .iter()
+            .any(|line| line.contains("invariant/no-require")),
+        "the unheld standard reports where it stands: {findings:?}"
+    );
+    assert!(
+        !unheld
+            .iter()
+            .any(|line| line.contains("tiers-depend-only-downward")),
+        "never on the principle above it: {findings:?}"
+    );
+}
+
+#[test]
+fn a_standard_whose_edge_leads_back_to_its_principle_refuses_emit() {
+    let (_harness, into) = cascade_standards_edited(
+        "cascade-tiers-cycle",
+        r#"held: { check: structure, in: input(import.meta.url, "../tools/structure.mjs"), says: "structure" },"#,
+        r#"held: { standards: ["skill:architecture/supporting-doc/invariants/invariant/tiers-depend-only-downward"] },"#,
+    );
+    let err = temper::drift::emit_program(&into, temper::drift::EmitOptions::default())
+        .expect_err("nothing would hold the cycle");
+    let rendered = format!("{err:?}");
+    assert!(
+        rendered.contains("lead back to it") && rendered.contains("tiers-depend-only-downward"),
+        "the refusal names the cycle: {rendered}"
+    );
 }
 
 fn emitted(into: &std::path::Path) {
@@ -247,6 +400,7 @@ fn cascade_standards_edited(
     let (harness, into) = common::wire_sdk_harness(label, &CASCADE_STANDARDS.replace(from, to));
     common::write_sibling(&harness, "tools/structure.mjs", "export {};\n");
     common::write_sibling(&harness, "tools/knip.mjs", "export {};\n");
+    write_lint_rules(&harness);
     (harness, into)
 }
 
@@ -330,6 +484,7 @@ fn a_fix_edge_naming_no_procedure_refuses_emit() {
     let (harness, into) = common::wire_sdk_harness("cascade-standards-fix-dangles", &program);
     common::write_sibling(&harness, "tools/structure.mjs", "export {};\n");
     common::write_sibling(&harness, "tools/knip.mjs", "export {};\n");
+    write_lint_rules(&harness);
     let err = temper::drift::emit_program(&into, temper::drift::EmitOptions::default())
         .expect_err("the invariants topic holds no procedure for the fix edge to reach");
     let rendered = format!("{err:?}");
@@ -344,11 +499,12 @@ fn a_fix_edge_naming_no_procedure_refuses_emit() {
 fn an_invariant_placed_in_the_always_on_rule_refuses_emit() {
     let program = CASCADE_STANDARDS.replace(
         r#"summaryOf("contract", architectureInvariants),"#,
-        r#"tiers,"#,
+        r#"io,"#,
     );
     let (harness, into) = common::wire_sdk_harness("cascade-standards-misplaced", &program);
     common::write_sibling(&harness, "tools/structure.mjs", "export {};\n");
     common::write_sibling(&harness, "tools/knip.mjs", "export {};\n");
+    write_lint_rules(&harness);
     let err = temper::drift::emit_program(&into, temper::drift::EmitOptions::default())
         .expect_err("the admission keeps depth out of the rule");
     let rendered = format!("{err:?}");
@@ -687,12 +843,7 @@ fn flume_engineering_playbook_content_with_the_intent_trace_bound_reports_no_dir
         common::wire_sdk_harness("flume-engineering-traced", FLUME_ENGINEERING_TRACED);
     emitted(&into);
     let lock = read(&harness, ".temper/lock.toml");
-    let pointer = lock
-        .split("[[nested_members]]")
-        .find(|row| {
-            row.contains("host = \"rule:engineering\"") && row.contains("key = \"pointer\"")
-        })
-        .unwrap_or_else(|| panic!("the playbook composes its pointer directive: {lock}"));
+    let pointer = nested_row(&lock, "rule:engineering", "pointer");
     assert!(
         pointer.contains(r#"serves = ["root/requirement/engineering-posture"]"#),
         "the pointer serves what its rule satisfies, on its own lock row: {pointer}"
@@ -706,5 +857,150 @@ fn flume_engineering_playbook_content_with_the_intent_trace_bound_reports_no_dir
     assert!(
         untraced.is_empty(),
         "every node serves what its enclosing member satisfies: {untraced:?}"
+    );
+}
+
+/// flume's `narration` invariant (engineering.ts @4132be2c), held through its three
+/// citation pins with the sweep's read as the remainder, beside a review-only invariant.
+const FLUME_NARRATION: &str = r#"
+import { harness, input, tool } from "@dtmd/temper";
+import { admission, doc, invariantOf, playbook, reviewRemainder, sectionOf, standard, summaryOf, vocabularyContracts } from "@dtmd/temper/patterns";
+
+const vitest = tool({ file: "tools/vitest.mjs", name: "vitest" });
+
+const pin = (key: string, title: string, rule: string, file: string) =>
+  invariantOf({
+    key,
+    title,
+    rule,
+    tell: `\`${file}\` fails.`,
+    held: { check: vitest, in: input(import.meta.url, `../tests/${file}`), says: `the \`${key}\` pin.` },
+  });
+const commentCitations = pin("comment-citations", "A comment's citation resolves", "Every citation a comment makes names a section that exists.", "commentCitations.test.ts");
+const docComments = pin("doc-comments", "A doc comment's reference resolves", "Every reference a doc comment makes names a symbol that exists.", "docComments.test.ts");
+const pageAnchors = pin("page-anchors", "A page anchor resolves", "Every anchor a page links names a heading that exists.", "pageAnchors.test.ts");
+
+const narration = invariantOf({
+  key: "narration",
+  title: "Narration is the ladder's bottom rung",
+  rule: "Every check lives at the most deterministic layer that can express it — a **type**, then a **test or pin**, then a **gate**, and only at the bottom, **prose** (a doc comment, a rule, a prompt paragraph, a PROTOCOL line).",
+  why: "A defence that lives only in prose is one forgetful tick from being no defence at all; leaving it there when a rung above is available is a choice to keep it fragile.",
+  tell: "prose asserting what a type, pin or gate already holds; a directive restated in a prompt and a rule; an expiry with no actor named to retire it.",
+  held: { standards: [commentCitations, docComments, pageAnchors], review: "the sweep's read for the rest." },
+});
+const derivedState = invariantOf({
+  key: "derived-state",
+  title: "Derived state is computed, never restated beside its source",
+  rule: "A value computable from existing state enters the tree as a computation, never a second stored copy kept in sync by discipline.",
+  tell: "two fields updated together; a sync step.",
+  held: { review: "the sweep's read." },
+});
+
+const engineering = playbook({
+  name: "engineering",
+  description: "Use before adding a function, module or test under src/ or tests/.",
+  trigger: { paths: ["src/**", "tests/**"] },
+  facts: doc(sectionOf("Engineering shape", summaryOf("rules", [narration, derivedState], (i) => `**${i.title}.** ${i.rule}`))),
+  topics: [
+    { name: "narration", when: "writing a comment, a doc header, a rule or other prose", prose: standard({ title: "Narration", invariants: [narration] }) },
+    { name: "derived-state", when: "storing a value another already determines", prose: standard({ invariants: [derivedState] }) },
+  ],
+});
+
+export default harness({
+  members: [vitest, ...engineering.members],
+  admit: admission(),
+  expect: [...vocabularyContracts, ...reviewRemainder],
+});
+"#;
+
+const FLUME_PINS: [&str; 3] = [
+    "tests/commentCitations.test.ts",
+    "tests/docComments.test.ts",
+    "tests/pageAnchors.test.ts",
+];
+
+fn flume_narration(label: &str) -> (std::path::PathBuf, std::path::PathBuf) {
+    let (harness, into) = common::wire_sdk_harness(label, FLUME_NARRATION);
+    common::write_sibling(&harness, "tools/vitest.mjs", "export {};\n");
+    for pin in FLUME_PINS {
+        common::write_sibling(&harness, pin, "export {};\n");
+    }
+    (harness, into)
+}
+
+const NARRATION_TOPIC: &str = "skill:engineering/supporting-doc/narration";
+
+#[test]
+fn the_flume_narration_principle_emits_with_its_three_citation_pins_a_heading_deeper_and_its_lock_row_carries_three_through_edges_and_the_remainder()
+ {
+    let (harness, into) = flume_narration("flume-narration-ladder");
+    emitted(&into);
+    let topic = read(&harness, ".claude/skills/engineering/narration.md");
+    assert!(
+        topic.contains("## Narration is the ladder's bottom rung"),
+        "{topic}"
+    );
+    for pin in [
+        "### A comment's citation resolves",
+        "### A doc comment's reference resolves",
+        "### A page anchor resolves",
+    ] {
+        assert!(
+            topic.contains(pin),
+            "`{pin}` sits a heading deeper: {topic}"
+        );
+    }
+    assert!(
+        topic.contains("**Held by:** the 3 standards beneath it; the sweep's read for the rest."),
+        "the remainder follows the standards: {topic}"
+    );
+
+    let lock = read(&harness, ".temper/lock.toml");
+    let row = nested_row(&lock, NARRATION_TOPIC, "narration");
+    let through = format!(
+        "through = [\"{NARRATION_TOPIC}/invariant/comment-citations\", \
+         \"{NARRATION_TOPIC}/invariant/doc-comments\", \"{NARRATION_TOPIC}/invariant/page-anchors\"]"
+    );
+    assert!(row.contains(&through), "three through edges: {row}");
+    assert!(
+        row.contains("remainder = \"the sweep's read for the rest.\""),
+        "the remainder rides the row: {row}"
+    );
+    let (findings, ok) = common::check_harness(&harness);
+    assert!(ok, "{findings:?}");
+}
+
+#[test]
+fn deleting_one_citation_pin_test_file_refuses_emit() {
+    let (harness, into) = flume_narration("flume-narration-pin-gone");
+    std::fs::remove_file(harness.join("tests/docComments.test.ts")).unwrap();
+    let err = temper::drift::emit_program(&into, temper::drift::EmitOptions::default())
+        .expect_err("a pin the principle is held through is gone");
+    let rendered = format!("{err:?}");
+    assert!(
+        rendered.contains("docComments.test.ts"),
+        "the refusal names the pin: {rendered}"
+    );
+}
+
+#[test]
+fn with_the_review_remainder_contract_bound_a_principle_held_through_standards_does_not_report_and_a_review_only_invariant_does()
+ {
+    let (harness, into) = flume_narration("flume-narration-remainder");
+    emitted(&into);
+    let (findings, ok) = common::check_harness(&harness);
+    assert!(ok, "the remainder is advisory: {findings:?}");
+    let remainder: Vec<_> = findings
+        .iter()
+        .filter(|line| line.contains("invariant.enum.held"))
+        .collect();
+    assert!(
+        remainder.iter().any(|line| line.contains("derived-state")),
+        "a review-only invariant reports: {findings:?}"
+    );
+    assert!(
+        !remainder.iter().any(|line| line.contains("narration")),
+        "a principle held through standards does not: {findings:?}"
     );
 }

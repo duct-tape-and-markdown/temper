@@ -15,6 +15,7 @@ import { sep } from "node:path";
 
 import type { Harness } from "./assembly.js";
 import type {
+  ComposedValues,
   EdgeField,
   EdgeTargetFacts,
   EmbeddedMemberValue,
@@ -22,7 +23,7 @@ import type {
   Member,
   ResolvedEmbeddedMemberValue,
 } from "./kind.js";
-import { edgeTargetNames, isRootHosted, templatesOf } from "./kind.js";
+import { composedValues, edgeTargetNames, isRootHosted, templatesOf, withResolvedValueEdges } from "./kind.js";
 import type { Mentionable, MentionScope, Text } from "./prose.js";
 import { checkMentions, defersToGate, isTextSpan, renderText, resolveEmbeddedLeaves } from "./prose.js";
 import { permissionUnion, withDerivedPermissions } from "./needs.js";
@@ -43,7 +44,7 @@ import {
 } from "./declarations.js";
 import type { PayloadMember } from "./generated/index.js";
 import { withReference } from "./reference.js";
-import { withEnclosingIntent } from "./vocabulary.js";
+import { refuseHoldingCycles, withEnclosingIntent } from "./vocabulary.js";
 import { requirement } from "./builtins.js";
 import {
   bareLookupKey,
@@ -101,6 +102,8 @@ export interface ResolveOptions {
    * field defers to `check` with no facts derived.
    */
   readonly members?: ReadonlyMap<string, EdgeTarget>;
+  /** Where each embedded value is composed — what an edge naming a value by itself resolves to. */
+  readonly composed?: ComposedValues;
 }
 
 /** The {@link MentionScope} a set of {@link ResolveOptions} names — its two sets, each defaulting to empty. */
@@ -561,14 +564,18 @@ function resolvedTargetFacts(host: Member, target: EdgeTarget, reference: string
  * Called on both the default-TOML and the `render`-hook path before either reads a
  * leaf, so refusing on a dangling embedded-kind leaf mention never depends on whether
  * the kind declares `render` (`pipeline.md`, "Emit", the "Refusing" bullet). The value
- * is read with the `serves` edges it inherits from `host` ({@link withEnclosingIntent}).
+ * is read with the `serves` edges it inherits from `host` ({@link withEnclosingIntent}),
+ * and each edge it names by value written as its target's address.
  */
 function resolveMemberLeaves(
   host: Member,
   authored: EmbeddedMemberValue,
   options: ResolveOptions,
 ): ResolvedEmbeddedMemberValue {
-  const value = withEnclosingIntent(host, authored);
+  const value = withEnclosingIntent(
+    host,
+    withResolvedValueEdges(authored, options.composed ?? new Map(), `member.${authored.kind} ${authored.key}`),
+  );
   const { leaves, collections, addresses } = resolveEmbeddedLeaves(value, scopeOf(options));
   const edges = edgeTargetFacts(host, value, leaves, addresses, options);
   return {
@@ -1223,10 +1230,13 @@ export function loadedLocalModules(): string[] {
 export function emit(program: Harness): EmitResult {
   const harness = withDerivedPermissions(withGuidanceRules(withReference(program)));
   refuseBrokenSource(harness);
+  const composed = composedValues(harness.members);
+  refuseHoldingCycles(harness.members, composed);
   const resolve: ResolveOptions = {
     mentionable: declaredAddresses(harness),
     deferrableKinds: declaredAtLocusKinds(harness),
     members: memberTable(harness),
+    composed,
   };
   // Read once, ahead of both passes: the set is a fact about this run, not the harness.
   const modules = loadedLocalModules();
@@ -1237,6 +1247,7 @@ export function emit(program: Harness): EmitResult {
       edgePlacements(harness, resolve),
       renderedExtents(harness, resolve),
       modules,
+      composed,
     );
     return {
       declarations,

@@ -21,6 +21,7 @@ import {
   playbook,
   procedureAddress,
   procedureOf,
+  reviewRemainder,
   sectionOf,
   standard,
   summaryOf,
@@ -268,4 +269,78 @@ test("a node with an explicit serves keeps its own", () => {
 test("a node whose enclosing members satisfy nothing draws no serves, so the trace still reports it", () => {
   const h = harness({ members: [memory({ name: "CLAUDE", prose: doc(direct("fmt", "Run `cargo fmt`.")) })], admit: admission() });
   assert.equal(servesRows(h)["memory:CLAUDE/directive/fmt"], undefined);
+});
+
+/** A principle held through two standards, one checked and one unheld, with a review remainder. */
+const ladder = () => {
+  const checked = invariantOf({
+    key: "checked",
+    title: "Checked",
+    rule: "A check holds this.",
+    tell: "x.",
+    held: { check: cargo, in: input(import.meta.url, "./vocabulary.test.js"), says: "the pin." },
+  });
+  const unheld = invariantOf({ key: "unheld", title: "Unheld", rule: "Nothing holds this.", tell: "y.", held: "none" });
+  const principle = invariantOf({
+    key: "principle",
+    title: "Principle",
+    rule: "The principle.",
+    tell: "z.",
+    held: { standards: [checked, unheld], review: "the read for the rest." },
+  });
+  return { checked, unheld, principle };
+};
+
+const ladderHarness = (principle: ReturnType<typeof invariantOf>, extra: readonly ReturnType<typeof invariantOf>[] = []) => {
+  const area = skill({ name: "area", description: "Use in the area.", prose: blocks() });
+  const topic = supportingDoc({ name: "posture", host: area, prose: doc(sectionOf("Posture", principle, ...extra)) });
+  return harness({ members: [cargo, area, topic], admit: admission() });
+};
+
+test("an invariant held through its standards composes them a heading beneath it and draws a through edge to each", () => {
+  const { principle } = ladder();
+  const h = ladderHarness(principle);
+  const out = body(h, "posture");
+  assert.match(out, /^# Posture\n\n## Principle\n\nThe principle\.\n\n\*\*Tell:\*\* z\. \*\*Held by:\*\* the 2 standards beneath it; the read for the rest\.\n\n### Checked\n/);
+  assert.match(out, /### Unheld\n/);
+  const row = emit(h).declarations.nested_members.find((r) => r.key === "principle")!;
+  const topic = "skill:area/supporting-doc/posture";
+  assert.deepEqual(row.leaves.through, [`${topic}/invariant/checked`, `${topic}/invariant/unheld`]);
+  assert.equal(row.leaves.held, "standards");
+  assert.equal(row.leaves.remainder, "the read for the rest.");
+  assert.ok(row.placed_edges?.includes("through"), "the render places the through edges");
+  assert.equal(principle.inputs.length, 1, "a standard's check input rides on the principle");
+});
+
+test("a standard named by value but composed twice refuses at emit as ambiguous", () => {
+  const { principle, checked } = ladder();
+  assert.throws(() => emit(ladderHarness(principle, [checked])), /edge field `through` names `invariant` `checked` by value, which is composed in 2 places/);
+});
+
+test("a standard named by value but composed nowhere refuses at emit as dangling", () => {
+  const { principle } = ladder();
+  const area = skill({ name: "area", description: "Use in the area.", prose: blocks() });
+  // The principle's own value composed bare, without doc() laying its standards beneath it.
+  const topic = supportingDoc({ name: "posture", host: area, prose: blocks(principle.value) });
+  assert.throws(() => emit(harness({ members: [area, topic], admit: admission() })), /by value, which is composed nowhere/);
+});
+
+test("a principle whose standards lead back to it refuses at emit", () => {
+  const back = invariantOf({
+    key: "back",
+    title: "Back",
+    rule: "Leads back.",
+    tell: "x.",
+    held: { standards: ["skill:area/supporting-doc/posture/invariant/principle"] },
+  });
+  const principle = invariantOf({ key: "principle", title: "Principle", rule: "P.", tell: "z.", held: { standards: [back] } });
+  assert.throws(() => emit(ladderHarness(principle)), /held through standards that lead back to it/);
+});
+
+test("the review remainder ships unbound: it admits every holder but review alone", () => {
+  assert.deepEqual(
+    reviewRemainder.map((binding) => [binding.kind.key, binding.clauses.map((c) => [c.predicate, c.severity])]),
+    [["invariant", [[{ key: "enum", field: "held", values: ["check", "standards", "none"] }, "advisory"]]]],
+  );
+  assert.ok(!vocabularyContracts.some((binding) => binding.clauses.some((c) => c.predicate.key === "enum")));
 });

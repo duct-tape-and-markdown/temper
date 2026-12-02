@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::{Once, OnceLock};
+use std::sync::OnceLock;
 
 use toml_edit::{ArrayOfTables, DocumentMut, Item, Table, value};
 
@@ -106,18 +106,30 @@ pub fn sdk_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("sdk")
 }
 
-/// Build the SDK's `dist/` once per test binary run — the compiled package a
+/// Build the SDK's `dist/` once per test process — the compiled package a
 /// fixture harness program's bare `@dtmd/temper` import resolves to, exactly as
 /// an installed npm dependency would.
+///
+/// The build starts with `rm -rf dist`, and nextest runs each test as its own
+/// process, so a file lock spans processes: held exclusive while building, then
+/// shared for the rest of the process, so no build deletes `dist` under a
+/// process still reading it.
 pub fn ensure_sdk_built() {
-    static ONCE: Once = Once::new();
-    ONCE.call_once(|| {
+    static DIST: OnceLock<fs::File> = OnceLock::new();
+    DIST.get_or_init(|| {
+        let lock = fs::File::create(Path::new(env!("CARGO_TARGET_TMPDIR")).join("sdk-dist.lock"))
+            .expect("the SDK build lock file opens");
+        lock.lock().expect("the SDK build lock is taken exclusive");
         let status = std::process::Command::new(temper::install::npm_program())
             .args(["run", "build"])
             .current_dir(sdk_root())
             .status()
             .expect("failed to run `npm run build` in sdk/ — is npm on PATH?");
         assert!(status.success(), "sdk build failed");
+        lock.unlock().expect("the SDK build lock is released");
+        lock.lock_shared()
+            .expect("the SDK build lock is taken shared");
+        lock
     });
 }
 
@@ -128,7 +140,7 @@ pub fn ensure_sdk_built() {
 /// at `sdk/`, so its existence says nothing about whether `sdk/dist` holds the
 /// bytes the caller is about to read. [`ensure_sdk_built`] therefore runs first
 /// and unconditionally, which also makes a caller with a surviving link join that
-/// `Once` instead of racing a sibling test's `rm -rf dist && tsc`.
+/// build lock instead of racing a sibling test's `rm -rf dist && tsc`.
 ///
 /// Unix links a real symlink, same as `npm install` would for a `file:`/workspace
 /// dependency. Windows shells `cmd /C mklink /J` for a junction rather than

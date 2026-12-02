@@ -13,11 +13,12 @@ import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
 import type { Harness } from "./assembly.js";
-import type { EdgeField, EmbeddedMemberValue, KindFacts, Layout, Member, Registration } from "./kind.js";
+import type { ComposedValues, EdgeField, EmbeddedMemberValue, KindFacts, Layout, Member, Registration } from "./kind.js";
 import {
   absenceGatesOf,
   baseOf,
   collectionAddressOf,
+  composedValues,
   edgeTargetNames,
   isRootHosted,
   isTool,
@@ -27,6 +28,7 @@ import {
   templateMatches,
   templateReachesBeneath,
   templatesOf,
+  withResolvedValueEdges,
 } from "./kind.js";
 import type { Clause, Predicate, Requirement, Verifier } from "./contract.js";
 import type { Include, MentionScope } from "./prose.js";
@@ -1425,6 +1427,7 @@ function nestedMemberRows(
   scope: MentionScope,
   placements: EdgePlacements | undefined,
   extents: RenderedExtents | undefined,
+  composed: ComposedValues,
 ): NestedMemberRow[] {
   const rows: NestedMemberRow[] = [];
   const proseHosts = new Set(harness.admit.filter((entry) => entry.prose).map((entry) => entry.host.key));
@@ -1462,7 +1465,8 @@ function nestedMemberRows(
             `(specs/model/representation.md, "nesting").`,
         );
       }
-      rows.push(nestedMemberRow(host, withEnclosingIntent(member, value), scope, placements, extents));
+      const resolved = withResolvedValueEdges(value, composed, `member.${value.kind} ${value.key}`);
+      rows.push(nestedMemberRow(host, withEnclosingIntent(member, resolved), scope, placements, extents));
  }
  }
   rows.push(...requirementHostedRows(harness));
@@ -1911,6 +1915,7 @@ export function compileDeclarations(
   placements?: EdgePlacements,
   extents?: RenderedExtents,
   modules: readonly string[] = [],
+  composed: ComposedValues = composedValues(program.members),
 ): Declarations {
   const harness = withGuidanceRules(program);
   const allKinds = kindsInPlay(harness);
@@ -1942,7 +1947,7 @@ export function compileDeclarations(
     inputs: inputRows(harness),
     modules: moduleRows(modules),
     typecheck: typecheckRow(harness),
-    nested_members: nestedMemberRows(harness, admissions, mentionScope(harness), placements, extents),
+    nested_members: nestedMemberRows(harness, admissions, mentionScope(harness), placements, extents, composed),
     registrations: mergedRegistrationRows(harness),
     settings: settingsRows(harness),
     areas: areaRows(harness),
