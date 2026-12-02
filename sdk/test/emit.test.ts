@@ -951,7 +951,7 @@ test("an embedded kind declaring only a leaf set takes a fact row carrying it in
   const declarations = compileDeclarations(
     harness({
       members: [rule({ name: "rust", prose: text`# Rust` })],
-      admit: [{ host: rule, admits: [decision] }],
+      admit: [{ host: rule, admits: [decision], prose: true }],
     }),
   );
 
@@ -989,7 +989,7 @@ test("a host kind's fact row carries the embedded kinds the corpus admits over i
   const decisionBlock = embeddedKind<Record<never, never>>("decision");
   const mixed = harness({
     members: [rule({ name: "rust", prose: text`# Rust` }), decisionBlock({ name: "surface-authority" })],
-    admit: [{ host: rule, admits: [decisionBlock] }],
+    admit: [{ host: rule, admits: [decisionBlock], prose: true }],
  });
   const declarations = compileDeclarations(mixed);
   const ruleRow = declarations.kinds.find((k) => k.name === "rule")!;

@@ -31,6 +31,7 @@ import {
 import type { Clause, Predicate, Requirement, Verifier } from "./contract.js";
 import type { Include, MentionScope } from "./prose.js";
 import { isTextSpan, resolveEmbeddedLeaves, span } from "./prose.js";
+import { isReferenceProse } from "./reference.js";
 import * as shippedBuiltins from "./builtins.js";
 import { dial } from "./dial.js";
 import { COUNSEL_RULE_NAME, GUIDANCE_RULE_PREFIX, SDK_COUNSEL } from "./counsel.js";
@@ -1422,18 +1423,25 @@ function nestedMemberRows(
       rows.push(rootHostedRow(member));
       continue;
     }
-    if (member.prose?.kind !== "blocks") continue;
+    // Product text — a synthesized rule, or a body the reference writes in full — is never the
+    // corpus's prose, so no admission judges it.
+    const productText = SYNTHESIZED_RULES.has(member) || (member.prose !== undefined && isReferenceProse(member.prose));
+    const typed = admissions.has(member.kind) && !proseHosts.has(member.kind) && !productText;
+    const untyped = (where: string) =>
+      new Error(
+        `member \`${member.name}\`: ${where} of host kind \`${member.kind}\`, whose admission ` +
+          `names its blocks — compose the body from the admitted kinds, or set \`prose: true\` on ` +
+          `the host's admission (specs/model/representation.md, "nesting").`,
+      );
+    if (member.prose === undefined) continue;
+    if (member.prose.kind !== "blocks") {
+      if (typed) throw untyped(`a ${member.prose.kind}() body is prose alone, in a member`);
+      continue;
+    }
     const host = memberAddress(member, isRootHosted);
     for (const value of member.prose.values) {
       if (isTextSpan(value)) {
-        if (admissions.has(member.kind) && !proseHosts.has(member.kind)) {
-          throw new Error(
-            `member \`${member.name}\`: a bare prose span sits in the composed body of host kind ` +
-              `\`${member.kind}\`, whose admission names its blocks — type the span as one of ` +
-              `the admitted kinds, or set \`prose: true\` on the host's admission ` +
-              `(specs/model/representation.md, "nesting").`,
-          );
-        }
+        if (typed) throw untyped("a bare prose span sits in the composed body");
         continue;
       }
       if (!admissions.get(member.kind)?.has(value.kind)) {

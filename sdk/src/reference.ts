@@ -18,6 +18,7 @@ import { memberAddress } from "./member-address.js";
 import { bash } from "./needs.js";
 import type { Playbook } from "./playbook.js";
 import { blocks, linked, linkedText, mentionOf, span } from "./prose.js";
+import type { Prose } from "./prose.js";
 
 /** The reference's skill name — its member lands at `.claude/skills/temper/SKILL.md`. An
  * infrequently invoked skill keeps only its name when the listing overflows, so the name
@@ -34,6 +35,17 @@ export interface ReferenceInit {
 
 /** The declared references' routing rules, awaiting their paths from the harness that lists them. */
 const DECLARED_RULES = new WeakSet<Member>();
+
+/**
+ * The bodies the reference writes in full — temper's text, never the corpus's, so no admission
+ * judges them. Keyed by the prose value, since {@link withReference} replaces the members.
+ */
+const PRODUCT_PROSE = new WeakSet<Prose>();
+
+/** Whether `prose` is a body the reference writes in full. */
+export function isReferenceProse(prose: Prose): boolean {
+  return PRODUCT_PROSE.has(prose);
+}
 
 /** The program's own sources — the workspace every member is authored in. */
 const SOURCE_GLOB = ".temper/**";
@@ -215,6 +227,7 @@ export function reference(init: ReferenceInit = {}): Playbook {
     ),
   });
   DECLARED_RULES.add(routing);
+  for (const written of [member, routing]) if (written.prose !== undefined) PRODUCT_PROSE.add(written.prose);
   return { rule: routing, skill: member, topics: [], members: [routing, member] };
 }
 

@@ -22,6 +22,7 @@ import ts from "typescript";
 import type { ResolvedEmbeddedMemberValue } from "../src/index.js";
 import { blocks, embeddedMemberValue, file, harness, kind, text } from "../src/index.js";
 import { emit } from "../src/emit.js";
+import { reference } from "../src/reference.js";
 import { gateHook, hook, memory, rule, skill } from "../src/claude-code.js";
 
 /** An embedded-locus kind named `decision` — host-free; the corpus's `admit` names its hosts. */
@@ -216,6 +217,32 @@ test("emit refuses a bare prose span in a host whose admission names its blocks"
     () => emit(typed(blocks(text`Always commit.`, value))),
     /member `CLAUDE`: a bare prose span sits in the composed body of host kind `memory`.*prose: true/,
   );
+});
+
+test("emit refuses a prose-only body in a host whose admission names its blocks", () => {
+  const decision = decisionKind();
+  for (const prose of [text`Always commit.`, file(import.meta.url, "./refusals.test.js")]) {
+    const h = harness({ members: [memory({ name: "CLAUDE", prose })], admit: [{ host: memory, admits: [decision] }] });
+    assert.throws(
+      () => emit(h),
+      /member `CLAUDE`: a (text|file)\(\) body is prose alone, in a member of host kind `memory`.*prose: true/,
+    );
+  }
+});
+
+test("product text takes no admission check: the synthesized counsel and the reference emit under admission", () => {
+  const decision = decisionKind();
+  const { members } = reference();
+  const h = harness({
+    members: [...members],
+    admit: [
+      { host: rule, admits: [decision] },
+      { host: skill, admits: [decision] },
+    ],
+  });
+  const emitted = emit(h).members.map((m) => m.name);
+  assert.ok(emitted.includes("temper-sdk"), "the counsel rule is synthesized and emitted");
+  assert.equal(emitted.filter((name) => name === "temper").length, 2, "the reference's rule and skill emit");
 });
 
 test("an admission that sets prose takes bare spans beside its blocks", () => {
