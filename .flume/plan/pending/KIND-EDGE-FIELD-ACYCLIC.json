@@ -1,0 +1,31 @@
+{
+  "tag": "KIND-EDGE-FIELD-ACYCLIC",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/kind.ts", "description": "EdgeField and the delta's Pick take `acyclic`; kind() refuses it unless the field targets its own kind; the generic cycle refusal lives here beside withEnclosingSatisfies" },
+      { "path": "sdk/src/emit.ts", "description": "call the generic refusal; drop the vocabulary import" },
+      { "path": "sdk/src/vocabulary.ts", "description": "`through` declares `acyclic`; retire refuseHoldingCycles" },
+      { "path": "sdk/test/many-edges.test.ts", "description": "adopter-kind and delta acyclic cases" },
+      { "path": "sdk/test/vocabulary.test.ts", "description": "existing ladder-cycle case, message wording if it moves" }
+    ]
+  },
+  "summary": "Make refusing a cycle a declared fact of an edge field: emit refuses any acyclic field's cycle generically, and the vocabulary's `through` declares it",
+  "per": { "path": "specs/model/representation.md", "section": "kind" },
+  "acceptance": "core emit imports nothing from the vocabulary for the cycle refusal, and an adopter kind's acyclic edge field refuses its cycle at emit",
+  "tests": [
+    "an adopter kind's edge field declaring acyclic refuses a composition whose edges through it cycle, naming the cycle",
+    "an edge field declaring acyclic whose target is not its own kind is refused",
+    "a subkind adds an edge field declaring acyclic that refuses its cycle at emit"
+  ],
+  "pins": [
+    "a principle whose standards lead back to it refuses at emit",
+    "a standard whose edge leads back to its principle refuses emit"
+  ],
+  "notes": "Mirrors VOCAB-SERVES-DEFAULT-IS-A-FIELD-FACT (f0a94465): the fact moves to the field, the name-keyed check leaves core emit. The walk covers member and embedded-value edges, since `through` runs between composed invariant nodes across hosts. Keep \"lead back to it\" in the refusal so both pins hold. distribution.md's standards paragraph only cites this rule.",
+  "interface": {
+    "changes": "EdgeField (and a kind delta's edge field) gains `acyclic?: true`; emit refuses a cycle through any field declaring it",
+    "hides": "which vocabulary edge must not cycle: core emit reads the fact, never the `through` name",
+    "rejected": "calling the check from standard()/doc(): each sees one document, while a cycle may run through standards composed in two hosts"
+  }
+}
