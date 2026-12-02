@@ -162,8 +162,9 @@ The only fixed checks — preconditions of judging, never opinions:
   evaluation itself ill-defined.
 - **non-emptiness** — `check` judges at least one member: a root it resolves
   to no member fails as an error naming that root, since a verdict over
-  nothing reads exactly as a clean pass. A path that does not exist names no
-  root at all, and `check` refuses it as a usage fault before judging.
+  nothing reads exactly as a clean pass. A path that does not exist is an
+  input that does not exist: no root to judge, so `check` refuses it before
+  judging, and says there was nothing to check.
 
 If anyone could ever want to dial a check's severity, it is a clause.
 

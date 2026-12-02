@@ -288,8 +288,8 @@ fn main() -> miette::Result<ExitCode> {
             // different place than it discovers the corpus from, nor from a different
             // place than the session-start reporter does.
             let harness_path = harness.or(root).unwrap_or_else(|| PathBuf::from("."));
-            // A path that does not exist names no root at all: a usage fault, refused
-            // before judging and exiting `EX_NOINPUT`, so a caller reading the exit code
+            // A path that does not exist is an input that does not exist: no root to
+            // judge, so it is refused before judging and exits `EX_NOINPUT`, so a caller reading the exit code
             // alone tells "nothing to check" from "checked and failed"
             // (`specs/model/contract.md`, "well-formedness"). It still reaches the
             // selected reporter, so the session-start payload shows it.
