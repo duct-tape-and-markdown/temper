@@ -49,8 +49,10 @@ A member's prose keeps its authored medium — a document in its own file, a
 three-line rule inline — and either way lands byte-identical in the
 projection. A composed body may interleave verbatim prose spans with embedded
 member values in authored order — the write-side mirror of a layout's ordered
-regions (`representation.md`, "layout"); a narrative span is prose, never a
-wrapper member minted to carry it. Prose may declare references, two intents
+regions (`representation.md`, "layout"). A narrative span is a verbatim
+prose span or a member of a kind the corpus declares, never a member the
+engine mints to carry it; a host that declares admission takes a bare span
+only where its admission names prose (`representation.md`, "nesting"). Prose may declare references, two intents
 apart: a mention names a member and moves no content; an include pulls the
 target's content into the host's emitted bytes, a dependency the lock
 fingerprints. Both are declared edges (`contract.md`), a path reference
