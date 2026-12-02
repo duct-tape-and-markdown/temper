@@ -59,8 +59,9 @@ Each line is what a 0.0.29 setup may see first, then what to do.
   constructors (`doc`, `sectionOf`, `orient`, `direct`, `invariantOf`,
   `factOf`, `procedure`, `standard`, `summaryOf` and others).
   - An invariant records how it is held (`check`, `review` or `none`).
-    Its `check` edge names the tool that executes the judgment, whose
-    file is a declared input, so deleting it refuses at emit. Its `fix`
+    Its `check` edge names the tool that executes the judgment, and the
+    file that carries the judgment (named by `in`) is a declared input,
+    so deleting it refuses at emit. Its `fix`
     edge names the procedure that restores it.
   - Any node may draw `serves` edges to the requirements whose intent it
     carries.
