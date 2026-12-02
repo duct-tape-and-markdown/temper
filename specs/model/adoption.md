@@ -6,7 +6,7 @@ The single adoption verb. It opens with the discovery report — findings
 first, ceremony after: what the walk finds, members by kind, and what the
 built-in default contract says about them. Discovery honors the repository's
 ignore rules — an ignored file is by declaration not authored here, with one
-scoped override: a committed local-locus kind's `governs` declaration is
+scoped override: a committed local-locus kind's locus declaration is
 itself the authorship claim over its per-machine documents, so the gate's
 discovery sees them there and only there (install's adoption walk withholds
 it: a per-machine document is never lifted into the committed program) — and
@@ -46,6 +46,9 @@ author owns: install names a missing or stale one with its remedy and never
 re-adds it. The member states one fact, the command it runs (`authoring.md`,
 a temper package bin unless declared); the engine renders it, anchored at
 the project root the provider names, so a relative path and the harness
-target resolve there whatever directory the session has moved to; the
+target resolve there whatever directory the session has moved to. The
+anchor is the provider's, rendered by the engine and never authored, so a
+command reference carries no shell fragment; where the provider names no
+project root, the command runs where it is invoked. The
 installed-gate check judges the member, never a command string. The verbs
 target one project's harness at an explicit path.
