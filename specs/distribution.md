@@ -118,7 +118,10 @@ program, riding the lock or embedded in the engine — none can drift.
    as a violation that is its to repair. One invariant type serves a
    standard's topic and a spec document's layout, so a product invariant
    and a harness invariant are one node in two hosts. A **fact** carries an
-   external claim, what it means and its source, refused blank. A
+   external claim, what it means and its source, refused blank: a cited
+   document or probe, or an explicit **unverified** marker naming what is
+   missing. Unverified is typed, never a word the gate matches in the
+   source's text. A
    **summary** is derived from the invariants or facts it rolls up. Any
    node may draw **serves**, a many edge to each requirement whose intent
    it carries (one rule often rests on several); serving is not satisfying, so a node traces intent without
@@ -139,7 +142,8 @@ program, riding the lock or embedded in the engine — none can drift.
    fix edge or a summary reaches. A node placed against it refuses at
    emit. The shipped contracts, which an author binds as it binds the
    admission (`model/contract.md`), use the edges within invariant 1's
-   bound (`intent.md`): an invariant held by nothing is an advisory finding; a
+   bound (`intent.md`): an invariant held by nothing is an advisory finding,
+   and so is a fact whose source is unverified; a
    fix edge reaches a procedure by its declared target, and a dangling one
    refuses at emit; a topic nothing reaches is the `supporting-doc` kind's
    own default. The intent trace, every invariant and directive drawing a
