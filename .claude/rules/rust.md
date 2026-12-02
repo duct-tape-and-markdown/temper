@@ -2,7 +2,6 @@
 # temper: managed projection — a direct edit here is drift; edit the owning .temper/ module or document and re-run temper emit, never this generated file.
 paths: ["src/**/*.rs","tests/**/*.rs","benches/**/*.rs"]
 ---
-
 # Rust conventions — author
 
 Path-scoped to `src/`, `tests/`, `benches/`. The bar is `cargo clippy

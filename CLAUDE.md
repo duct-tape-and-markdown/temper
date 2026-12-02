@@ -101,8 +101,8 @@ it into `CHANGELOG.md`, write the migration note a break owes, bump every
 version home, re-emit every committed lock, then commit `chore(release): cut
 X.Y.Z`, tag `vX.Y.Z`, and push with the tag — **the tag push publishes**.
 The cut is done when the release run's registry smoke is green. The full
-recipe is `.claude/rules/release.md` (path-scoped to the version homes and
-the changelog; read it before starting); the policy is
+recipe is the `release` skill (its rule is path-scoped to the version homes
+and the changelog; use the skill before starting); the policy is
 `specs/distribution.md`, "Versioning".
 
 ## Operating the loop

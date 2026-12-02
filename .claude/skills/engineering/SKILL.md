@@ -5,8 +5,6 @@ description: "The engineering posture of this repository: each invariant code mu
 ---
 # engineering
 
-Open the one topic the step at hand needs:
-
 - When adding a function, module, helper or test fixture: read [one-job-one-home](one-job-one-home.md).
 
 - When about to hand-roll a glob, walk, parse or diff: read [libraries-first](libraries-first.md).

@@ -1,19 +1,19 @@
-import { blocks, mentionOf, text } from "@dtmd/temper";
-import { direct, orient } from "@dtmd/temper/patterns";
+import { mentionOf, text } from "@dtmd/temper";
+import { direct, doc, orient, sectionOf } from "@dtmd/temper/patterns";
 import { rule } from "../kinds.ts";
 import { rule_rust } from "./rust.ts";
 export const rule_sdk = rule({
   name: "sdk",
   paths: ["sdk/**/*.ts"],
-  prose: blocks(
-    orient("1", `# SDK conventions — author`),
-    direct("2", `Path-scoped to \`sdk/\`. The bar is \`pnpm --dir sdk test\` clean — one script,
+  prose: doc(
+    sectionOf("SDK conventions — author",
+      direct("2", `Path-scoped to \`sdk/\`. The bar is \`pnpm --dir sdk test\` clean — one script,
 strict \`tsc\` then \`node --test\` over the compiled \`dist/test/\`. It is a flume
 afterMerge gate, so a violation reverts the entry after the cargo gates have
 already passed; when a change touches \`sdk/**\`, run it in the green loop
 alongside the cargo trio.`),
-    orient("3", `## The engine seam`),
-    direct("4", `- The SDK is the authoring face of the same model the Rust engine reads; emit
+      sectionOf("The engine seam",
+        direct("4", `- The SDK is the authoring face of the same model the Rust engine reads; emit
   is a byte-faithful projection of it. \`tests/it/builtin_lock_frozen.rs\`
   re-derives the built-in lock by building and running the real SDK
   (\`npm run build\`, \`node\`) and byte-compares it against the engine's embedded
@@ -31,8 +31,9 @@ alongside the cargo trio.`),
   contract change surfaces in emit output, \`rg\` both trees for the seam before
   concluding the fix is one-sided — an entry that names only \`src/**\` may
   still owe its matching \`sdk/src/\` edit.`),
-    orient("5", `## Style & tests`),
-    direct("6", text`- The comment taxonomy and churn rules of the rust rule apply unchanged
+      ),
+      sectionOf("Style & tests",
+        direct("6", text`- The comment taxonomy and churn rules of the rust rule apply unchanged
   (the \`${mentionOf(rule_rust)}\` rule, "Style & structure"): comment only what the code
   can't say, no spec-path citations, headers shrink on touch.
 - The rust rule's Navigation mapping applies unchanged too (same file,
@@ -41,5 +42,7 @@ alongside the cargo trio.`),
   you edit gets Read whole.
 - Tests are framework-free \`node --test\` files in \`sdk/test/*.test.ts\`
   (\`node:assert\`), compiled by the same \`tsc\` pass as the source.`),
+      ),
+    ),
   ),
 });
