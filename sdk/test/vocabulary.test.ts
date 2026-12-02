@@ -152,6 +152,27 @@ test("a summary rolls up rules and claims, so it cannot disagree with them", () 
   assert.equal(body(h, "area"), "- A first rule.\n- A fact.\n");
 });
 
+test("a node carries the fields a summary reads: an invariant its title and rule, a fact its claim", () => {
+  const held = invariantOf({ key: "a", title: "Modules are deep", rule: "Few exports.", tell: "x.", held: "none" });
+  const fact = factOf({ key: "b", claim: "NAME_MAX is 255.", detail: "y.", source: "z." });
+  assert.equal(held.title, "Modules are deep");
+  assert.equal(held.rule, "Few exports.");
+  assert.equal(fact.claim, "NAME_MAX is 255.");
+});
+
+test("a summary maps flume invariant nodes to their bold title and rule from each node's own fields", () => {
+  const invariants = [
+    invariantOf({ key: "one-home", title: "One job, one home", rule: "Extend the existing surface before adding one.", tell: "x.", held: "none" }),
+    invariantOf({ key: "derived", title: "Derived state is computed", rule: "Never store it beside its source.", tell: "y.", held: { review: "the read" } }),
+  ];
+  const titled = summaryOf("posture", invariants, (i) => `**${i.title}.** ${i.rule}`);
+  const h = harness({ members: [rule({ name: "area", prose: doc(titled) })], admit: admission() });
+  assert.equal(
+    body(h, "area"),
+    "- **One job, one home.** Extend the existing surface before adding one.\n- **Derived state is computed.** Never store it beside its source.\n",
+  );
+});
+
 test("a citation is a mention in a leaf: its text renders from the target", () => {
   const target = skill({ name: "deploy", description: "Use when deploying.", prose: blocks() });
   const h = harness({

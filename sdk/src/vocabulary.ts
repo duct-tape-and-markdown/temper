@@ -247,10 +247,14 @@ export interface InvariantInit {
   readonly serves?: Intent | readonly Intent[];
 }
 
-/** An invariant node, the rule a summary rolls up, and the inputs its check fingerprints on the host member. */
+/**
+ * An invariant node, the fields a summary reads off it (its title and rule), and the
+ * inputs its check fingerprints on the host member.
+ */
 export interface InvariantNode {
   readonly value: EmbeddedMemberValue;
-  readonly line: string;
+  readonly title: string;
+  readonly rule: string;
   readonly inputs: readonly Input[];
 }
 
@@ -289,7 +293,7 @@ export function invariantOf(init: InvariantInit): InvariantNode {
   Object.assign(leaves, intentLeaf(init.serves));
   const inputs = held !== "none" && "check" in held ? [held.in] : [];
   const typed = leaves as Readonly<Record<keyof InvariantFields, LeafValue>>;
-  return { value: embeddedMemberValue({ kind: invariant, key: init.key, leaves: typed }), line: init.rule, inputs };
+  return { value: embeddedMemberValue({ kind: invariant, key: init.key, leaves: typed }), title: init.title, rule: init.rule, inputs };
 }
 
 /** What {@link factOf} takes. */
@@ -304,10 +308,10 @@ export interface FactInit {
   readonly serves?: Intent | readonly Intent[];
 }
 
-/** A fact node, and the claim a summary rolls up. */
+/** A fact node, and the field a summary reads off it: its claim. */
 export interface FactNode {
   readonly value: EmbeddedMemberValue;
-  readonly line: string;
+  readonly claim: string;
 }
 
 /**
@@ -327,7 +331,7 @@ export function factOf(init: FactInit): FactNode {
   const leaves = { claim: init.claim, level: "1", detail: init.detail, source: init.source, ...intentLeaf(init.serves) };
   return {
     value: embeddedMemberValue({ kind: fact, key: init.key, leaves: leaves as Record<"claim" | "level" | "detail" | "source" | "serves", LeafValue> }),
-    line: init.claim,
+    claim: init.claim,
   };
 }
 
@@ -377,12 +381,23 @@ export function procedureAddress(skillName: string, topic: string): string {
   return `skill:${skillName}/supporting-doc/${topic}/procedure/${topic}`;
 }
 
+/** The line a summary writes for a node by default: an invariant's rule, a fact's claim. */
+function ownLine(node: InvariantNode | FactNode): string {
+  return "rule" in node ? node.rule : node.claim;
+}
+
 /**
- * Derive a summary node: one `- <line>` per invariant or fact, in order, so the roll-up
- * cannot disagree with what it summarizes.
+ * Derive a summary node: one `- <line>` per invariant or fact, in order, each written from
+ * the node's own fields, so the roll-up cannot disagree with what it summarizes. `line`
+ * writes a node's line from those fields, as a title-led summary writes its bold title
+ * before the rule; absent, the line is an invariant's rule or a fact's claim.
  */
-export function summaryOf(key: string, nodes: readonly Pick<InvariantNode | FactNode, "line">[]): EmbeddedMemberValue {
-  return embeddedMemberValue({ kind: summary, key, leaves: { lines: nodes.map((node) => `- ${node.line}`).join("\n") } });
+export function summaryOf<N extends InvariantNode | FactNode>(
+  key: string,
+  nodes: readonly N[],
+  line: (node: N) => string = ownLine,
+): EmbeddedMemberValue {
+  return embeddedMemberValue({ kind: summary, key, leaves: { lines: nodes.map((node) => `- ${line(node)}`).join("\n") } });
 }
 
 /** A heading over its children, as {@link doc} nests it. */

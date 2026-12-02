@@ -1,5 +1,6 @@
 //! The block vocabulary written by its consumers, with no local wrapper: Cascade's standards
-//! and one of its spec invariants, and flume's platform facts. Each fixture passes `emit`
+//! and one of its spec invariants, flume's platform facts and its title-led engineering
+//! summary. Each fixture passes `emit`
 //! and `check` as written, then breaks one edge or slot and shows what refuses or reports.
 //! Cascade's "Modules are deep" rests on two tenets, so its `serves` is a list: each
 //! element one edge that resolves, refuses when it dangles, and counts toward degree.
@@ -530,4 +531,61 @@ fn an_uncited_fact_or_one_placed_in_the_rule_refuses_emit() {
         rendered.contains("`fact`") && rendered.contains("`rule`"),
         "{rendered}"
     );
+}
+
+/// flume's engineering playbook: it cites its standard by section title, so the rule's
+/// summary leads each line with the invariant's bold title, written from the nodes
+/// `invariantOf` returns with no wrapper carrying the title beside them.
+const FLUME_ENGINEERING: &str = r#"
+import { harness } from "@dtmd/temper";
+import { admission, doc, invariantOf, orient, playbook, sectionOf, standard, summaryOf } from "@dtmd/temper/patterns";
+
+const invariants = [
+  invariantOf({
+    key: "one-job-one-home",
+    title: "One job, one home",
+    rule: "Extend the existing surface before adding one.",
+    tell: "a second function answering a question an existing one answers",
+    held: { review: "the read" },
+  }),
+  invariantOf({
+    key: "a-fix-ships-its-test",
+    title: "A fix ships the test that would have caught it",
+    rule: "A bug fix lands with the test that fails without it.",
+    tell: "a fix commit touching no test",
+    held: { review: "the read" },
+  }),
+] as const;
+
+const engineering = playbook({
+  name: "engineering",
+  description: "Use before adding a function, module or test under src/ or tests/.",
+  trigger: { paths: ["src/**", "tests/**"] },
+  facts: doc(
+    sectionOf(
+      "Engineering posture",
+      orient("about", "How code enters this repository."),
+      summaryOf("posture", invariants, (i) => `**${i.title}.** ${i.rule}`),
+    ),
+  ),
+  topics: [{ name: "invariants", when: "a change adds code", prose: standard({ title: "Engineering posture", invariants }) }],
+});
+
+export default harness({ members: [...engineering.members], admit: admission() });
+"#;
+
+#[test]
+fn flume_engineering_invariants_summarize_title_led_from_their_own_nodes() {
+    let (harness, into) = common::wire_sdk_harness("flume-engineering", FLUME_ENGINEERING);
+    emitted(&into);
+    let rule = read(&harness, ".claude/rules/engineering.md");
+    assert!(
+        rule.contains(
+            "- **One job, one home.** Extend the existing surface before adding one.\n\
+             - **A fix ships the test that would have caught it.** A bug fix lands with the test that fails without it.\n"
+        ),
+        "each line leads with its node's bold title, then its rule: {rule}"
+    );
+    let (findings, ok) = common::check_harness(&harness);
+    assert!(ok, "{findings:?}");
 }
