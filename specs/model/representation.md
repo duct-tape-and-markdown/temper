@@ -40,7 +40,11 @@ The type of a member. A kind declares
   render reads the resolved targets in that order. The list is a typed
   value on the wire, never a delimiter inside a string leaf, since
   splitting a leaf is mining. Only an edge field takes a list; a prose leaf
-  is one string,
+  is one string. An edge to an embedded member may name the composed value
+  itself: the program resolves it to the address where it is composed, so
+  the target's identity travels by import as a kind's does, never as an
+  address spelled by convention. A value composed nowhere is a dangling
+  edge and one composed in two places is ambiguous, both refused at emit,
 - a **format**, one of a closed set the engine implements
   (`yaml-frontmatter`, `json-document`, `toml-document`), each with two
   one-way faces: the canonical writer for projections and the lenient reader
