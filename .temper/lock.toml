@@ -3,8 +3,8 @@ engine = "0.0.29+unreleased.5b7a69fb0f0c"
 [[memory]]
 name = "CLAUDE"
 source_path = "CLAUDE.md"
-source_hash = "86ce563a37270e0a7554e1befe915236bd98cb103539c00778de1fa50288c172"
-emit_hash = "86ce563a37270e0a7554e1befe915236bd98cb103539c00778de1fa50288c172"
+source_hash = "1696ca3bbb394a69d1e3eedb5e6a2467f1ee221600a227ff93ff8b588d1deee3"
+emit_hash = "1696ca3bbb394a69d1e3eedb5e6a2467f1ee221600a227ff93ff8b588d1deee3"
 
 [[rule]]
 name = "collaboration"
@@ -15,8 +15,8 @@ emit_hash = "5d24a47a49da7ffb03ec10782f580b0b95568c9b2b8d2b885a3e254eb927055b"
 [[rule]]
 name = "design"
 source_path = ".claude/rules/design.md"
-source_hash = "24633f98f89f8c85943e4e96c82da0d4ef096c64c54ab9aa7d98ea9d2bd4cf98"
-emit_hash = "24633f98f89f8c85943e4e96c82da0d4ef096c64c54ab9aa7d98ea9d2bd4cf98"
+source_hash = "daa02c4d5d975f9a8b81ca572b4eca35850f46edcce134e7b922d2148e506481"
+emit_hash = "daa02c4d5d975f9a8b81ca572b4eca35850f46edcce134e7b922d2148e506481"
 
 [[rule]]
 name = "engineering"
@@ -106,8 +106,8 @@ emit_hash = "36818c4140aeae1563d79145885bc7b436cc43945399f263f2a2b4b1a8729040"
 name = "check-the-neighbors"
 host = "skill:design"
 source_path = ".claude/skills/design/check-the-neighbors.md"
-source_hash = "c25d12d0b50fb63a67ec6dcf0508d33147fa393ff7f744072f87b5550518266b"
-emit_hash = "c25d12d0b50fb63a67ec6dcf0508d33147fa393ff7f744072f87b5550518266b"
+source_hash = "d8eb96f17f5aa5d440c6a51bdd0209bc60768bc00df90f257ed6226e2664d2b8"
+emit_hash = "d8eb96f17f5aa5d440c6a51bdd0209bc60768bc00df90f257ed6226e2664d2b8"
 
 [[supporting-doc]]
 name = "cost-scale"
@@ -162,8 +162,8 @@ emit_hash = "88cb0b7b235c156349a04d6da2ea9c3a7f81ab9a33308a6ef7d0abab331afdee"
 name = "land-a-ruling"
 host = "skill:design"
 source_path = ".claude/skills/design/land-a-ruling.md"
-source_hash = "01225e35c11e50a6f392ee9d3c65629c8ad34c1061b86fc757fae3e5c291a5ba"
-emit_hash = "01225e35c11e50a6f392ee9d3c65629c8ad34c1061b86fc757fae3e5c291a5ba"
+source_hash = "238f9067aeb9af5ef03d4092a5249f1752e2344d2cf13f87f4c5995b62483877"
+emit_hash = "238f9067aeb9af5ef03d4092a5249f1752e2344d2cf13f87f4c5995b62483877"
 
 [[supporting-doc]]
 name = "libraries-first"
@@ -848,7 +848,7 @@ import_hash = "a8f30efe636ad6ba3a8aab143affeea35ccb1bc85f9a5eb64d8713472e63dffe"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/design.ts"
-import_hash = "297b7a284b15be8973fa75a345250b90fbf20153eab3f6e3ce84f1d767260d65"
+import_hash = "38268479c6f9df319645d5f9a729a8a25bf4062fe5010e23dbc3ff33895b9ee8"
 
 [[declaration.module]]
 member = "root"

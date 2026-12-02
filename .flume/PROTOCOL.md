@@ -12,7 +12,7 @@ no declaration encodes.
 `specs/` is the evergreen source of truth (`specs/process/spec-system.md`),
 authored only in interactive sessions, never by a phase. It is not a release
 line: plan reconciles code against the living corpus. `specs/intent.md` is
-the north star; `specs/decisions/` is history, outside every `per` cite.
+the north star; history lives in git, outside every `per` cite.
 
 ## Two harnesses live here
 

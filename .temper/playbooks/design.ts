@@ -30,9 +30,9 @@ for; the design skill holds its procedure.
   naming what it still owes, before following the new one.
 - A ruling carries every point its design conversation settled: list them and
   check each against the spec text before committing.
-- A ruling lands in the section it governs, with the rejected alternative in a
-  decisions file when a real one existed, and deletes its question file in the
-  same commit.
+- A ruling lands in the section it governs, one ruling per \`specs:\` commit,
+  with its why and any rejected alternative in the commit body, and deletes
+  its question file in the same commit.
 - A claim about a tool's runtime behavior carries a doc cite or a probe with its
   version, never memory.`),
   // Editing a spec needs the design skill in context first (0124): the rule above

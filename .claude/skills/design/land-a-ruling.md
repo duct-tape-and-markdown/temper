@@ -3,17 +3,17 @@
 # Land a ruling
 
 1. Derive first. Most questions are already answered by the spec, a past
-   decision, an invariant or intent: cite what settles it. A question is open
+   ruling (`git log` on the section), an invariant or intent: cite what settles it. A question is open
    only when two answers fit every source and nothing ranks them.
 2. Hold a position and state the strongest real objection to it, including
    when the proposal is John's or a peer's.
 3. List what the design conversation settled. Check each point against the text
    you are about to commit; a point the text omits never ships.
-4. Write the ruling into the spec section it governs. When a real alternative
-   existed, add `specs/decisions/NNNN-<slug>.md` with Context, Decision and
-   Rejected. A ruling that changes a parked thread updates its ledger entry.
+4. Write the ruling into the spec section it governs, in the present tense: the
+   rule, the failure it prevents, and any rejected alternative that still
+   binds. The story stays out of the spec. A ruling that changes a parked thread updates its ledger entry.
 5. Delete the question file in the same commit, between plan ticks (check
    `pnpm flume status` and the loop log for a running plan slice).
-6. Run `cargo run -- check .`, commit as `specs: …` with the why and the
-   rejected alternative in the body, and push under the ship lock. Wake
+6. Run `cargo run -- check .`, commit one ruling as `specs: …` with the why
+   and every rejected alternative in the body, and push under the ship lock. Wake
    `plan-derive` so the ruling becomes entries.
