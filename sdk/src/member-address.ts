@@ -69,6 +69,9 @@ export const ROOT_ADDRESS = "root";
 /** The `tool` kind's key — the root-hosted kind whose members are what the harness runs. */
 export const TOOL_KIND = "tool";
 
+/** The `requirement` kind's key — the root-hosted kind a member's `satisfies` names. */
+export const REQUIREMENT_KIND = "requirement";
+
 /**
  * The embedded kinds the root member hosts, by kind key — the roots of the closure: a
  * roster member of one, **or of a subkind anywhere down its chain** (`kind.ts`'s
@@ -77,7 +80,7 @@ export const TOOL_KIND = "tool";
  * beside the kinds (`builtins.ts` re-exports it) because the address is the grammar's to
  * spell, and the grammar owes the member model nothing.
  */
-export const ROOT_HOSTED_KINDS: ReadonlySet<string> = new Set([TOOL_KIND, "requirement"]);
+export const ROOT_HOSTED_KINDS: ReadonlySet<string> = new Set([TOOL_KIND, REQUIREMENT_KIND]);
 
 /** Spell a top-level member's own `<kind>:<name>` address. */
 export function hostAddress(kind: string, name: string): string {

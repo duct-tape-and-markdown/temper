@@ -30,8 +30,10 @@ const embedded = { locus: { kind: "embedded" }, unitShape: "file" } as const;
 /**
  * The `serves` edge every node may draw: to each requirement whose intent it carries. A
  * list, since one rule often rests on several principles; each element is its own edge.
+ * Left absent, it takes the requirements its nearest enclosing member satisfies, so a
+ * skill's topic carries its skill's intent unspelled.
  */
-const serves = { field: "serves", to: [requirement], many: true } as const;
+const serves = { field: "serves", to: [requirement], many: true, enclosingSatisfies: true } as const;
 
 /** A heading at `level`, the depth {@link doc} gave the node from its position. */
 function heading(level: string | undefined, title: string | undefined): string {
@@ -226,30 +228,6 @@ function intentLeaf(serves: Intent | readonly Intent[] | undefined): { serves?: 
   const intents: readonly Intent[] = Array.isArray(serves) ? serves : [serves as Intent];
   if (intents.length === 0) return {};
   return { serves: intents.map((intent) => (typeof intent === "string" ? intent : memberAddress(intent, isRootHosted))) };
-}
-
-/**
- * `value` as composed into `host`, with the `serves` edges it draws: its own where it
- * names any, else each requirement the nearest enclosing member satisfies — `host`, or,
- * where `host` satisfies nothing, the member nesting it, and so on outward (a skill's
- * topic takes its skill's). A value whose kind declares no `serves` edge to a
- * requirement, or whose enclosing members satisfy nothing, is returned as authored.
- *
- * Emit's render and the lock's row both read a value through this, so the derived edges
- * are the node's own on the wire and the gate judges them as any edge.
- */
-export function withEnclosingIntent(host: Member, value: EmbeddedMemberValue): EmbeddedMemberValue {
-  const draws = (value.edgeFields ?? []).some(
-    (edge) => edge.field === serves.field && edge.many === true && edge.to.some((target) => target.key === requirement.key),
-  );
-  if (!draws || value.leaves[serves.field] !== undefined) return value;
-  let enclosing: Member | undefined = host;
-  while (enclosing !== undefined && enclosing.satisfies.length === 0) enclosing = enclosing.host;
-  if (enclosing === undefined) return value;
-  const addresses = enclosing.satisfies.map((name) =>
-    memberAddress({ kind: requirement.key, name, facts: requirement.facts } as unknown as Member, isRootHosted),
-  );
-  return copiedValue(value, { ...value.leaves, [serves.field]: addresses });
 }
 
 /**

@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ResolvedEmbeddedMemberValue } from "../src/index.js";
-import { blocks, embeddedMemberValue, harness, kind, text } from "../src/index.js";
+import { blocks, embeddedMemberValue, harness, kind, requirement, text } from "../src/index.js";
 import { emit } from "../src/emit.js";
 import { memory, rule } from "../src/claude-code.js";
 
@@ -84,5 +84,50 @@ test("a list on a field not declared many, or one address on a many field, refus
   assert.throws(
     () => embeddedMemberValue({ kind: groundedKind(), key: "g", leaves: { says: "x", rests: ["rule:one", ""] } }),
     /edge field `rests` element 1 is no address/,
+  );
+});
+
+/** An adopter kind whose `field` is a many edge to requirements, declaring the enclosing default or not. */
+function intentKind(field: string, enclosingSatisfies: boolean) {
+  return kind<Record<string, string | readonly string[]>>({
+    name: "claimed",
+    locus: { kind: "embedded" },
+    unitShape: "file",
+    leaves: { says: true, [field]: true },
+    edgeFields: [{ field, to: [requirement], many: true, ...(enclosingSatisfies ? { enclosingSatisfies: true as const } : {}) }],
+  });
+}
+
+function intentRow(field: string, enclosingSatisfies: boolean) {
+  const kindDef = intentKind(field, enclosingSatisfies);
+  const host = rule({
+    name: "posture",
+    paths: ["src/**"],
+    satisfies: ["posture"],
+    prose: blocks(embeddedMemberValue({ kind: kindDef, key: "c", leaves: { says: "A claim." } })),
+  });
+  const h = harness({ require: { posture: { prose: "code takes the posture" } }, members: [host], admit: [{ host: rule, admits: [kindDef] }] });
+  return emit(h).declarations.nested_members.find((row) => row.kind === "claimed")!;
+}
+
+test("an adopter kind's requirement edge field declaring the enclosing default takes its host's satisfies on its lock row", () => {
+  assert.deepEqual(intentRow("rests", true).leaves.rests, ["root/requirement/posture"]);
+});
+
+test("an edge field named serves that declares no enclosing default draws no inherited edge", () => {
+  assert.equal(intentRow("serves", false).leaves.serves, undefined);
+});
+
+test("an edge field declaring the enclosing default refuses unless it is many over the requirement kind", () => {
+  assert.throws(
+    () =>
+      kind<{ rests: string }>({
+        name: "single",
+        locus: { kind: "embedded" },
+        unitShape: "file",
+        leaves: { rests: true },
+        edgeFields: [{ field: "rests", to: [rule], many: true, enclosingSatisfies: true }],
+      }),
+    /edge field `rests` declares `enclosingSatisfies`, so it must be declared `many` with the requirement kind/,
   );
 });

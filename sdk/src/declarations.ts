@@ -28,6 +28,7 @@ import {
   templateMatches,
   templateReachesBeneath,
   templatesOf,
+  withEnclosingSatisfies,
   withResolvedValueEdges,
 } from "./kind.js";
 import type { Clause, Predicate, Requirement, Verifier } from "./contract.js";
@@ -59,7 +60,6 @@ import {
 import { ROOT_ADDRESS, leafAddress, memberAddress, nestedAddress } from "./member-address.js";
 import { patternUnits } from "./pattern-origin.js";
 import { playbookArea } from "./playbook.js";
-import { withEnclosingIntent } from "./vocabulary.js";
 
 import type {
   AreaRow,
@@ -1466,7 +1466,7 @@ function nestedMemberRows(
         );
       }
       const resolved = withResolvedValueEdges(value, composed, `member.${value.kind} ${value.key}`);
-      rows.push(nestedMemberRow(host, withEnclosingIntent(member, resolved), scope, placements, extents));
+      rows.push(nestedMemberRow(host, withEnclosingSatisfies(member, resolved), scope, placements, extents));
  }
  }
   rows.push(...requirementHostedRows(harness));

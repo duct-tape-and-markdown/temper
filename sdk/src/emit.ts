@@ -23,7 +23,7 @@ import type {
   Member,
   ResolvedEmbeddedMemberValue,
 } from "./kind.js";
-import { composedValues, edgeTargetNames, isRootHosted, templatesOf, withResolvedValueEdges } from "./kind.js";
+import { composedValues, edgeTargetNames, isRootHosted, templatesOf, withEnclosingSatisfies, withResolvedValueEdges } from "./kind.js";
 import type { Mentionable, MentionScope, Text } from "./prose.js";
 import { checkMentions, defersToGate, isTextSpan, renderText, resolveEmbeddedLeaves } from "./prose.js";
 import { permissionUnion, withDerivedPermissions } from "./needs.js";
@@ -44,7 +44,7 @@ import {
 } from "./declarations.js";
 import type { PayloadMember } from "./generated/index.js";
 import { withReference } from "./reference.js";
-import { refuseHoldingCycles, withEnclosingIntent } from "./vocabulary.js";
+import { refuseHoldingCycles } from "./vocabulary.js";
 import { requirement } from "./builtins.js";
 import {
   bareLookupKey,
@@ -564,7 +564,7 @@ function resolvedTargetFacts(host: Member, target: EdgeTarget, reference: string
  * Called on both the default-TOML and the `render`-hook path before either reads a
  * leaf, so refusing on a dangling embedded-kind leaf mention never depends on whether
  * the kind declares `render` (`pipeline.md`, "Emit", the "Refusing" bullet). The value
- * is read with the `serves` edges it inherits from `host` ({@link withEnclosingIntent}),
+ * is read with the edges it inherits from `host` ({@link withEnclosingSatisfies}),
  * and each edge it names by value written as its target's address.
  */
 function resolveMemberLeaves(
@@ -572,7 +572,7 @@ function resolveMemberLeaves(
   authored: EmbeddedMemberValue,
   options: ResolveOptions,
 ): ResolvedEmbeddedMemberValue {
-  const value = withEnclosingIntent(
+  const value = withEnclosingSatisfies(
     host,
     withResolvedValueEdges(authored, options.composed ?? new Map(), `member.${authored.kind} ${authored.key}`),
   );

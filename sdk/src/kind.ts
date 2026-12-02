@@ -14,7 +14,7 @@ import type { Prose, Text } from "./prose.js";
 import { isTextSpan, memberProse } from "./prose.js";
 import type { Capability } from "./needs.js";
 import type { RequirementValue } from "./contract.js";
-import { ROOT_HOSTED_KINDS, TOOL_KIND, isOneSegment, memberAddress, nestedAddress } from "./member-address.js";
+import { REQUIREMENT_KIND, ROOT_HOSTED_KINDS, TOOL_KIND, isOneSegment, memberAddress, nestedAddress } from "./member-address.js";
 import type { EnforcementMode } from "./assembly.js";
 
 /** The brand {@link Remedy} keys on — unexported, so no value outside this module can carry it. */
@@ -145,6 +145,15 @@ export interface EdgeField {
    * "kind"). Omitted, the field holds one address.
    */
   readonly many?: true;
+  /**
+   * The field, left absent, takes each requirement the nearest enclosing member satisfies:
+   * the value's host, or, where that satisfies nothing, the member nesting it, outward.
+   * Emit's render and the lock's row both read the derived edges as the value's own
+   * ({@link withEnclosingSatisfies}). Declared only on a `many` field whose one target is
+   * the requirement kind, since a member's `satisfies` names requirements and may name
+   * several (`specs/model/representation.md`, "kind"). Omitted, an absent field stays absent.
+   */
+  readonly enclosingSatisfies?: true;
 }
 
 /** The kind names an edge's `to` set lists, in declared order — the names the lock records. */
@@ -972,6 +981,24 @@ export function kind<T extends object>(typed: KindFacts<T>, options: KindOptions
   return defineKind(typed, options);
 }
 
+/**
+ * Refuse an edge field declaring `enclosingSatisfies` that could not hold what it takes:
+ * a member's `satisfies` names requirements, possibly several, so the field is `many` and
+ * its one target is the requirement kind.
+ */
+function refuseEnclosingSatisfiesOff(facts: KindFacts): void {
+  for (const edge of facts.edgeFields ?? []) {
+    if (edge.enclosingSatisfies !== true) continue;
+    if (edge.many !== true || edge.to.length !== 1 || edge.to[0].key !== REQUIREMENT_KIND) {
+      throw new Error(
+        `kind \`${facts.name}\`: edge field \`${edge.field}\` declares \`enclosingSatisfies\`, so it ` +
+          `must be declared \`many\` with the requirement kind as its one target — an enclosing ` +
+          `member's \`satisfies\` names requirements, and may name several.`,
+      );
+    }
+  }
+}
+
 /** {@link kind} over the whole facts union — the body every overload shares, and the entry
  * {@link relocate} takes, since a relocated facts value is any locus's. */
 function defineKind<T extends object>(typed: KindFacts<T>, options: DefineOptions): KindDefinition<T> {
@@ -981,6 +1008,7 @@ function defineKind<T extends object>(typed: KindFacts<T>, options: DefineOption
   // the erased surface admits, which is all this assertion claims.
   const facts = typed as KindFacts;
   if (collectionAddressOf(facts) !== undefined) manifestOf(facts);
+  refuseEnclosingSatisfiesOff(facts);
   const body = options.body;
   const plain = new Set(body?.plain ?? []);
   const construct = (init: MemberInit<T>): Member => ({
@@ -1878,6 +1906,30 @@ export function copiedValue(value: EmbeddedMemberValue, leaves: EmbeddedMemberVa
   const edges = VALUE_EDGES.get(value);
   if (edges !== undefined) VALUE_EDGES.set(copy, edges);
   return copy;
+}
+
+/**
+ * `value` as composed into `host`, each edge field declaring `enclosingSatisfies` that it
+ * leaves absent filled with each requirement the nearest enclosing member satisfies — `host`,
+ * or, where `host` satisfies nothing, the member nesting it, and so on outward. A value
+ * whose enclosing members satisfy nothing keeps the field absent.
+ */
+export function withEnclosingSatisfies(host: Member, value: EmbeddedMemberValue): EmbeddedMemberValue {
+  const absent = (value.edgeFields ?? []).filter(
+    (edge) => edge.enclosingSatisfies === true && value.leaves[edge.field] === undefined,
+  );
+  if (absent.length === 0) return value;
+  let enclosing: Member | undefined = host;
+  while (enclosing !== undefined && enclosing.satisfies.length === 0) enclosing = enclosing.host;
+  if (enclosing === undefined) return value;
+  const leaves: Record<string, LeafValue> = { ...value.leaves };
+  for (const edge of absent) {
+    const [target] = edge.to;
+    leaves[edge.field] = enclosing.satisfies.map((name) =>
+      memberAddress({ kind: target.key, name, facts: target.facts } as unknown as Member, isRootHosted),
+    );
+  }
+  return copiedValue(value, leaves);
 }
 
 /**
