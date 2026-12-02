@@ -1,0 +1,23 @@
+{
+  "tag": "VOCAB-FIX-BY-VALUE",
+  "gate": { "kind": "open" },
+  "summary": "Let an invariant's single-valued fix edge name the procedure value itself, resolved at emit to where it is composed, beside the procedureAddress string",
+  "per": { "path": "specs/model/representation.md", "section": "kind" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/kind.ts", "description": "value edges resolve on a single (non-many) edge field too, not only a list" },
+      { "path": "sdk/src/vocabulary.ts", "description": "InvariantInit.fix takes a procedure value or an address; invariantOf draws it via the value-edge path" },
+      { "path": "sdk/test/vocabulary.test.ts", "description": "fix-by-value resolution and refusals" }
+    ]
+  },
+  "acceptance": "invariantOf({ fix: procedureValue }) emits a fix edge to the address the procedure is composed at; dangling and doubly-composed values refuse at emit",
+  "tests": [
+    "an invariant's fix named by value resolves to the address its procedure is composed at",
+    "a fix named by value but composed nowhere refuses at emit as dangling",
+    "a fix named by value but composed twice refuses at emit as ambiguous"
+  ],
+  "pins": [
+    "an invariant's fix named by address still resolves"
+  ],
+  "notes": "Today only the many `through` edge takes a value (withValueEdge); fix still needs procedureAddress, the convention-spelled address the section rules out. Keep the string form: .temper/playbooks/design.ts uses it and is outside build's fence. Check a playbook topic's restamp keeps the value's origin (copiedValue)."
+}
