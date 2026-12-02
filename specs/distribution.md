@@ -122,7 +122,13 @@ program, riding the lock or embedded in the engine — none can drift.
    **summary** is derived from the invariants or facts it rolls up. Any
    node may draw **serves**, a many edge to each requirement whose intent
    it carries (one rule often rests on several); serving is not satisfying, so a node traces intent without
-   counting toward a requirement's fill. A citation is a mention inside a
+   counting toward a requirement's fill. A node that draws no serves edge
+   serves what the nearest member enclosing it satisfies: the member it is
+   composed into, or, where that one satisfies nothing, the member nesting
+   it (a skill's topic takes its skill's). The edges are written to the
+   lock as the node's own, so the gate judges only edges the lock carries,
+   and the intent trace reports only a node whose enclosing members
+   declare no intent either. A citation is a mention inside a
    leaf, never a node of its own, so its text renders from its target and
    counts as the edge it is. A node renders the same in every host.
    The vocabulary's **admission** states temper's opinion of where each
