@@ -111,8 +111,8 @@ emit_hash = "02b0b9ca59162a3027f1de72d9d1988e6b2bcd5fa61c563b6ee16690482bd587"
 [[skill]]
 name = "temper"
 source_path = ".claude/skills/temper/SKILL.md"
-source_hash = "326a9f49089e8175d2560e5defdd45ad7a37578067c369de72b1eb54197272f2"
-emit_hash = "326a9f49089e8175d2560e5defdd45ad7a37578067c369de72b1eb54197272f2"
+source_hash = "31d30586784b748431cfcba07486067aa4fb6691baa5043112ec65b761faf748"
+emit_hash = "31d30586784b748431cfcba07486067aa4fb6691baa5043112ec65b761faf748"
 
 [[supporting-doc]]
 name = "check-the-neighbors"
@@ -1963,7 +1963,7 @@ rendered_chars = 21
 host = "skill:design/supporting-doc/disciplines"
 kind = "invariant"
 key = "neighbors-named"
-leaves = { fix = "skill:design/supporting-doc/check-the-neighbors/procedure/check-the-neighbors", held = "review", holder = "the read of the design", level = "2", rule = "Before a new surface, name the existing surfaces that might already do its job: verbs, kinds, patterns, hooks.", serves = "root/requirement/design-standard", tell = "a design that adds a verb, kind, pattern, hook or skill and names nothing it extends or replaces", title = "A new surface names its neighbors", why = "A second home for one job is the defect a design most often ships." }
+leaves = { fix = "skill:design/supporting-doc/check-the-neighbors/procedure/check-the-neighbors", held = "review", holder = "the read of the design", level = "2", rule = "Before a new surface, name the existing surfaces that might already do its job: verbs, kinds, patterns, hooks.", serves = ["root/requirement/design-standard"], tell = "a design that adds a verb, kind, pattern, hook or skill and names nothing it extends or replaces", title = "A new surface names its neighbors", why = "A second home for one job is the defect a design most often ships." }
 placed_edges = ["fix"]
 rendered_lines = 9
 rendered_chars = 417
@@ -1972,7 +1972,7 @@ rendered_chars = 417
 host = "skill:design/supporting-doc/disciplines"
 kind = "invariant"
 key = "paused-thread-parked"
-leaves = { fix = "skill:design/supporting-doc/park-a-thread/procedure/park-a-thread", held = "review", holder = "the read of the ledger at session open", level = "2", rule = "A design that opens a deeper layer parks the paused thread in the working-context ledger, naming what it still owes, before following the new one.", serves = "root/requirement/design-standard", tell = "a ruling that lands a deeper layer while the thread above it owes points no ledger entry names", title = "A paused thread is parked" }
+leaves = { fix = "skill:design/supporting-doc/park-a-thread/procedure/park-a-thread", held = "review", holder = "the read of the ledger at session open", level = "2", rule = "A design that opens a deeper layer parks the paused thread in the working-context ledger, naming what it still owes, before following the new one.", serves = ["root/requirement/design-standard"], tell = "a ruling that lands a deeper layer while the thread above it owes points no ledger entry names", title = "A paused thread is parked" }
 placed_edges = ["fix"]
 rendered_lines = 7
 rendered_chars = 379
@@ -1981,7 +1981,7 @@ rendered_chars = 379
 host = "skill:design/supporting-doc/disciplines"
 kind = "invariant"
 key = "ruling-carries-every-point"
-leaves = { fix = "skill:design/supporting-doc/land-a-ruling/procedure/land-a-ruling", held = "review", holder = "the read of the ruling against its conversation", level = "2", rule = "A ruling carries every point its design conversation settled: list them and check each against the spec text before committing.", serves = "root/requirement/design-standard", tell = "a point the conversation settled that the committed spec text omits", title = "A ruling carries every point its conversation settled" }
+leaves = { fix = "skill:design/supporting-doc/land-a-ruling/procedure/land-a-ruling", held = "review", holder = "the read of the ruling against its conversation", level = "2", rule = "A ruling carries every point its design conversation settled: list them and check each against the spec text before committing.", serves = ["root/requirement/design-standard"], tell = "a point the conversation settled that the committed spec text omits", title = "A ruling carries every point its conversation settled" }
 placed_edges = ["fix"]
 rendered_lines = 7
 rendered_chars = 370
@@ -1990,7 +1990,7 @@ rendered_chars = 370
 host = "skill:design/supporting-doc/disciplines"
 kind = "invariant"
 key = "ruling-lands-where-it-governs"
-leaves = { fix = "skill:design/supporting-doc/land-a-ruling/procedure/land-a-ruling", held = "review", holder = "the read of the `specs:` commit", level = "2", rule = "A ruling lands in the section it governs, one ruling per `specs:` commit, with its why and any rejected alternative in the commit body, and deletes its question file in the same commit.", serves = "root/requirement/design-standard", tell = "a `specs:` commit carrying two rulings, a ruling outside the section it changes, or a question file that outlives its ruling", title = "A ruling lands where it governs" }
+leaves = { fix = "skill:design/supporting-doc/land-a-ruling/procedure/land-a-ruling", held = "review", holder = "the read of the `specs:` commit", level = "2", rule = "A ruling lands in the section it governs, one ruling per `specs:` commit, with its why and any rejected alternative in the commit body, and deletes its question file in the same commit.", serves = ["root/requirement/design-standard"], tell = "a `specs:` commit carrying two rulings, a ruling outside the section it changes, or a question file that outlives its ruling", title = "A ruling lands where it governs" }
 placed_edges = ["fix"]
 rendered_lines = 7
 rendered_chars = 447
@@ -1999,7 +1999,7 @@ rendered_chars = 447
 host = "skill:design/supporting-doc/disciplines"
 kind = "invariant"
 key = "runtime-claims-cited"
-leaves = { held = "review", holder = "the read of the claim", level = "2", rule = "A claim about a tool's runtime behavior carries a doc cite or a probe with its version, never memory.", serves = "root/requirement/design-standard", tell = "a claim about Claude Code, npm, git or an API with no URL, retrieval date or probe beside it", title = "A runtime claim is cited" }
+leaves = { held = "review", holder = "the read of the claim", level = "2", rule = "A claim about a tool's runtime behavior carries a doc cite or a probe with its version, never memory.", serves = ["root/requirement/design-standard"], tell = "a claim about Claude Code, npm, git or an API with no URL, retrieval date or probe beside it", title = "A runtime claim is cited" }
 placed_edges = []
 rendered_lines = 5
 rendered_chars = 269
@@ -2279,7 +2279,7 @@ rendered_chars = 388
 host = "skill:engineering/supporting-doc/cost-scale"
 kind = "invariant"
 key = "cost-scale"
-leaves = { check = "root/tool/cargo", held = "check", holder = "count pins.", level = "1", rule = "Cost scale is hoisted, and pinned by count: a run reads each input once, through one owner.", serves = "root/requirement/engineering-standard", tell = """
+leaves = { check = "root/tool/cargo", held = "check", holder = "count pins.", level = "1", rule = "Cost scale is hoisted, and pinned by count: a run reads each input once, through one owner.", serves = ["root/requirement/engineering-standard"], tell = """
 a walk, read or glob compile inside a per-member or per-kind loop;
 a wall-clock threshold in a test.""", title = "Cost scale is hoisted, and pinned by count", why = """
 Work that scales with the consumer's input (tree walks, file reads, glob
@@ -2305,7 +2305,7 @@ rendered_chars = 201
 host = "skill:engineering/supporting-doc/derived-state"
 kind = "invariant"
 key = "derived-state"
-leaves = { held = "review", holder = "review.", level = "1", rule = "Derived state is computed, never stored beside its source.", serves = "root/requirement/engineering-standard", tell = """
+leaves = { held = "review", holder = "review.", level = "1", rule = "Derived state is computed, never stored beside its source.", serves = ["root/requirement/engineering-standard"], tell = """
 two fields updated together; a sync step; a cache with more than
 one invalidation.""", title = "Derived state is computed, never stored beside its source", why = """
 Two copies of one truth is the shared-concept disease in miniature, and sync
@@ -2341,7 +2341,7 @@ rendered_chars = 137
 host = "skill:engineering/supporting-doc/export-earns-consumer"
 kind = "invariant"
 key = "export-earns-consumer"
-leaves = { held = "review", holder = "the sweep's grep, a mechanical read.", level = "1", rule = "An export earns its consumer.", serves = "root/requirement/engineering-standard", tell = """
+leaves = { held = "review", holder = "the sweep's grep, a mechanical read.", level = "1", rule = "An export earns its consumer.", serves = ["root/requirement/engineering-standard"], tell = """
 a `pub` item or SDK export with no caller outside its module and
 no public re-export.""", title = "An export earns its consumer", why = """
 Public surface with no consumer is residue: an export born as scaffolding
@@ -2374,7 +2374,7 @@ rendered_chars = 188
 host = "skill:engineering/supporting-doc/fix-at-the-mechanism"
 kind = "invariant"
 key = "fix-at-the-mechanism"
-leaves = { held = "review", holder = "review.", level = "1", rule = "The fix lands at the mechanism.", serves = "root/requirement/engineering-standard", tell = """
+leaves = { held = "review", holder = "review.", level = "1", rule = "The fix lands at the mechanism.", serves = ["root/requirement/engineering-standard"], tell = """
 a branch on one kind's name or one path literal inside code
 generic over its type.""", title = "The fix lands at the mechanism", why = """
 A special case layered on shared infrastructure (a path carve-out in generic
@@ -2407,7 +2407,7 @@ rendered_chars = 136
 host = "skill:engineering/supporting-doc/fix-ships-its-test"
 kind = "invariant"
 key = "fix-ships-its-test"
-leaves = { held = "review", holder = "the tests judge (`named lines`).", level = "1", rule = "A fix ships the test that would have caught it.", serves = "root/requirement/engineering-standard", tell = "a fix whose tests pass on the pre-fix tree.", title = "A fix ships the test that would have caught it", why = """
+leaves = { held = "review", holder = "the tests judge (`named lines`).", level = "1", rule = "A fix ships the test that would have caught it.", serves = ["root/requirement/engineering-standard"], tell = "a fix whose tests pass on the pre-fix tree.", title = "A fix ships the test that would have caught it", why = """
 The cost section's "lands with its count-pin," generalized past performance: a
 walk fix with its walk-count pin, a seam fix with its gauntlet cell, a false green
 with its real assertion.""" }
@@ -2419,7 +2419,7 @@ rendered_chars = 386
 host = "skill:engineering/supporting-doc/flat-tree"
 kind = "invariant"
 key = "flat-tree"
-leaves = { held = "none", holder = "nothing.", level = "1", rule = "The tree stays flat: `src/` is a flat module list, and a split lands as a new flat module.", serves = "root/requirement/engineering-standard", tell = "a directory under `src/`.", title = "The tree stays flat", why = """
+leaves = { held = "none", holder = "nothing.", level = "1", rule = "The tree stays flat: `src/` is a flat module list, and a split lands as a new flat module.", serves = ["root/requirement/engineering-standard"], tell = "a directory under `src/`.", title = "The tree stays flat", why = """
 The evidence-backed modern practice for this size class is flat-over-nested:
 "even comparatively large lists are easier to understand at a glance than even
 small trees," and tree structure deteriorates where flat lists cannot (matklad,
@@ -2453,7 +2453,7 @@ rendered_chars = 286
 host = "skill:engineering/supporting-doc/gauntlet"
 kind = "invariant"
 key = "gauntlet"
-leaves = { check = "root/tool/cargo", held = "check", holder = "the gauntlet's `check` and `emit` snapshots.", level = "1", rule = "The gauntlet corpus holds every composition the model claims legal.", serves = "root/requirement/engineering-standard", tell = "a composable surface shipped with single-feature fixtures only.", title = "The gauntlet corpus", why = """
+leaves = { check = "root/tool/cargo", held = "check", holder = "the gauntlet's `check` and `emit` snapshots.", level = "1", rule = "The gauntlet corpus holds every composition the model claims legal.", serves = ["root/requirement/engineering-standard"], tell = "a composable surface shipped with single-feature fixtures only.", title = "The gauntlet corpus", why = """
 Single-feature fixtures cannot find composition seams; the field harvests that
 surfaced them came from a real corpus using feature *combinations*. Each addition
 pays its composition cost once, at ship time, instead of in a consumer's repo
@@ -2488,7 +2488,7 @@ rendered_chars = 201
 host = "skill:engineering/supporting-doc/libraries-first"
 kind = "invariant"
 key = "libraries-first"
-leaves = { held = "review", holder = "review; the sanctioned set in CLAUDE.md.", level = "1", rule = "Libraries before hand-rolls.", serves = "root/requirement/engineering-standard", tell = """
+leaves = { held = "review", holder = "review; the sanctioned set in CLAUDE.md.", level = "1", rule = "Libraries before hand-rolls.", serves = ["root/requirement/engineering-standard"], tell = """
 a hand-rolled glob, walk, parse or diff where a sanctioned crate
 carries the mechanic.""", title = "Libraries before hand-rolls", why = "A hand-rolled reimplementation of a solved mechanic is the same residue class as a second home for one job." }
 placed_edges = []
@@ -2520,7 +2520,7 @@ rendered_chars = 370
 host = "skill:engineering/supporting-doc/narration"
 kind = "invariant"
 key = "narration"
-leaves = { held = "review", holder = "review.", level = "1", rule = "Narration is the ladder's bottom rung.", serves = "root/requirement/engineering-standard", tell = """
+leaves = { held = "review", holder = "review.", level = "1", rule = "Narration is the ladder's bottom rung.", serves = ["root/requirement/engineering-standard"], tell = """
 prose asserting what a pin already holds; a paraphrase of code an
 agent reads directly; a doc claim the model retired.""", title = "Narration is the ladder's bottom rung", why = """
 Every check lives at the most deterministic layer that can express it: a type,
@@ -2568,7 +2568,7 @@ rendered_chars = 254
 host = "skill:engineering/supporting-doc/non-vacuous"
 kind = "invariant"
 key = "non-vacuous"
-leaves = { held = "review", holder = "vacuity pins, and review where one is missing.", level = "1", rule = "A green verdict is proven non-vacuous.", serves = "root/requirement/engineering-standard", tell = "a judge test with no populated-set assertion before its verdict.", title = "A green verdict is proven non-vacuous", why = """
+leaves = { held = "review", holder = "vacuity pins, and review where one is missing.", level = "1", rule = "A green verdict is proven non-vacuous.", serves = ["root/requirement/engineering-standard"], tell = "a judge test with no populated-set assertion before its verdict.", title = "A green verdict is proven non-vacuous", why = """
 Three field incidents in one week were the same silence: a judge whose input set
 collapsed to zero kept passing. Loud-or-nothing (intent.md, invariant 6) gets its
 code-level enforcement here.""" }
@@ -2634,7 +2634,7 @@ rendered_chars = 210
 host = "skill:engineering/supporting-doc/one-job-one-home"
 kind = "invariant"
 key = "one-job-one-home"
-leaves = { held = "review", holder = "the sweep's read.", level = "1", rule = "One job, one home: extend the existing surface before adding one.", serves = "root/requirement/engineering-standard", tell = """
+leaves = { held = "review", holder = "the sweep's read.", level = "1", rule = "One job, one home: extend the existing surface before adding one.", serves = ["root/requirement/engineering-standard"], tell = """
 two functions doing one job under different names; a count or list
 in prose that a structure already knows ("seven families"); a value built by
 hand beside its builder; a "keep in sync" or "mirror of" comment, which is
@@ -2647,7 +2647,7 @@ rendered_chars = 505
 host = "skill:engineering/supporting-doc/provider-face"
 kind = "invariant"
 key = "provider-face"
-leaves = { held = "none", holder = "nothing.", level = "1", rule = "The provider face is data: a documented provider fact lives in the provider face, never as a literal elsewhere.", serves = "root/requirement/engineering-standard", tell = "a Claude Code fact spelled as a literal outside `builtin` or `builtin_kind`.", title = "The provider face is data", why = """
+leaves = { held = "none", holder = "nothing.", level = "1", rule = "The provider face is data: a documented provider fact lives in the provider face, never as a literal elsewhere.", serves = ["root/requirement/engineering-standard"], tell = "a Claude Code fact spelled as a literal outside `builtin` or `builtin_kind`.", title = "The provider face is data", why = """
 The product thesis as a dependency rule: the engine is generic, and Claude Code
 is data it loads (`builtin`, `builtin_kind`: the shipped kinds and their cited
 format facts). The model (`kind`, `contract`) compiles without knowing Claude
@@ -2664,7 +2664,7 @@ rendered_chars = 836
 host = "skill:engineering/supporting-doc/reader-reports"
 kind = "invariant"
 key = "reader-reports"
-leaves = { held = "review", holder = "a reader test per consumed key over a malformed value, and review where one is missing.", level = "1", rule = "A reader refuses or reports what it consumes.", serves = "root/requirement/engineering-standard", tell = """
+leaves = { held = "review", holder = "a reader test per consumed key over a malformed value, and review where one is missing.", level = "1", rule = "A reader refuses or reports what it consumes.", serves = ["root/requirement/engineering-standard"], tell = """
 a key a reader marks consumed on a path that yields no member,
 field or finding.""", title = "A reader refuses or reports what it consumes", why = """
 A value a reader consumes into no member, no field and no finding is a silent
@@ -2703,7 +2703,7 @@ rendered_chars = 298
 host = "skill:engineering/supporting-doc/seam-gate"
 kind = "invariant"
 key = "seam-gate"
-leaves = { check = "root/tool/cargo", held = "check", holder = "real-writer seam tests (`builtin_lock_frozen.rs` is the shape).", level = "1", rule = "A seam gate reads what the real writer wrote.", serves = "root/requirement/engineering-standard", tell = "an agreement test fed hand-authored rows.", title = "A seam gate reads what the real writer wrote", why = """
+leaves = { check = "root/tool/cargo", held = "check", holder = "real-writer seam tests (`builtin_lock_frozen.rs` is the shape).", level = "1", rule = "A seam gate reads what the real writer wrote.", serves = ["root/requirement/engineering-standard"], tell = "an agreement test fed hand-authored rows.", title = "A seam gate reads what the real writer wrote", why = """
 A gate whose claim is "the two sides of a seam agree" proves nothing when both
 sides come from the same hand: a writer's bytes compared against its own prior
 bytes pin self-agreement, and a reader driven over hand-authored rows re-authors
@@ -2752,7 +2752,7 @@ rendered_chars = 329
 host = "skill:engineering/supporting-doc/shared-concept"
 kind = "invariant"
 key = "shared-concept"
-leaves = { check = "root/tool/cargo", held = "check", holder = "exhaustive matches (the compiler) where a match exists, and review elsewhere.", level = "1", rule = "A shared concept is one type.", serves = "root/requirement/engineering-standard", tell = """
+leaves = { check = "root/tool/cargo", held = "check", holder = "exhaustive matches (the compiler) where a match exists, and review elsewhere.", level = "1", rule = "A shared concept is one type.", serves = ["root/requirement/engineering-standard"], tell = """
 a `_` arm over a shared enumeration; a parallel vec or struct
 beside the canonical one; an entry that widens an enumeration without naming
 its other consumers.""", title = "A shared concept is one type", why = """
@@ -3190,7 +3190,7 @@ project = ".temper/tsconfig.json"
 [[declaration.input]]
 member = "skill:engineering/supporting-doc/shared-concept"
 source_path = "src/drift.rs"
-import_hash = "b85b5fe1e900ba3f511ebcea6e64a0192aa48a0f4e56db6f752ad7e01d27054f"
+import_hash = "9b76955c1d5e6ed254458f4009735b2e207948d5b2af000d230a0b27826cee5d"
 
 [[declaration.input]]
 member = "skill:engineering/supporting-doc/gauntlet"
