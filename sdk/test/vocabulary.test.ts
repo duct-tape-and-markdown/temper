@@ -84,8 +84,13 @@ test("a check holder is an edge to the tool that executes the judgment, and its 
   assert.equal(none.value.leaves.held, "none");
   assert.equal(none.value.leaves.check, undefined);
   assert.throws(
-    () => invariantOf({ key: "bad", title: "Bad", rule: "Bad.", tell: "x.", held: { check: memory({ name: "m" }), says: "y." } }),
+    () => invariantOf({ key: "bad", title: "Bad", rule: "Bad.", tell: "x.", held: { check: memory({ name: "m" }), in: pin, says: "y." } }),
     /invariant `bad`: `check` names what executes the judgment/,
+  );
+  const unfiled = { check: cargo, says: "y." } as unknown as { check: typeof cargo; in: typeof pin; says: string };
+  assert.throws(
+    () => invariantOf({ key: "unfiled", title: "U", rule: "U.", tell: "x.", held: unfiled }),
+    /invariant `unfiled`: a check holder names `in`/,
   );
 });
 

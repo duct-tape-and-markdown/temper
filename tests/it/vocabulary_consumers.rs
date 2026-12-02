@@ -8,7 +8,7 @@ use crate::common;
 /// standard topic, the rule carrying their summary, an invariant's holder an edge to the
 /// tool that executes it, and its fix an edge to the procedure that restores it.
 const CASCADE_STANDARDS: &str = r#"
-import { harness, requirement, tool } from "@dtmd/temper";
+import { harness, input, requirement, tool } from "@dtmd/temper";
 import {
   admission, direct, doc, invariantOf, orient, playbook, procedure, procedureAddress,
   sectionOf, standard, summaryOf, vocabularyContracts,
@@ -23,7 +23,7 @@ const deep = invariantOf({
   rule: "A package has few exports, and each export hides the decision it owns.",
   why: "A caller passes what it knows and gets back what it needs; a function that only forwards its arguments is removed, and a package boundary exists only where a dependency direction must hold.",
   tell: "an export that forwards to another, or a caller that must know how an answer is reached",
-  held: { check: knip, says: "deps (knip) for unused exports; the read for the rest" },
+  held: { check: knip, in: input(import.meta.url, "../tools/knip.mjs"), says: "deps (knip) for unused exports; the read for the rest" },
   serves: "root/requirement/tenet-13",
 });
 const comments = invariantOf({
@@ -41,7 +41,7 @@ const tiers = invariantOf({
   rule: "A package depends only on tiers below it: db, platform, domain, then app.",
   why: "A domain may also depend on another domain, and nothing depends on tools. New code goes in the lowest tier that holds everything it reads.",
   tell: "structure refuses an edge",
-  held: { check: structure, says: "structure; lint (no-require, literal-dynamic-import) keeps every edge visible to it" },
+  held: { check: structure, in: input(import.meta.url, "../tools/structure.mjs"), says: "structure; lint (no-require, literal-dynamic-import) keeps every edge visible to it" },
   fix: procedureAddress("architecture", "restore-a-tier-edge"),
   serves: "root/requirement/tenet-6",
 });
@@ -51,7 +51,7 @@ const io = invariantOf({
   rule: "Domain code reads no clock, randomness, file, network or environment.",
   why: "What it reads arrives as an argument from a higher tier, so a domain stays pure and its tests need no mocks.",
   tell: "a domain package reaching for a node built-in, the time or a random number",
-  held: { check: structure, says: "structure (no @types/node in a domain, and the dependency allowlist); lint (no-clock-or-random)" },
+  held: { check: structure, in: input(import.meta.url, "../tools/structure.mjs"), says: "structure (no @types/node in a domain, and the dependency allowlist); lint (no-clock-or-random)" },
   serves: "root/requirement/tenet-13",
 });
 const architectureInvariants = [deep, comments, tiers, io] as const;

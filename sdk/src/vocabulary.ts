@@ -212,12 +212,13 @@ export const routeTo = (when: Words, address: string, key: string): EmbeddedMemb
   embeddedMemberValue({ kind: route, key, leaves: { when, topic: address } });
 
 /**
- * What holds an invariant: a **check** (the `tool` that executes the judgment, with the
- * file it judges in as an input the lock fingerprints, so deleting it refuses at emit), a
- * **review** naming the reader whose judgment holds it, or `"none"`.
+ * What holds an invariant: a **check** (the `tool` that executes the judgment, and `in`,
+ * the file that carries it, an input the lock fingerprints so deleting it refuses at emit),
+ * a **review** naming the reader whose judgment holds it, or `"none"`. The edge reaches the
+ * runner, a member; the file is no member, so it rides as the input.
  */
 export type Holder =
-  | { readonly check: Member; readonly in?: Input; readonly says: Words }
+  | { readonly check: Member; readonly in: Input; readonly says: Words }
   | { readonly review: Words }
   | "none";
 
@@ -253,7 +254,7 @@ export interface InvariantNode {
  * composed by hand spreads them into the hosting member's.
  *
  * # Throws
- * If a check names no `tool(...)` member.
+ * If a check names no `tool(...)` member, or no file it holds the invariant in.
  */
 export function invariantOf(init: InvariantInit): InvariantNode {
   const held = init.held;
@@ -269,13 +270,19 @@ export function invariantOf(init: InvariantInit): InvariantNode {
     if (!isTool(held.check)) {
       throw new Error(`invariant \`${init.key}\`: \`check\` names what executes the judgment — pass a \`tool(...)\` member.`);
     }
+    if ((held as { in?: Input }).in === undefined) {
+      throw new Error(
+        `invariant \`${init.key}\`: a check holder names \`in\`, the file that carries the judgment — ` +
+          "a check with nothing deletable behind it is held by nothing the gate can see.",
+      );
+    }
     leaves.held = "check";
     leaves.holder = held.says;
     leaves.check = memberAddress(held.check, isRootHosted);
   }
   if (init.fix !== undefined) leaves.fix = init.fix;
   Object.assign(leaves, intentLeaf(init.serves));
-  const inputs = held !== "none" && "check" in held && held.in !== undefined ? [held.in] : [];
+  const inputs = held !== "none" && "check" in held ? [held.in] : [];
   const typed = leaves as Readonly<Record<keyof InvariantFields, Words>>;
   return { value: embeddedMemberValue({ kind: invariant, key: init.key, leaves: typed }), line: init.rule, inputs };
 }

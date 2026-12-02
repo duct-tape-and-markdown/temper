@@ -93,9 +93,15 @@ program, riding the lock or embedded in the engine — none can drift.
    links. A **procedure** carries what done means, its steps ordered by
    position (each with an optional why) and the check that confirms it. An
    **invariant** carries its rule, why it holds, the tell a violation
-   shows, and its holder: a **check** edge to the tool that executes the
-   judgment, whose file is a declared input the lock fingerprints (a
-   deleted holder refuses at emit), a review, or an explicit none. Its
+   shows, and its holder: a **check**, a review, or an explicit none. A
+   check is an edge to the tool that executes the judgment plus the file
+   that carries it, required and a declared input the lock fingerprints,
+   so a deleted holder refuses at emit. The edge reaches the runner and
+   the file rides as an input, since a file is no member an edge can
+   target; a contract can ask which invariants a tool holds, never which
+   a given file holds. An invariant read off a spec document's layout
+   declares no input, so its check edge names the runner and its words
+   name the test. Its
    **fix** edge names the procedure that restores it, the edge a loop reads
    as a violation that is its to repair. One invariant type serves a
    standard's topic and a spec document's layout, so a product invariant
