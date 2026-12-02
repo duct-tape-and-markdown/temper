@@ -330,7 +330,7 @@ trees," and tree structure deteriorates where flat lists cannot
 lands as a new flat module; directories are not adopted ahead of a
 genuine multi-crate need, which no part of the tree has.`,
   tell: `a directory under \`src/\`.`,
-  holder: { says: `nothing yet.`, by: ["none"] },
+  holder: { says: `nothing.`, by: ["none"] },
 });
 
 const inv_providerFace = invariantOf({
@@ -350,7 +350,7 @@ The SDK mirrors the seam: \`builtins\` + \`claude-code\` are the provider
 face of the authoring layer, and \`generated/\` is the machine-written
 ts-rs boundary between the two languages.`,
   tell: `a Claude Code fact spelled as a literal outside \`builtin\` or \`builtin_kind\`.`,
-  holder: { says: `nothing yet.`, by: ["none"] },
+  holder: { says: `nothing.`, by: ["none"] },
 });
 
 const invariants = [inv_oneJobOneHome, inv_librariesFirst, inv_sharedConcept, inv_derivedState, inv_fixAtTheMechanism, inv_gauntlet, inv_costScale, inv_nonVacuous, inv_readerReports, inv_fixShipsItsTest, inv_seamGate, inv_exportEarnsConsumer, inv_narration, inv_flatTree, inv_providerFace];

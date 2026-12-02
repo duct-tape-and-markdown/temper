@@ -10,4 +10,4 @@ trees," and tree structure deteriorates where flat lists cannot
 lands as a new flat module; directories are not adopted ahead of a
 genuine multi-crate need, which no part of the tree has.
 
-**Tell:** a directory under `src/`. **Held by:** nothing yet.
+**Tell:** a directory under `src/`. **Held by:** nothing.

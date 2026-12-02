@@ -15,4 +15,4 @@ The SDK mirrors the seam: `builtins` + `claude-code` are the provider
 face of the authoring layer, and `generated/` is the machine-written
 ts-rs boundary between the two languages.
 
-**Tell:** a Claude Code fact spelled as a literal outside `builtin` or `builtin_kind`. **Held by:** nothing yet.
+**Tell:** a Claude Code fact spelled as a literal outside `builtin` or `builtin_kind`. **Held by:** nothing.

@@ -154,8 +154,8 @@ emit_hash = "2dfa2adc204ccee5f11c37c42ba2b0ff4973189309128b895d4a6282f2612d88"
 name = "flat-tree"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/flat-tree.md"
-source_hash = "ae0488a2e4b32cc39e5938345f455c6a440d916f782a4b19b3a02efbd309a1a3"
-emit_hash = "ae0488a2e4b32cc39e5938345f455c6a440d916f782a4b19b3a02efbd309a1a3"
+source_hash = "1139a48ef28094a335b6f95af5ed0f3e66c2dd3138a0a98c6e1fde9d08e1e1b7"
+emit_hash = "1139a48ef28094a335b6f95af5ed0f3e66c2dd3138a0a98c6e1fde9d08e1e1b7"
 
 [[supporting-doc]]
 name = "gauntlet"
@@ -210,8 +210,8 @@ emit_hash = "6a463758dbc47dc30996fd945d554e46381141983358f24a3b073c42506c84bc"
 name = "provider-face"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/provider-face.md"
-source_hash = "8bb956aa97fee1750cb85de2ec2decad4e8be24f25c0e781811e5016d3e2f9b2"
-emit_hash = "8bb956aa97fee1750cb85de2ec2decad4e8be24f25c0e781811e5016d3e2f9b2"
+source_hash = "d4ddbf155c01f47771c64df53e9cf5c1ef09ed0bd70e042d109fa6a057c968b8"
+emit_hash = "d4ddbf155c01f47771c64df53e9cf5c1ef09ed0bd70e042d109fa6a057c968b8"
 
 [[supporting-doc]]
 name = "reader-reports"
@@ -2352,7 +2352,7 @@ rendered_chars = 613
 host = "skill:engineering/supporting-doc/flat-tree"
 kind = "invariant"
 key = "flat-tree"
-leaves = { held = "none", holder = "nothing yet.", rule = "The tree stays flat.", tell = "a directory under `src/`.", title = "The tree stays flat", why = """
+leaves = { held = "none", holder = "nothing.", rule = "The tree stays flat.", tell = "a directory under `src/`.", title = "The tree stays flat", why = """
 `src/` is a flat module list and stays one. The evidence-backed modern
 practice for this size class is flat-over-nested — "even comparatively
 large lists are easier to understand at a glance than even small
@@ -2361,7 +2361,7 @@ trees," and tree structure deteriorates where flat lists cannot
 lands as a new flat module; directories are not adopted ahead of a
 genuine multi-crate need, which no part of the tree has.""" }
 rendered_lines = 11
-rendered_chars = 546
+rendered_chars = 542
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/gauntlet"
@@ -2486,7 +2486,7 @@ rendered_chars = 1487
 host = "skill:engineering/supporting-doc/provider-face"
 kind = "invariant"
 key = "provider-face"
-leaves = { held = "none", holder = "nothing yet.", rule = "The provider face is data.", tell = "a Claude Code fact spelled as a literal outside `builtin` or `builtin_kind`.", title = "The provider face is data", why = """
+leaves = { held = "none", holder = "nothing.", rule = "The provider face is data.", tell = "a Claude Code fact spelled as a literal outside `builtin` or `builtin_kind`.", title = "The provider face is data", why = """
 The product thesis as a dependency rule: the engine is generic, and
 Claude Code is data it loads (`builtin`, `builtin_kind` — the shipped
 kinds and their cited format facts). The model (`kind`, `contract`)
@@ -2500,7 +2500,7 @@ The SDK mirrors the seam: `builtins` + `claude-code` are the provider
 face of the authoring layer, and `generated/` is the machine-written
 ts-rs boundary between the two languages.""" }
 rendered_lines = 16
-rendered_chars = 846
+rendered_chars = 842
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/reader-reports"
@@ -2945,7 +2945,7 @@ import_hash = "a5684fbd039b8ff4ed878bc2808ff4133df086f72d073d23b2691c732405f21a"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/engineering.ts"
-import_hash = "4bd0b36edd927ec79088791c7cbc18d3c506a09ab52bf4652146423d125e0437"
+import_hash = "4fea9f4c36bba2edb6b89da31b957609f64b3ea7eb161de2c8ee154d953500cf"
 
 [[declaration.module]]
 member = "root"
