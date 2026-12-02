@@ -122,7 +122,10 @@ program, riding the lock or embedded in the engine — none can drift.
    document or probe, or an explicit **unverified** marker naming what is
    missing. Unverified is typed, never a word the gate matches in the
    source's text. A
-   **summary** is derived from the invariants or facts it rolls up. Any
+   **summary** is derived from the invariants or facts it rolls up, each
+   line from its node's own fields (an invariant's title and rule, a
+   fact's claim), so a node carries what a summary reads and no wrapper
+   keeps it beside the node. Any
    node may draw **serves**, a many edge to each requirement whose intent
    it carries (one rule often rests on several); serving is not satisfying, so a node traces intent without
    counting toward a requirement's fill. A node that draws no serves edge
