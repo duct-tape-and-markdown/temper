@@ -27,8 +27,18 @@ program, riding the lock or embedded in the engine — none can drift.
    the consumer may hydrate)
    and the **playbook**, the central pattern: one area of guidance emitted
    across the surfaces Claude Code loads for it, a path-bound rule holding
-   the area's standing facts, a skill whose `SKILL.md` routes to one topic
-   file per procedure, every reference between them typed. Its axes are its
+   the area's standing facts as typed blocks, a skill whose `SKILL.md` routes
+   to one topic file per procedure or standard, every reference between them
+   typed. A topic is a **procedure**, its ordered steps, or a **standard**,
+   its invariants and sanctioned patterns, and the skill's contract is
+   rendered from the standard's invariants, so the summary cannot disagree
+   with what it summarizes. An invariant states its rule, why it holds, the
+   tell a violation shows, and its **holder**: the test or script that
+   checks it, which the lock fingerprints, a tool member, a review, or an
+   explicit none. A deleted holder refuses at emit, and an invariant held by
+   nothing is a finding at check, never silence; one with a remedy declares
+   how a violation is fixed. A standard is a kind of topic, never a second
+   factory, since one area has one way to be declared. Its axes are its
    trigger (paths, a nested location, or none), its invocation (model and
    user, user only, model only), its topics and its enforcement
    attachments. An attachment holds what must always be true, never a prose MUST: a
