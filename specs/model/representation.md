@@ -44,8 +44,10 @@ The type of a member. A kind declares
   declared (`pipeline.md`, "The lock") and never read back. A rendered
   reference to an edge field's target comes from the engine's facts about it
   (name, address, kind, projection path relative to the host's), never from
-  instance prose, so it is true by construction. A format omitting a
-  declared edge is a clause's finding.
+  instance prose, so it is true by construction. A target that owns no
+  projection (a tool, a requirement) has no path: an edge to it resolves,
+  and a render that reads its path refuses at emit, so a link to nothing
+  never renders. A format omitting a declared edge is a clause's finding.
 - and, when it nests, a **template** per inner layer: the child kind, plus
   the path pattern (relative to the parent's unit) when children are files.
   A nested member's kind is declared by its host's template or admission,
