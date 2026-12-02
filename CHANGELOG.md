@@ -9,6 +9,51 @@ breaking changes. Releases are small and frequent.
 
 ## [Unreleased]
 
+## [0.0.29] — 2026-12-01
+
+### Upgrading from 0.0.28
+
+Each line is what a 0.0.28 setup may see first, then what to do.
+[`docs/MIGRATING-0.0.29.md`](docs/MIGRATING-0.0.29.md) walks each one.
+
+- **A CI step running `temper check` fails where it passed.** Its path
+  holds no member (`harness.empty`, exit 1) or does not exist
+  (`harness.missing`, exit 66). Point it at the root that holds the
+  harness.
+- **`check` reports `root.engine-matches` on your lock.** Re-emit with
+  `temper emit .temper` and commit the lock.
+
+### Breaking
+
+- **`temper check` no longer passes over nothing.** A root with no member
+  to check now exits 1 with a `harness.empty` error naming the root. A
+  path that does not exist exits 66 (sysexits `EX_NOINPUT`) with a
+  `harness.missing` error naming the path. Both exited 0 before, which
+  read exactly like a clean pass. Exit 66 means only that the path does
+  not exist; exit 1 means `check` ran and failed, including over a root
+  with no member. `--reporter session-start`
+  shows either finding and still exits 0.
+
+### Changed
+
+- **The shipped `paths` guidance says a simple shell read opens a path
+  gate.** The skill and rule default contracts' guidance, and its cite,
+  now say a single-file shell read (`cat <path>`, `sed -n <range> <path>`)
+  opens a path-gated member, while a pipeline or a search opens none.
+  This was probed on Claude Code 2.1.333; earlier text said no shell read
+  opens one.
+
+### Fixed
+
+- **`check <dir>` run from a parent judges a nested root correctly.** It
+  reported every declared member of the nested root as
+  `root.locus-declared` undeclared, because the walked paths and the
+  lock's rows were relative to different roots.
+- **A release engine reads its own unreleased lock as its own.** A lock
+  stamped `X+unreleased.<digest>` by a checkout build matches release `X`
+  when the digest is that of `X`'s built-ins, so `root.engine-matches`
+  no longer fires over a lock cut from the same commit as the release.
+
 ## [0.0.28] — 2026-11-30
 
 ### Upgrading from 0.0.27
