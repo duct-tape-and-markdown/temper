@@ -99,8 +99,8 @@ emit_hash = "00284f7a23a4f04a810936a66d2f6c7071c50bb68e20eae700b5aa8a1999efa4"
 [[skill]]
 name = "temper"
 source_path = ".claude/skills/temper/SKILL.md"
-source_hash = "fb46c429b6c45140aee106283348fc0ede670d52567d78f74fa9be90f3913171"
-emit_hash = "fb46c429b6c45140aee106283348fc0ede670d52567d78f74fa9be90f3913171"
+source_hash = "57ca963bb0d0eba774e792a9c2f6d0861b987ef34d052e45d0ccadee535a4619"
+emit_hash = "57ca963bb0d0eba774e792a9c2f6d0861b987ef34d052e45d0ccadee535a4619"
 
 [[supporting-doc]]
 name = "check-the-neighbors"

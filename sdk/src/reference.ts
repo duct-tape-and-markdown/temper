@@ -145,7 +145,8 @@ the gate.
 A body composed with \`blocks()\` is a sequence of typed blocks, each a member of an
 embedded kind that its host kind \`admit\`s. \`@dtmd/temper/patterns\` ships a small
 vocabulary to start from: an **orientation** states, a **directive** instructs (the
-only block with imperative force), a **step** orders a procedure, an **invariant**
+only block with imperative force), a **step** orders a procedure, a **route** links
+a router line to its topic, an **invariant**
 names what must hold, the tell a violation shows and what **holds** it (a test file,
 the compiler over a source file, a review, or an explicit none), and a **contract**
 is derived from invariants, so the summary cannot disagree with them. Cite a member
