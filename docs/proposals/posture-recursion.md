@@ -260,7 +260,7 @@ bet, not part of this fork; it carries its own horizon note.
 
 Mentions remain valid — they are positioned citations, so existing
 corpora keep working; legacy wire rows stay accepted per the
-lock-upgrade posture (0024). The engine grows one admission
+lock-upgrade posture. The engine grows one admission
 (consumer-declared content over built-in kinds) and the host-agnostic
 embeddable locus; the governance package grows the default posture
 types. Consumer migrations are mechanical and mostly deletion

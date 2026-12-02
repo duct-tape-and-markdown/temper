@@ -1007,7 +1007,7 @@ fn gate_counted(
 
     // And the same tier one grain up: two members of ONE kind composing to one
     // `<kind>:<name>` address. The registration key is no part of the subject — a
-    // `hooks.<Event>` collection is many-members-per-key by construction (0063/0074), so
+    // `hooks.<Event>` collection is many-members-per-key by construction, so
     // three groups keyed `PostToolUse` are three legal members and only an identical
     // (event, matcher) pair coincides — which is why the 09-03 event-keyed refusal failed
     // the self-host gate and this one does not. Over the at-locus corpus alone: an
@@ -1041,7 +1041,7 @@ fn gate_counted(
     // assembled through the same helper the read arm uses — over both its contributors:
     // the lock's own `nested_member` rows, and the embedded members each host kind's read
     // composed. A hook matcher group's handlers are the second: a registration row drops
-    // its `fields` at the lock (0018), so the manifest carrying the group is the only place
+    // its `fields` at the lock, so the manifest carrying the group is the only place
     // its handlers' values exist to be read back from.
     let composed_embedded: Vec<compose::ComposedEmbeddedMember> = builtin_units_and_features
         .values()

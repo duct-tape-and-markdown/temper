@@ -499,7 +499,7 @@ fn a_dot_slash_spelled_provenance_row_declares_the_member_discovered_bare() {
     let harness = common::tmpdir("dot-slash-row-locus-member");
     lock_rules(&harness, &["declared"]);
 
-    // Respell the emitted row the way an engine before decision 0024 wrote it. The
+    // Respell the emitted row the way an older engine wrote it. The
     // document on disk is untouched, so discovery still names it bare — the spelling fork
     // the join has to absorb.
     let lock_path = harness

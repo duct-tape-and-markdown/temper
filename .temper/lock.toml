@@ -1,10 +1,10 @@
-engine = "0.0.29+unreleased.5b7a69fb0f0c"
+engine = "0.0.29+unreleased.5ab38af60962"
 
 [[memory]]
 name = "CLAUDE"
 source_path = "CLAUDE.md"
-source_hash = "86ce563a37270e0a7554e1befe915236bd98cb103539c00778de1fa50288c172"
-emit_hash = "86ce563a37270e0a7554e1befe915236bd98cb103539c00778de1fa50288c172"
+source_hash = "1696ca3bbb394a69d1e3eedb5e6a2467f1ee221600a227ff93ff8b588d1deee3"
+emit_hash = "1696ca3bbb394a69d1e3eedb5e6a2467f1ee221600a227ff93ff8b588d1deee3"
 
 [[rule]]
 name = "collaboration"
@@ -15,8 +15,8 @@ emit_hash = "5d24a47a49da7ffb03ec10782f580b0b95568c9b2b8d2b885a3e254eb927055b"
 [[rule]]
 name = "design"
 source_path = ".claude/rules/design.md"
-source_hash = "24633f98f89f8c85943e4e96c82da0d4ef096c64c54ab9aa7d98ea9d2bd4cf98"
-emit_hash = "24633f98f89f8c85943e4e96c82da0d4ef096c64c54ab9aa7d98ea9d2bd4cf98"
+source_hash = "daa02c4d5d975f9a8b81ca572b4eca35850f46edcce134e7b922d2148e506481"
+emit_hash = "daa02c4d5d975f9a8b81ca572b4eca35850f46edcce134e7b922d2148e506481"
 
 [[rule]]
 name = "engineering"
@@ -106,8 +106,8 @@ emit_hash = "36818c4140aeae1563d79145885bc7b436cc43945399f263f2a2b4b1a8729040"
 name = "check-the-neighbors"
 host = "skill:design"
 source_path = ".claude/skills/design/check-the-neighbors.md"
-source_hash = "c25d12d0b50fb63a67ec6dcf0508d33147fa393ff7f744072f87b5550518266b"
-emit_hash = "c25d12d0b50fb63a67ec6dcf0508d33147fa393ff7f744072f87b5550518266b"
+source_hash = "d8eb96f17f5aa5d440c6a51bdd0209bc60768bc00df90f257ed6226e2664d2b8"
+emit_hash = "d8eb96f17f5aa5d440c6a51bdd0209bc60768bc00df90f257ed6226e2664d2b8"
 
 [[supporting-doc]]
 name = "cost-scale"
@@ -162,8 +162,8 @@ emit_hash = "88cb0b7b235c156349a04d6da2ea9c3a7f81ab9a33308a6ef7d0abab331afdee"
 name = "land-a-ruling"
 host = "skill:design"
 source_path = ".claude/skills/design/land-a-ruling.md"
-source_hash = "01225e35c11e50a6f392ee9d3c65629c8ad34c1061b86fc757fae3e5c291a5ba"
-emit_hash = "01225e35c11e50a6f392ee9d3c65629c8ad34c1061b86fc757fae3e5c291a5ba"
+source_hash = "238f9067aeb9af5ef03d4092a5249f1752e2344d2cf13f87f4c5995b62483877"
+emit_hash = "238f9067aeb9af5ef03d4092a5249f1752e2344d2cf13f87f4c5995b62483877"
 
 [[supporting-doc]]
 name = "libraries-first"
@@ -314,7 +314,7 @@ id = "root.locus-declared"
 predicate = "locus-declared"
 severity = "advisory"
 guidance = "A document sits at a governed locus that your program declares no member for. temper maintains nothing about it: `emit` never reaps it; `guard` never bound it, and every address under it resolves to nothing — so it reads as governed configuration while being governed by no one. Where the locus is one the harness itself loads — a built-in kind's — it is live context on top of that; where the kind is your own, who reads it is yours to know and not temper's to claim. Declare the member in the program and re-emit; for a directory whose documents are authored in place rather than projected, declare its kind `local` so `check` derives the rows at read time instead. Advisory because a tree mid-adoption legitimately carries documents the program has not reached yet; dial this label to `required` — or re-declare the clause — once every document at a governed locus should be one you declared."
-cite = "https://github.com/duct-tape-and-markdown/temper/blob/main/specs/decisions/0054-the-root-member-carries-a-contract.md (retrieved 2026-11-26)"
+cite = "https://github.com/duct-tape-and-markdown/temper/blob/main/specs/model/contract.md#clause (retrieved 2026-12-01)"
 
 [[declaration.clause]]
 id = "root.engine-matches"
@@ -828,7 +828,7 @@ import_hash = "3513a2dd05c72537a95430096150cb3880a14abcfae52295ebdc64ce3306cc37"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/harness.ts"
-import_hash = "22f7a94511b9e4454646c7eccb2b37a30e1b0bdcf078cadc4a63be1d4cdc84ec"
+import_hash = "ff01abc88e713b099943ae514be5daab08c1b59d402a1c2c746678c3bc982409"
 
 [[declaration.module]]
 member = "root"
@@ -838,7 +838,7 @@ import_hash = "0e90f1db10305fd9bbc64aa5b02adae6ec0d2d6f3a63d8b9a6286acace8b6fa2"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/kinds.ts"
-import_hash = "03db9bebfbf44950fc0d3d529fd87953c2d68a1fdd25e041fdec49e08c683126"
+import_hash = "38c8241965d380a48c078cc5c5dbeed20f52fbfb1275fe14d10b22e3257b4063"
 
 [[declaration.module]]
 member = "root"
@@ -848,7 +848,7 @@ import_hash = "a8f30efe636ad6ba3a8aab143affeea35ccb1bc85f9a5eb64d8713472e63dffe"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/design.ts"
-import_hash = "297b7a284b15be8973fa75a345250b90fbf20153eab3f6e3ce84f1d767260d65"
+import_hash = "2e9a204349a79fd4fcebe82a7344ddd118d717906cc49a8bf9a0e6ce9f5bc9dd"
 
 [[declaration.module]]
 member = "root"

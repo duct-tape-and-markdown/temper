@@ -34,7 +34,11 @@ its `event`, never its `name`. A delta that moves a kind's locus is spelled
 as the locus it replaces. A clause's id joins its owner, its predicate in
 kebab-case, and the field's own declared name; a kind's default contract is
 exported under the kind's name; every verb takes its workspace the same way.
-A count the docs state is true of the code. A spec-internal term may stay
+A count the docs state is true of the code. A clause's severity is `required` or `advisory` wherever an author reads
+it, never error or warn, and a requirement is a requirement wherever an
+author reads it, never a domain, which is a kind's word. A generic word
+keeps its name; a secondary sense of it is renamed only where an author
+meets it. A spec-internal term may stay
 precise; a name an author meets is defined where they meet it.
 
 The program's module **exports its harness as its default**. The engine runs
@@ -57,9 +61,11 @@ at emit; the toolchain is held by its version and packages by their
 lockfile, so neither is the program's own. An import is
 a reference the authoring language executes, declared by being written, so
 a value computed from an imported module is never fresher than that
-module. A member may also declare **inputs**: non-code files its claims
-rest on, fingerprinted by the lock like an include's target and moved
-nowhere — no bytes reach the projection. A committed file temper does not
+module. A member may also declare **inputs**: files outside the program's
+closure that its claims rest on, fingerprinted by the lock like an include's
+target and moved nowhere — no bytes reach the projection. An input's grain
+is the whole file: a line range false-fires on every edit above it, and a
+range found by matching content is mining. A committed file temper does not
 write joins the roster this way: a member whose record temper writes,
 declaring the file as its input.
 
@@ -84,7 +90,7 @@ merge the SDK already speaks — later layers win by array surgery, one
 algebra for every layer. Which slots exist, and how each kind composes across
 them, is the provider's documented fact, carried as cited data on the provider
 face per kind, never one stack for all. In the claude-code face, the user
-slot and the project co-reside in one session (0127). Memory, rules, hooks
+slot and the project co-reside in one session. Memory, rules, hooks
 and list-valued settings are additive: both load, and nothing reconciles a
 conflict. Same-name skills resolve personal over project, same-name
 subagents project over personal, and scalar settings project over user.
@@ -114,7 +120,7 @@ fails admissibility fails the check, fail-closed. `check` announces every
 active local member, every dialed clause, every joined lock, and the
 harness root it resolved where that differs from the path it was given.
 
-The user level joins the same way and no other (0127). A user-level harness
+The user level joins the same way and no other. A user-level harness
 is a temper program with its own lock, and naming that lock with `--layer`
 joins its declaration rows, members and requirements included, as a layer
 over this corpus. It is never joined by default, since a verdict that depends
@@ -125,4 +131,4 @@ its kind's cited precedence. Whether two differently named domains overlap
 is review, so `explain` narrates both scopes' requirements, patterns and
 context members side by side, each marked by scope. Temper reads the user
 level and never writes it: delivering into `~/.claude` stays with source
-control (0034).
+control.

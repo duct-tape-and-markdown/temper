@@ -8,7 +8,7 @@
  *
  * **Seam-inbound with `value`.** Like a composed-prose include, this row is consumed at
  * emit and never written into the lock's declaration table: the value lives in the
- * projected manifest artifact, never a second copy the engine reads back (0018), so a lock
+ * projected manifest artifact, never a second copy the engine reads back, so a lock
  * round-trip carries none.
  */
 export type SettingsRow = { 

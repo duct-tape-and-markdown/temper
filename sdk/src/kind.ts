@@ -92,7 +92,7 @@ export type Registration =
    * The member joins the invocation listing the first time a file tool reads a file
    * the named glob field matches; an absent or blank field lists it from session start.
    * A skill's own `paths` gate its listing, not its body (probed on Claude Code 2.1.332,
-   * 2026-11-26, decision 0111; code.claude.com/docs/en/skills, retrieved 2026-07-15).
+   * 2026-11-26; code.claude.com/docs/en/skills, retrieved 2026-07-15).
    * Distinct from `paths-match`, which loads the member's body on the read: here the
    * read opens the listing, and the body still loads only on invocation. A present
    * glob set matching no file is dead, as `paths-match`'s is.
@@ -132,7 +132,7 @@ export interface EdgeField {
    * The names the **runtime itself** answers at the far end, with no member behind
    * them — a settings `outputStyle` naming one of Claude Code's built-in styles. A value
    * spelling one exactly resolves to no member and draws no dangling-route finding,
-   * because the runtime loads what it names (decision 0101); a member of the same name
+   * because the runtime loads what it names; a member of the same name
    * still takes the resolution. Omitted when the runtime supplies none, the common case.
    */
   readonly provided?: readonly string[];
@@ -257,7 +257,7 @@ export type Shape = "fields";
 
 /**
  * A kind's **leaf-set witness** — the leaf names a member of the kind carries, handed
- * over by the kind's own typed surface `T` (decision 0053). The type is the declaration:
+ * over by the kind's own typed surface `T`. The type is the declaration:
  * nothing here is a second schema to keep in step with `T`, because the record's keys
  * *are* `keyof T`. It exists at all because TypeScript erases `T` at the seam, so the
  * set the compiler knows has to reach emit as a runtime value.
@@ -393,7 +393,7 @@ export type KindFacts<T extends object = Record<string, unknown>> =
        * hosts; absent for a kind that nests nothing. */
       readonly templates?: readonly Template[];
       /** The kind's **leaf set**, witnessed exhaustively over its own typed surface and
-       * lowered to the row's `leaves` column at emit ({@link LeafSet}, decision 0053) —
+       * lowered to the row's `leaves` column at emit ({@link LeafSet}) —
        * what a read verb renders where the surface holds no member of the kind yet.
        * Absent for a kind whose constructor declares no witness. */
       readonly leaves?: LeafSet<T>;
@@ -407,8 +407,8 @@ export type KindFacts<T extends object = Record<string, unknown>> =
        * harness's; a member's own outranks it. Absent defers to the harness. */
       readonly mode?: EnforcementMode;
       /** Advisory counsel per field, keyed by the kind's typed surface `T` — a key naming a
-       * field the surface lacks fails `tsc` (decision 0091, bounded as 0078 bounds a leaf
-       * set). It carries no predicate and rides the kind's guidance rule beside the kind's
+       * field the surface lacks fails `tsc`, bounded as a leaf set is. It carries no
+       * predicate and rides the kind's guidance rule beside the kind's
        * own counsel, in the order the author wrote it. */
       readonly fieldGuidance?: FieldGuidance<T>;
     }
@@ -470,7 +470,7 @@ export type KindFacts<T extends object = Record<string, unknown>> =
        * hosts; absent for a kind that nests nothing. */
       readonly templates?: readonly Template[];
       /** The kind's **leaf set**, witnessed exhaustively over its own typed surface and
-       * lowered to the row's `leaves` column at emit ({@link LeafSet}, decision 0053) —
+       * lowered to the row's `leaves` column at emit ({@link LeafSet}) —
        * what a read verb renders where the surface holds no member of the kind yet.
        * Absent for a kind whose constructor declares no witness. */
       readonly leaves?: LeafSet<T>;
@@ -484,8 +484,8 @@ export type KindFacts<T extends object = Record<string, unknown>> =
        * harness's; a member's own outranks it. Absent defers to the harness. */
       readonly mode?: EnforcementMode;
       /** Advisory counsel per field, keyed by the kind's typed surface `T` — a key naming a
-       * field the surface lacks fails `tsc` (decision 0091, bounded as 0078 bounds a leaf
-       * set). It carries no predicate and rides the kind's guidance rule beside the kind's
+       * field the surface lacks fails `tsc`, bounded as a leaf set is. It carries no
+       * predicate and rides the kind's guidance rule beside the kind's
        * own counsel, in the order the author wrote it. */
       readonly fieldGuidance?: FieldGuidance<T>;
     }
@@ -549,7 +549,7 @@ export type KindFacts<T extends object = Record<string, unknown>> =
        * hosts; absent for a kind that nests nothing. */
       readonly templates?: readonly Template[];
       /** The kind's **leaf set**, witnessed exhaustively over its own typed surface and
-       * lowered to the row's `leaves` column at emit ({@link LeafSet}, decision 0053) —
+       * lowered to the row's `leaves` column at emit ({@link LeafSet}) —
        * what a read verb renders where the surface holds no member of the kind yet.
        * Absent for a kind whose constructor declares no witness. */
       readonly leaves?: LeafSet<T>;
@@ -563,8 +563,8 @@ export type KindFacts<T extends object = Record<string, unknown>> =
        * harness's; a member's own outranks it. Absent defers to the harness. */
       readonly mode?: EnforcementMode;
       /** Advisory counsel per field, keyed by the kind's typed surface `T` — a key naming a
-       * field the surface lacks fails `tsc` (decision 0091, bounded as 0078 bounds a leaf
-       * set). It carries no predicate and rides the kind's guidance rule beside the kind's
+       * field the surface lacks fails `tsc`, bounded as a leaf set is. It carries no
+       * predicate and rides the kind's guidance rule beside the kind's
        * own counsel, in the order the author wrote it. */
       readonly fieldGuidance?: FieldGuidance<T>;
     };
@@ -672,7 +672,7 @@ function declaringModule(): string | undefined {
 const FRAMEWORK_KEYS = new Set(["name", "host", "location", "prose", "satisfies", "requires", "needs", "inputs", "mode", "residue"]);
 
 /**
- * The **reserved leaf key** a nested member's own span lands under (0051) —
+ * The **reserved leaf key** a nested member's own span lands under —
  * `<host-address>/<kind>/<key>/prose`. On the read half a layout collection member's
  * own paragraph, the text under its heading before the first child heading, lands here
  * (`src/layout.rs`'s `OWN_SPAN_LEAF`); leaves stay one family, so leaf predicates, leaf
@@ -1059,11 +1059,11 @@ export function manifestOf(facts: KindFacts): string {
  *   members are found, the one fact the engine's own overlay exists to apply
  *   (`src/compose.rs`'s `overlay_builtin_kind`).
  * - `exclude`, *appended* to the base exclusions the (possibly moved) locus still
- *   reaches — leaving paths the built-in would claim ungoverned (decision 0085).
+ *   reaches — leaving paths the built-in would claim ungoverned.
  * - `guidance`, `fieldGuidance` and `cite`, *replacing* the base's counsel — the
  *   relocated kind's guidance rule carries exactly what the relocation declares, and a
  *   relocation declaring none carries none: a built-in's own shipped counsel never
- *   projects into an adopter's harness (decision 0091).
+ *   projects into an adopter's harness.
  *
  * Every other fact — format, unit shape, registration, content, templates, the declared
  * leaf set — rides through unchanged, which is exactly what makes the emitted row still
@@ -1843,7 +1843,7 @@ export function embeddedMemberValue(init: {
  *
  * Refused at compose for the posture {@link refuseReservedLeaf} states for the sibling
  * case: a coincident address is loud at the authoring seam, where the author can still
- * rename, never at emit over bytes already written (0051). The engine's own judge is not
+ * rename, never at emit over bytes already written. The engine's own judge is not
  * this one twice — it judges a committed lock (hand-edited, or written by an older SDK),
  * this one judges the composing program.
  *
@@ -1865,7 +1865,7 @@ function refuseSegmentedKey(kind: string, key: string): void {
 /**
  * Refuse a composed leaf named {@link RESERVED_LEAF} — the key a read member's own span
  * owns, so a second meaning under it is a coincident leaf address, refused at compose
- * rather than resolved by precedence (0051). Loud at the authoring seam, where the author
+ * rather than resolved by precedence. Loud at the authoring seam, where the author
  * can rename the field, not at emit over bytes already written. The rename is the whole
  * remedy: an embedded value carries leaves and collections alone, so there is no
  * member-level prose here to move the words into.

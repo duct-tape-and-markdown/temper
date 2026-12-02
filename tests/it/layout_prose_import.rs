@@ -336,7 +336,7 @@ fn a_respelled_source_dep_row_judges_in_the_one_harness_relative_spelling() {
     // A committed `source_path` is a harness-relative path, and the column's type is
     // where that form is enforced — not each reader's hand. Two spellings a real lock
     // carries reach the reader: the `./`-prefixed one an older engine wrote before the
-    // workspace path was lexically normalized (decision 0024), and the host-separated
+    // workspace path was lexically normalized, and the host-separated
     // one a Windows emit's `Path::join` laid down. Both name the same file, so both must
     // judge identically to the bare spelling every other judge over this lock names.
     let harness = common::scaffold("source-dep-row-respelled");

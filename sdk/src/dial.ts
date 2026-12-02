@@ -9,13 +9,12 @@
  * This module is **root-exported** (`@dtmd/temper`), never the `./claude-code`
  * subpath: the subpath is the Claude Code provider face, and the dial is a claim about
  * temper's own gate rather than about any harness Claude Code reads. Its facts are
- * therefore not external facts and carry no `cite` — the citation is the corpus
- * (decisions 0030, 0032).
+ * therefore not external facts and carry no `cite` — the citation is the corpus.
  *
- * **The schema is the envelope** (decision 0030, re-spelled by 0032). Severity is the
+ * **The schema is the envelope.** Severity is the
  * only verb an entry has: there is no `off`, no `skip`, no `delete`, and the severity
  * vocabulary is the same closed two the authored clause declares under. A dialed clause
- * therefore still reports, and the bound 0030 stated as an admissibility condition over
+ * therefore still reports, and the bound stated as an admissibility condition over
  * a layer's *effect* is held structurally — by the shape of a kind, which an author
  * cannot spell their way past. The other half of the bound is the engine's:
  * dialed softening is inert in block mode, so a block-mode pass on any machine implies
@@ -35,7 +34,7 @@ import type { KindDefinition } from "./kind.js";
 export interface DialEntry {
   /**
    * The clause's id — the compiled address every finding prints as its `rule` id
-   * and `explain` narrates (decision 0032). Spelled straight back out of the finding:
+   * and `explain` narrates. Spelled straight back out of the finding:
    * that round trip is what the id's legibility exists for.
    */
   readonly id: string;
@@ -60,7 +59,7 @@ export interface Dial {
  * The `dial` kind: `.temper/dial.toml`, a **local** file locus — the kind is declared,
  * committed and reviewed here; a machine's own dial document is not.
  *
- * Read-side only by construction (decision 0034): `toml-document` is a read face with no
+ * Read-side only by construction: `toml-document` is a read face with no
  * write twin, emit's codomain is the committed tree, and a local member's rows never
  * enter the lock. Channel-less: a dial is read by temper's own gate, never surfaced to a
  * model or an installer, so it declares no registration.

@@ -357,7 +357,7 @@ fn a_tap_given_a_relative_root_relativizes_the_trigger_path_and_the_parent_path(
 
 #[test]
 fn a_lazy_load_records_its_trigger_path_and_an_included_load_its_parent() {
-    // 0062: a lazy load names the path whose match pulled the rule in, an `include`
+    // A lazy load names the path whose match pulled the rule in, an `include`
     // load the file that pulled it. Both are paths, so both relativize exactly as the
     // identity does — they are the paths the lock's members are joined by at read time.
     let root = common::tmpdir("tap-trigger");
@@ -411,8 +411,8 @@ fn a_lazy_load_records_its_trigger_path_and_an_included_load_its_parent() {
     // The rejected payload fields never reach the log, prose and non-prose alike.
     let raw = std::fs::read_to_string(workspace.join("tap.jsonl")).unwrap();
     assert!(!raw.contains("PROSE"), "no prose reaches the log");
-    assert!(!raw.contains("globs"), "0062 rejects globs");
-    assert!(!raw.contains("memory_type"), "0062 rejects memory_type");
+    assert!(!raw.contains("globs"), "no globs in the log");
+    assert!(!raw.contains("memory_type"), "no memory_type in the log");
 }
 
 #[test]
@@ -487,7 +487,7 @@ fn an_older_version_record_reads_tolerated_and_counted() {
 
 #[test]
 fn a_current_version_record_without_the_trigger_paths_reads_clean() {
-    // 0062's two paths are optional columns, not a schema bump: a current-version
+    // The two trigger paths are optional columns, not a schema bump: a current-version
     // record written before they existed — a tool use, which never carries either —
     // reads as a full record, neither counted older nor read as corruption.
     let root = common::tmpdir("tap-no-trigger");

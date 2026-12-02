@@ -462,7 +462,7 @@ test("emit refuses a bare nested key several hosts carry — an ambiguous addres
       }),
     );
 
-  // Uniqueness is the resolver's bar, not the corpus's (decision 0049): two hosts keying
+  // Uniqueness is the resolver's bar, not the corpus's: two hosts keying
   // one nested member alike compose fine, and only the bare citation of them refuses —
   // naming every carrier, never silently picking one.
   assert.throws(() => build("surface-authority"), /a bare key 2 hosts carry \(`rule:rust`, `rule:sdk`\)/);
@@ -492,7 +492,7 @@ test("an edge field resolving to a composed member emits without throwing", () =
 
 // ---------------------------------------------------------------------------
 // (6) Reserved leaf — a composed leaf named `prose`, the key a read member's own
-//     span owns (0051). Refused at compose, where the author can still rename the
+//     span owns. Refused at compose, where the author can still rename the
 //     field, on the value's own leaves and on every collection entry's alike.
 // ---------------------------------------------------------------------------
 

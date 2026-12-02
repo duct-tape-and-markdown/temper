@@ -16,7 +16,7 @@
 //!   a spawn failure never leaves a half-scaffolded `.temper/` behind it — then
 //!   scaffolds the SDK
 //!   program once if none exists yet — the lift ([`scaffold`]): a whole
-//!   conversion (0016), never an intermediate state — every present frontmatter
+//!   conversion, never an intermediate state — every present frontmatter
 //!   field hoists into a typed property and prose moves module-side (inline for
 //!   a short body, a module-adjacent file for a document), and a host manifest's
 //!   **registration** entries convert beside the container member holding them,
@@ -308,7 +308,7 @@ const INSTALL_HINT: &str = "; install temper with npm install -g @dtmd/temper, o
 /// project anchor ([`PROJECT_ANCHOR`]), the resolvability probe (`command -v`, so a bare name resolves on the PATH and a path
 /// resolves as itself), the fail-loud exit 2 naming the binary it could not find and how to
 /// install temper ([`INSTALL_HINT`]), then
-/// the verb. The engine's one home for rendering a gate command (0073): at
+/// the verb. The engine's one home for rendering a gate command: at
 /// [`DEFAULT_GATE_BINARY`] it is today's [`SESSION_START_COMMAND`] / [`GUARD_COMMAND`]
 /// byte for byte.
 ///
@@ -397,7 +397,7 @@ pub fn render_gate_handler(
 /// anchored, probed rendering a gate command takes ([`render_gate_command`]), firing
 /// `tap .` at the project root the anchor entered. `emit` renders each tap handler through
 /// this from the tool its declaration reaches, so the tap's bytes have the one home a
-/// gate command's do (`specs/model/pipeline.md`, "Telemetry"; 0088).
+/// gate command's do (`specs/model/pipeline.md`, "Telemetry").
 pub fn tap_hook_command(binary: &str) -> String {
     render_gate_command(GateVerb::Tap, binary)
 }
@@ -1256,7 +1256,7 @@ fn run_represented(
 /// harness is on. The lock is not it: a harness carrying a program it has never emitted
 /// carries no lock and is represented all the same, and reading the lock alone there lets
 /// `--no-represent` be accepted and [`place_unrepresented`] splice `.claude/settings.json`
-/// — install re-adding a gate hook to a file the program owns whole, which 0073 forbids.
+/// — install re-adding a gate hook to a file the program owns whole, which is forbidden.
 #[must_use]
 pub fn represented_by(root: &Path) -> Option<PathBuf> {
     let entry = root.join(crate::WORKSPACE_DIR).join(HARNESS_ENTRY);
@@ -1281,7 +1281,7 @@ pub fn represented_by(root: &Path) -> Option<PathBuf> {
 ///
 /// Each reported placement carries **its own remedy**, because they are not all install's
 /// to converge. On a represented harness a gate hook is a member the author owns and
-/// install never re-adds it (0073), so a missing or stale one names the module to author
+/// install never re-adds it, so a missing or stale one names the module to author
 /// and the `harness.ts` import line that reaches it ([`gate_hook_clause`]); the notes and
 /// modelines really are install's write, so they share the one `temper install` clause.
 #[must_use]
@@ -1316,7 +1316,7 @@ pub fn gate_installed(
 
     // Only `Unchanged` is silence. A gate hook a member superseded is *stale*, not settled:
     // skipping it here is what let a member running a retired command spelling read green
-    // forever while every tool call fired the wrong bytes (0073's Context). Modelines and
+    // forever while every tool call fired the wrong bytes. Modelines and
     // notes are one per modeled artifact, so each names its own file.
     let mut gate = Vec::new();
     let (mut modelines, mut notes) = (Vec::new(), Vec::new());
@@ -1443,7 +1443,7 @@ fn group_runs_session_start_check(group: &JsonValue) -> bool {
 /// One gate hook that is not in place, named with the remedy for it.
 ///
 /// On a represented harness the remedy is the **author's**, never the verb's: install
-/// never re-adds a gate hook there (0073) — the author may have deleted one on purpose —
+/// never re-adds a gate hook there — the author may have deleted one on purpose —
 /// so `gate_installed`'s advisory is the whole intervention, and it has to say what to
 /// write.
 ///
@@ -1496,7 +1496,7 @@ fn settings_path(root: &Path) -> PathBuf {
 ///
 /// **Never reached on a represented harness.** There the settings document is a
 /// projection the program owns whole and the settings splice would be install re-adding a
-/// gate hook to it, which 0073 forbids outright. [`run`] executes the fork it is handed, so
+/// gate hook to it, which is forbidden outright. [`run`] executes the fork it is handed, so
 /// the one decider is the dispatch that answers it (`src/main.rs`) — and it answers on
 /// [`represented_by`], the same reading [`gate_installed`] takes, so neither face can send
 /// a represented harness down this path.
@@ -1593,7 +1593,7 @@ struct GateHookState {
 /// an [`InstallError`], never a silent "none".
 ///
 /// The projection is the *only* place the seated reading can come from: a lock row's
-/// `fields` are seam-inbound and dropped, and 0074 keys a hook registration on the bare
+/// `fields` are seam-inbound and dropped, and a hook registration is keyed on the bare
 /// event, so the matcher — the other half of a gate hook member's identity — survives
 /// nowhere else.
 fn gate_hooks_state(
@@ -1648,7 +1648,7 @@ fn gate_hooks_state(
 /// - not wired, nothing seated there → [`Conflicted`](ApplyOutcome::Conflicted): the
 ///   member is *missing*. Surfaced rather than clobbered — the lift's `harness.ts`
 ///   composes the gate hooks through `defaultPatterns()`, and `install` never edits an authored `harness.ts`
-///   afterwards (0073).
+///   afterwards.
 ///
 /// The seated half is read off the projection, never off the lock: see [`gate_hooks_state`].
 fn gate_outcome(before: bool, now: GateHookState) -> ApplyOutcome {
@@ -3517,7 +3517,7 @@ struct SettingsProjection {
 ///
 /// Format-preserving: an existing document is never re-serialized. Only the hook group's
 /// own bytes change — every other key, its order, and the file's formatting survive
-/// (decision 0008, the JSON peer of the `toml_edit` keystone). That guarantee is why
+/// (the JSON peer of the `toml_edit` keystone). That guarantee is why
 /// this merge is the *unrepresented* path's alone: there the file is the human's and
 /// temper is a guest in it, where a represented harness projects it whole from the
 /// program.
@@ -3773,7 +3773,7 @@ fn event_has_group(
 /// Whether a hook group binds exactly `matcher` — `None` matching a group carrying no
 /// `matcher` key, the shape a group on an unconditional event takes
 /// ([`json_manifest::hook_matcher_group`] writes the field only where the member carries
-/// it). A group's identity is the `(event, matcher)` pair (0074), so with the event already
+/// it). A group's identity is the `(event, matcher)` pair, so with the event already
 /// fixed by [`event_has_group`] this is the rest of a gate hook's address.
 fn group_binds_matcher(group: &JsonValue, matcher: Option<&str>) -> bool {
     group.is_object() && group.get(HOOK_MATCHER_KEY).and_then(JsonValue::as_str) == matcher
@@ -3977,7 +3977,7 @@ fn read_lifted_member(kind: &CustomKind, file: &Path, base: &Path) -> miette::Re
 ///
 /// The group's handlers are not lifted as members of their own: a handler is an embedded
 /// member with no module of its own to be written to, composed inside its host group's
-/// `hooks` array and keyed by its position there (0075).
+/// `hooks` array and keyed by its position there.
 fn lifted_registration(entry: &json_manifest::RegistrationMember) -> LiftedMember {
     LiftedMember {
         id: entry.key.clone(),
@@ -4221,7 +4221,7 @@ fn plan_lift(root: &Path, temper_dir: &Path, discovery: &DiscoveryReport) -> mie
 }
 
 /// Scaffold the SDK program from `discovery`'s findings — the lift's whole
-/// output, a **whole conversion** (0016), never an intermediate state: a member
+/// output, a **whole conversion**, never an intermediate state: a member
 /// module per discovered member hoisting every present field into a typed
 /// property ([`member_module_source`]) and moving its prose module-side, plus
 /// a `harness.ts` skeleton composing them all beside the SDK's `defaultPatterns()`
@@ -4441,7 +4441,7 @@ fn fits_inline(body: &str) -> bool {
             .any(|line| line.chars().next().is_some_and(|c| !c.is_whitespace()))
 }
 
-/// One lifted member's module source (0016, whole conversion): every present
+/// One lifted member's module source (a whole conversion): every present
 /// field but `name` (already the object literal's identity property) hoists
 /// into its own typed TS property via [`json_leaf`], in the order
 /// [`read_lifted_member`] carries them; `body`

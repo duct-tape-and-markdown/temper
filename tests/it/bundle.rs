@@ -254,7 +254,7 @@ fn the_kinded_manifests_are_rendered_by_their_kinds_write_face() {
 
 #[test]
 fn the_published_manifests_pass_the_contracts_temper_ships_for_them() {
-    // The gap decision 0031 named: the product wrote these two files and refused to check
+    // The gap: the product wrote these two files and refused to check
     // them. Now they are members of shipped kinds at the loci those kinds govern, so the
     // real gate reads them off the bundled tree — temper checks what it publishes.
     let surface = imported_surface("gated");

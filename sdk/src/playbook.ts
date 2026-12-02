@@ -7,9 +7,7 @@
  * replaces.
  *
  * Its axes: the trigger the area loads on, who may invoke its skill, its topics, its
- * enforcement attachments, its execution and the agents that preload it. Execution and
- * preloading are typed so an author sees what the shape could do, and refused until they
- * are offered.
+ * enforcement attachments.
  */
 
 import { GUARD_MATCHER, gateHook, rule, skill, supportingDoc } from "./builtins.js";
@@ -24,9 +22,6 @@ import type { Capability } from "./needs.js";
 import { blocks, joined, linked, linkedText, mentionOf } from "./prose.js";
 import type { Mentionable, Prose, Text } from "./prose.js";
 import type { AreaMode, AreaRow } from "./generated/index.js";
-
-/** Where a not-yet-offered axis is asked for. */
-const REQUEST_AT = "https://github.com/duct-tape-and-markdown/temper/issues";
 
 /**
  * Who may invoke the playbook's skill: `"model-and-user"` (the default) leaves both
@@ -69,12 +64,6 @@ export interface NestedTrigger {
  * its rule loads at launch.
  */
 export type PlaybookTrigger = PathsTrigger | NestedTrigger;
-
-/**
- * How the skill runs once invoked — inline in the session, or forked to an agent whose
- * prompt its body becomes. Declared but not yet offered: setting it refuses.
- */
-export type PlaybookExecution = "inline" | { readonly fork: string };
 
 /** One procedure the skill routes to — its own file beside `SKILL.md`. */
 export interface PlaybookTopic {
@@ -214,10 +203,6 @@ export interface PlaybookInit {
   readonly render?: Partial<PlaybookRenderer>;
   /** What the harness holds true of the area; absent, nothing. */
   readonly attachments?: PlaybookAttachments;
-  /** Declared but not yet offered — setting it refuses. */
-  readonly execution?: PlaybookExecution;
-  /** The agents that preload the skill. Declared but not yet offered — setting it refuses. */
-  readonly preloadedBy?: readonly Member[];
 }
 
 /** The playbook's members — spread `members` into `harness({ members })`. */
@@ -304,14 +289,6 @@ function defaultPointer(view: PointerView): Text {
       ? linked`This area's procedures run only when the user invokes them: when one is needed, ask the user to run \`${slash}${view.skill}\`.`
       : linked`For a procedure in this area, use the \`${view.skill}\` skill: it routes to one topic per procedure.`;
   return linkedText(line);
-}
-
-/** The refusal of an axis the shape declares but does not offer yet. */
-function notYetOffered(name: string, axis: string, field: string): Error {
-  return new Error(
-    `playbook \`${name}\`: ${axis} is declared but not yet offered — remove \`${field}\`, ` +
-      `or request it at ${REQUEST_AT}.`,
-  );
 }
 
 /** The skill fields an invocation sets. */
@@ -458,8 +435,7 @@ function playbookAxes(
  * Declare a playbook: its rule, its routing skill and its topics, with its attachments.
  *
  * # Throws
- * If `execution` or `preloadedBy` is set (not yet offered), if `description` is blank, if
- * there is no topic, if two topics share a name, if a nested directory is no plain
+ * If `description` is blank, if there is no topic, if two topics share a name, if a nested directory is no plain
  * relative path, if a fence path or task command is malformed, if a guard or precondition
  * attachment is declared on a playbook with no trigger or with a tool that is not a
  * `tool(...)` member, if the two name different tools, or if a precondition requires a
@@ -467,8 +443,6 @@ function playbookAxes(
  */
 export function playbook(init: PlaybookInit): Playbook {
   const { name } = init;
-  if (init.execution !== undefined) throw notYetOffered(name, "execution", "execution");
-  if (init.preloadedBy !== undefined) throw notYetOffered(name, "preloading", "preloadedBy");
   if (init.description.trim() === "") {
     throw new Error(
       `playbook \`${name}\`: \`description\` is how a session finds the skill before any file is read — write one.`,

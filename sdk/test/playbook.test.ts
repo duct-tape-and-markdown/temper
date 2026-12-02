@@ -8,7 +8,6 @@ import { test } from "node:test";
 
 import { clause, harness, maxLen, span, text, tool } from "../src/index.js";
 import { emit } from "../src/emit.js";
-import { agent } from "../src/claude-code.js";
 import { gateHooks, playbook } from "../src/patterns.js";
 import type { PlaybookInit } from "../src/patterns.js";
 import type { Text } from "../src/index.js";
@@ -147,20 +146,11 @@ test("replacing one renderer keeps the other's default", () => {
   assert.match(projected(result, "rule", "rust-code").body, /Use the skill\./);
 });
 
-test("setting execution refuses, naming the axis and where to request it", () => {
-  assert.throws(
-    () => playbook({ ...base, execution: { fork: "Explore" } }),
-    /execution is declared but not yet offered.*github\.com\/duct-tape-and-markdown\/temper\/issues/,
-  );
-  assert.throws(() => playbook({ ...base, execution: "inline" }), /execution/);
-});
-
-test("setting preloading refuses, naming the axis and where to request it", () => {
-  const reviewer = agent({ name: "reviewer", description: "Reviews changes." });
-  assert.throws(
-    () => playbook({ ...base, preloadedBy: [reviewer] }),
-    /preloading is declared but not yet offered.*github\.com\/duct-tape-and-markdown\/temper\/issues/,
-  );
+test("a playbook declares no execution or preloading axis", () => {
+  // @ts-expect-error -- `execution` is not a playbook field.
+  playbook({ ...base, execution: "inline" });
+  // @ts-expect-error -- `preloadedBy` is not a playbook field.
+  playbook({ ...base, preloadedBy: [] });
 });
 
 test("a playbook refuses a blank description, no topics, and a duplicated topic", () => {

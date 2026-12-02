@@ -523,7 +523,7 @@ fn declares_telemetry(roster: &BTreeMap<String, Requirement>) -> bool {
 /// them: each joined lock's requirements, patterns and members, and the host's own
 /// top-level members to stand beside them.
 ///
-/// Read, never judged: whether two differently named domains overlap is review (0127),
+/// Read, never judged: whether two differently named domains overlap is review,
 /// so the overview sets both scopes side by side and decides nothing about them.
 pub struct JoinedScopes<'a> {
     /// Every lock the invocation joined, as `--layer` spelled it.
@@ -856,7 +856,7 @@ fn narrate_governing_contract(
 /// `explain`'s **bare-kind** narration — the adopter's authoring entry point for a
 /// kind: what it teaches, what shape a document of it takes, and what it hosts. The
 /// pre-member counterpart to [`narrate_governing_contract`] — teaching at authoring
-/// time (`(clause)`, decision 0045) rather than at a member's own moment of failure,
+/// time (`(clause)`) rather than at a member's own moment of failure,
 /// and readable with no member of `name` in the corpus yet.
 ///
 /// Its strands, each present only when the kind declares it:
@@ -1484,7 +1484,7 @@ fn layout_skeleton(regions: &[drift::LayoutRegionRow]) -> Vec<String> {
 /// the kind hosts neither — a kind that nests nothing has no strand, not an empty
 /// heading.
 ///
-/// Two sources answer "what leaves", and the declaration outranks the corpus (0053):
+/// Two sources answer "what leaves", and the declaration outranks the corpus:
 /// the child's own `kind` row carries a leaf set derived at emit from the member value
 /// type — *the type is the declaration* — so where the row declares one it is rendered
 /// whether or not a member exists, which is the whole point: an adopter reads what a
@@ -3535,7 +3535,7 @@ pub fn explain_target(
     // The embedded corpus over **both** its contributors, exactly as the gate assembles it:
     // the lock's own `nested_member` rows, and the embedded members each
     // host kind's read composed. A hook matcher group's handlers are the second — a
-    // registration row drops its `fields` at the lock (0018), so the manifest carrying the
+    // registration row drops its `fields` at the lock, so the manifest carrying the
     // group is the only place its handlers' values exist to be read back from, and a read
     // that took the lock alone would answer "no member by that name" about a member the
     // gate just judged. Assembled here rather than behind a helper because both maps are

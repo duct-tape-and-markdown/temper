@@ -144,7 +144,7 @@ const authoring = rule({
 // renders the declared segments in address order and the residue after them. The
 // plugin's `<plugin>@<marketplace>` key names `acme-marketplace`, and the
 // known-marketplace declares it, so the marketplace-half edge resolves on the
-// reference graph (0039).
+// reference graph.
 const sessionHook = hook({
   event: "SessionStart",
   hooks: [{ type: "command", command: "temper reporter" }],

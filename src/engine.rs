@@ -1503,7 +1503,7 @@ pub(crate) fn listing_entry(
 /// has no whole value to collide on, and `unique` over one is not defined, so each
 /// carrying member draws its own finding naming the member, the field and the value's
 /// kind. The judge never passes over a shape it cannot decide (invariant 6) and never
-/// picks a reading for the author (`specs/decisions/0058`) — an author who means a
+/// picks a reading for the author — an author who means a
 /// scalar narrows with a `type` clause. [`FeatureValue::Map`] is refused alongside
 /// [`FeatureValue::List`]: it projects no contents any predicate reads, so it carries no
 /// candidate reading either, and a list-only arm would leave the sibling shape passing
@@ -3428,7 +3428,7 @@ mod tests {
     #[test]
     fn unique_refuses_a_non_scalar_field_rather_than_passing_over_it() {
         // A container has no whole value to collide on, so `values` contributed none and
-        // the clause exited 0 — invariant 6's silent pass. 0058 rules the loud outcome:
+        // the clause exited 0 — invariant 6's silent pass. The outcome is loud:
         // one finding per carrying member, naming the member, the field and the kind, and
         // no reading picked. The scalar declarer beside them is untouched: it collides
         // with nobody, so it draws nothing.

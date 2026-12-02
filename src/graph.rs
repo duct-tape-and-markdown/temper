@@ -407,7 +407,7 @@ impl DegreeIndex {
 /// [`DegreeIndex::build`] counts the triples per endpoint, [`reached_from`] folds them
 /// into a forward adjacency. `None` keeps every edge *but* containment; `Some` keeps
 /// the union of the named fields' edges, containment included where the set names a
-/// [`contains_field`] (decision 0052: counting containment unasked would make a
+/// [`contains_field`] (counting containment unasked would make a
 /// standing `degree(incoming ≥ 1)` vacuous and silently flip an authored verdict).
 /// A `satisfies` arc ([`bind_requirement_nodes`]) is held out of `None` on the same
 /// terms: every member of an opt-in selection carries one, so counting it unasked would
@@ -554,8 +554,7 @@ pub fn degree(
 /// The second set predicate this module judges rather than [`engine::judge`], and the
 /// global counterpart of [`degree`]: `degree` counts the arcs *at* a member, so the
 /// first orphan of a dead chain fires and none behind it; this walks the closure, so
-/// every member the roots cannot reach fires
-/// (`specs/decisions/0056-reached-from-joins-the-vocabulary.md`).
+/// every member the roots cannot reach fires.
 ///
 /// **Roots** are the members of the [`engine::Selector::OptIn`] selection the clause's `roots`
 /// requirement names — read off the same `selections` slice `engine`'s `membership`
@@ -565,7 +564,7 @@ pub fn degree(
 /// member fires — the same "an unfilled requirement is visible" posture `membership`
 /// takes over an empty source set.
 ///
-/// **Via** is 0052's field set on the shared `fields` column, filtered by
+/// **Via** is the field set on the shared `fields` column, filtered by
 /// [`filtered_edges`] exactly as a `degree` bound's is: `None` ranges over every edge
 /// but containment, a named set over the union of its fields, and a mention or import
 /// arc counts only where the set names its field.
@@ -727,7 +726,7 @@ fn edge_host(from: &Node, embedded_hosts: &BTreeMap<Node, Node>) -> Option<Node>
 /// select rules and never skills, so the rule→skill mention this check exists for could
 /// never fire.
 ///
-/// Two diagnoses, one invariant (`specs/decisions/0028-…`): a **scoped** source whose
+/// Two diagnoses, one invariant: a **scoped** source whose
 /// scope globs are not contained in the target's gate, and an **unscoped** source
 /// mentioning a gated target. Silent otherwise — an ungated target imposes nothing, and
 /// a mention resolving to no composed member is [`route_mentions`]'s verdict, never
@@ -1920,7 +1919,7 @@ pub fn resolved_edges(
                         ));
                     }
                     // A name the runtime itself answers is no member and no fault: the
-                    // runtime loads it (decision 0101), so it neither resolves nor dangles.
+                    // runtime loads it, so it neither resolves nor dangles.
                     // Matched on the authored bytes, exactly as the runtime matches them.
                     Some((_, _, Membership::Missing)) if edge.provided.contains(&target) => {}
                     // A name a scope outside the tree may answer is undecidable here, so it

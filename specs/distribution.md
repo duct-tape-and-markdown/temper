@@ -24,29 +24,34 @@ program, riding the lock or embedded in the engine — none can drift.
    lives and has no default; an optional one is mechanics, with a sensible
    default. The shapes are the mechanics of using temper well (the gate
    hooks, the typecheck, the emitted harness reference, whose description
-   the consumer may hydrate and whose topics derive from what is declared)
+   the consumer may hydrate)
    and the **playbook**, the central pattern: one area of guidance emitted
    across the surfaces Claude Code loads for it, a path-bound rule holding
    the area's standing facts, a skill whose `SKILL.md` routes to one topic
    file per procedure, every reference between them typed. Its axes are its
    trigger (paths, a nested location, or none), its invocation (model and
-   user, user only, model only), its topics, its enforcement attachments,
-   its execution (inline or forked to an agent), and the agents that preload
-   it. An attachment holds what must always be true, never a prose MUST: a
+   user, user only, model only), its topics and its enforcement
+   attachments. An attachment holds what must always be true, never a prose MUST: a
    clause; a guard hook that points an edit on the area's paths at its rule,
    or refuses it naming the rule, running temper's own `guard`, which reads
    the edit's path against the area the lock records; a fence of `ask`
    permissions over paths that need an owner present; an allowlisted task
    script whose allow rule is derived from the command as it is invoked; or a
-   **precondition** (0124), one per area, opt-in: the area's file tools refuse
+   **precondition**, one per area, opt-in: the area's file tools refuse
    until the playbook's skill is in this context (invoked, typed, or preloaded,
    in this session and agent since the last compaction), through a guard that
    fails closed. It is a context gate, never a security boundary, and `check`
-   refuses one the agent could never satisfy.
-   Execution and preloading are declared but not yet offered: the types name
-   them, and setting one refuses at emit, naming the axis and where to
-   request it, so an author sees what the shape could do before it does. The
-   playbook derives what a hand-authored harness gets wrong: a user-only
+   refuses one the agent could never satisfy. It gates only the agent's tool
+   calls, never temper's CLI, so a person at a terminal is never refused. It
+   refuses instead of injecting the skill's content, because no hook output
+   invokes a skill and a `PreToolUse` hook's added context arrives after the
+   call. Its evidence is the content's presence in context, never that the
+   guidance was followed; a fork inherits its parent's evidence, and a tap
+   that is not recording is a refusal of its own naming the tap, never a
+   claim that the skill was not invoked. A pattern is one area with one
+   intent: a shape without an area and an intent is a kind or a clause,
+   never a pattern of its own.
+   The playbook derives what a hand-authored harness gets wrong: a user-only
    playbook's rule says to ask the user to run it, and its skill keeps its
    own required description, because a path rule loads only on a read, never
    before a file is touched and never on a search hit. A path-triggered
@@ -58,7 +63,10 @@ program, riding the lock or embedded in the engine — none can drift.
    pattern takes `satisfies` keyed by the surface it emits (a playbook's
    rule or skill, a gate hook by its event) and passes each to that member,
    never a flat list binding every surface. `defaultPatterns()` composes
-   every shape with its defaults. Customization is typed options, with
+   every shape with its defaults. The patterns are constructors the consumer
+   calls, never fixed members it prunes: a consumer wanting fewer shapes
+   composes the ones it wants, because an omit list is a second override
+   mechanism and fixed members collide under one kind per name. Customization is typed options, with
    `extend()` the escape hatch, and the patterns carry no taste: no memory
    content, no conventions, telemetry opt-in. An upgrade improves the shapes
    while the content stays the consumer's, as arguments in its own program.
@@ -78,7 +86,10 @@ program, riding the lock or embedded in the engine — none can drift.
    when it is missing, and its start is a cost the gate accepts. The
    implementation language (Rust today) is non-normative. Its version string is the release
    tag's, identical in every build of that tag and in every artifact it
-   stamps; build provenance rides the long `--version` form alone.
+   stamps; build provenance rides the long `--version` form alone. The SDK's
+   pin is the engine's one identity source: no environment variable names a
+   different binary, since a second identity source is a second place to be
+   wrong.
 3. **The plugin** — a bundle produced by `temper bundle`, publishable with a
    `marketplace.json`: the **skill** plus the **`SessionStart` hook**. The
    skill teaches mechanics — when to `install` / `emit` / `check`, how to
@@ -86,9 +97,16 @@ program, riding the lock or embedded in the engine — none can drift.
    the kernel nouns, because an agent cannot operate a verdict spoken in
    words it does not hold. It never teaches taste: opinions live in default
    contracts, per the spine rule. It is product text, the same in every
-   harness (0125), and the bundle carries the same text. The CLI is the
+   harness, and the bundle carries the same text. The CLI is the
    representation of a harness: `explain` answers what is contracted, live,
-   from the current program, and the skill teaches the agent to ask it.
+   from the current program, and the skill teaches the agent to ask it. No
+   committed member renders the harness's kinds, requirements or patterns,
+   because a rendered copy is a second home that goes stale between an edit
+   and an emit. The skill's body runs no command when it is invoked, because
+   a failed command aborts the invocation; the agent runs `explain` itself.
+   temper serves no MCP server: the routing rule, the allow rule and the tap
+   already carry every job one would do, and a resident process adds
+   approval friction to every session.
    Its `SKILL.md` carries the method: find what is contracted near the
    change (`temper explain`, then the kind, requirement, pattern or member
    it names); then satisfy an existing requirement, extend its owner, amend
@@ -104,7 +122,7 @@ program, riding the lock or embedded in the engine — none can drift.
    descriptions are cut short", retrieved 2026-11-30), routes to it, and
    every finding points to it. The skill says to run temper the way the
    routing rule names it. The rule, already rendered per harness, names the
-   harness's own temper command, the tool member its gate hooks run (0126).
+   harness's own temper command, the tool member its gate hooks run.
    A harness that declares a settings member also allows that command's
    `explain` as a read-only command, so a query never prompts. Emit refuses
    when the gate hooks run different tool members. A harness without a

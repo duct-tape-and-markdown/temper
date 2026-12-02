@@ -439,7 +439,7 @@ export const outputStyle: KindDefinition<OutputStyle> = kind<OutputStyle>({
  * `Learning`", and "`default` appears in the `/output-style` list with the other styles"
  * (code.claude.com/docs/en/output-styles, retrieved 2026-11-25). Spelled exactly, since
  * "the value is case-sensitive" (same source). The runtime loads them, so naming one is no
- * dangling edge (decision 0101).
+ * dangling edge.
  */
 const BUILTIN_OUTPUT_STYLES: readonly string[] = ["default", "Proactive", "Concise", "Explanatory", "Learning"];
 
@@ -480,8 +480,8 @@ export interface Rule {
  * is `apps:web:frontend:x`, and a root rule keeps `frontend:x`.
  *
  * It registers `on-read-beneath` beside `paths-match`: a subdirectory's own rules load
- * once Claude reads a file beneath that subdirectory, as its `CLAUDE.md` does
- * (decision 0120), so a nested rule without `paths` loads on demand, and its `paths` is
+ * once Claude reads a file beneath that subdirectory, as its `CLAUDE.md` does,
+ * so a nested rule without `paths` loads on demand, and its `paths` is
  * the other on-demand cause.
  */
 export const rule: KindDefinition<Rule> = kind<Rule>({
@@ -515,7 +515,7 @@ export interface Memory {
  * "How CLAUDE.md files load", retrieved 2026-11-24). The locus excludes the root `.claude/`
  * folders another built-in loader owns — `agents`, `commands`, `output-styles`, `skills`:
  * the memory docs describe no `CLAUDE.md` inside them loading as memory
- * (code.claude.com/docs/en/memory, retrieved 2026-11-24; decision 0084). A `.claude/rules/`
+ * (code.claude.com/docs/en/memory, retrieved 2026-11-24). A `.claude/rules/`
  * at any depth needs no exclusion: the rules loader discovers every `.md` under it
  * recursively, and memory cedes that folder claim to `rule`.
  *
@@ -532,7 +532,7 @@ export interface Memory {
  * It registers `on-read-beneath`: the root's memory loads at launch, and a
  * subdirectory's loads "only when Claude reads a file there" (same source, "How
  * CLAUDE.md files load", retrieved 2026-11-24), so the load moment is read off the
- * member's placement — one fact `explain` and the advisories share (decision 0115).
+ * member's placement — one fact `explain` and the advisories share.
  */
 export const memory: KindDefinition<Memory> = kind<Memory>({
   name: "memory",
@@ -1000,7 +1000,7 @@ export function hookCollectionKey(name: string): string {
  * body slot), its members discovered off the `.claude/settings.json` manifest at the
  * `hooks.<Event>` collection address, keyed by lifecycle event; registers on the `event`
  * channel (code.claude.com/docs/en/hooks, retrieved 2026-07-15). The first manifest kind
- * temper ships — the read side of 0021's manifest-authoring surface.
+ * temper ships — the read side of the manifest-authoring surface.
  *
  * Its one template layer names {@link handler}, the embedded kind of each entry in the
  * group's `hooks` array. An embedded layer, so it carries no `path` — a handler owns no
@@ -1380,7 +1380,7 @@ export const installedPlugin: KindDefinition<InstalledPlugin> = kind<InstalledPl
   shape: "fields",
   collectionAddress: { keyPath: "enabledPlugins.*", entryShape: "scalar(enabled)" },
   // The marketplace half of the `<plugin>@<marketplace>` key is a declared edge to the
-  // `known-marketplace` member it names (decision 0039). The half is not an authored field
+  // `known-marketplace` member it names. The half is not an authored field
   // — the engine splits it off the composite key at read (`src/kind.rs`, the read-time fold
   // that surfaces it under `marketplace`) — so the edge resolves on the reference graph like
   // any other, and an enablement naming a marketplace no registration declares dangles.
@@ -1401,7 +1401,7 @@ export const installedPlugin: KindDefinition<InstalledPlugin> = kind<InstalledPl
  * The marketplace half of the key is not un-typed, though: it is a declared edge to the
  * `known-marketplace` member it names, resolved on the reference graph rather than by a
  * contract clause — an enablement naming a marketplace no registration declares is a
- * dangling-edge finding, never a convention (decision 0039).
+ * dangling-edge finding, never a convention.
  *
  * `enabled` needs no `required` clause: the type already holds it, and a member that
  * omits it projects the `true` Claude Code itself writes.
@@ -2164,7 +2164,7 @@ export const marketplaceDefaultContract: readonly Clause[] = [
  *
  * Only the documented top-level keys a local overlay commonly carries are typed here; the
  * settings schema is large and version-evolving, and every key not named below survives as
- * opaque residue named as such — the partial-governance posture 0036 settles. This is
+ * opaque residue named as such — the partial-governance posture. This is
  * *fields*, not members: a hook registered under `hooks` or a plugin enablement under
  * `enabledPlugins` here stays part of that field's opaque value, never a modeled `hook`/
  * `installed-plugin` member of its own (those kinds read the committed `settings.json`,
@@ -2198,7 +2198,7 @@ export interface SettingsLocal {
   /**
    * The opaque residue — every documented-but-untyped top-level key this overlay carries,
    * projected flat and key-sorted after the typed fields above. The settings schema is
-   * large and version-evolving, so 0036 settles the unschematized remainder opaque and
+   * large and version-evolving, so the unschematized remainder stays opaque and
    * *named*: this bag is the name. The two halves partition the file's key space, which
    * the bag's type holds: a key typed above belongs above and is unspellable here
    * (code.claude.com/docs/en/settings, retrieved 2026-07-16).
@@ -2213,9 +2213,9 @@ export interface SettingsLocal {
  * top-level keys are its fields; identity is the fixed singleton stem `settings.local` (the
  * `file` unit shape — every machine's overlay is the one file at this path, so no declared
  * key names it). The keys it does not type ride {@link SettingsLocal.residue}, the opaque
- * channel 0036's partial governance names. Channel-less: machine configuration read by the
+ * channel partial governance needs. Channel-less: machine configuration read by the
  * harness, never surfaced to the model (code.claude.com/docs/en/settings, retrieved
- * 2026-07-16; decisions 0032/0034/0036). The locus is the "Project local" row,
+ * 2026-07-16). The locus is the "Project local" row,
  * `.claude/settings.local.json`, which "Claude Code keeps … out of git"
  * (code.claude.com/docs/en/settings, "Settings files and who they affect", retrieved 2026-11-24).
  */
@@ -2232,7 +2232,7 @@ export const settingsLocal: KindDefinition<SettingsLocal> = kind<SettingsLocal>(
  * The default contract for `settings-local` — deliberately near-empty. The settings format
  * documents a large, version-evolving key set (many keys managed-scope-only, most of them
  * scalar preferences), so a `closedKeys()` allow-list would strand every valid local
- * overlay the moment upstream adds a key: 0036 settles the residue *opaque*, not indicted.
+ * overlay the moment upstream adds a key: the residue is *opaque*, not indicted.
  * What stays decidable is the shape of the few structural container keys a local overlay
  * carries — `permissions`, `env`, and `hooks` are each a documented JSON *object*, and a
  * value that is not one cannot be applied — so each is gated as a `map` and everything else
@@ -2355,7 +2355,7 @@ export interface Settings {
  * `settings` — `.claude/settings.json`, a whole-file JSON document at the **committed**
  * commitment class: the program authors every key, `emit` renders the file whole, and the
  * member's byte fingerprint makes a hand edit to any part of it drift under the root
- * `fresh` clause (decision 0050). Its top-level keys are its fields; identity is the fixed singleton stem
+ * `fresh` clause. Its top-level keys are its fields; identity is the fixed singleton stem
  * `settings` (the `file` unit shape — a project's committed settings are the one file at
  * this documented path, so no declared key names it). Channel-less: configuration the
  * harness reads, never surfaced to the model.
@@ -2449,8 +2449,8 @@ export interface Mcp {
 /**
  * `mcp` — `.mcp.json`, a whole-file JSON document at the **committed** commitment class:
  * the program authors every key, `emit` renders the file whole, and the member's byte
- * fingerprint makes a hand edit to any part of it drift under the root `fresh` clause
- * (decision 0050). Identity is the fixed singleton stem `.mcp` (the `file` unit shape — a
+ * fingerprint makes a hand edit to any part of it drift under the root `fresh` clause.
+ * Identity is the fixed singleton stem `.mcp` (the `file` unit shape — a
  * project's committed MCP manifest is the one file at the repository root, so no declared
  * key names it). Channel-less: configuration the harness reads, never surfaced to the
  * model — the connections it carries reach the world as {@link mcpServer} members.
@@ -2772,7 +2772,7 @@ const ON_DEMAND_SIZE_LIMIT_CITE =
  * rules load when a file tool (read, edit, write) touches a matching path, or
  * a simple single-file shell read of it does (`cat <path>`, `sed -n <range>
  * <path>`), while a pipeline or a search read opens nothing (probed on Claude
- * Code 2.1.333, 2026-12-01; decision 0061). Note skills now take a
+ * Code 2.1.333, 2026-12-01). Note skills now take a
  * `paths` key too — the two schemas are separate. (Guidance only: an
  * optional field asserts nothing decidable, so it carries no clause of its
  * own: `required` is the one

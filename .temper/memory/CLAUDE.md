@@ -18,7 +18,7 @@
 
 **Read `specs/intent.md` first**, then the model (`specs/model/`) — the source
 of truth for intent and contract (`specs/process/spec-system.md` says how the
-corpus works; history lives in `specs/decisions/` and git tags, never in the
+corpus works; history lives in git, commit bodies and tags, never in the
 body text). The corpus is evergreen with a stable kernel: plan reconciles code
 against it every tick; build executes one entry at a time against its cited
 spec section. Intent is human-authored, never written by a phase.

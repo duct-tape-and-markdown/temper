@@ -18,7 +18,9 @@ One authored unit: an instance of a kind. A member carries
   malformed lock; a name derived from a field is opaque behind any
   path-derived prefix, and a member's placement is its own path fact,
   declared where its kind's templates cannot place its name whole, carried
-  on its lock row, and never parsed out of its identity,
+  on its lock row, and never parsed out of its identity; the grammar has no
+  escaping, so a name, key or leaf that cannot be spelled as one segment (a
+  hook matcher holding `/`) is refused, never encoded,
 - typed **fields**, projected to frontmatter or structured config,
 - **prose** — its authored words, copied verbatim, byte-for-byte,
 - **edges** — its declared references (`contract.md`),
@@ -58,7 +60,11 @@ fields, edge fields and counsel, and governs a locus within its base's;
 every selection of the base binds its document, and its fields live where
 the base's format admits them, never as an undocumented key. Keeping the
 base's name it is a relocation, which replaces the built-in there; any other
-kind of a built-in's name is refused.
+kind of a built-in's name is refused. Every kind, at any locus, is made by
+the one kind constructor: locus is a fact the kind declares, never a species
+of kind with a constructor of its own. A kind carries no ownership or amend
+authority: who may change a kind or its members is the consumer's rule,
+never a temper fact.
 
 ## layout
 
@@ -69,11 +75,15 @@ kind's locus as any file member's does. Exactly three primitives:
 
 - **prose** — a verbatim span; a region may be an import, a declared
   reference resolving to a file's contents, fingerprinted and refusing
-  when dangling,
+  when dangling. Only a prose region imports; a member collection never
+  does, since a member held in its own file is a nested-file member,
 - a **field section** — the heading naming its slot, whose span fills it;
   a heading names a slot when the two agree in their ASCII letters and
   digits, case aside. A slot the kind marks as an edge field declares the
-  member's edges (`satisfies` among them), its entries addresses,
+  member's edges (`satisfies` among them), its entries addresses. A layout
+  member's edges are declared there, in its own document, never by the
+  program that declares its kind, since a link held away from its author's
+  hand rots,
 - a **member collection** — a heading whose child headings are each one
   member of a named kind, identity the slugged heading, so a retitle
   without an explicit key is a delete and a create. An entry is a member
@@ -92,7 +102,9 @@ reader: the document is
 the authored home, read, never regenerated. What does not fit the three
 primitives is two kinds, or it is prose. Regions state what may appear,
 never what must: a document conforms with a region empty, and any floor —
-a required section, a minimum member count — is a dialable clause.
+a required section, a minimum member count — is a dialable clause. A region
+that can never carry a byte (a verbatim prose region past the first, with no
+import) is inadmissible, as a vacuous clause is.
 
 ## locus
 
@@ -103,7 +115,9 @@ Where a member serializes. Three spellings:
   optionally under a leading `**/` and with at most one interior `**` after
   literal segments (a folder the runtime searches recursively), less the
   paths the kind declares **excluded**, a directory excluding what lies
-  beneath it. Any other pattern syntax refuses at load; names narrow by
+  beneath it. An exclusion is a literal path the template matches or a
+  directory it reaches beneath; one carrying a wildcard, or one the template
+  cannot reach, refuses at load, since it states nothing. Any other pattern syntax refuses at load; names narrow by
   clause, never by pattern. A placed member's identity joins every span a
   wildcard covers with `:`, leaving out the literal folders, so two
   documents whose spans join alike are coincident addresses, refused naming
@@ -121,6 +135,9 @@ Where a member serializes. Three spellings:
   registration is a well-formedness fault, or
 - **nested file** — the member's path composes from its host's unit and
   the host template's path pattern; the child kind governs no path itself.
+  A path another kind's file locus governs leaves every host template's
+  discovery, that path and no other, so one path is one member: a declared
+  locus is reviewed authorship, a host template a default.
 
 ## nesting
 
@@ -138,14 +155,18 @@ nested member's own span is its reserved `prose` leaf, cut at the first
 child heading. An embedded member type declares no host: which types may
 compose a kind's body is the adopting corpus's **admission** — a contract
 declaration over the host kind — so one type means the same in every body
-that admits it, a shipped kind's included (`../builtins.md`).
+that admits it, a shipped kind's included (`../builtins.md`). temper ships
+no block vocabulary: the member types a body grains into (an orientation, a
+directive, a step) are the adopting corpus's declared kinds, which the engine
+resolves without understanding them.
 
 ## The root member
 
 The harness itself is a member — the root of the forest. Its kind's template
 names the top layers (`.claude/`, the memory files, settings), the contract
 attaches to it as to any member, and harness-wide declarations are its
-fields — the enforcement mode among them — overridable per member. Its
+fields — the enforcement mode among them — overridable per member, never
+per path, since a path is only where a member serializes. Its
 address is `root`, so a member it hosts (a tool, a requirement) is a nested
 member, `root/<kind>/<key>`, whose leaves reach the lock and the read verbs
 like any nested member's, and whose containment is an edge from the root.
@@ -157,7 +178,15 @@ like any nested member's, and whose containment is an edge from the root.
   container member — its fields, its members' registration facts, derived
   aggregates like the permission list. A registration member (a hook, an MCP
   server) is a file-less kind at a collection address within the manifest
-  its locus names; unschematized keys remain as opaque fields, named.
+  its locus names; unschematized keys remain as opaque fields, named. A
+  collection address holds only entries that are members, each with an
+  identity and a channel; a keyed map whose entries have neither (settings'
+  `env`) is a typed field of its container. A registration kind declares the
+  entry shape of its collection address from a closed set the engine
+  implements, and reading and writing dispatch on that declared shape, never
+  on which collection the entry sits in. No transform language over entry
+  values exists: the closed set keeps decomposition decidable, and a new
+  manifest format is a declaration, never an engine branch.
 - Claude Code's artifact levels — user, project, project-local, enterprise —
   are peer forests of one shape, merged at runtime by the surface per
   documented, cited per-kind precedence. temper governs the project forest,

@@ -52,8 +52,8 @@ pub fn host_address(kind: &str, id: &str) -> String {
 /// at the **first** colon, so a name carrying one stays whole.
 ///
 /// A name carrying a colon is not hypothetical: a hook's name is its lifecycle event,
-/// then `:` and its matcher's authored bytes (`hook:PostToolUse:Edit|Write`, decision
-/// 0074), because the matcher group — not the event — is the member
+/// then `:` and its matcher's authored bytes (`hook:PostToolUse:Edit|Write`), because the
+/// matcher group — not the event — is the member
 /// (`specs/model/representation.md`, "member"). That name is still **one** name: the
 /// split here is at the first colon, so the kind comes off and the rest stays whole,
 /// and no documented lifecycle event carries a colon of its own for the two to be
@@ -118,7 +118,7 @@ pub fn is_one_segment(spelling: &str) -> bool {
 
 /// Whether `spelling` may be joined onto a member's name as a **qualifier** — the text a
 /// name carries after its own `:` to tell two members apart that share a collection key
-/// (a hook's matcher: `PostToolUse:Edit|Write`, decision 0074).
+/// (a hook's matcher: `PostToolUse:Edit|Write`).
 ///
 /// The bar is the one [`is_one_segment`] enforces for a key, less its non-emptiness: a
 /// qualifier joins a non-empty key, so the joined name is non-empty whatever the
@@ -167,7 +167,7 @@ pub struct ParsedLeaf<'a> {
     /// The member the nested member carrying this leaf lives under, verbatim as its
     /// author spelled it: the canonical `<kind>:<name>` host address, that host's own
     /// whole address one layer down, or the **bare** member id a lock committed before
-    /// the writers spelled the canonical head (0024 — a spelling the corpus commits is
+    /// the writers spelled the canonical head (a spelling the corpus commits is
     /// never retired under a reader's feet; the SDK's own leaf writer heads the host's
     /// whole address now, `sdk/src/declarations.ts`'s `embeddedLeafMentionRows`).
     /// Resolution accepts all of them (`crate::read`'s `resolve_leaf`).

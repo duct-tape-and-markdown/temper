@@ -17,7 +17,7 @@ spec → plan → build loop that keeps documentation and code in equilibrium.
 Its end state is public-facing: the harness a stranger adopts as a starting
 point, and the documentation of how a temper-governed corpus works,
 demonstrated by the thing itself. It extends the launch demo's posture
-(this repo's spec corpus governing itself — decision 0019) from
+(this repo's spec corpus governing itself) from
 self-hosting to a corpus anyone can hold.
 
 Reference point: *Repo-Local Documentation System for Humans & Agents*
@@ -291,6 +291,6 @@ file.
 
 v0.1 shipped (the meta-freeze holds until the tag), then a human ruling on
 `(second-corpus-scope)` — the rest of the forks hang off it. The primer's
-claims about shipped behavior are checked against `specs/` as of 0019/0021;
+claims about shipped behavior are checked against `specs/`;
 when this file and a spec disagree, the spec is right and this file has a
 bug.

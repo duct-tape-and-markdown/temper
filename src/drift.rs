@@ -178,7 +178,7 @@ pub enum DriftError {
     /// The reap wave would delete every live projection the lock owns while
     /// emitting nothing in their place — the workspace re-root of an adopted
     /// harness turns the whole projection tree ownerless at once. Refused at the
-    /// cliff (decision 0024) rather than mass-deleted silently; a genuine full
+    /// cliff rather than mass-deleted silently; a genuine full
     /// teardown is the `--teardown` flag the author spells.
     #[error(
         "refusing to reap {count} live projections at once: this would delete every projection the lock owns while emitting nothing in their place (a workspace re-root strands the whole tree). Pass `--teardown` to tear the harness down on purpose."
@@ -191,8 +191,8 @@ pub enum DriftError {
 
     /// A re-read produced zero members for a whole layer the committed lock still
     /// declares — every embedded member of one host gone at once, the signature of a
-    /// pre-0018 harness whose nested members vanish on re-emit. Refused at the cliff
-    /// (decision 0024) rather than dropped silently: the loss is loud because the
+    /// harness whose nested members vanish on re-emit. Refused at the cliff
+    /// rather than dropped silently: the loss is loud because the
     /// prior lock still carries the layer, never because a projection's prose was
     /// mined. A genuine layer removal is the `--teardown` flag the author spells.
     #[error(
@@ -210,7 +210,7 @@ pub enum DriftError {
     /// while the payload declares none in its place — the whole live `hooks` (or
     /// `enabledPlugins`, `mcpServers`) block a settings.json rewrite would strand. Refused
     /// at the segment cliff, the whole-file [`TotalReapWave`](DriftError::TotalReapWave)
-    /// doctrine carried down to a manifest's segments (decision 0024): a genuine segment
+    /// doctrine carried down to a manifest's segments: a genuine segment
     /// teardown is the `--teardown` flag the author spells.
     #[error(
         "refusing to drop the whole `{collection}` collection of `{manifest}`: it carries {count} discovered member(s) on disk and this emit declares none in their place (a partial manifest rewrite would strand them silently). Pass `--teardown` to clear the collection on purpose."
@@ -2987,7 +2987,7 @@ pub fn emit(
         }
     }
 
-    // The cliff (decision 0024): a reap wave that would delete every live
+    // The cliff: a reap wave that would delete every live
     // projection while emitting nothing in its place refuses, unless the author
     // spells the teardown. A genuine single-orphan reap keeps a survivor, so it
     // never trips this — the guard fires only when the whole prior tree reads
@@ -3001,7 +3001,7 @@ pub fn emit(
         return Err(DriftError::TotalReapWave { count: reaping }.into());
     }
 
-    // The second cliff (decision 0024): a re-read that mines zero members for a
+    // The second cliff: a re-read that mines zero members for a
     // whole layer the committed lock still declares — every embedded member of one
     // host gone at once — refuses, unless the author spells the teardown. The
     // derived side is the payload's own nested-member declarations plus this pass's
@@ -3224,7 +3224,7 @@ fn stamp_clause_labels(declarations: &mut Declarations) {
 /// `value_type` (a `type` guard), discriminated by `guard_predicate`, all three already
 /// on the row, so nothing new round-trips.
 ///
-/// A body clause is an ordinary clause (decision 0057), so it takes an owner exactly as a
+/// A body clause is an ordinary clause, so it takes an owner exactly as a
 /// requirement's nested row does — the nesting rule one level down, with the **host row's
 /// own freshly stamped label** as the owner. A body row addresses
 /// `<host-label>.<predicate>.<field>`, which is the one name in scope that tells two
@@ -6181,14 +6181,13 @@ pub struct Declarations {
     #[serde(default)]
     pub typecheck: Option<TypecheckRow>,
     /// The host members' declared embedded-member facts — captured as declaration
-    /// rows rather than a second copy the engine reads back off the rendered fence
-    /// (0018, "the projection is not the database").
+    /// rows rather than a second copy the engine reads back off the rendered fence.
     pub nested_members: Vec<NestedMemberRow>,
     /// The fields-only registration members the SDK erased for the manifest write face —
     /// seam-inbound carrying their folded fields, so `emit` routes each host manifest whole
     /// through the canonical write face. The lock's `registration` family records only each
     /// member's identity and collection address; the fields live in the projected manifest
-    /// artifact, never a second copy read back (0018), so a lock round-trip reads them
+    /// artifact, never a second copy read back, so a lock round-trip reads them
     /// fieldless.
     #[serde(default)]
     pub registrations: Vec<RegistrationRow>,
@@ -6304,7 +6303,7 @@ pub struct KindFactRow {
     #[serde(default)]
     pub shape: Option<String>,
     /// The kind's **leaf set** — the leaf names a member of it carries, derived at emit
-    /// from the member value type the SDK knows, never authored twice (decision 0053).
+    /// from the member value type the SDK knows, never authored twice.
     /// Empty for a kind whose declaration carries none, the same tolerant round-trip
     /// [`registration`](KindFactRow::registration) takes, so a committed lock written
     /// before the column existed re-reads byte-identically.
@@ -6514,7 +6513,7 @@ pub struct ClauseRow {
     #[serde(default)]
     pub degree: Option<DegreeBoundRow>,
     /// The **field set** a by-incidence clause filters its selection to — `degree`'s
-    /// bound and `reached-from`'s via set (`specs/decisions/0056-…`) — and the fields a
+    /// bound and `reached-from`'s via set — and the fields a
     /// `listing` clause lists. Shared rather
     /// than nested inside [`DegreeBoundRow`] because the filter is the *clause's*, not
     /// either direction's, and the two consumers name one concept: a lock spelling it
@@ -6915,7 +6914,7 @@ pub struct TypecheckRow {
 ///
 /// **Seam-inbound with `fields`.** The lock's `registration` declaration family records
 /// only the identity and address: the fields live in the projected manifest artifact, never
-/// a second copy the engine reads back (0018, "the projection is not the database"), so a
+/// a second copy the engine reads back, so a
 /// row read back off the lock carries an empty `fields`.
 #[derive(Debug, Clone, Deserialize, PartialEq, ts_rs::TS)]
 pub struct RegistrationRow {
@@ -6947,7 +6946,7 @@ pub struct RegistrationRow {
 ///
 /// **Seam-inbound with `value`.** Like a composed-prose include, this row is consumed at
 /// emit and never written into the lock's declaration table: the value lives in the
-/// projected manifest artifact, never a second copy the engine reads back (0018), so a lock
+/// projected manifest artifact, never a second copy the engine reads back, so a lock
 /// round-trip carries none.
 #[derive(Debug, Clone, Deserialize, PartialEq, ts_rs::TS)]
 pub struct SettingsRow {
@@ -6966,7 +6965,7 @@ pub struct SettingsRow {
 /// `blocks()` renders into the host's `member.<kind> <key>` fence. The sole fact
 /// source the read side consumes (`crate::builtin_kind::features`, matched by
 /// `host` address) — never a second copy of a value the engine reads back off its
-/// own rendering (0018, "the projection is not the database").
+/// own rendering.
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq, ts_rs::TS)]
 pub struct NestedMemberRow {
     /// The host member's own `kind:name` address.
@@ -8550,7 +8549,7 @@ impl RunsRow {
 
 impl RegistrationRow {
     /// The lock row records identity and collection address only — the folded `fields` are
-    /// the projected manifest artifact, never a second copy the engine reads back (0018).
+    /// the projected manifest artifact, never a second copy the engine reads back.
     fn to_table(&self) -> Table {
         let mut table = Table::new();
         table.insert("kind", value(self.kind.clone()));

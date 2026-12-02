@@ -39,7 +39,6 @@ export type {
   PathsTrigger,
   Playbook,
   PlaybookAttachments,
-  PlaybookExecution,
   PlaybookGuard,
   PlaybookInit,
   PlaybookInvocation,

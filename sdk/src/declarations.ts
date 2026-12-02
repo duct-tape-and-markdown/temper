@@ -446,8 +446,8 @@ function collectionAddressRow(facts: KindFacts): CollectionAddressRow | undefine
 
 /**
  * Lower a kind's exhaustive leaf-set witness into the row's `leaves` column: the
- * witness's own keys, in the order its author declared them (`kind.ts`'s `LeafSet`,
- * decision 0053 — the type is the declaration, and TypeScript erases it, so the record is
+ * witness's own keys, in the order its author declared them (`kind.ts`'s `LeafSet`:
+ * the type is the declaration, and TypeScript erases it, so the record is
  * how the corpus hands the key set over). `undefined` for a kind declaring no witness, so
  * its row omits the column.
  */
@@ -465,8 +465,7 @@ function leafSetRow(leaves: KindFacts["leaves"]): string[] | undefined {
  * extends the row with its `shape` marker and `collection_address`. A declared leaf-set
  * witness lowers to `leaves` ([`leafSetRow`]), absent for a kind declaring none. Advisory
  * `guidance`/`cite` pair rides alongside, locus-optional so an embedded kind's own
- * counsel reaches the lock the same way a nested-file kind's already does (decision
- * 0045) — callable for any locus; [`kindFactKindsInPlay`] decides which embedded kinds
+ * counsel reaches the lock the same way a nested-file kind's already does — callable for any locus; [`kindFactKindsInPlay`] decides which embedded kinds
  * actually take a row.
  */
 function kindFactRow(facts: KindFacts, admissions: AdmissionsByHost): KindFactRow {
@@ -694,8 +693,8 @@ function atLocusKindsInPlay(allKinds: readonly KindFacts[]): KindFacts[] {
  * The distinct kinds in play that take a kind-fact row: every non-embedded locus
  * unconditionally (a nested-file kind owns a file the engine must place, and places it
  * off its row, though it governs no glob to be discovered at), plus an embedded kind that
- * has something of its own for a row to carry: `guidance` or `cite` (decision 0045), or a
- * declared leaf set (decision 0053), or a `base` — a subkind the engine binds off its row. The leaf set is on this list for the reason the
+ * has something of its own for a row to carry: `guidance` or `cite`, or a
+ * declared leaf set, or a `base` — a subkind the engine binds off its row. The leaf set is on this list for the reason the
  * column exists — it teaches what a child carries *before* the surface holds a member of
  * it, and an embedded kind taking no row never reaches the lock to teach it. An embedded
  * kind declaring none of the three has nothing for the row to carry, and its members
@@ -1070,7 +1069,7 @@ function verifierRow(verifier: Verifier | undefined): VerifierRow | undefined {
  * The `contract` marker is what makes an authored empty clause array a declared contract:
  * a clause row count cannot tell `expect(kind, [])` from a kind the program never bound,
  * nor a root `contract: []` from silence, so declaredness rides its own fact and
- * `compose`'s two rows-or-default branches read it (decision 0072). It names its kind in
+ * `compose`'s two rows-or-default branches read it. It names its kind in
  * the row's `from` column — the same column an `edge` fact names its source kind in — and
  * omits `from` entirely for the root, the kind-absent-means-root discriminator a root
  * clause row already uses.
@@ -1400,7 +1399,7 @@ function admissionsByHost(harness: Harness): AdmissionsByHost {
  * beside each root-hosted roster member ({@link rootHostedRow}); the
  * fence rendering itself is unchanged
  * (`emit.ts`'s `resolveBody`) — this row is a second *read* of the same authored
- * value, never a second copy the engine reads back (0018).
+ * value, never a second copy the engine reads back.
  *
  * Refuses an unadmitted nesting before a byte is written: the corpus must admit the
  * value's kind over the hosting member's kind. `templates` derives from that same
@@ -1731,7 +1730,7 @@ function withHandlers(row: RegistrationRow, extra: readonly unknown[]): Registra
  *
  * A tap hook is an ordinary matcher group, so a tap whose (event, matcher) an authored
  * group already claims **is** that group's further handler rather than a second group at
- * the same key (0075): its handlers append to the claimant's `hooks` array in tap order,
+ * the same key: its handlers append to the claimant's `hooks` array in tap order,
  * and only an unclaimed pair mints a row of its own. The claimant is the first authored
  * row at the pair — a repeated pair joins one group rather than fanning the tap across
  * every one of them. Authored rows keep their own order and position, so the merge moves

@@ -262,7 +262,7 @@ pub enum CollectionKeyPath {
 
 /// The declared field the **marketplace half** of an `enabledPlugins` key surfaces under.
 /// A key is `<plugin>@<marketplace>`, a composite identity; the marketplace half is a
-/// declared edge to the `known-marketplace` member it names (decision 0039), so the read
+/// declared edge to the `known-marketplace` member it names, so the read
 /// splits it off the key and folds it on here — the one home the SDK's edge declaration
 /// (`sdk/src/builtins.ts`, `installedPlugin`'s `edgeFields`) and the reference graph that
 /// resolves it (`crate::graph`) both name, so the edge field and the value it reads cannot
@@ -334,7 +334,7 @@ impl CollectionKeyPath {
     /// [`key_field`](CollectionKeyPath::key_field) folds an event, so the reference graph
     /// reads it off the member's features. An `enabledPlugins` key is
     /// `<plugin>@<marketplace>`, whose marketplace half is a declared edge to the
-    /// `known-marketplace` member it names (decision 0039); the other key paths carry a
+    /// `known-marketplace` member it names; the other key paths carry a
     /// whole identity with no edge half. `None` also for a key carrying no non-empty
     /// marketplace segment — a malformed key names no marketplace to resolve, so it dangles
     /// under no forged empty name.
@@ -884,8 +884,7 @@ impl CustomKind {
     /// Nested-member facts are never derived here: [`builtin_kind::features`](
     /// crate::builtin_kind::features), the entry point every extract call site routes
     /// through, folds them in afterward off the lock's own declared
-    /// `Declarations::nested_members` rows (0018, "the projection is not the
-    /// database").
+    /// `Declarations::nested_members` rows.
     #[must_use]
     pub fn extract(&self, unit: &Unit) -> Features {
         self.extraction.extract(unit)

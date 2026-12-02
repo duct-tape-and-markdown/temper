@@ -10,7 +10,7 @@ its body's layout, so a spec's laws and invariants are typed, addressable,
 contracted members — content under the gate, not prose beside it.
 
 This file is the why and the cross-cutting invariants; the model is `model/`
-— eight nouns in three files; history lives in `decisions/` and git tags.
+— eight nouns in three files; history lives in git, commit bodies and tags.
 
 ## The problem
 
@@ -113,5 +113,5 @@ a stranger installs is the one that gates this repo; no separate finish line.
 
 Evergreen with a stable center: continuously reconciled against code, the
 kernel nouns (`model/`) its stable core — a kernel change is a deliberate
-ceremony recorded in `decisions/` and tagged, never an incidental edit.
+ceremony, one ruling per `specs:` commit, never an incidental edit.
 Structure, budgets, ceremony: `process/spec-system.md`.

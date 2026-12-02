@@ -264,7 +264,7 @@ test("ruleDefaultContract forbids Cursor keys, validates path globs, budgets bod
   assert.equal(ruleDefaultContract[1].predicate.field, "paths");
   // Both ends of `mention-reachable` are `paths`: the rule's own scope is the source,
   // the mentioned member's is the gate. Advisory — literal containment can be wrong, so
-  // it must not block (0028).
+  // it must not block.
   assert.equal(ruleDefaultContract[4].predicate.field, "paths");
   assert.equal(ruleDefaultContract[4].predicate.gate, "paths");
   assert.equal(ruleDefaultContract[4].severity, "advisory");
@@ -556,7 +556,7 @@ test("hook templates one embedded layer of handler — no path, unlike skill's f
 });
 
 test("hook() mints one matcher group however many handlers it fires — the group's field beside its array", () => {
-  // One call, one group (0075): the `matcher` is the group's own key and the handlers are
+  // One call, one group: the `matcher` is the group's own key and the handlers are
   // its ordered `hooks` array, so a two-handler group is one member with two positions
   // rather than two members at one address.
   const guard = hook({
@@ -981,7 +981,7 @@ test("settings-local is a local-locus json-document file kind owning .claude/set
 });
 
 test("settingsLocalDefaultContract types the structural container keys and leaves the rest opaque", () => {
-  // Near-empty by design: the residue stays opaque (0036), so no closed-keys clause — only
+  // Near-empty by design: the residue stays opaque, so no closed-keys clause — only
   // the three documented object-valued keys are gated, each as a `map`.
   assert.deepEqual(
     settingsLocalDefaultContract.map((c) => c.predicate.key),
@@ -1602,7 +1602,7 @@ test("a relocated built-in's added edge field is emitted, never silently dropped
   });
   const result = emit(h);
 
-  // Non-vacuity first (decision 0048's conservation bar): the relocated kind's edge
+  // Non-vacuity first: the relocated kind's edge
   // facts must actually be present before asserting what they say — an assertion over
   // an empty set passes for the very reason this entry exists.
   const edges = result.declarations.assembly.filter((row) => row.fact === "edge" && row.from === "rule");
@@ -1659,7 +1659,7 @@ test("relocating a built-in to its own root moves the emitted row's locus column
   const base = ruleKindRow(rule, "style");
   const moved = ruleKindRow(decisionRule, "0001-pick-a-root");
 
-  // Non-vacuity first (decision 0048's conservation bar): the two rows must actually
+  // Non-vacuity first: the two rows must actually
   // disagree about the locus before asserting what the moved one says — a row that
   // never moved satisfies the equalities below for the very reason this entry exists.
   assert.notDeepEqual(
@@ -1915,7 +1915,7 @@ test("a relocation wins over its base whichever order the two reach kinds-in-pla
     expect: [{ kind: routingRule, clauses: [] }],
   });
 
-  // Non-vacuity first (decision 0048's conservation bar): the assertion is pinned to a
+  // Non-vacuity first: the assertion is pinned to a
   // fact the base's own facts lack, so a dropped relocation cannot satisfy it — an empty
   // edge family is exactly what first-wins produced.
   assert.deepEqual(ruleEdgeFacts(relocationFirst), [ROUTES_TO]);

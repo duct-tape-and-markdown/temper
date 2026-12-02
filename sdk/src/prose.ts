@@ -477,7 +477,7 @@ export interface ResolvedEmbeddedLeaves {
  *
  * The one walk behind both faces of a composed body: the `member.<kind> <key>`
  * fence `emit` renders and the `nested_member` declaration row the engine reads.
- * Each face still reads the authored value for itself (0018's second read), but
+ * Each face still reads the authored value for itself (a second read), but
  * off this one resolution, so a dangling leaf mention refuses identically
  * whichever face runs — both name the leaf by the one context grammar
  * ``member.<kind> <key>: leaf `<child-path>` ``, a collection entry's child path
