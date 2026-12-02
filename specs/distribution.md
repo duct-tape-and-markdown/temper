@@ -30,9 +30,8 @@ program, riding the lock or embedded in the engine — none can drift.
    the area's standing facts, a skill whose `SKILL.md` routes to one topic
    file per procedure, every reference between them typed. Its axes are its
    trigger (paths, a nested location, or none), its invocation (model and
-   user, user only, model only), its topics, its enforcement attachments,
-   its execution (inline or forked to an agent), and the agents that preload
-   it. An attachment holds what must always be true, never a prose MUST: a
+   user, user only, model only), its topics and its enforcement
+   attachments. An attachment holds what must always be true, never a prose MUST: a
    clause; a guard hook that points an edit on the area's paths at its rule,
    or refuses it naming the rule, running temper's own `guard`, which reads
    the edit's path against the area the lock records; a fence of `ask`
@@ -52,10 +51,7 @@ program, riding the lock or embedded in the engine — none can drift.
    claim that the skill was not invoked. A pattern is one area with one
    intent: a shape without an area and an intent is a kind or a clause,
    never a pattern of its own.
-   Execution and preloading are declared but not yet offered: the types name
-   them, and setting one refuses at emit, naming the axis and where to
-   request it, so an author sees what the shape could do before it does. The
-   playbook derives what a hand-authored harness gets wrong: a user-only
+   The playbook derives what a hand-authored harness gets wrong: a user-only
    playbook's rule says to ask the user to run it, and its skill keeps its
    own required description, because a path rule loads only on a read, never
    before a file is touched and never on a search hit. A path-triggered
