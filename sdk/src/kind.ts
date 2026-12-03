@@ -11,10 +11,10 @@
  */
 
 import type { Prose, Text } from "./prose.js";
-import { memberProse } from "./prose.js";
+import { isTextSpan, memberProse } from "./prose.js";
 import type { Capability } from "./needs.js";
 import type { RequirementValue } from "./contract.js";
-import { ROOT_HOSTED_KINDS, TOOL_KIND, isOneSegment } from "./member-address.js";
+import { REQUIREMENT_KIND, ROOT_HOSTED_KINDS, TOOL_KIND, edgeLookupKey, isOneSegment, memberAddress, nestedAddress } from "./member-address.js";
 import type { EnforcementMode } from "./assembly.js";
 
 /** The brand {@link Remedy} keys on — unexported, so no value outside this module can carry it. */
@@ -145,6 +145,23 @@ export interface EdgeField {
    * "kind"). Omitted, the field holds one address.
    */
   readonly many?: true;
+  /**
+   * The field, left absent, takes each requirement the nearest enclosing member satisfies:
+   * the value's host, or, where that satisfies nothing, the member nesting it, outward.
+   * Emit's render and the lock's row both read the derived edges as the value's own
+   * ({@link withEnclosingSatisfies}). Declared only on a `many` field whose one target is
+   * the requirement kind, since a member's `satisfies` names requirements and may name
+   * several (`specs/model/representation.md`, "kind"). Omitted, an absent field stays absent.
+   */
+  readonly enclosingSatisfies?: true;
+  /**
+   * The field's edges never lead back to where they start: emit refuses a composition
+   * whose edges through it cycle, naming the cycle ({@link refuseAcyclicCycles}). Declared
+   * only on a field between members of one kind — its one target is a kind carrying this
+   * very field, so a kind declaring it names itself through a `to` getter
+   * (`specs/model/representation.md`, "kind"). Omitted, the field's edges may cycle.
+   */
+  readonly acyclic?: true;
 }
 
 /** The kind names an edge's `to` set lists, in declared order — the names the lock records. */
@@ -273,7 +290,7 @@ export type Shape = "fields";
  *
  * The record is **exhaustive** — `-?` strips optionality, so omitting one key of `T` is a
  * compile error and a key that is not `T`'s own is one too. That binding is what keeps
- * the witness from degrading into the free-hand leaf schema the decision rejected: a
+ * the witness from degrading into a free-hand leaf schema: a
  * partial set is unwritable rather than merely discouraged.
  *
  * Key order is the order the lowered row carries (`declarations.ts`), so a kind's leaves
@@ -972,6 +989,51 @@ export function kind<T extends object>(typed: KindFacts<T>, options: KindOptions
   return defineKind(typed, options);
 }
 
+/**
+ * Refuse an edge field declaring `enclosingSatisfies` that could not hold what it takes:
+ * a member's `satisfies` names requirements, possibly several, so the field is `many` and
+ * its one target is the requirement kind.
+ */
+function refuseEnclosingSatisfiesOff(facts: KindFacts): void {
+  for (const edge of facts.edgeFields ?? []) {
+    if (edge.enclosingSatisfies !== true) continue;
+    if (edge.many !== true || edge.to.length !== 1 || edge.to[0].key !== REQUIREMENT_KIND) {
+      throw new Error(
+        `kind \`${facts.name}\`: edge field \`${edge.field}\` declares \`enclosingSatisfies\`, so it ` +
+          `must be declared \`many\` with the requirement kind as its one target — an enclosing ` +
+          `member's \`satisfies\` names requirements, and may name several.`,
+      );
+    }
+  }
+}
+
+/**
+ * Refuse an `acyclic` edge field of kind `name` that runs anywhere but between members of
+ * one kind: its one target must carry this very field, declared or inherited, or no edge
+ * through it could ever lead back. A `to` getter naming the kind it is declared on cannot
+ * be read while that kind is still being declared; such a field is judged when emit reads
+ * it ({@link refuseAcyclicCycles}).
+ */
+function refuseAcyclicOff(name: string, edgeFields: readonly EdgeField[]): void {
+  for (const edge of edgeFields) {
+    if (edge.acyclic !== true) continue;
+    let to: EdgeField["to"];
+    try {
+      to = edge.to;
+    } catch (error) {
+      if (error instanceof ReferenceError) continue;
+      throw error;
+    }
+    if (to.length !== 1 || !(to[0].facts.edgeFields ?? []).includes(edge)) {
+      throw new Error(
+        `kind \`${name}\`: edge field \`${edge.field}\` declares \`acyclic\`, so its one target ` +
+          `must be its own kind — an acyclic edge runs between members of one kind, and an edge ` +
+          `into another kind never leads back through this field (specs/model/representation.md, "kind").`,
+      );
+    }
+  }
+}
+
 /** {@link kind} over the whole facts union — the body every overload shares, and the entry
  * {@link relocate} takes, since a relocated facts value is any locus's. */
 function defineKind<T extends object>(typed: KindFacts<T>, options: DefineOptions): KindDefinition<T> {
@@ -981,6 +1043,8 @@ function defineKind<T extends object>(typed: KindFacts<T>, options: DefineOption
   // the erased surface admits, which is all this assertion claims.
   const facts = typed as KindFacts;
   if (collectionAddressOf(facts) !== undefined) manifestOf(facts);
+  refuseEnclosingSatisfiesOff(facts);
+  refuseAcyclicOff(facts.name, facts.edgeFields ?? []);
   const body = options.body;
   const plain = new Set(body?.plain ?? []);
   const construct = (init: MemberInit<T>): Member => ({
@@ -1079,11 +1143,14 @@ export function manifestOf(facts: KindFacts): string {
  * read as a relocation rather than a name collision on the reading side.
  */
 export interface KindRelocation<T extends object> {
-  /** The edge fields this relocation adds, each over a field of the kind's own surface. */
-  readonly edgeFields?: readonly {
+  /**
+   * The edge fields this relocation adds, each over a field of the kind's own surface and
+   * taking {@link EdgeField}'s own `many`, `enclosingSatisfies` and `acyclic`, refused as
+   * {@link kind} refuses them.
+   */
+  readonly edgeFields?: readonly (Pick<EdgeField, "to" | "many" | "enclosingSatisfies" | "acyclic"> & {
     readonly field: keyof T & string;
-    readonly to: EdgeField["to"];
-  }[];
+  })[];
   /**
    * The locus this relocation moves the kind's members to — root and glob, the two
    * columns the lock reader's overlay writes back. A file locus's `commitment` class is
@@ -1712,16 +1779,13 @@ export interface EmbeddedMemberCollectionEntry {
  * (`pipeline.md`, "Emit"). There is no prescribed child-kind ontology — a
  * corpus that wants one declares its own child kind with the same machinery.
  */
-/** One authored leaf: text, or a `many` edge field's addresses. */
-export type LeafValue = string | Text | readonly string[];
-
 export interface EmbeddedMemberValue {
   /** The child kind this value instantiates — the fence info string's `member.<kind>`. */
   readonly kind: string;
   /** The value's key — the identity a leaf address carries (`surface-authority`). */
   readonly key: string;
   /**
-   * Leaves: authored strings, law-5 protected one by one, or a `Text` template carrying
+   * Leaves: authored strings, or a `Text` template carrying
    * its own mentions — a leaf mention lifts into the host's mention rows and resolves the
    * way a member-level `Text` body does — or, on an edge field declared `many`, the list
    * of addresses it names.
@@ -1738,6 +1802,9 @@ export interface EmbeddedMemberValue {
    */
   readonly edgeFields?: readonly EdgeField[];
 }
+
+/** One authored leaf: text, or a `many` edge field's addresses. */
+export type LeafValue = string | Text | readonly string[];
 
 /**
  * One resolved sibling-collection entry: its own key plus its leaf fields,
@@ -1759,7 +1826,7 @@ export interface ResolvedEmbeddedMemberCollectionEntry {
 export interface EdgeTargetFacts {
   /** The target member's identity within its kind. */
   readonly name: string;
-  /** The target's `kind:name` address — what the edge field's leaf authored. */
+  /** The target's canonical address, whichever spelling the edge field's leaf authored. */
   readonly address: string;
   /** The target member's kind. */
   readonly kind: string;
@@ -1856,6 +1923,187 @@ export function embeddedMemberValue(init: {
   };
 }
 
+/** One element of an edge that names its target: an address, or the composed value itself. */
+export type EdgeTargetRef = string | EmbeddedMemberValue;
+
+// Held beside the value, never on it, so a value's shape stays what its author composed.
+const ORIGIN = new WeakMap<EmbeddedMemberValue, EmbeddedMemberValue>();
+const VALUE_EDGES = new WeakMap<EmbeddedMemberValue, Readonly<Record<string, EdgeTargetRef | readonly EdgeTargetRef[]>>>();
+
+function originOf(value: EmbeddedMemberValue): EmbeddedMemberValue {
+  return ORIGIN.get(value) ?? value;
+}
+
+/**
+ * `value` with `leaves` in place of its own, still the value it copies: an edge naming
+ * either by value finds where the copy is composed. A composer that restamps a value (a
+ * heading's depth, an inherited edge) copies it through this.
+ */
+export function copiedValue(value: EmbeddedMemberValue, leaves: EmbeddedMemberValue["leaves"]): EmbeddedMemberValue {
+  const copy = { ...value, leaves };
+  ORIGIN.set(copy, originOf(value));
+  const edges = VALUE_EDGES.get(value);
+  if (edges !== undefined) VALUE_EDGES.set(copy, edges);
+  return copy;
+}
+
+/**
+ * `value` as composed into `host`, each edge field declaring `enclosingSatisfies` that it
+ * leaves absent filled with each requirement the nearest enclosing member satisfies — `host`,
+ * or, where `host` satisfies nothing, the member nesting it, and so on outward. A value
+ * whose enclosing members satisfy nothing keeps the field absent.
+ */
+export function withEnclosingSatisfies(host: Member, value: EmbeddedMemberValue): EmbeddedMemberValue {
+  const absent = (value.edgeFields ?? []).filter(
+    (edge) => edge.enclosingSatisfies === true && value.leaves[edge.field] === undefined,
+  );
+  if (absent.length === 0) return value;
+  let enclosing: Member | undefined = host;
+  while (enclosing !== undefined && enclosing.satisfies.length === 0) enclosing = enclosing.host;
+  if (enclosing === undefined) return value;
+  const leaves: Record<string, LeafValue> = { ...value.leaves };
+  for (const edge of absent) {
+    const [target] = edge.to;
+    leaves[edge.field] = enclosing.satisfies.map((name) =>
+      memberAddress({ kind: target.key, name, facts: target.facts } as unknown as Member, isRootHosted),
+    );
+  }
+  return copiedValue(value, leaves);
+}
+
+/**
+ * Refuse a composition whose edges through an `acyclic` edge field lead back to where they
+ * start. Each such field is its own graph, its nodes every composed member and embedded
+ * value carrying it, so a cycle may run through values composed in several hosts.
+ *
+ * `nodeOf` reads a lookup key the way the edge resolver does, to the one node address it
+ * names, so an edge spelled by bare key reaches the same node its full address would. A
+ * key it names no one node for (dangling, or a bare key several hosts carry) stays as it
+ * is and leads nowhere: refusing it is the resolver's job. It is read only once every edge
+ * is drawn, so a value edge's own refusal (dangling, ambiguous) comes first.
+ *
+ * # Throws
+ * Naming the field and the cycle's addresses in order, from the first one reached; or
+ * where an `acyclic` field's target is not its own kind ({@link refuseAcyclicOff}).
+ */
+export function refuseAcyclicCycles(
+  members: readonly Member[],
+  composed: ComposedValues,
+  nodeOf: (lookup: string) => string | undefined,
+): void {
+  const graphs = new Map<EdgeField, Map<string, readonly string[]>>();
+  const draw = (kindName: string, address: string, edgeFields: readonly EdgeField[], read: (field: string) => unknown): void => {
+    const acyclic = edgeFields.filter((edge) => edge.acyclic === true);
+    if (acyclic.length === 0) return;
+    refuseAcyclicOff(kindName, acyclic);
+    for (const edge of acyclic) {
+      const value = read(edge.field);
+      const targets = typeof value === "string" ? [value] : Array.isArray(value) ? (value as string[]) : [];
+      if (targets.length === 0) continue;
+      const names = edgeTargetNames(edge);
+      let graph = graphs.get(edge);
+      if (graph === undefined) graphs.set(edge, (graph = new Map()));
+      graph.set(address, targets.map((target) => edgeLookupKey(target, names)));
+    }
+  };
+  for (const member of members) {
+    const host = memberAddress(member, isRootHosted);
+    const fields = new Map(member.fields);
+    draw(member.kind, host, member.facts.edgeFields ?? [], (field) => fields.get(field));
+    if (member.prose?.kind !== "blocks") continue;
+    for (const value of member.prose.values) {
+      if (isTextSpan(value)) continue;
+      const resolved = withResolvedValueEdges(value, composed, `member.${value.kind} ${value.key}`);
+      draw(value.kind, nestedAddress(host, value.kind, value.key), value.edgeFields ?? [], (field) => resolved.leaves[field]);
+    }
+  }
+  for (const [edge, graph] of graphs) {
+    const done = new Set<string>();
+    const visit = (address: string, path: readonly string[]): void => {
+      const at = path.indexOf(address);
+      if (at !== -1) {
+        throw new Error(
+          `\`${address}\`: its \`${edge.field}\` edges lead back to it ` +
+            `(${[...path.slice(at), address].map((a) => `\`${a}\``).join(" → ")}), and the field declares ` +
+            `\`acyclic\` — break the cycle at one of its edges.`,
+        );
+      }
+      if (done.has(address)) return;
+      for (const next of graph.get(address) ?? []) visit(nodeOf(next) ?? next, [...path, address]);
+      done.add(address);
+    };
+    for (const address of graph.keys()) visit(address, []);
+  }
+}
+
+/**
+ * `value` drawing the edge `field` to `targets`: a list for a `many` field, one target for
+ * a single one. A target named by value resolves at emit to the address it is composed at
+ * ({@link withResolvedValueEdges}).
+ */
+export function withValueEdge(
+  value: EmbeddedMemberValue,
+  field: string,
+  targets: EdgeTargetRef | readonly EdgeTargetRef[],
+): EmbeddedMemberValue {
+  const copy = copiedValue(value, value.leaves);
+  VALUE_EDGES.set(copy, { ...VALUE_EDGES.get(value), [field]: targets });
+  return copy;
+}
+
+/** Each composed embedded value → every `<host-address>/<kind>/<key>` it is composed at. */
+export type ComposedValues = ReadonlyMap<EmbeddedMemberValue, readonly string[]>;
+
+/** Where every embedded value in `members`' bodies is composed. */
+export function composedValues(members: readonly Member[]): ComposedValues {
+  const at = new Map<EmbeddedMemberValue, string[]>();
+  for (const member of members) {
+    if (member.prose?.kind !== "blocks") continue;
+    const host = memberAddress(member, isRootHosted);
+    for (const value of member.prose.values) {
+      if (isTextSpan(value)) continue;
+      const address = nestedAddress(host, value.kind, value.key);
+      const addresses = at.get(originOf(value));
+      if (addresses === undefined) at.set(originOf(value), [address]);
+      else addresses.push(address);
+    }
+  }
+  return at;
+}
+
+/**
+ * `value` with each edge it names by value written as the address its target is composed
+ * at, in authored order beside the elements it names by address.
+ *
+ * # Throws
+ * If a target is composed nowhere (a dangling edge) or in two places (an ambiguous one).
+ */
+export function withResolvedValueEdges(value: EmbeddedMemberValue, composed: ComposedValues, context: string): EmbeddedMemberValue {
+  const edges = VALUE_EDGES.get(value);
+  if (edges === undefined) return value;
+  const leaves: Record<string, LeafValue> = { ...value.leaves };
+  for (const [field, targets] of Object.entries(edges)) {
+    const resolve = (target: EdgeTargetRef): string => {
+      if (typeof target === "string") return target;
+      const at = composed.get(originOf(target)) ?? [];
+      const named = `${context}: edge field \`${field}\` names \`${target.kind}\` \`${target.key}\` by value`;
+      if (at.length === 0) {
+        throw new Error(`${named}, which is composed nowhere — compose it into a body, or the edge dangles.`);
+      }
+      if (at.length > 1) {
+        throw new Error(`${named}, which is composed in ${at.length} places (${at.map((a) => `\`${a}\``).join(", ")}) — compose it once.`);
+      }
+      return at[0]!;
+    };
+    leaves[field] = isTargetList(targets) ? targets.map(resolve) : resolve(targets);
+  }
+  return copiedValue(value, leaves);
+}
+
+function isTargetList(targets: EdgeTargetRef | readonly EdgeTargetRef[]): targets is readonly EdgeTargetRef[] {
+  return Array.isArray(targets);
+}
+
 /**
  * Refuse a leaf whose shape its field does not take: a list on any field but an edge field
  * declared `many`, an element that is no non-empty address, or a single value on a `many`
@@ -1908,9 +2156,7 @@ function refuseLeafShapes(
  * this one twice — it judges a committed lock (hand-edited, or written by an older SDK),
  * this one judges the composing program.
  *
- * Scoped to the member's own key: a `collections` entry key lands inside the **leaf tail**,
- * which the grammar defines as the whole remainder after the third slash, so it aliases
- * nothing and is deliberately left legal.
+ * Scoped to the member's own key: a `collections` entry key is not refused here.
  *
  * # Throws
  * If `key` is empty or carries `/`.

@@ -368,7 +368,13 @@ nothing runs is reported. Its default is the temper package's bin, rendered
 as the anchored `.bin` path; an unrepresented harness keeps `temper` on the
 PATH. A `{ package, bin }` tool runs at the version its program's lockfile
 records, the lockfile named by the program's `packageManager` field, read and
-never guessed: npm's or pnpm's. A field that is absent or names another
+never guessed: npm's or pnpm's. A package tool may name the **project**
+whose dependency it is, a directory relative to the repository root: that
+directory's `packageManager` field and lockfile then record its version,
+and its anchored `.bin` lays out its path, in place of the program's. A
+check runner the project's own suite runs under is the project's
+dependency, and a copy installed beside the program would pin a version
+the judgment never runs at. A field that is absent or names another
 manager refuses by name, and a package the lockfile does not record, or no
 lockfile at all, is an advisory finding on the tool. A command has no home
 beside its tool member, because runners reach a command through edges and

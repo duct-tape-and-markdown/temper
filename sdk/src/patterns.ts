@@ -65,6 +65,7 @@ export type {
   ProcedureInit,
   Section,
   Step,
+  Unverified,
   Words,
 } from "./vocabulary.js";
 export {
@@ -75,6 +76,7 @@ export {
   fact,
   factOf,
   intentTrace,
+  reviewRemainder,
   invariant,
   invariantOf,
   orient,

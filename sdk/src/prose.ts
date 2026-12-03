@@ -1,5 +1,5 @@
 /**
- * Prose — three constructors, one field type. A member's words are data the
+ * Prose — one field type. A member's words are data the
  * member declares: `file()` for a document that keeps its medium, an inline
  * {@link Text} for short prose — spelled `` text`…` `` or `span()` — and `blocks()`
  * for a composed body that interleaves verbatim prose spans with embedded-member values in
@@ -216,8 +216,7 @@ export interface Text {
  * the write-side mirror of a layout's ordered regions. A {@link Text} span stays
  * prose — it carries its own mentions and includes and mints no wrapper member;
  * an embedded value renders to its `member.<kind> <key>` TOML fence, byte-identical
- * to the same value authored as a fence directly and read back by the
- * engine's fold (`src/extract.rs` `parse_embedded_info`/`parse_embedded_member`).
+ * to the same value authored as a fence directly.
  */
 export interface Blocks {
   readonly kind: "blocks";

@@ -40,7 +40,18 @@ The type of a member. A kind declares
   render reads the resolved targets in that order. The list is a typed
   value on the wire, never a delimiter inside a string leaf, since
   splitting a leaf is mining. Only an edge field takes a list; a prose leaf
-  is one string,
+  is one string. An edge to an embedded member may name the composed value
+  itself: the program resolves it to the address where it is composed, so
+  the target's identity travels by import as a kind's does, never as an
+  address spelled by convention. A value composed nowhere is a dangling
+  edge and one composed in two places is ambiguous, both refused at emit.
+  An edge field to the requirement kind may declare that, left absent, it
+  takes each requirement the nearest enclosing member satisfies; the
+  program writes those edges to the lock as the node's own. It is a fact
+  of the field, so emit branches on no field's name, and any kind may
+  declare it. So is refusing a cycle: an edge field between members of one
+  kind may declare its edges acyclic, and emit refuses a composition whose
+  edges through it lead back to where they start, naming the cycle,
 - a **format**, one of a closed set the engine implements
   (`yaml-frontmatter`, `json-document`, `toml-document`), each with two
   one-way faces: the canonical writer for projections and the lenient reader

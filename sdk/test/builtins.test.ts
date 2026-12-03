@@ -1344,7 +1344,7 @@ test("tool is a root-hosted embedded kind carried as nested rows and projected n
   assert.equal(result.members.filter((m) => m.kind === "tool").length, 0, "a tool projects no file");
   assert.equal(result.registrations.length, 0, "a tool registers nothing");
   const row = result.declarations.kinds.find((k) => k.name === "tool")!;
-  assert.deepEqual(row.leaves, ["package", "bin", "file", "system"]);
+  assert.deepEqual(row.leaves, ["package", "bin", "project", "file", "system"]);
 });
 
 test("a tool states exactly one non-blank variant", () => {
@@ -1353,6 +1353,14 @@ test("a tool states exactly one non-blank variant", () => {
     () => tool({ system: "jq", file: "x.sh" } as unknown as Parameters<typeof tool>[0]),
     /exactly one of/,
   );
+});
+
+test("only a package tool names a project", () => {
+  assert.throws(
+    () => tool({ system: "jq", project: "app" } as unknown as Parameters<typeof tool>[0]),
+    /`project` names where/,
+  );
+  assert.throws(() => tool({ package: "vitest", bin: "vitest", project: " " }), /`project` is blank/);
 });
 
 test("skill/command register on both documented invocation channels, skill on its paths listing too; rule on its placement too; agent/memory carry a singleton set", () => {

@@ -22,8 +22,7 @@
 //! private re-derivation, so `why`'s edge narration cannot disagree with `graph::check`.
 //! None adds engine semantics and none ever gates: `explain` returns narration, and
 //! `main` prints it and exits zero on every input, ambiguous or unknown targets included
-//! (the read family is not the gate; a reporting verb whose exit code CI trusts is
-//! exactly what the Decision rejects).
+//! (the read family is not the gate, so no exit code of its can be one CI trusts).
 //!
 //! The output is a **teaching surface**, not a table dump: full sentences over the author's own artifacts, in the
 //! corpus's vocabulary. The narration is derived, never persisted.
@@ -3550,8 +3549,7 @@ pub fn explain_target(
     let by_kind = compose::assemble_by_kind(&builtin_features, &custom_kinds, &embedded_features);
 
     // The one requirement namespace: the assembly's declared `[requirement.*]`
-    // roster — a custom-kind member has no channel of its own to publish one (the
-    // pre-0016 own-path surface that once carried it is retired).
+    // roster — a custom-kind member has no channel of its own to publish one.
     let roster: BTreeMap<String, compose::Requirement> = declarations
         .requirements
         .iter()
@@ -3757,7 +3755,12 @@ pub fn explain_target(
             narration.push('\n');
             narration.push_str(&matches);
         }
-        let version = crate::tool::version_strand(&declarations.nested_members, &workspace, name)?;
+        let version = crate::tool::version_strand(
+            &declarations.nested_members,
+            &workspace,
+            harness_root,
+            name,
+        )?;
         if !version.is_empty() {
             narration.push('\n');
             narration.push_str(&version);

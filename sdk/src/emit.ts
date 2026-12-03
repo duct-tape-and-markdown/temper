@@ -15,6 +15,7 @@ import { sep } from "node:path";
 
 import type { Harness } from "./assembly.js";
 import type {
+  ComposedValues,
   EdgeField,
   EdgeTargetFacts,
   EmbeddedMemberValue,
@@ -22,7 +23,7 @@ import type {
   Member,
   ResolvedEmbeddedMemberValue,
 } from "./kind.js";
-import { edgeTargetNames, isRootHosted, templatesOf } from "./kind.js";
+import { composedValues, edgeTargetNames, isRootHosted, refuseAcyclicCycles, templatesOf, withEnclosingSatisfies, withResolvedValueEdges } from "./kind.js";
 import type { Mentionable, MentionScope, Text } from "./prose.js";
 import { checkMentions, defersToGate, isTextSpan, renderText, resolveEmbeddedLeaves } from "./prose.js";
 import { permissionUnion, withDerivedPermissions } from "./needs.js";
@@ -100,6 +101,8 @@ export interface ResolveOptions {
    * field defers to `check` with no facts derived.
    */
   readonly members?: ReadonlyMap<string, EdgeTarget>;
+  /** Where each embedded value is composed — what an edge naming a value by itself resolves to. */
+  readonly composed?: ComposedValues;
 }
 
 /** The {@link MentionScope} a set of {@link ResolveOptions} names — its two sets, each defaulting to empty. */
@@ -381,7 +384,7 @@ function relativeProjection(from: string, to: string): string {
  * keyed by edge field: the declaring kind names which leaves are addresses, and each
  * address resolves against the program's composed members — the same table a mention
  * resolves against. The facts are read off the resolved target, so a format that
- * selects them renders a reference true by construction; the four are the whole set.
+ * selects them renders a reference true by construction.
  *
  * An unfilled leaf is no edge, so it contributes no entry: requiredness is the kind's
  * own field schema, which fails in the author's program at compose time. A filled leaf
@@ -498,7 +501,7 @@ function isNested(target: EdgeTarget): target is readonly EmbeddedTarget[] {
 }
 
 /**
- * The four derived facts one resolved edge target contributes, read off the target
+ * The derived facts one resolved edge target contributes, read off the target
  * itself and never off the citing instance. A member answers with its own identity, its own
  * {@link memberAddress} — the canonical one, whichever of its spellings the leaf authored,
  * so a file child cited by its bare key still renders the host-qualified address it
@@ -559,13 +562,19 @@ function resolvedTargetFacts(host: Member, target: EdgeTarget, reference: string
  * own job — the edge fields' target facts derived off the resolved top-level leaves.
  * Called on both the default-TOML and the `render`-hook path before either reads a
  * leaf, so refusing on a dangling embedded-kind leaf mention never depends on whether
- * the kind declares `render` (`pipeline.md`, "Emit", the "Refusing" bullet).
+ * the kind declares `render` (`pipeline.md`, "Emit", the "Refusing" bullet). The value
+ * is read with the edges it inherits from `host` ({@link withEnclosingSatisfies}),
+ * and each edge it names by value written as its target's address.
  */
 function resolveMemberLeaves(
   host: Member,
-  value: EmbeddedMemberValue,
+  authored: EmbeddedMemberValue,
   options: ResolveOptions,
 ): ResolvedEmbeddedMemberValue {
+  const value = withEnclosingSatisfies(
+    host,
+    withResolvedValueEdges(authored, options.composed ?? new Map(), `member.${authored.kind} ${authored.key}`),
+  );
   const { leaves, collections, addresses } = resolveEmbeddedLeaves(value, scopeOf(options));
   const edges = edgeTargetFacts(host, value, leaves, addresses, options);
   return {
@@ -899,13 +908,8 @@ function isProjected(member: Member): boolean {
 
 /**
  * The resolved absolute path of a `file()` prose asset, or `undefined` for
- * `text`/`blocks` prose (or no prose) — the lift's own-path detection
- * (drift: the lock is what names a path a
- * projection, so the engine needs each `file()` member's true source path to
- * tell a lifted member's own file apart from a generated one). Resolves
- * against the declaring module's own `import.meta.url` (`prose.moduleUrl`),
- * never the process cwd — the path is the stating module's, not the
- * workspace's.
+ * `text`/`blocks` prose (or no prose). Resolves against the declaring module's
+ * own `import.meta.url` (`prose.moduleUrl`), never the process cwd.
  */
 function fileSourcePath(member: Member): string | undefined {
   const prose = member.prose;
@@ -1053,6 +1057,19 @@ function requirementTargets(harness: Harness): Array<[string, EdgeTarget]> {
       [bareLookupKey(requirement.key, name), target],
     ];
   });
+}
+
+/**
+ * The one address a member-table entry names: a member's own, or the nested address of the
+ * embedded value one host carries. `undefined` for no entry, or a bare key several hosts
+ * carry, which names no one node.
+ */
+function nodeAddress(target: EdgeTarget | undefined): string | undefined {
+  if (target === undefined) return undefined;
+  if (!isNested(target)) return memberAddress(target, isRootHosted);
+  if (target.length !== 1) return undefined;
+  const { host, value } = target[0]!;
+  return nestedAddress(memberAddress(host, isRootHosted), value.kind, value.key);
 }
 
 /**
@@ -1220,10 +1237,15 @@ export function loadedLocalModules(): string[] {
 export function emit(program: Harness): EmitResult {
   const harness = withDerivedPermissions(withGuidanceRules(withReference(program)));
   refuseBrokenSource(harness);
+  const composed = composedValues(harness.members);
+  let table: Map<string, EdgeTarget> | undefined;
+  const tableOnce = (): Map<string, EdgeTarget> => (table ??= memberTable(harness));
+  refuseAcyclicCycles(harness.members, composed, (lookup) => nodeAddress(tableOnce().get(lookup)));
   const resolve: ResolveOptions = {
     mentionable: declaredAddresses(harness),
     deferrableKinds: declaredAtLocusKinds(harness),
-    members: memberTable(harness),
+    members: tableOnce(),
+    composed,
   };
   // Read once, ahead of both passes: the set is a fact about this run, not the harness.
   const modules = loadedLocalModules();
@@ -1234,6 +1256,7 @@ export function emit(program: Harness): EmitResult {
       edgePlacements(harness, resolve),
       renderedExtents(harness, resolve),
       modules,
+      composed,
     );
     return {
       declarations,

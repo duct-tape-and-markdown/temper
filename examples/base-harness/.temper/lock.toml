@@ -1,4 +1,4 @@
-engine = "0.0.30+unreleased.5ab38af60962"
+engine = "0.0.31+unreleased.573bfa09febe"
 
 [[decision]]
 name = "authority-arrow"
@@ -87,8 +87,8 @@ emit_hash = "56f40527068b867a2ab87e93bb88f4a596b971352c3ddbcdfad1c4aeaee6ad5c"
 [[skill]]
 name = "temper"
 source_path = ".claude/skills/temper/SKILL.md"
-source_hash = "d1edb486ab21eb3481a3593e6e0d20e8d50fd6470a29ed085f42f16b84d4236f"
-emit_hash = "d1edb486ab21eb3481a3593e6e0d20e8d50fd6470a29ed085f42f16b84d4236f"
+source_hash = "1bdac3908f9e2ca69f78fe1820586e54930cea8fed0aae4bf7cdda3dff7c33b9"
+emit_hash = "1bdac3908f9e2ca69f78fe1820586e54930cea8fed0aae4bf7cdda3dff7c33b9"
 
 [[superseded-decision]]
 name = "per-change-doc-duty"
@@ -230,7 +230,7 @@ templates = [{ kind = "invariant" }]
 name = "tool"
 unit_shape = "file"
 shape = "fields"
-leaves = ["package", "bin", "file", "system"]
+leaves = ["package", "bin", "project", "file", "system"]
 
 [[declaration.clause]]
 id = "decision.unique-name"

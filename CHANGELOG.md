@@ -9,6 +9,78 @@ breaking changes. Releases are small and frequent.
 
 ## [Unreleased]
 
+## [0.0.31] — 2026-12-03
+
+### Upgrading from 0.0.30
+
+Each line is what a 0.0.30 setup may see first, then what to do.
+[`docs/MIGRATING-0.0.31.md`](docs/MIGRATING-0.0.31.md) walks each one.
+
+- **`tsc` reports `Property 'line' does not exist on type 'InvariantNode'`**,
+  or that `{ line: string; }[]` is not assignable to `summaryOf`. Pass the
+  nodes to `summaryOf` and write each line from the node's own fields
+  with its third argument.
+- **`check` stops reporting a fact whose source begins `UNVERIFIED`.**
+  Retype that source as `{ unverified: "<what is missing>" }`, and bind
+  `vocabularyContracts` to report it.
+- **`check` reports `root.engine-matches` on your lock.** Re-emit with
+  `temper emit .temper` and commit the lock.
+
+### Breaking
+
+- **`InvariantNode.line` and `FactNode.line` are removed.** A node carries
+  the fields a summary reads (an invariant's `title` and `rule`, a fact's
+  `claim`). `summaryOf(key, nodes, line?)` takes the nodes themselves.
+  Its optional `line` writes each line from them, and defaults to the
+  invariant's rule or the fact's claim. A summary can no longer be fed
+  hand-built `{ line }` objects, so it cannot disagree with its nodes
+  (temper#86).
+- **A fact's uncited source is typed, never matched by words.** `source`
+  is cited text or `{ unverified: <what is missing> }`. The lock row's
+  new `sourced` leaf records which. A source string that begins
+  `UNVERIFIED` now reads as cited. A blank source refuses by naming the
+  marker (temper#85).
+
+### Added
+
+- **An invariant may be held through the standards beneath it**
+  (`held: { standards: [...], review? }`). A standard is an invariant at
+  a lower altitude, composed a heading beneath its principle, with its own
+  holder. The edge names it by the node itself. The `review` words, when
+  given, are the declared remainder no standard holds. A cycle among
+  standards refuses at emit. **`reviewRemainder`** is an unbound contract
+  in `@dtmd/temper/patterns` that reports each invariant held by review
+  alone.
+- **`vocabularyContracts` reports a fact typed unverified** at advisory,
+  beside an invariant held by nothing.
+- **A node with no `serves` serves what its enclosing member satisfies**
+  (the host, or the member nesting it), so `intentTrace` no longer
+  reports a playbook's pointer directive, and no node restates its host's
+  requirement (temper#83, temper#87). The default is a fact the edge
+  field declares (`enclosingSatisfies`), so an adopter kind may declare it
+  too.
+- **An invariant's `fix` names its procedure by value.** The address
+  string still works.
+- **A package tool may name its `project`** (`tool({ package, bin,
+  project: "." })`). The tool then reads that project's `packageManager`,
+  lockfile and `node_modules/.bin`, so `tool.unlocked` stops firing for a
+  tool the repository's own lockfile pins (temper#84).
+- **An edge field may declare `acyclic`.** Emit refuses a composition
+  whose edges through it lead back to their start, naming the cycle. The
+  standards edge declares it.
+- **A subkind or relocation's edge field takes `many`,
+  `enclosingSatisfies` and `acyclic`**, as a fresh kind's does.
+
+### Fixed
+
+- **A missing layout field section after a populated collection reads
+  empty** instead of refusing with `SwallowedHeading`. Fields bind their
+  headings by name, so a collection could not have taken it.
+- **A collection missing after a bound field reads empty**
+  (`[collection, field, collection]`) instead of refusing with
+  `SwallowedHeading`. A heading before the field's own can't belong to a
+  region after it. `[collection, collection]` still refuses.
+
 ## [0.0.30] — 2026-12-02
 
 ### Upgrading from 0.0.29

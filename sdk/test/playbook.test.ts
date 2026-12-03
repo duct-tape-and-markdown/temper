@@ -449,6 +449,60 @@ test("a procedure topic renders done-means, steps by position and its check; a s
   assert.deepEqual(book.topics.find((t) => t.name === "pinned")!.inputs, [pin]);
 });
 
+/** One standard topic's body, emitted through a playbook. */
+function standardBody(body: ReturnType<typeof standard>): string {
+  const book = playbook({
+    name: "area",
+    description: "Use in the area.",
+    facts: doc(orient("about", "The area.")),
+    topics: [{ name: "pinned", when: "fixing a bug", prose: body }],
+  });
+  const out = emit(harness({ members: [...book.members], admit: admission() })).members;
+  return out.find((m) => m.name === "pinned")!.body;
+}
+
+const lower = invariantOf({
+  key: "red-on-base",
+  title: "A test line fails on the base",
+  rule: "Each test line fails on the pre-fix tree.",
+  tell: "a line green on the base.",
+  held: "none",
+});
+
+test("a standard topic renders a principle's standards after the directives after places beneath it", () => {
+  const principle = invariantOf({
+    key: "pinned",
+    title: "A fix ships its test",
+    rule: "A fix ships the test that would have caught it.",
+    tell: "a green pre-fix tree.",
+    held: { standards: [lower] },
+  });
+  const body = standardBody(standard({ invariants: [principle], after: [direct("pre-fix", "The test fails on the pre-fix tree.")] }));
+  const directive = body.indexOf("The test fails on the pre-fix tree.");
+  const heading = body.indexOf("## A test line fails on the base");
+  assert.ok(directive > 0 && heading > directive, body);
+});
+
+test("a standard topic whose principle has no standards renders its after directives directly beneath it", () => {
+  const body = standardBody(standard({ invariants: [lower], after: [direct("pre-fix", "The test fails on the pre-fix tree.")] }));
+  assert.ok(body.startsWith("# A test line fails on the base\n\n"), body);
+  assert.ok(body.endsWith("\n\nThe test fails on the pre-fix tree.\n"), body);
+});
+
+test("a standard topic composes each standard once as a heading beneath its principle", () => {
+  const principle = invariantOf({
+    key: "pinned",
+    title: "A fix ships its test",
+    rule: "A fix ships the test that would have caught it.",
+    tell: "a green pre-fix tree.",
+    held: { standards: [lower] },
+  });
+  const body = standardBody(standard({ invariants: [principle], after: [direct("pre-fix", "The test fails on the pre-fix tree.")] }));
+  assert.equal(body.split("A test line fails on the base").length - 1, 1, body);
+  assert.match(body, /^## A test line fails on the base$/m);
+  assert.match(body, /^# A fix ships its test$/m);
+});
+
 test("a typed playbook in a harness admitting nothing refuses: typed nodes need an admission", () => {
   const book = playbook({ name: "area", description: "Use in the area.", facts: doc(orient("about", "Area.")), topics: [{ name: "t", when: "w", prose: text`# T` }] });
   assert.throws(() => emit(harness({ members: [...book.members] })), /does not nest within host kind `rule`/);

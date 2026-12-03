@@ -4,6 +4,7 @@
   "private": true,
   "description": "flume control plane for building temper. The product is Rust (see Cargo.toml); this manifest exists only to run the build harness. Invocation is exec-local (flume ≥0.9): `pnpm exec flume` runs this bay's pinned copy — never a global.",
   "type": "module",
+  "packageManager": "pnpm@10.26.2",
   "scripts": {
     "flume": "flume",
     "changelog": "node scripts/build-changelog.mjs",

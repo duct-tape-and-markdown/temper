@@ -2,7 +2,7 @@
  * The built-in Claude Code kinds — the face nouns a harness author imports.
  * Each is an
  * ordinary `kind<T>()` value built with the same constructor every provider uses
- * (ownership not privilege). Their five facts are external facts about the Claude
+ * (ownership not privilege). Their facts are external facts about the Claude
  * Code harness, cited at the point of claim.
  *
  * These are the SDK's own provider-face exports, surfaced through the
@@ -139,8 +139,7 @@ export interface Skill {
    * listing; an absent one lists it from session start. A simple single-file
    * shell read of the same path (`cat <path>`, `sed -n <range> <path>`) opens
    * it too, while a pipeline (`cat <path> | head`) and a search open none.
-   * Distinct
-   * from a rule's `paths`, which registers `paths-match` — the rule's body
+   * Distinct from a rule's `paths`, which registers `paths-match` — the rule's body
    * loads on the read; here the read registers the listing, and the body still
    * loads only on invocation (code.claude.com/docs/en/skills, retrieved
    * 2026-07-15; verified against 2.1.210; the shell forms probed on Claude
@@ -668,7 +667,16 @@ export const RUNS_FIELD = "runs";
  * or a system tool. Exactly one variant; its runners point at the member by edge.
  */
 export type Tool =
-  | { readonly package: string; readonly bin: string }
+  | {
+      readonly package: string;
+      readonly bin: string;
+      /**
+       * The project whose dependency the package is, a directory relative to the
+       * repository root: its `packageManager` and lockfile record the version and its
+       * `node_modules/.bin` holds the bin, in place of the program's.
+       */
+      readonly project?: string;
+    }
   | { readonly file: string }
   | { readonly system: string };
 
@@ -676,6 +684,7 @@ export type Tool =
 export interface ToolFields {
   readonly package?: string;
   readonly bin?: string;
+  readonly project?: string;
   readonly file?: string;
   readonly system?: string;
 }
@@ -695,7 +704,7 @@ const toolKind: KindDefinition<ToolFields> = kind<ToolFields>({
   locus: { kind: "embedded" },
   unitShape: "file",
   shape: "fields",
-  leaves: { package: true, bin: true, file: true, system: true },
+  leaves: { package: true, bin: true, project: true, file: true, system: true },
 });
 
 /**
@@ -742,6 +751,9 @@ function toolMember(init: ToolInit = TEMPER_TOOL): Member {
     );
   }
   const { name, ...variant } = init;
+  if ("project" in variant && !("package" in variant)) {
+    throw new Error("tool: `project` names where a `{ package, bin }` tool's package is installed — a `{ file }` or `{ system }` tool has none.");
+  }
   for (const [key, value] of Object.entries(variant)) {
     if (typeof value !== "string" || value.trim() === "") {
       throw new Error(`tool: \`${key}\` is blank — a tool names what it runs.`);

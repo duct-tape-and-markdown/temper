@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { carries, fileOf, lineRegex, parseName, readEvents, squash, verdicts } from "./runner.mjs";
+import { carries, fileOf, lineRegex, namePattern, parseName, readEvents, squash, verdicts } from "./runner.mjs";
 
 const onDisk = (paths) => (p) => paths.includes(p.replace(/^\.\//, ""));
 
@@ -83,4 +83,10 @@ test("an SDK line passes with the test file that declares its title", async () =
     "flume\tpass\tsdk/test/kind.test.ts\tan exclude only relocation fences the fixture tree",
     "flume\tfail\t\ta line nobody carries",
   ]);
+});
+
+test("the sdk name pattern matches a title that capitalizes a word", () => {
+  const pattern = namePattern(["a blank source refuses the unverified prefix"]);
+  const [, body, flags] = /^\/(.*)\/([a-z]*)$/.exec(pattern);
+  assert.match("a blank source refuses the UNVERIFIED prefix", new RegExp(body, flags));
 });

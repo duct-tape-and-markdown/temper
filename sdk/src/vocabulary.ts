@@ -12,9 +12,9 @@
  */
 
 import type { Admission, ExpectBinding } from "./assembly.js";
-import { clause, degree, deny } from "./contract.js";
+import { clause, degree, deny, enumOf } from "./contract.js";
 import type { EmbeddedMemberValue, Input, KindDefinition, LeafValue, Member } from "./kind.js";
-import { embeddedMemberValue, isTool, kind } from "./kind.js";
+import { copiedValue, embeddedMemberValue, isTool, kind, withValueEdge } from "./kind.js";
 import { memberAddress } from "./member-address.js";
 import { isRootHosted } from "./kind.js";
 import type { Text } from "./prose.js";
@@ -30,8 +30,10 @@ const embedded = { locus: { kind: "embedded" }, unitShape: "file" } as const;
 /**
  * The `serves` edge every node may draw: to each requirement whose intent it carries. A
  * list, since one rule often rests on several principles; each element is its own edge.
+ * Left absent, it takes the requirements its nearest enclosing member satisfies, so a
+ * skill's topic carries its skill's intent unspelled.
  */
-const serves = { field: "serves", to: [requirement], many: true } as const;
+const serves = { field: "serves", to: [requirement], many: true, enclosingSatisfies: true } as const;
 
 /** A heading at `level`, the depth {@link doc} gave the node from its position. */
 function heading(level: string | undefined, title: string | undefined): string {
@@ -113,7 +115,7 @@ export const procedureNode = kind<ProcedureFields>(
   },
 );
 
-/** An invariant's leaves; `why`, `check`, `fix` and `serves` may be absent. */
+/** An invariant's leaves; `why`, `check`, `through`, `remainder`, `fix` and `serves` may be absent. */
 export interface InvariantFields {
   title: string;
   level: string;
@@ -123,19 +125,23 @@ export interface InvariantFields {
   holder: string;
   held: string;
   check: string;
+  through: readonly string[];
+  remainder: string;
   fix: string;
   serves: readonly string[];
 }
 
 /**
  * What must always hold: its rule, why, the tell a violation shows, and what holds it. A
- * check holder is an edge to the `tool` that executes the judgment; `held` is the species
- * the gate judges. One node type in two hosts: composed into a topic, or read off a spec
+ * check holder is an edge to the `tool` that executes the judgment; a principle held
+ * through its standards draws a `through` edge to each invariant beneath it, and
+ * `remainder` names the review that holds what they leave; `held` is the species the gate
+ * judges. One node type in two hosts: composed into a topic, or read off a spec
  * document as a layout collection entry, whose sub-headings (`Rule`, `Tell`, `Holder`,
  * `Check`, `Fix`, `Serves`) name its leaves and its edges. The `fix` edge names the procedure that restores it, which is where a
  * loop learns a violation is its to fix.
  */
-export const invariant = kind<InvariantFields>(
+export const invariant: KindDefinition<InvariantFields> = kind<InvariantFields>(
   {
     name: "invariant",
     ...embedded,
@@ -148,20 +154,41 @@ export const invariant = kind<InvariantFields>(
       holder: true,
       held: true,
       check: true,
+      through: true,
+      remainder: true,
       fix: true,
       serves: true,
     },
-    edgeFields: [{ field: "check", to: [tool] }, { field: "fix", to: [procedureNode] }, serves],
+    edgeFields: [
+      { field: "check", to: [tool] },
+      // A getter: the edge targets the kind it is declared on, read only once emit runs.
+      {
+        field: "through",
+        get to() {
+          return [invariant] as const;
+        },
+        many: true,
+        acyclic: true,
+      },
+      { field: "fix", to: [procedureNode] },
+      serves,
+    ],
   },
   {
     render: (value) => {
-      const { level, title, rule, why, tell, holder } = value.leaves;
+      const { level, title, rule, why, tell, holder, remainder } = value.leaves;
+      const standards = value.leaves.held === "standards" ? (value.targetLists.through ?? []) : undefined;
+      const held =
+        standards === undefined
+          ? (holder ?? "")
+          : `the ${standards.length === 1 ? "standard" : `${standards.length} standards`} beneath it` +
+            (remainder === undefined ? "." : `; ${remainder}`);
       const fix = value.targets.fix;
       return paragraphs(
         heading(level, title),
         rule,
         why,
-        `**Tell:** ${tell ?? ""} **Held by:** ${holder ?? ""}`,
+        `**Tell:** ${tell ?? ""} **Held by:** ${held}`,
         fix === undefined ? undefined : `**Fix:** [${fix.name}](${fix.path}).`,
       );
     },
@@ -170,18 +197,23 @@ export const invariant = kind<InvariantFields>(
 
 /**
  * An external fact: a claim about a tool or platform this code depends on, what it means
- * for the work, and its source — a cited document or a probe with its version.
+ * for the work, and its source — a cited document or a probe with its version, or, where
+ * `sourced` is `unverified`, what is missing before it can be cited.
  */
-export const fact = kind<{ claim: string; level: string; detail: string; source: string; serves: string }>(
+export const fact = kind<{ claim: string; level: string; detail: string; source: string; sourced: string; serves: string }>(
   {
     name: "fact",
     ...embedded,
-    leaves: { claim: true, level: true, detail: true, source: true, serves: true },
+    leaves: { claim: true, level: true, detail: true, source: true, sourced: true, serves: true },
     edgeFields: [serves],
   },
   {
     render: (value) =>
-      paragraphs(heading(value.leaves.level, value.leaves.claim), value.leaves.detail, `**Source:** ${value.leaves.source ?? ""}`),
+      paragraphs(
+        heading(value.leaves.level, value.leaves.claim),
+        value.leaves.detail,
+        `**Source:** ${value.leaves.sourced === "unverified" ? "unverified — " : ""}${value.leaves.source ?? ""}`,
+      ),
   },
 );
 
@@ -221,9 +253,17 @@ export const routeTo = (when: Words, address: string, key: string): EmbeddedMemb
  * the file that carries it, an input the lock fingerprints so deleting it refuses at emit),
  * a **review** naming the reader whose judgment holds it, or `"none"`. The edge reaches the
  * runner, a member; the file is no member, so it rides as the input.
+ *
+ * Or the **standards** it is held through: invariants at a lower altitude, each its own
+ * holder, with `review` naming what they leave to a reader. A standard named by its node is
+ * composed a heading beneath the principle; one named by address is composed elsewhere.
  */
 export type Holder =
   | { readonly check: Member; readonly in: Input; readonly says: Words }
+  | {
+      readonly standards: readonly [InvariantNode | string, ...(InvariantNode | string)[]];
+      readonly review?: Words;
+    }
   | { readonly review: Words }
   | "none";
 
@@ -241,17 +281,26 @@ export interface InvariantInit {
   readonly tell: Words;
   /** What holds it. */
   readonly held: Holder;
-  /** The procedure that restores it — its address, as {@link procedureAddress} spells it. */
-  readonly fix?: string;
+  /**
+   * The procedure that restores it: the procedure value itself, resolved at emit to where
+   * it is composed, or its address as {@link procedureAddress} spells it.
+   */
+  readonly fix?: EmbeddedMemberValue | string;
   /** The requirement whose intent it carries. */
   readonly serves?: Intent | readonly Intent[];
 }
 
-/** An invariant node, the rule a summary rolls up, and the inputs its check fingerprints on the host member. */
+/**
+ * An invariant node, the fields a summary reads off it (its title and rule), the
+ * inputs its check — and every standard's beneath it — fingerprints on the host member,
+ * and the standards {@link doc} composes a heading beneath it.
+ */
 export interface InvariantNode {
   readonly value: EmbeddedMemberValue;
-  readonly line: string;
+  readonly title: string;
+  readonly rule: string;
   readonly inputs: readonly Input[];
+  readonly standards: readonly InvariantNode[];
 }
 
 /**
@@ -259,15 +308,24 @@ export interface InvariantNode {
  * composed by hand spreads them into the hosting member's.
  *
  * # Throws
- * If a check names no `tool(...)` member, or no file it holds the invariant in.
+ * If a check names no `tool(...)` member, or no file it holds the invariant in, or a
+ * standards holder names none.
  */
 export function invariantOf(init: InvariantInit): InvariantNode {
   const held = init.held;
   const leaves: Record<string, LeafValue> = { title: init.title, level: "1", rule: init.rule, tell: init.tell };
   if (init.why !== undefined) leaves.why = init.why;
+  let standards: readonly (InvariantNode | string)[] = [];
   if (held === "none") {
     leaves.held = "none";
     leaves.holder = "nothing.";
+  } else if ("standards" in held) {
+    standards = held.standards;
+    if (standards.length === 0) {
+      throw new Error(`invariant \`${init.key}\`: \`standards\` names none — a principle held through standards names each one.`);
+    }
+    leaves.held = "standards";
+    if (held.review !== undefined) leaves.remainder = held.review;
   } else if ("review" in held) {
     leaves.held = "review";
     leaves.holder = held.review;
@@ -285,11 +343,22 @@ export function invariantOf(init: InvariantInit): InvariantNode {
     leaves.holder = held.says;
     leaves.check = memberAddress(held.check, isRootHosted);
   }
-  if (init.fix !== undefined) leaves.fix = init.fix;
+  if (typeof init.fix === "string") leaves.fix = init.fix;
   Object.assign(leaves, intentLeaf(init.serves));
-  const inputs = held !== "none" && "check" in held ? [held.in] : [];
+  const beneath = standards.filter((standard): standard is InvariantNode => typeof standard !== "string");
+  const inputs = [...(held !== "none" && "check" in held ? [held.in] : []), ...beneath.flatMap((standard) => standard.inputs)];
   const typed = leaves as Readonly<Record<keyof InvariantFields, LeafValue>>;
-  return { value: embeddedMemberValue({ kind: invariant, key: init.key, leaves: typed }), line: init.rule, inputs };
+  const bare = embeddedMemberValue({ kind: invariant, key: init.key, leaves: typed });
+  const node = init.fix === undefined || typeof init.fix === "string" ? bare : withValueEdge(bare, "fix", init.fix);
+  const value =
+    standards.length === 0
+      ? node
+      : withValueEdge(
+          node,
+          "through",
+          standards.map((standard) => (typeof standard === "string" ? standard : standard.value)),
+        );
+  return { value, title: init.title, rule: init.rule, inputs, standards: beneath };
 }
 
 /** What {@link factOf} takes. */
@@ -299,35 +368,59 @@ export interface FactInit {
   readonly claim: string;
   /** What it means for the work: the consequence, and what to do instead. */
   readonly detail: Words;
-  /** Where it was learned: a document with its retrieval date, or a probe with its version. */
-  readonly source: Words;
+  /**
+   * Where it was learned: a document with its retrieval date, or a probe with its version.
+   * A fact not yet cited is `{ unverified: <what is missing> }`, typed so the gate reads the
+   * marker, never a word in the source's text.
+   */
+  readonly source: Words | Unverified;
   readonly serves?: Intent | readonly Intent[];
 }
 
-/** A fact node, and the claim a summary rolls up. */
+/** A fact source not yet cited: what is missing before it can be. */
+export interface Unverified {
+  readonly unverified: Words;
+}
+
+/** A fact node, and the field a summary reads off it: its claim. */
 export interface FactNode {
   readonly value: EmbeddedMemberValue;
-  readonly line: string;
+  readonly claim: string;
 }
 
 /**
  * Compose a fact node.
  *
  * # Throws
- * If `source` is blank: an external fact is cited, or marked `UNVERIFIED`.
+ * If `source` is blank, or an unverified marker names nothing missing: an external fact is
+ * cited, or typed unverified naming what is missing.
  */
 export function factOf(init: FactInit): FactNode {
-  const source = typeof init.source === "string" ? init.source : init.source.template;
-  if (source.trim() === "") {
+  const unverified = typeof init.source !== "string" && "unverified" in init.source;
+  const words: Words = unverified ? (init.source as Unverified).unverified : (init.source as Words);
+  if ((typeof words === "string" ? words : words.template).trim() === "") {
     throw new Error(
-      `fact \`${init.key}\`: \`source\` is blank — cite the document (with its retrieval date) or the probe ` +
-        "(with its version) it was learned from, or write `UNVERIFIED`.",
+      unverified
+        ? `fact \`${init.key}\`: \`unverified\` is blank — name what is missing before it can be cited.`
+        : `fact \`${init.key}\`: \`source\` is blank — cite the document (with its retrieval date) or the probe ` +
+            "(with its version) it was learned from, or pass `{ unverified: <what is missing> }`.",
     );
   }
-  const leaves = { claim: init.claim, level: "1", detail: init.detail, source: init.source, ...intentLeaf(init.serves) };
+  const leaves = {
+    claim: init.claim,
+    level: "1",
+    detail: init.detail,
+    source: words,
+    sourced: unverified ? "unverified" : "cited",
+    ...intentLeaf(init.serves),
+  };
   return {
-    value: embeddedMemberValue({ kind: fact, key: init.key, leaves: leaves as Record<"claim" | "level" | "detail" | "source" | "serves", LeafValue> }),
-    line: init.claim,
+    value: embeddedMemberValue({
+      kind: fact,
+      key: init.key,
+      leaves: leaves as Record<"claim" | "level" | "detail" | "source" | "sourced" | "serves", LeafValue>,
+    }),
+    claim: init.claim,
   };
 }
 
@@ -377,12 +470,23 @@ export function procedureAddress(skillName: string, topic: string): string {
   return `skill:${skillName}/supporting-doc/${topic}/procedure/${topic}`;
 }
 
+/** The line a summary writes for a node by default: an invariant's rule, a fact's claim. */
+function ownLine(node: InvariantNode | FactNode): string {
+  return "rule" in node ? node.rule : node.claim;
+}
+
 /**
- * Derive a summary node: one `- <line>` per invariant or fact, in order, so the roll-up
- * cannot disagree with what it summarizes.
+ * Derive a summary node: one `- <line>` per invariant or fact, in order, each written from
+ * the node's own fields, so the roll-up cannot disagree with what it summarizes. `line`
+ * writes a node's line from those fields, as a title-led summary writes its bold title
+ * before the rule; absent, the line is an invariant's rule or a fact's claim.
  */
-export function summaryOf(key: string, nodes: readonly Pick<InvariantNode | FactNode, "line">[]): EmbeddedMemberValue {
-  return embeddedMemberValue({ kind: summary, key, leaves: { lines: nodes.map((node) => `- ${node.line}`).join("\n") } });
+export function summaryOf<N extends InvariantNode | FactNode>(
+  key: string,
+  nodes: readonly N[],
+  line: (node: N) => string = ownLine,
+): EmbeddedMemberValue {
+  return embeddedMemberValue({ kind: summary, key, leaves: { lines: nodes.map((node) => `- ${line(node)}`).join("\n") } });
 }
 
 /** A heading over its children, as {@link doc} nests it. */
@@ -417,10 +521,24 @@ function slug(title: string): string {
     .replace(/^-|-$/g, "");
 }
 
+/** The nodes an invariant's rule entails, which {@link doc} composes between it and its standards. */
+const ENTAILED = new WeakMap<InvariantNode, readonly Child[]>();
+
+/**
+ * The same invariant, followed in {@link doc} by the nodes its rule entails ahead of its
+ * standards, so those nodes sit under the principle and never under a standard's heading.
+ */
+export function entailing(node: InvariantNode, after: readonly Child[]): InvariantNode {
+  const copy = { ...node };
+  ENTAILED.set(copy, after);
+  return copy;
+}
+
 /**
  * Lower a document tree to a typed body. A titled node's heading level is its depth: a
- * top-level one is `#`, each section nests its children one deeper. Headings nest by
- * position, so no node's words open a heading of their own.
+ * top-level one is `#`, each section nests its children one deeper, and an invariant's
+ * standards follow it one deeper, after the nodes its rule entails ({@link entailing}).
+ * Headings nest by position, so no node's words open a heading of their own.
  *
  * # Throws
  * If two sections at once slug to one key, or a node's words open a markdown heading.
@@ -441,8 +559,12 @@ export function doc(...children: readonly Child[]): Blocks {
       const value = valueOf(child);
       refuseHeadingWords(value);
       values.push(
-        TITLED.has(value.kind) ? { ...value, leaves: { ...value.leaves, level: String(level) } } : value,
+        TITLED.has(value.kind) ? copiedValue(value, { ...value.leaves, level: String(level) }) : value,
       );
+      if ("standards" in child) {
+        walk(ENTAILED.get(child) ?? [], level);
+        walk(child.standards ?? [], level + 1);
+      }
     }
   };
   walk(children, 1);
@@ -490,7 +612,7 @@ export function admission(): Admission[] {
 
 /**
  * The contracts the vocabulary's edges allow, advisory as every shipped default enters:
- * an invariant held by nothing is a finding. A `fix` edge reaches a procedure by its
+ * an invariant held by nothing is a finding, and so is a fact typed unverified. A `fix` edge reaches a procedure by its
  * declared target, so resolution holds it, and a topic nothing reaches is already the
  * `supporting-doc` kind's own default finding.
  */
@@ -502,6 +624,35 @@ export const vocabularyContracts: readonly ExpectBinding[] = [
         severity: "advisory",
         guidance:
           "An invariant held by nothing is a promise no check keeps: name the tool that executes the judgment, or the review that holds it.",
+      }),
+    ],
+  },
+  {
+    kind: fact as KindDefinition<never>,
+    clauses: [
+      clause(deny("sourced", ["unverified"]), {
+        severity: "advisory",
+        guidance:
+          "A fact typed unverified is a claim nobody has cited yet: fetch the document or run the probe its marker names, then cite it as the source.",
+      }),
+    ],
+  },
+];
+
+/**
+ * The review remainder, unbound: every invariant held by review alone, for an author
+ * pushing its holders lower. A review holder is a declared floor, so no default binds it.
+ * Spelled as the holders that pass, since the shipped `deny` on `held` already owns that
+ * clause's address on the invariant kind.
+ */
+export const reviewRemainder: readonly ExpectBinding[] = [
+  {
+    kind: invariant as KindDefinition<never>,
+    clauses: [
+      clause(enumOf("held", ["check", "standards", "none"]), {
+        severity: "advisory",
+        guidance:
+          "An invariant held by review alone: name the standards beneath it a check holds, and keep review only as the remainder they leave.",
       }),
     ],
   },

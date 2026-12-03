@@ -913,6 +913,40 @@ fn a_collection_never_takes_the_heading_of_a_later_field() {
 }
 
 #[test]
+fn an_absent_field_section_after_a_populated_collection_reads_empty() {
+    // The collection binds a heading with children; the field's section is missing. A
+    // name-bound field is never starved by a collection, so it reads empty.
+    let layout = Layout {
+        regions: vec![
+            LayoutRegion::Collection {
+                member_kind: "entity".to_string(),
+                key: None,
+            },
+            LayoutRegion::Field {
+                slot: "contract".to_string(),
+            },
+        ],
+    };
+    let doc = "# Spec\n\n## Entities\n\n### Widget\nA widget.\n";
+
+    let reading = layout
+        .read(
+            doc,
+            std::path::Path::new("specs/model/thing.md"),
+            &no_edges(),
+        )
+        .unwrap();
+
+    let keys: Vec<&str> = reading.members.iter().map(|m| m.key.as_str()).collect();
+    assert_eq!(keys, ["widget"]);
+    assert!(
+        !reading.fields.contains_key("contract"),
+        "{:?}",
+        reading.fields
+    );
+}
+
+#[test]
 fn a_heading_with_children_swallowed_by_the_wrong_collection_refuses_loud() {
     // Collections bind by position, having no name. With the `term` collection's heading
     // absent, it binds `Entities` and its children, starving the `entity` collection.
@@ -950,6 +984,45 @@ fn a_heading_with_children_swallowed_by_the_wrong_collection_refuses_loud() {
     assert_eq!(swallowed, "Entities");
     assert_eq!(consumed_slot, "term");
     assert_eq!(starved_slot, "entity (collection)");
+}
+
+#[test]
+fn an_absent_collection_after_a_bound_field_reads_empty_after_a_populated_collection() {
+    // `Terms` binds the `term` collection and `Intent` binds its field; no heading is
+    // left for `entity`. `Terms` precedes the bound field, so it cannot be the entity
+    // collection's heading shifted out of place: `entity` reads empty, never a swallow.
+    let layout = Layout {
+        regions: vec![
+            LayoutRegion::Collection {
+                member_kind: "term".to_string(),
+                key: None,
+            },
+            LayoutRegion::Field {
+                slot: "intent".to_string(),
+            },
+            LayoutRegion::Collection {
+                member_kind: "entity".to_string(),
+                key: None,
+            },
+        ],
+    };
+    let doc = "# Spec\n\n## Terms\n\n### Widget\nA widget.\n\n## Intent\n\nWhy.\n";
+
+    let reading = layout
+        .read(
+            doc,
+            std::path::Path::new("specs/model/thing.md"),
+            &no_edges(),
+        )
+        .expect("an absent collection after a bound field reads empty");
+
+    let keys: Vec<&str> = reading.members.iter().map(|m| m.key.as_str()).collect();
+    assert_eq!(keys, ["widget"]);
+    assert!(reading.members.iter().all(|m| m.member_kind == "term"));
+    assert_eq!(
+        reading.fields.get("intent").map(String::as_str),
+        Some("Why.")
+    );
 }
 
 #[test]

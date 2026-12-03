@@ -93,7 +93,8 @@ program, riding the lock or embedded in the engine — none can drift.
    links. A **procedure** carries what done means, its steps ordered by
    position (each with an optional why) and the check that confirms it. An
    **invariant** carries its rule, why it holds, the tell a violation
-   shows, and its holder: a **check**, a review, or an explicit none. A
+   shows, and its holder: a **check**, a review, an explicit none, or the
+   **standards** it is held through. A
    check is an edge to the tool that executes the judgment plus the file
    that carries it, required and a declared input the lock fingerprints,
    so a deleted holder refuses at emit. The edge reaches the runner and
@@ -101,16 +102,42 @@ program, riding the lock or embedded in the engine — none can drift.
    target; a contract can ask which invariants a tool holds, never which
    a given file holds. An invariant read off a spec document's layout
    declares no input, so its check edge names the runner and its words
-   name the test. Its
+   name the test. An
+   invariant held through its standards draws a many edge to each. A
+   standard is an invariant at a lower altitude, the same node type with
+   its own holder, so a principle no check can reach is held where the
+   project checks what lies beneath it (a type, a test, a lint rule, a
+   structure check), and review stays only as the remainder its holder
+   names after them. A standard is composed a heading beneath the
+   principle it holds, and the edge names it by the node itself. The
+   standards field declares its edges acyclic (`model/representation.md`,
+   "kind"), so a principle whose standards lead back to it refuses at
+   emit, since nothing would hold the cycle. Each standard is judged as the invariant
+   it is, so an unheld standard reports where it stands, never on the
+   principle above it. Its
    **fix** edge names the procedure that restores it, the edge a loop reads
    as a violation that is its to repair. One invariant type serves a
    standard's topic and a spec document's layout, so a product invariant
    and a harness invariant are one node in two hosts. A **fact** carries an
-   external claim, what it means and its source, refused blank. A
-   **summary** is derived from the invariants or facts it rolls up. Any
+   external claim, what it means and its source, refused blank: a cited
+   document or probe, or an explicit **unverified** marker naming what is
+   missing. Unverified is typed, never a word the gate matches in the
+   source's text. A
+   **summary** is derived from the invariants or facts it rolls up, each
+   line from its node's own fields (an invariant's title and rule, a
+   fact's claim), so a node carries what a summary reads and no wrapper
+   keeps it beside the node. Any
    node may draw **serves**, a many edge to each requirement whose intent
    it carries (one rule often rests on several); serving is not satisfying, so a node traces intent without
-   counting toward a requirement's fill. A citation is a mention inside a
+   counting toward a requirement's fill. The serves field declares the
+   enclosing-intent default (`model/representation.md`, "kind"), so a node
+   that draws no serves edge serves what the nearest member enclosing it
+   satisfies: the member it is
+   composed into, or, where that one satisfies nothing, the member nesting
+   it (a skill's topic takes its skill's). The edges are written to the
+   lock as the node's own, so the gate judges only edges the lock carries,
+   and the intent trace reports only a node whose enclosing members
+   declare no intent either. A citation is a mention inside a
    leaf, never a node of its own, so its text renders from its target and
    counts as the edge it is. A node renders the same in every host.
    The vocabulary's **admission** states temper's opinion of where each
@@ -121,11 +148,15 @@ program, riding the lock or embedded in the engine — none can drift.
    fix edge or a summary reaches. A node placed against it refuses at
    emit. The shipped contracts, which an author binds as it binds the
    admission (`model/contract.md`), use the edges within invariant 1's
-   bound (`intent.md`): an invariant held by nothing is an advisory finding; a
+   bound (`intent.md`): an invariant held by nothing is an advisory finding,
+   and so is a fact whose source is unverified; a
    fix edge reaches a procedure by its declared target, and a dangling one
    refuses at emit; a topic nothing reaches is the `supporting-doc` kind's
    own default. The intent trace, every invariant and directive drawing a
-   serves edge, ships unbound. A node type ships with its first consumer,
+   serves edge, ships unbound. So does the review remainder, every
+   invariant held by review alone, reported for an author pushing its
+   holders lower: a review holder is a declared floor, and a default
+   finding on each would fire on every honest review. A node type ships with its first consumer,
    temper's own harness.
    The vocabulary is shape, never content: a node carries the consumer's
    words, and a consumer that wants other types or another admission

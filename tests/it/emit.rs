@@ -2564,9 +2564,9 @@ fn a_lock_whose_rows_are_dot_slash_spelled_matches_its_live_projections_and_reap
 #[test]
 fn a_dot_slash_spelled_lock_row_names_its_stale_projection_by_the_bare_spelling() {
     // The reap sweep's `./`-row sibling, over the judge that never re-spelled by hand:
-    // `config_stale` keys its finding straight off the row's `source_path`, so before the
-    // spelling moved to `HarnessRelativePath`'s door this named a pre-0024 row's finding
-    // `./CLAUDE.md` where every other judge over the same lock spells it bare.
+    // `config_stale` keys its finding straight off the row's `source_path`, which
+    // `HarnessRelativePath`'s door spells bare, so a `./`-spelled row's finding names
+    // `CLAUDE.md` as every other judge over the same lock does.
     let (harness, into) = workspace("config-stale-dot-slash-row");
     const MEMORY_BODY: &str = "# Memory\n\nProject memory.\n";
     let payload = Payload {

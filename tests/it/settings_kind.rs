@@ -11,9 +11,8 @@
 //!
 //! What the whole-file member buys is one fact stated several ways below: the file is a whole projection,
 //! so it carries a rollup row, so a hand edit to *any* part of it — segment or residue
-//! — is drift under the root `fresh` clause. The contrast case holds the same bytes under
-//! the pre-0050 posture (the residue riding the harness-level `settings` option, no
-//! container kind) and shows both halves absent: no rollup row, and the file left
+//! — is drift under the root `fresh` clause. The contrast case holds the same bytes with
+//! the residue riding the harness-level `settings` option and no container kind, and shows both halves absent: no rollup row, and the file left
 //! undeclared at the kind's own governed locus.
 //!
 //! Every format fact here is the live settings docs' (code.claude.com/docs/en/settings
@@ -50,7 +49,7 @@ const projectSettings = settings({
 export default harness({ members: [sessionStart, projectSettings] });
 "#;
 
-/// The pre-0050 posture, for contrast: the same hook and the same residue keys, but the
+/// The contrast case: the same hook and the same residue keys, but the
 /// residue rides the harness-level `settings` option and no kind governs the file whole.
 const SETTINGS_RESIDUE_PROGRAM: &str = r#"
 import { harness } from "@dtmd/temper";
@@ -226,7 +225,7 @@ fn a_hand_edit_to_either_the_segment_or_the_residue_reports_config_stale() {
 }
 
 #[test]
-fn the_same_bytes_under_the_pre_0050_posture_carry_no_rollup_row_yet_read_declared() {
+fn the_same_bytes_as_harness_level_residue_carry_no_rollup_row_yet_read_declared() {
     let (harness, into) = common::wire_sdk_harness("settings-ungoverned", SETTINGS_RESIDUE_PROGRAM);
     drift::emit_program(&into, EmitOptions::default()).unwrap();
 

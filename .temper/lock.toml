@@ -1,4 +1,4 @@
-engine = "0.0.30+unreleased.5ab38af60962"
+engine = "0.0.31+unreleased.573bfa09febe"
 
 [[memory]]
 name = "CLAUDE"
@@ -111,8 +111,8 @@ emit_hash = "02b0b9ca59162a3027f1de72d9d1988e6b2bcd5fa61c563b6ee16690482bd587"
 [[skill]]
 name = "temper"
 source_path = ".claude/skills/temper/SKILL.md"
-source_hash = "31d30586784b748431cfcba07486067aa4fb6691baa5043112ec65b761faf748"
-emit_hash = "31d30586784b748431cfcba07486067aa4fb6691baa5043112ec65b761faf748"
+source_hash = "c0dbeb3c6f5b54f91ae8007ab29063d8393773d7cddd784281f841ddb09cca93"
+emit_hash = "c0dbeb3c6f5b54f91ae8007ab29063d8393773d7cddd784281f841ddb09cca93"
 
 [[supporting-doc]]
 name = "check-the-neighbors"
@@ -167,15 +167,15 @@ emit_hash = "b10bebecb7fd54b6949b15d74a900da1a2a693e5357fc82382ce523e19325357"
 name = "fix-ships-its-test"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/fix-ships-its-test.md"
-source_hash = "0ff6f11a1cf8c075c62a0240d9daac8847c2ff8df692197f8183a9f2fdd56d45"
-emit_hash = "0ff6f11a1cf8c075c62a0240d9daac8847c2ff8df692197f8183a9f2fdd56d45"
+source_hash = "92b3624574ce466f79e0c275a7ab5009f705cd38c5ea841dc4b4296c536a9a73"
+emit_hash = "92b3624574ce466f79e0c275a7ab5009f705cd38c5ea841dc4b4296c536a9a73"
 
 [[supporting-doc]]
 name = "flat-tree"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/flat-tree.md"
-source_hash = "79dbe9de6d44fbcd0c5e2f5026d01583ce0ac2750655813feef046add7a7116e"
-emit_hash = "79dbe9de6d44fbcd0c5e2f5026d01583ce0ac2750655813feef046add7a7116e"
+source_hash = "05d03c2974299cab57efea16951d48fb9d48f450f34619d7b7aec5e146135247"
+emit_hash = "05d03c2974299cab57efea16951d48fb9d48f450f34619d7b7aec5e146135247"
 
 [[supporting-doc]]
 name = "gauntlet"
@@ -262,7 +262,7 @@ leaves = ["says", "serves"]
 [[declaration.kind]]
 name = "fact"
 unit_shape = "file"
-leaves = ["claim", "level", "detail", "source", "serves"]
+leaves = ["claim", "level", "detail", "source", "sourced", "serves"]
 
 [[declaration.kind]]
 name = "handler"
@@ -284,7 +284,7 @@ guidance = "keep a handler's `type` among `command`/`http`/`mcp_tool`/`prompt`/`
 [[declaration.kind]]
 name = "invariant"
 unit_shape = "file"
-leaves = ["title", "level", "rule", "why", "tell", "holder", "held", "check", "fix", "serves"]
+leaves = ["title", "level", "rule", "why", "tell", "holder", "held", "check", "through", "remainder", "fix", "serves"]
 
 [[declaration.kind]]
 name = "memory"
@@ -368,7 +368,16 @@ cite = "https://code.claude.com/docs/en/skills (retrieved 2026-11-25)"
 name = "tool"
 unit_shape = "file"
 shape = "fields"
-leaves = ["package", "bin", "file", "system"]
+leaves = ["package", "bin", "project", "file", "system"]
+
+[[declaration.clause]]
+id = "fact.deny.sourced"
+kind = "fact"
+predicate = "deny"
+field = "sourced"
+severity = "advisory"
+guidance = "A fact typed unverified is a claim nobody has cited yet: fetch the document or run the probe its marker names, then cite it as the source."
+values = ["unverified"]
 
 [[declaration.clause]]
 id = "invariant.deny.held"
@@ -496,6 +505,10 @@ value = "block"
 
 [[declaration.assembly]]
 fact = "contract"
+from = "fact"
+
+[[declaration.assembly]]
+fact = "contract"
 from = "invariant"
 
 [[declaration.assembly]]
@@ -521,6 +534,12 @@ fact = "edge"
 from = "invariant"
 field = "check"
 to = ["tool"]
+
+[[declaration.assembly]]
+fact = "edge"
+from = "invariant"
+field = "through"
+to = ["invariant"]
 
 [[declaration.assembly]]
 fact = "edge"
@@ -1015,6 +1034,12 @@ leaves = { system = "cargo" }
 [[declaration.nested_member]]
 host = "root"
 kind = "tool"
+key = "flume"
+leaves = { bin = "flume", package = "@dtmd/flume", project = "." }
+
+[[declaration.nested_member]]
+host = "root"
+kind = "tool"
 key = "tsc"
 leaves = { bin = "tsc", package = "typescript" }
 
@@ -1172,7 +1197,8 @@ rendered_chars = 16
 host = "rule:design"
 kind = "directive"
 key = "pointer"
-leaves = { says = "For a procedure in this area, use the `design` skill: it routes to one topic per procedure." }
+leaves = { says = "For a procedure in this area, use the `design` skill: it routes to one topic per procedure.", serves = ["root/requirement/design-standard"] }
+placed_edges = []
 rendered_lines = 1
 rendered_chars = 91
 
@@ -1182,7 +1208,8 @@ kind = "orientation"
 key = "about"
 leaves = { says = """
 How a design lands in `specs/`. Each line is a discipline the corpus has paid
-for; the design skill holds the disciplines whole and the procedure that restores each.""" }
+for; the design skill holds the disciplines whole and the procedure that restores each.""", serves = ["root/requirement/design-standard"] }
+placed_edges = []
 rendered_lines = 2
 rendered_chars = 165
 
@@ -1211,7 +1238,8 @@ rendered_chars = 683
 host = "rule:engineering"
 kind = "directive"
 key = "pointer"
-leaves = { says = "For a procedure in this area, use the `engineering` skill: it routes to one topic per procedure." }
+leaves = { says = "For a procedure in this area, use the `engineering` skill: it routes to one topic per procedure.", serves = ["root/requirement/engineering-standard"] }
+placed_edges = []
 rendered_lines = 1
 rendered_chars = 96
 
@@ -1225,7 +1253,8 @@ engineering skill holds its full section: its **tell** (the observable sign of
 a break at one place) and its **holder** (the strongest thing that holds it
 today, on the ladder: a type, then a test or pin, then a clause, then prose and
 review). A **misfit** is code the next holder up would refuse. A **downgrade**
-is a fix that holds the property lower than before, and is residue.""" }
+is a fix that holds the property lower than before, and is residue.""", serves = ["root/requirement/engineering-standard"] }
+placed_edges = []
 rendered_lines = 6
 rendered_chars = 455
 
@@ -1812,7 +1841,8 @@ kind = "directive"
 key = "2"
 leaves = { says = """
 Two channels, one skill. Check the target first — never re-file a capture
-that is already there.""" }
+that is already there.""", serves = ["root/requirement/friction-capture-procedure"] }
+placed_edges = []
 rendered_lines = 2
 rendered_chars = 96
 
@@ -1823,7 +1853,8 @@ key = "3"
 leaves = { says = """
 **The bar: exceptional, never a duty.** Most ticks and sessions file nothing.
 A capture names something you actually hit or touched this tick, with its
-actual cost — never speculative, never a substitute for finishing the job.""" }
+actual cost — never speculative, never a substitute for finishing the job.""", serves = ["root/requirement/friction-capture-procedure"] }
+placed_edges = []
 rendered_lines = 3
 rendered_chars = 226
 
@@ -1837,7 +1868,8 @@ process, missing operational knowledge, or a gate firing on a false positive
 — the test is recurrence × cost: something the next tick would likely hit
 too. Three parts: `## Symptom`, `## Cost this tick`, `## Suggested fix`. A
 fix you can ground in a named invariant may carry an apply-ready diff. The
-channel is gitignored; the inbox slice routes each note.""" }
+channel is gitignored; the inbox slice routes each note.""", serves = ["root/requirement/friction-capture-procedure"] }
+placed_edges = []
 rendered_lines = 6
 rendered_chars = 430
 
@@ -1851,7 +1883,8 @@ scaffolding copied once more (the engineering playbook's `one-job-one-home` topi
 touched but could not fix in your entry's scope. Consolidation inside your
 own entry's surface needs no note. A build tick writes only the note its own
 tag names; outside a build tick, the same finding is an inbox record,
-`.flume/inbox/<YYYY-MM-DD>-<slug>.md`.""" }
+`.flume/inbox/<YYYY-MM-DD>-<slug>.md`.""", serves = ["root/requirement/friction-capture-procedure"] }
+placed_edges = []
 rendered_lines = 6
 rendered_chars = 429
 
@@ -2406,20 +2439,29 @@ rendered_chars = 136
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/fix-ships-its-test"
 kind = "invariant"
+key = "entry-tests-red-on-base"
+leaves = { check = "root/tool/flume", held = "check", holder = "flume's judge, through the runner that finds each line's test.", level = "2", rule = "Every `tests[]` line of a build entry names a test that passes on the merged tree and fails on the base.", tell = "a `tests[]` line the judge reports green on the base, or unnamed.", title = "A build entry's test lines fail on the base" }
+placed_edges = []
+rendered_lines = 5
+rendered_chars = 305
+
+[[declaration.nested_member]]
+host = "skill:engineering/supporting-doc/fix-ships-its-test"
+kind = "invariant"
 key = "fix-ships-its-test"
-leaves = { held = "review", holder = "the tests judge (`named lines`).", level = "1", rule = "A fix ships the test that would have caught it.", serves = ["root/requirement/engineering-standard"], tell = "a fix whose tests pass on the pre-fix tree.", title = "A fix ships the test that would have caught it", why = """
+leaves = { held = "standards", level = "1", remainder = "the read of a fix landed by hand, which no judge runs.", rule = "A fix ships the test that would have caught it.", serves = ["root/requirement/engineering-standard"], tell = "a fix whose tests pass on the pre-fix tree.", through = ["skill:engineering/supporting-doc/fix-ships-its-test/invariant/entry-tests-red-on-base"], title = "A fix ships the test that would have caught it", why = """
 The cost section's "lands with its count-pin," generalized past performance: a
 walk fix with its walk-count pin, a seam fix with its gauntlet cell, a false green
 with its real assertion.""" }
-placed_edges = []
+placed_edges = ["through"]
 rendered_lines = 9
-rendered_chars = 386
+rendered_chars = 433
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/flat-tree"
 kind = "invariant"
 key = "flat-tree"
-leaves = { held = "none", holder = "nothing.", level = "1", rule = "The tree stays flat: `src/` is a flat module list, and a split lands as a new flat module.", serves = ["root/requirement/engineering-standard"], tell = "a directory under `src/`.", title = "The tree stays flat", why = """
+leaves = { check = "root/tool/cargo", held = "check", holder = "the flat-tree pin.", level = "1", rule = "The tree stays flat: `src/` is a flat module list, and a split lands as a new flat module.", serves = ["root/requirement/engineering-standard"], tell = "a module directory under `src/`: a `.rs` file below its top level. An asset a module embeds (`bundled_reference/`) splits no module.", title = "The tree stays flat", why = """
 The evidence-backed modern practice for this size class is flat-over-nested:
 "even comparatively large lists are easier to understand at a glance than even
 small trees," and tree structure deteriorates where flat lists cannot (matklad,
@@ -2427,7 +2469,7 @@ small trees," and tree structure deteriorates where flat lists cannot (matklad,
 of a genuine multi-crate need, which no part of the tree has.""" }
 placed_edges = []
 rendered_lines = 11
-rendered_chars = 553
+rendered_chars = 670
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/gauntlet"
@@ -3040,6 +3082,10 @@ member = "root/tool/cargo"
 source_path = ".temper/playbooks/engineering.ts"
 
 [[declaration.member_source]]
+member = "root/tool/flume"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
 member = "root/tool/tsc"
 source_path = ".temper/harness.ts"
 
@@ -3190,7 +3236,7 @@ project = ".temper/tsconfig.json"
 [[declaration.input]]
 member = "skill:engineering/supporting-doc/shared-concept"
 source_path = "src/drift.rs"
-import_hash = "9b76955c1d5e6ed254458f4009735b2e207948d5b2af000d230a0b27826cee5d"
+import_hash = "5c2db3170bb45e0286dc5db3b5591050bc71b65a46001ebab002155fc296b2f7"
 
 [[declaration.input]]
 member = "skill:engineering/supporting-doc/gauntlet"
@@ -3203,9 +3249,19 @@ source_path = "tests/it/check_cost.rs"
 import_hash = "00ddfb5736f135d102a5dd07a374aba1186c2d4b04f8301b3a8ef7e53ac2496b"
 
 [[declaration.input]]
+member = "skill:engineering/supporting-doc/fix-ships-its-test"
+source_path = ".flume/runner.mjs"
+import_hash = "6106f5134a1b88f8b01215e132a243954eec84d80040e464e74ef1dd1122535a"
+
+[[declaration.input]]
 member = "skill:engineering/supporting-doc/seam-gate"
 source_path = "tests/it/builtin_lock_frozen.rs"
 import_hash = "cdcc29d8dc03b6d4e3f976a3143090c7bc0dff2aebac1c64aa4781454ba5c6a2"
+
+[[declaration.input]]
+member = "skill:engineering/supporting-doc/flat-tree"
+source_path = "tests/it/flat_tree.rs"
+import_hash = "ae5ae7e115801981659a34b05096adcbea4b87e6adc578645d1e277a98822eea"
 
 [[declaration.input]]
 member = "root"
@@ -3215,7 +3271,7 @@ import_hash = "3513a2dd05c72537a95430096150cb3880a14abcfae52295ebdc64ce3306cc37"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/harness.ts"
-import_hash = "8982de74289e702f2110270ddb744c5bf4ca2168f0615c1866f15fe3999c938d"
+import_hash = "7fd7080d9045b130277e029621f2135db99013e23c79540d12cf98e1739206f7"
 
 [[declaration.module]]
 member = "root"
@@ -3240,7 +3296,7 @@ import_hash = "709bf21fd24ec9cfc67515afdc879a115050fe64c4754cdc38f194f15958d7c5"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/engineering.ts"
-import_hash = "7f51bb8601db18b1850036ee1eb0d4e26c6b747fdd826bb371d645c798dbdc3a"
+import_hash = "b160fe483c65c1bffe94b6c8db74d92d7822110828a2206b2c1a8d81e244ebd9"
 
 [[declaration.module]]
 member = "root"
