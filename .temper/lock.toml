@@ -33,8 +33,8 @@ emit_hash = "f2d0237074092304b23be5df951fb79609ab6260b26f5df25e8066ddb9ae0068"
 [[rule]]
 name = "release"
 source_path = ".claude/rules/release.md"
-source_hash = "a2bb7537d1c5858ad5896db9d46d1a4b5e28b2fbded0d0584d745117e99df573"
-emit_hash = "a2bb7537d1c5858ad5896db9d46d1a4b5e28b2fbded0d0584d745117e99df573"
+source_hash = "f92c418ea8c6f6f57a630d566db30d92f56e2717c53fd0ef6c6df8f54d86c709"
+emit_hash = "f92c418ea8c6f6f57a630d566db30d92f56e2717c53fd0ef6c6df8f54d86c709"
 
 [[rule]]
 name = "rust"
@@ -1411,9 +1411,11 @@ uses `npm --prefix sdk ci`, which fails `EUSAGE` on the mismatch. `main` is
 red between the tag push and that sync, which is expected — a red `main` never blocks the
 release, and a green release never proves `main`; reconcile both. **Never
 hand-edit `sdk/package-lock.json`'s version fields** — a hand-bumped field
-leaves the resolved pins stale.""" }
-rendered_lines = 9
-rendered_chars = 658
+leaves the resolved pins stale. The same lag is why the bump is the
+branch's last commit, after any loop run: on a bumped tree a tick worktree's
+`npm ci` installs no engine, and the guard hook refuses every write.""" }
+rendered_lines = 11
+rendered_chars = 840
 
 [[declaration.nested_member]]
 host = "rule:release"
@@ -3301,7 +3303,7 @@ import_hash = "b160fe483c65c1bffe94b6c8db74d92d7822110828a2206b2c1a8d81e244ebd9"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/release.ts"
-import_hash = "46bc6cb93b9fb1d6b631fa34f4d5333523a344ba672a63fc2f9dc32fc800c677"
+import_hash = "a6fb8a7e46dfb9fd637097e3e686c755304c0ebc675827c7cf9c6f993d862f57"
 
 [[declaration.module]]
 member = "root"

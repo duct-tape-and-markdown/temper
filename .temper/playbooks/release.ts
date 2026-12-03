@@ -37,7 +37,9 @@ uses \`npm --prefix sdk ci\`, which fails \`EUSAGE\` on the mismatch. \`main\` i
 red between the tag push and that sync, which is expected — a red \`main\` never blocks the
 release, and a green release never proves \`main\`; reconcile both. **Never
 hand-edit \`sdk/package-lock.json\`'s version fields** — a hand-bumped field
-leaves the resolved pins stale.`)),
+leaves the resolved pins stale. The same lag is why the bump is the
+branch's last commit, after any loop run: on a bumped tree a tick worktree's
+\`npm ci\` installs no engine, and the guard hook refuses every write.`)),
       sectionOf("Standing constraints", direct("constraints", `- **\`0.1.0\` is the launch tag's to stake.** Interim cuts stay on \`0.0.x\`;
   the launch waits on \`specs/distribution.md\`'s launch gate.
 - **The publish holds no registry secret.** Each package trusts
