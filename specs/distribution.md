@@ -67,7 +67,10 @@ program, riding the lock or embedded in the engine — none can drift.
    file is read can find it; listing it only once its area is read is the
    trigger's option, which spends no listing budget until then. Its router
    wording is a default renderer the consumer replaces, never fixed
-   phrasing. A pattern emits members, and members fill requirements, so a
+   phrasing, and the default is true of every topic it names: the rule's
+   pointer names the forms its skill's topics take (procedures, standards,
+   or both, and a plain-prose topic only as a topic), read from the topics
+   themselves. A pattern emits members, and members fill requirements, so a
    pattern takes `satisfies` keyed by the surface it emits (a playbook's
    rule or skill, a gate hook by its event) and passes each to that member,
    never a flat list binding every surface. `defaultPatterns()` composes
