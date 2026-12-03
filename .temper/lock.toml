@@ -1,4 +1,4 @@
-engine = "0.0.31+unreleased.d1526c72d532"
+engine = "0.0.31+unreleased.573bfa09febe"
 
 [[memory]]
 name = "CLAUDE"
@@ -311,7 +311,7 @@ leaves = ["title", "level", "outcome", "check", "serves"]
 name = "requirement"
 unit_shape = "file"
 shape = "fields"
-leaves = ["kind", "required", "clauses", "verifier", "fill"]
+leaves = ["kind", "required", "clauses", "verifier"]
 
 [[declaration.kind]]
 name = "route"
@@ -3236,7 +3236,7 @@ project = ".temper/tsconfig.json"
 [[declaration.input]]
 member = "skill:engineering/supporting-doc/shared-concept"
 source_path = "src/drift.rs"
-import_hash = "913a7b661959d17e6843e2aeea82097e10c9d31b32c39226db89de5f71aa9636"
+import_hash = "9a928bd9e666c9a646d85a7420854006fdadecadf804a9353d4cb7c74b6d9145"
 
 [[declaration.input]]
 member = "skill:engineering/supporting-doc/gauntlet"
@@ -3246,7 +3246,7 @@ import_hash = "6790b44f6b25867cf1a3d4095b97f580b5b44f3cc8cb1b21bb2ed39f49dbd614"
 [[declaration.input]]
 member = "skill:engineering/supporting-doc/cost-scale"
 source_path = "tests/it/check_cost.rs"
-import_hash = "f0d71f774323e3ec4a61de0ea8ebde6ce591c80a5471e54753c6b8730460c282"
+import_hash = "00ddfb5736f135d102a5dd07a374aba1186c2d4b04f8301b3a8ef7e53ac2496b"
 
 [[declaration.input]]
 member = "skill:engineering/supporting-doc/fix-ships-its-test"
