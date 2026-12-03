@@ -180,6 +180,32 @@ test("emit refuses a blocks() value whose kind the corpus admits nowhere", () =>
   assert.throws(() => emit(h), /does not nest within host kind/);
 });
 
+test("two nested members on one address refuse at compose naming the address and its host", () => {
+  const decision = decisionKind();
+  const h = harness({
+    members: [
+      memory({
+        name: "CLAUDE",
+        prose: blocks(
+          embeddedMemberValue({ kind: decision, key: "one", leaves: { chosen: "x" } }),
+          embeddedMemberValue({ kind: decision, key: "one", leaves: { chosen: "y" } }),
+        ),
+      }),
+    ],
+    admit: [{ host: memory, admits: [decision] }],
+  });
+  assert.throws(
+    () => emit(h),
+    (error: Error) => {
+      assert.match(error.message, /`memory:CLAUDE` composes two `decision` values keyed `one`/);
+      assert.match(error.message, /`memory:CLAUDE\/decision\/one`/);
+      assert.match(error.message, /another key/);
+      assert.doesNotMatch(error.message, /duplicate identity key/);
+      return true;
+    },
+  );
+});
+
 test("emit refuses an admission naming a kind that is not embedded", () => {
   // A file-locus kind owns a file; admitting one over a host declares a nesting no
   // locus backs.
@@ -745,7 +771,7 @@ const guide = kind<Record<never, never>>({
   templates: [{ kind: supportingDoc, path: "*.md" }],
 });
 
-test("emit refuses two file children of one kind under one host — one address, twice", () => {
+test("emit refuses two file children of one kind under one host naming the address and its host", () => {
   const alpha = guide({ name: "alpha" });
   const h = harness({
     members: [
@@ -756,7 +782,10 @@ test("emit refuses two file children of one kind under one host — one address,
   });
   // Coincident addresses are a malformed lock, and here they truly coincide: one host,
   // one key, twice — the two would project onto the very same file.
-  assert.throws(() => emit(h), /duplicate identity key `guide:alpha\/supporting-doc\/home`/);
+  assert.throws(
+    () => emit(h),
+    /`guide:alpha` hosts two `supporting-doc` file children named `home`, both at `guide:alpha\/supporting-doc\/home` — a key is unique under its host/,
+  );
 });
 
 test("two hosts each carrying the same child name is two members, and emits", () => {

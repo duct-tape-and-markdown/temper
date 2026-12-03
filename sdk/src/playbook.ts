@@ -24,7 +24,7 @@ import { memberAddress, nestedAddress } from "./member-address.js";
 import { recordPattern } from "./pattern-origin.js";
 import { bash, capability } from "./needs.js";
 import type { Capability } from "./needs.js";
-import { blocks, joined, linked, linkedText, mentionOf } from "./prose.js";
+import { blocks, isTextSpan, joined, linked, linkedText, mentionOf } from "./prose.js";
 import type { Blocks, Mentionable, Prose, Text } from "./prose.js";
 import type { EmbeddedMemberValue, Input } from "./kind.js";
 import { direct, doc, entailing, procedureOf, routeTo, sectionOf } from "./vocabulary.js";
@@ -394,6 +394,43 @@ function defaultPointer(view: PointerView): Text {
   return linkedText(linked`For a ${one} in this area, use the \`${view.skill}\` skill: it routes to ${routes}.`);
 }
 
+/**
+ * The standards' composed nodes, in topic order, refused when one shares a kind and key
+ * with the area's facts or another standard: the rule hosts them all in one key space, and
+ * a key is what its author wrote, never rewritten under its standard.
+ *
+ * # Throws
+ * Naming both holders of the first shared key.
+ */
+function hostedKeys(
+  name: string,
+  facts: Text | Blocks,
+  standards: readonly (PlaybookTopic & { readonly prose: TopicBody })[],
+): (Text | EmbeddedMemberValue)[] {
+  const holders = new Map<string, string>();
+  const claim = (values: readonly (Text | EmbeddedMemberValue)[], holder: string) => {
+    for (const value of values) {
+      if (isTextSpan(value)) continue;
+      const slot = `${value.kind} \`${value.key}\``;
+      const prior = holders.get(slot);
+      if (prior !== undefined) {
+        const both = prior === holder ? `${holder} twice` : `${prior} and ${holder}`;
+        throw new Error(
+          `playbook \`${name}\`: ${slot} is keyed by ${both} — the rule hosts the area's facts and every ` +
+            "standard in one key space, so give one of them another key.",
+        );
+      }
+      holders.set(slot, holder);
+    }
+  };
+  if (facts.kind === "blocks") claim(facts.values, "the area's facts");
+  return standards.flatMap((topic) => {
+    const values = topic.prose.compose(topic.name).values;
+    claim(values, `topic \`${topic.name}\``);
+    return values;
+  });
+}
+
 /** Whether a topic is a standard, which renders in the rule rather than as a topic file. */
 function isStandard(topic: PlaybookTopic): topic is PlaybookTopic & { readonly prose: TopicBody } {
   return isTopicBody(topic.prose) && topic.prose.form === "standard";
@@ -674,7 +711,7 @@ export function playbook(init: PlaybookInit): Playbook {
   // A skill with no topic left has nothing to point to, so the rule closes on its standards.
   const pointing =
     !hasSkill ? undefined : pointer({ invocation, skill: mentionOf(routing), forms: formsOf(routed) });
-  const bound = standards.flatMap((topic) => topic.prose.compose(topic.name).values);
+  const bound = hostedKeys(name, init.facts, standards);
   const inputs = standards.flatMap((topic) => topic.prose.inputs);
   const standing = rule({
     name: id,

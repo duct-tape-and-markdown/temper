@@ -9,6 +9,22 @@ breaking changes. Releases are small and frequent.
 
 ## [Unreleased]
 
+### Breaking
+
+- **A standard's keys share its rule's key space (0.0.33).** 0.0.33
+  moved standards into the area's rule, so a directive or orientation
+  key must be unique across the rule's facts and every standard, where
+  it had to be unique only in its own topic file. 0.0.33 did not say so,
+  and a program reusing a key across standards failed with a raw
+  `duplicate identity key` error. Rename the key; it is not rewritten for
+  you, since the key you write is the node's address.
+
+### Fixed
+
+- **Two nested members on one address refuse at emit**, naming the
+  address and its host, and for a playbook both topics. Before, any host
+  holding a repeated key failed with a raw `duplicate identity key` throw.
+
 ## [0.0.33] — 2026-12-03
 
 ### Upgrading from 0.0.32
