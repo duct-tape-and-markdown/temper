@@ -1,6 +1,6 @@
 import { clause, count, harness, input, reference, requirement, telemetry, tool } from "@dtmd/temper";
 import { settings } from "@dtmd/temper/claude-code";
-import { admission, vocabularyContracts } from "@dtmd/temper/patterns";
+import { admission, deliveryHooks, vocabularyContracts } from "@dtmd/temper/patterns";
 import { memory_CLAUDE } from "./memory/CLAUDE.ts";
 import { rule_collaboration } from "./rules/collaboration.ts";
 import { rule_publicProse } from "./rules/public-prose.ts";
@@ -120,6 +120,7 @@ const program = harness({
     hook_guard,
     hook_postToolUseBash,
     hook_fmtOnWrite,
+    ...deliveryHooks(),
     settings_project,
   ],
 });
