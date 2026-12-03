@@ -1,0 +1,20 @@
+{
+  "tag": "TOOL-FILE-REFUSES-NODE-MODULES",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/builtins.ts", "description": "tool constructor refuses a `file` with a node_modules segment, naming the package form, beside the `project`-without-`package` refusal" },
+      { "path": "tests/it/tool_kind.rs", "description": "Cascade's moon tool, both forms" }
+    ]
+  },
+  "summary": "A `{ file }` tool through a node_modules directory refuses at compose, naming the package form (temper#96)",
+  "per": { "path": "specs/builtins.md", "section": "Tool" },
+  "acceptance": "Cascade's `tool({ name: \"moon\", file: \"tools/node_modules/.bin/moon\" })` refuses at compose naming the package form; its package form composes",
+  "tests": [
+    "a file tool inside node modules refuses at compose naming the package form"
+  ],
+  "pins": [
+    "a package tool with a project composes for cascades moon"
+  ],
+  "notes": "Breaking: a program declaring such a tool refuses at emit (f36b32d5); the cut's changelog owes it. Fixture is Cascade's shape (cascade b7b9303), not a minimal one."
+}
