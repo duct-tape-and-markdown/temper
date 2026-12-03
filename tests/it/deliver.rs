@@ -85,6 +85,19 @@ impl Project {
         value.to_string()
     }
 
+    /// A `Bash` call's `PostToolUse` payload running `command` in the main agent.
+    fn bash(&self, command: &str) -> String {
+        serde_json::json!({
+            "session_id": "sess-deliver",
+            "hook_event_name": "PostToolUse",
+            "cwd": self.root,
+            "tool_name": "Bash",
+            "tool_input": { "command": command },
+            "tool_response": {},
+        })
+        .to_string()
+    }
+
     /// An `InstructionsLoaded` payload loading `rel` in the main agent.
     fn loaded(&self, rel: &str) -> String {
         serde_json::json!({
@@ -237,4 +250,77 @@ fn a_grep_path_that_does_not_exist_or_lies_outside_the_project_attaches_nothing(
         assert!(ok);
         assert_eq!(context, None, "{path}");
     }
+}
+
+#[test]
+fn a_quoted_path_word_in_a_piped_bash_command_attaches_the_matching_rule() {
+    let project = Project::new("deliver-bash-quoted");
+    let (ok, context) = project.deliver(&project.bash("cat 'src/lib.rs' | head -n 5"));
+    assert!(ok);
+    let context = assert_attaches_rust_rule(context.as_deref());
+    assert!(context.contains("`src/lib.rs`"), "{context}");
+}
+
+#[test]
+fn a_bash_word_naming_a_directory_inside_a_rule_s_literal_base_attaches_the_rule() {
+    let project = Project::new("deliver-bash-dir");
+    common::write_sibling(&project.root, "src/nested/mod.rs", "\n");
+    let (ok, context) = project.deliver(&project.bash("find \"src/nested\" -name '*.rs' | wc -l"));
+    assert!(ok);
+    assert_attaches_rust_rule(context.as_deref());
+}
+
+#[test]
+fn a_bash_word_naming_a_path_absent_after_the_call_touches_nothing() {
+    let project = Project::new("deliver-bash-absent");
+    // The call removed the file it names; the delivery sees the tree it left.
+    std::fs::remove_file(project.root.join("src/lib.rs")).unwrap();
+    let (ok, context) = project.deliver(&project.bash("rm src/lib.rs && cat src/missing.rs"));
+    assert!(ok);
+    assert_eq!(
+        context, None,
+        "no word names a path that exists after the call"
+    );
+    // The same project delivers once a word names a file that exists.
+    common::write_sibling(&project.root, "src/lib.rs", "pub fn f() {}\n");
+    let (ok, context) = project.deliver(&project.bash("rm src/missing.rs; cat src/lib.rs"));
+    assert!(ok);
+    assert_attaches_rust_rule(context.as_deref());
+}
+
+#[test]
+fn a_variable_a_shell_glob_and_a_heredoc_body_in_a_bash_command_touch_nothing() {
+    let project = Project::new("deliver-bash-unexpanded");
+    for command in [
+        "cat \"$PWD/src/lib.rs\"",
+        "cat ${ROOT}src/lib.rs",
+        "wc -l src/*.rs",
+        "cat > /dev/null <<'EOF'\nsrc/lib.rs\nEOF",
+        "python3 -c 'open(\"src/lib.rs\")'",
+    ] {
+        let (ok, context) = project.deliver(&project.bash(command));
+        assert!(ok);
+        assert_eq!(context, None, "{command:?} touches nothing");
+    }
+    // The same project delivers on the literal word: the miss is the expansion.
+    let (ok, context) = project.deliver(&project.bash("cat src/lib.rs"));
+    assert!(ok);
+    assert_attaches_rust_rule(context.as_deref());
+}
+
+#[test]
+fn a_recursive_grep_over_the_project_root_in_bash_touches_no_rule() {
+    let project = Project::new("deliver-bash-wide");
+    let root = project.root.display().to_string();
+    for command in [
+        "grep -rn fn . | head".to_string(),
+        format!("grep -rn fn \"{root}\""),
+    ] {
+        let (ok, context) = project.deliver(&project.bash(&command));
+        assert!(ok);
+        assert_eq!(context, None, "{command:?} works in no one area");
+    }
+    let (ok, context) = project.deliver(&project.bash("grep -rn fn src"));
+    assert!(ok);
+    assert_attaches_rust_rule(context.as_deref());
 }

@@ -2,8 +2,8 @@
 //!
 //! The verb reads one Claude Code hook payload. An `InstructionsLoaded` load and the
 //! delivery's own attachments make a rule held in the firing agent's context; a
-//! `PostCompact` clears that context's held set; a `PostToolUse` search touches the
-//! rules whose area its path names, and each touched rule the context does not hold
+//! `PostCompact` clears that context's held set; a `PostToolUse` search or shell command
+//! touches the rules whose area its path or a literal command word names, and each touched rule the context does not hold
 //! attaches whole, its frontmatter dropped, under one line naming it and the path.
 //! The held set is ephemeral, one file per session in the system temp directory.
 //! The verb never blocks and never judges: a payload it cannot read attaches nothing.
@@ -75,6 +75,24 @@ pub fn deliver(root: &Path, payload: &str) -> Option<String> {
                 builtin_kind::hook_payload_cwd(&value).map_or_else(|| root.clone(), PathBuf::from);
             let touched = project_path(&root, &roots, &cwd, word)?;
             attach(&root, &store, &firing.agent, &[touched])
+        }
+        TapEvent::ToolUse if classified.identity == builtin_kind::BASH_TOOL => {
+            let command =
+                builtin_kind::hook_payload_tool_input(&value, builtin_kind::BASH_COMMAND_KEY)?;
+            let cwd =
+                builtin_kind::hook_payload_cwd(&value).map_or_else(|| root.clone(), PathBuf::from);
+            let mut touched: Vec<(String, bool)> = Vec::new();
+            for word in crate::shell::command_words(command) {
+                if let Some(path) = project_path(&root, &roots, &cwd, &word)
+                    && !touched.contains(&path)
+                {
+                    touched.push(path);
+                }
+            }
+            if touched.is_empty() {
+                return None;
+            }
+            attach(&root, &store, &firing.agent, &touched)
         }
         TapEvent::ToolUse | TapEvent::SkillInvoked | TapEvent::UserPromptExpansion => None,
     }

@@ -77,6 +77,7 @@ pub mod read;
 pub mod reporter;
 pub mod roster;
 pub mod schema;
+pub(crate) mod shell;
 pub mod tap;
 pub mod telemetry;
 #[cfg(test)]

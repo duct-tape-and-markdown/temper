@@ -526,6 +526,14 @@ pub const GREP_TOOL: &str = "Grep";
 /// The `tool_input` key a [`GREP_TOOL`] call names its searched path under.
 pub const GREP_PATH_KEY: &str = "path";
 
+/// The `Bash` tool's name in a hook payload's `tool_name` and a hook's tool matcher, and
+/// the `tool_input` key carrying the command it ran (code.claude.com/docs/en/hooks,
+/// "PreToolUse input" and "PostToolUse input", retrieved 2026-12-03).
+pub const BASH_TOOL: &str = "Bash";
+
+/// The `tool_input` key a [`BASH_TOOL`] call names its command under.
+pub const BASH_COMMAND_KEY: &str = "command";
+
 /// The string a `PostToolUse` payload's `tool_input` carries at `key`, if any.
 #[must_use]
 pub(crate) fn hook_payload_tool_input<'a>(value: &'a JsonValue, key: &str) -> Option<&'a str> {
