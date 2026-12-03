@@ -34,6 +34,7 @@ mod emit;
 mod extent;
 mod extract_equivalence;
 mod field_addressing;
+mod flat_tree;
 mod gate_fail_loud;
 mod gauntlet;
 mod graph;
