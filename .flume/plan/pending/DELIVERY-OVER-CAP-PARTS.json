@@ -1,0 +1,27 @@
+{
+  "tag": "DELIVERY-OVER-CAP-PARTS",
+  "gate": { "kind": "open" },
+  "files": {
+    "new": [],
+    "edit": [
+      { "path": "src/deliver.rs", "description": "attach splits an over-cap body into whole parts at its top-level headings, carries owed parts per session+agent in the held-set file, drains them first on the next Bash/Grep call; native load settles the debt; single over-cap section attaches as a Read line" },
+      { "path": "tests/it/deliver.rs", "description": "cap, parts and debt cases" }
+    ],
+    "retire": []
+  },
+  "summary": "A delivered rule over the additionalContext cap arrives whole, in parts split at its top-level headings, the remainder owed to the next Bash or Grep call",
+  "per": { "path": "specs/distribution.md", "section": "The placements and their enforcement modes" },
+  "acceptance": "the \"Per shell touch\" What-attaches clause holds as ruled in a65e29f4; no delivered value exceeds the cap; cargo gates green",
+  "tests": [
+    "a rule whose body would cross the additional context cap attaches as whole parts split at its top level headings",
+    "each attached part's line names the rule and its part number out of the part count",
+    "parts a call could not fit attach on the next bash or grep call whatever that call touched",
+    "a rule with parts still owed is held only once its last part attaches",
+    "a runtime load of a rule settles the parts still owed for it",
+    "a single section over the additional context cap attaches as one line telling the agent to read the rule's file with the read tool"
+  ],
+  "pins": [
+    "bodies attach whole in rule order while the attached value stays within the additional context cap"
+  ],
+  "notes": "Supersedes DELIVERY-OVER-CAP-READ-INSTRUCTION. Cap: reporter::ADDITIONAL_CONTEXT_CAP, never re-spelled. Top-level headings: extract::body_heading_tree's level, no second parser. The read line counts as its part's attachment (Cost: each rule's text at most once per context), so debt advances past it. Owed parts precede newly touched rules."
+}
