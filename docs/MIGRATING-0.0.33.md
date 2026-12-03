@@ -71,7 +71,29 @@ refuses one composed in a skill topic or supporting document. A standard
 declared through `standard()` lands in the rule for you. An invariant you
 composed into a topic by hand refuses at emit: declare it as a standard.
 
-## 4. Re-emit
+## 4. A standard's keys share the rule
+
+*Added after release, 2026-12-03.*
+
+A standard's directives and orientations now sit in the area's rule, so
+their keys must be unique across the whole rule: across every standard
+and the rule's facts. On 0.0.32 each standard was its own file, so a key
+needed to be unique only there. A program that restarts its numbering in
+each standard (`direct("1", …)` in more than one) emitted on 0.0.32. On
+0.0.33 its emit fails with:
+
+```
+Error: duplicate identity key `rule:engineering/directive/1`
+```
+
+That error comes from inside the SDK, not from a refusal naming the fix.
+The next release replaces it with a refusal naming both topics.
+
+Give each key a name unique in the area, for example
+`direct("narration-1", …)`. Nothing else changes: a key is still exactly
+what you write.
+
+## 5. Re-emit
 
 Run `temper emit .temper` and commit what moves: each rule grows, and the
 reaped topic files (and a standards-only playbook's skill) are removed.
