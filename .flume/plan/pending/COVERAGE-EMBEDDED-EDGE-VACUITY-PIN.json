@@ -1,0 +1,16 @@
+{
+  "tag": "COVERAGE-EMBEDDED-EDGE-VACUITY-PIN",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "tests/it/coverage.rs", "description": "embedded_edge: assert the principle node's serves edge reaches tenet before the unfilled verdict" }
+    ]
+  },
+  "summary": "The satisfiers-only fill pins over coverage::embedded_edge never assert the embedded edge they discount exists, so they pass over zero of their subject",
+  "per": { "path": ".claude/skills/engineering/non-vacuous.md", "section": "A green verdict is proven non-vacuous" },
+  "acceptance": "The embedded_edge fixture's tests assert the guide's principle node reaches requirement tenet by its serves edge before any fill verdict; cargo gates green.",
+  "pins": [
+    "the embedded edge fixture's principle node reaches the requirement tenet by its serves edge"
+  ],
+  "notes": "Verified at 6b327748: tests/it/coverage.rs:539 embedded_edge and its readers read_verbs.rs:4635,4647 assert only the unfilled/sole-satisfier verdict; a fixture whose nested row failed to bind would pass all three."
+}

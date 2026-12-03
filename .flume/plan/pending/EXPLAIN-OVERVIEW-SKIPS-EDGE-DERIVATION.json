@@ -1,0 +1,17 @@
+{
+  "tag": "EXPLAIN-OVERVIEW-SKIPS-EDGE-DERIVATION",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/read.rs", "description": "explain_target: derive assembly_edges and requirement_kinds after the overview branch, which reads neither" },
+      { "path": "tests/it/read_verbs.rs", "description": "the overview test over a lock whose edge row omits a column" }
+    ]
+  },
+  "summary": "Bare `temper explain` derives assembly edges and requirement kinds it never reads, and so refuses on an edge row only the targeted strands consume",
+  "per": { "path": ".claude/skills/engineering/cost-scale.md", "section": "Cost scale is hoisted, and pinned by count" },
+  "acceptance": "explain_target's overview return precedes the edges_from_declarations and requirement_kinds derivations; the targeted strands are unchanged; cargo gates green.",
+  "tests": [
+    "the explain overview narrates over a lock whose assembly edge row omits its to column"
+  ],
+  "notes": "Verified at 6b327748: read.rs:3606-3608 hoist the two lets above `let Some(target) = target else` (:3609), whose overview call (:3630) takes neither. At 9ca61ff6 they sat after the branch; the edges-fill arc moved them up and RETIRE-EDGES-FILL left them. edges_from_declarations refuses a missing column (drift.rs:8895-8925)."
+}
