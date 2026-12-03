@@ -36,7 +36,11 @@ program, riding the lock or embedded in the engine — none can drift.
    open it. A **procedure**, one procedure node, stays a skill topic, since
    an agent chooses when to run it. A path-triggered rule costs its
    standards once per session that touches the area and nothing at launch;
-   a rule with no path trigger loads at launch, its standards with it. Each part
+   a rule with no path trigger loads at launch, its standards with it. The
+   rule hosts its standards' nodes, so their keys share one key space with
+   the facts and every other standard: a key is what the author wrote and
+   its address is the rule's, never rewritten under a standard, and two that
+   collide refuse at compose, naming both topics. Each part
    takes the form its input takes: typed facts type the rule's pointer and
    the skill's router, whose line per topic links from the resolved topic,
    and a plain part stays prose. A standard is declared as one of the playbook's
