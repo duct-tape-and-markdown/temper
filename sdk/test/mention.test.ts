@@ -148,9 +148,9 @@ test("a name-less `kind:` refuses at emit even when the kind is deferrable — i
   assert.throws(() => emit(h), /a mention cannot dangle/);
 });
 
-test("a nested address naming an undeclared kind refuses at emit even under a deferrable head kind", () => {
-  // `source` is deferrable, but no kind `hook` is declared here: the address is misspelled
-  // in the program's own terms, so the refusal is emit's, not the gate's.
+test("an unresolved nested-shaped address refuses at emit even under a deferrable head kind", () => {
+  // `source` is deferrable, but a `<host>/<kind>/<key>` address names an embedded member,
+  // which is composed in the program and never discovered on disk: nothing to defer to.
   const citer = rule({
     name: "citations",
     prose: text`It rests on ${{ address: "source:main/hook/on-enter", display: "on-enter" }}.`,
@@ -159,61 +159,6 @@ test("a nested address naming an undeclared kind refuses at emit even under a de
     members: [citer],
     expect: [{ kind: sourceKind, clauses: [] }],
   });
-
-  assert.throws(() => emit(h), /a mention cannot dangle/);
-});
-
-/** An embedded kind a {@link manifestoKind} document's collections read each tenet as. */
-const tenetKind = kind<Record<never, never>>({ name: "tenet", locus: { kind: "embedded" }, unitShape: "file" });
-
-/** An `at`-locus layout kind: its document is read in place, so emit never sees a tenet's key. */
-const manifestoKind = kind<Record<never, never>>({
-  name: "manifesto",
-  locus: { kind: "at", root: ".", glob: "MANIFESTO.md" },
-  unitShape: "file",
-  registration: [],
-  content: { regions: [{ region: "prose" }, { region: "collection", memberKind: "tenet" }] },
-});
-
-/** A harness whose one rule cites `address`, beside the in-place manifesto and its admitted tenet kind. */
-function citingInPlace(address: string) {
-  return harness({
-    members: [
-      manifestoKind({ name: "MANIFESTO" }),
-      rule({ name: "citations", prose: text`It rests on ${{ address, display: "tenet 5" }}.` }),
-    ],
-    admit: [{ host: manifestoKind, admits: [tenetKind] }],
-  });
-}
-
-test("a member address beneath a document read in place defers to check when every kind it names is declared", () => {
-  const result = emit(citingInPlace("manifesto:MANIFESTO/tenet/5-fix-the-class"));
-  const member = result.members.find((m) => m.name === "citations")!;
-  assert.match(member.body, /It rests on tenet 5\./);
-  assert.deepEqual(result.declarations.mentions, [
-    { member: "rule:citations", target: "manifesto:MANIFESTO/tenet/5-fix-the-class" },
-  ]);
-});
-
-test("a leaf address beneath a document read in place defers to check like its member", () => {
-  const result = emit(citingInPlace("manifesto:MANIFESTO/tenet/5-fix-the-class/prose"));
-  assert.deepEqual(result.declarations.mentions, [
-    { member: "rule:citations", target: "manifesto:MANIFESTO/tenet/5-fix-the-class/prose" },
-  ]);
-});
-
-test("a misspelled kind beneath a document read in place refuses at emit", () => {
-  assert.throws(() => emit(citingInPlace("manifesto:MANIFESTO/tenat/5-fix-the-class")), /a mention cannot dangle/);
-});
-
-test("a missing key beneath a composed body refuses at emit though its host kind is at-locus", () => {
-  // `memory` is an at-locus kind, but it declares no layout: its body is composed in the
-  // program, every member beneath it is one emit already sees, so a missing key dangles.
-  const citer = rule({
-    name: "citations",
-    prose: text`It upholds ${{ address: "memory:CLAUDE/decision/never-composed", display: "never" }}.`,
-  });
-  const h = harness({ members: [hostWithEmbeddedMember(), citer], admit: [admitDecision] });
 
   assert.throws(() => emit(h), /a mention cannot dangle/);
 });

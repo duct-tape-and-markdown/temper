@@ -1895,24 +1895,9 @@ export function declaredAtLocusKinds(harness: Harness): Set<string> {
   return new Set(atLocusKindsInPlay(kindsInPlay(harness)).map((facts) => facts.name));
 }
 
-/** Every kind the program declares — what each nested segment of a deferring address must name. */
-export function declaredKinds(harness: Harness): Set<string> {
-  return new Set(kindsInPlay(harness).map((facts) => facts.name));
-}
-
-/** Every declared kind whose document is read in place under a layout — the hosts a nested address defers beneath. */
-export function declaredInPlaceKinds(harness: Harness): Set<string> {
-  return new Set(kindsInPlay(harness).flatMap((facts) => (facts.content === undefined ? [] : [facts.name])));
-}
-
-/** The full {@link MentionScope} the program resolves a mention against — its addresses and its kinds. */
+/** The full {@link MentionScope} the program resolves a mention against — its addresses and its deferral kinds. */
 function mentionScope(harness: Harness): MentionScope {
-  return {
-    mentionable: declaredAddresses(harness),
-    deferrableKinds: declaredAtLocusKinds(harness),
-    declaredKinds: declaredKinds(harness),
-    inPlaceKinds: declaredInPlaceKinds(harness),
-  };
+  return { mentionable: declaredAddresses(harness), deferrableKinds: declaredAtLocusKinds(harness) };
 }
 
 /**
