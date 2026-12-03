@@ -1,0 +1,20 @@
+{
+  "tag": "FROZEN-EMIT-WRITES-WORKSPACE-GITIGNORE",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/drift.rs", "description": "emit_program: gate ensure_workspace_gitignore on dry_run alone, drop the frozen skip" },
+      { "path": "tests/it/emit.rs", "description": "replace a_frozen_emit_writes_no_workspace_gitignore with the frozen-writes and dry-run-writes-none tests" }
+    ]
+  },
+  "summary": "A frozen emit ensures .temper/.gitignore like any emit; only a dry run skips the write",
+  "per": { "path": "specs/model/adoption.md", "section": "Install" },
+  "acceptance": "emit --frozen leaves .temper/.gitignore carrying node_modules/ and /tap.jsonl; a dry-run emit writes none",
+  "tests": [
+    "a frozen emit writes the workspace gitignore"
+  ],
+  "pins": [
+    "a dry-run emit writes no workspace gitignore"
+  ],
+  "notes": "Spec 67ff795c corrects 9090e995: --frozen only refuses network access. The shipped skip is `!options.dry_run && !options.frozen` in drift.rs emit_program; the existing test asserting the frozen skip is retired, not kept."
+}
