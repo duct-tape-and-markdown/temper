@@ -25,7 +25,11 @@ fork, so exactly one question.
   installs the tool whole: it ensures the SDK dependency, writes the
   workspace's own `.temper/.gitignore` (naming `node_modules/` and the tap
   log, the per-machine files a commit must never carry; it never touches
-  the consumer's root `.gitignore`, and a re-run leaves it byte-identical),
+  the consumer's root `.gitignore`, and a re-run leaves it byte-identical).
+  Every `emit` of a program ensures the same file through the same writer,
+  appending only the lines it lacks, because a workspace no install
+  created (a program written by hand) has the same per-machine files.
+  `emit --frozen` writes nothing, this file included,
   converts each
   discovered artifact into a member module — every schema-declared field a
   typed property, prose module-side and byte-faithful — then runs the first
