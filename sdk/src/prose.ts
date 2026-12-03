@@ -16,7 +16,7 @@
 
 import type { EmbeddedMemberValue, LeafValue, Member } from "./kind.js";
 import { isRootHosted, registrationOf, templatesOf } from "./kind.js";
-import { memberAddress, parseHostAddress } from "./member-address.js";
+import { memberAddress, nestedAddress, parseHostAddress } from "./member-address.js";
 
 /** A declared value a mention may name — the target of the one-way citation edge. */
 export interface Mentionable {
@@ -59,9 +59,27 @@ export interface MentionOptions {
  * `{ as: "path" }` renders the mention as the target's projection path relative to the
  * host's instead ({@link MentionForm}) — `text\`See [the reference](${mentionOf(doc, { as:
  * "path" })}).\`` in a skill body emits `reference.md`, wherever the two land.
+ *
+ * Given a host member and an embedded value it composes, the mention names that value
+ * instead: its address is the host's own {@link memberAddress} nested by the value's kind
+ * and key — the very key its declaration rows carry — and its key is the display. Whether
+ * the host actually composes the value is emit's to resolve, as for every mention: a value
+ * no host composes dangles there, by its address.
  */
-export function mentionOf(member: Member, options: MentionOptions = {}): Mentionable {
-  const mention = { address: memberAddress(member, isRootHosted), display: nestedInvocation(member) ?? member.name };
+export function mentionOf(member: Member, options?: MentionOptions): Mentionable;
+export function mentionOf(host: Member, value: EmbeddedMemberValue, options?: MentionOptions): Mentionable;
+export function mentionOf(
+  member: Member,
+  valueOrOptions?: EmbeddedMemberValue | MentionOptions,
+  embeddedOptions?: MentionOptions,
+): Mentionable {
+  const embedded = valueOrOptions !== undefined && "key" in valueOrOptions ? valueOrOptions : undefined;
+  const options = embedded === undefined ? ((valueOrOptions as MentionOptions | undefined) ?? {}) : (embeddedOptions ?? {});
+  const host = memberAddress(member, isRootHosted);
+  const mention =
+    embedded === undefined
+      ? { address: host, display: nestedInvocation(member) ?? member.name }
+      : { address: nestedAddress(host, embedded.kind, embedded.key), display: embedded.key };
   return options.as === "path" ? { ...mention, form: "path" } : mention;
 }
 

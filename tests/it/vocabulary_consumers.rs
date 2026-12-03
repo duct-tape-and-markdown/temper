@@ -605,7 +605,7 @@ fn a_lock_whose_list_names_no_tenet_fails_check_on_that_element() {
 /// requirement stands for a tenet, and each invariant cites the tenets it rests on by a
 /// mention in its `why` rather than a `serves` edge.
 fn cascade_tenets(label: &str, composed: &str) -> (std::path::PathBuf, std::path::PathBuf) {
-    let declare = r#"import { blocks, embeddedMemberValue, harness, input, kind, text, tool, type Mentionable } from "@dtmd/temper";
+    let declare = r#"import { blocks, embeddedMemberValue, harness, input, kind, mentionOf, text, tool, type Mentionable } from "@dtmd/temper";
 import { memory } from "@dtmd/temper/claude-code";
 
 const tenet = kind<{ number: string; words: string }>(
@@ -618,16 +618,18 @@ const tenets = [
   ["14", "Information is hidden behind the interface that owns it."],
   ["15", "Every change leaves the system looking designed that way."],
 ].map(([number, words]) => embeddedMemberValue({ kind: tenet, key: `tenet-${number}`, leaves: { number, words } }));
-const cite = (number: string): Mentionable => ({ address: `memory:CLAUDE/tenet/tenet-${number}`, display: `tenet ${number}` });"#;
-    let members = format!(
-        "members: [memory({{ name: \"CLAUDE\", prose: blocks(text`# Tenets`, ...{composed}) }}), structure, knip, lint,"
-    );
+const claude = memory({ name: "CLAUDE", prose: blocks(text`# Tenets`, ...COMPOSED) });
+const cite = (number: string): Mentionable => ({
+  ...mentionOf(claude, tenets.find((value) => value.leaves.number === number)!),
+  display: `tenet ${number}`,
+});"#
+        .replace("COMPOSED", composed);
     cascade_standards_with(
         label,
         &[
             (
                 r#"import { clause, degree, harness, input, requirement, tool } from "@dtmd/temper";"#,
-                declare,
+                &declare,
             ),
             (
                 r#"a package boundary exists only where a dependency direction must hold.","#,
@@ -665,7 +667,10 @@ const cite = (number: string): Mentionable => ({ address: `memory:CLAUDE/tenet/t
 "#,
                 "",
             ),
-            ("members: [structure, knip, lint,", &members),
+            (
+                "members: [structure, knip, lint,",
+                "members: [claude, structure, knip, lint,",
+            ),
             (
                 "admit: admission(),",
                 "admit: [...admission(), { host: memory, admits: [tenet], prose: true }],",
