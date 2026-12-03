@@ -1,0 +1,22 @@
+{
+  "tag": "JSON-MANIFEST-ENTRY-SHAPE-REPORTS",
+  "gate": { "kind": "parked", "reason": "Held out of 0.0.33, which ships temper#99 only (desk, 2026-12-03). Reopen to open after the 0.0.33 release PR merges." },
+  "files": {
+    "edit": [
+      { "path": "src/json_manifest.rs", "description": "manifest_members/hook_group_members/entry_fields record a malformed entry (non-array event value, non-object group or handler, non-object object-shape entry) beside rejected_collections instead of dropping it" },
+      { "path": "src/compose.rs", "description": "the check-side finding for a recorded entry, beside rejected_collection_finding" },
+      { "path": "src/install.rs", "description": "the pending-write consumer of rejected_collections (:3385) reports the entry record too" },
+      { "path": "tests/it/hook_kind.rs", "description": "malformed hook entry cases" },
+      { "path": "tests/it/mcp_server_kind.rs", "description": "non-object server entry case" }
+    ]
+  },
+  "summary": "Manifest::parse consumes a declared collection key but drops a malformed entry under it with no member, field or finding, so a represented write loses the author's bytes",
+  "per": { "path": ".claude/skills/engineering/reader-reports.md", "section": "A reader refuses or reports what it consumes" },
+  "acceptance": "Each malformed entry under a consumed collection key surfaces as a finding naming the file, collection and entry key; well-formed manifests read unchanged; cargo gates green.",
+  "tests": [
+    "a hooks event whose value is not an array reports its entry naming the event",
+    "a hooks matcher group that is not an object reports its entry naming the event",
+    "an mcpServers entry that is not an object reports its entry naming the server"
+  ],
+  "notes": "Verified at 029ffa65: json_manifest.rs Manifest::parse adds the collection key to `consumed` (so it leaves the opaque residue), then hook_group_members returns no member for a non-array value or non-object group, and entry_fields yields an empty field map for a non-object entry. The doc's 'Claude Code would ignore it' covers inference, not the write back. Collection-level rejection already reports (rejected_collections)."
+}

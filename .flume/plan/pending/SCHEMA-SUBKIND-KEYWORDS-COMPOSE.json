@@ -1,0 +1,18 @@
+{
+  "tag": "SCHEMA-SUBKIND-KEYWORDS-COMPOSE",
+  "gate": { "kind": "parked", "reason": "Held out of 0.0.33, which ships temper#99 only (desk, 2026-12-03). Reopen to open after the 0.0.33 release PR merges." },
+  "files": {
+    "edit": [
+      { "path": "src/schema.rs", "description": "a keyword a second clause on one property would overwrite composes instead (allOf), at the property-insert mechanism rather than the allowed-chars special case" },
+      { "path": "tests/it/kind_extension.rs", "description": "subkind schema cases beside schema_for_a_subkind_includes_its_bases_clauses" }
+    ]
+  },
+  "summary": "schema::emit overwrites a property keyword when two clauses on one field spell it, so a subkind's schema drops its base's deny/enum/type/length/range constraint",
+  "per": { "path": ".claude/skills/engineering/fix-at-the-mechanism.md", "section": "The fix lands at the mechanism" },
+  "acceptance": "Every field clause of a subkind and its bases reaches `temper schema --kind <subkind>`; none overwrites another. Single-clause schemas unchanged; cargo gates green.",
+  "tests": [
+    "a subkind's deny on its base's denied field keeps both deny sets in its schema",
+    "a subkind's enum on its base's enumerated field keeps both enum sets in its schema"
+  ],
+  "notes": "Verified at 029ffa65: schema.rs emit inserts type/minLength/maxLength/minimum/maximum/enum/not with Map::insert, so the later clause wins; only AllowedChars composes through allOf. kind_contract_with_bases (compose.rs:2925) concatenates inherited and own clauses, so a rule subkind adding a deny on a field its base denies hits it."
+}

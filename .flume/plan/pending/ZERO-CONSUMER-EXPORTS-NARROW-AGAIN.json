@@ -1,0 +1,23 @@
+{
+  "tag": "ZERO-CONSUMER-EXPORTS-NARROW-AGAIN",
+  "gate": { "kind": "parked", "reason": "Held out of 0.0.33, which ships temper#99 only (desk, 2026-12-03). Reopen to open after the 0.0.33 release PR merges." },
+  "files": {
+    "edit": [
+      { "path": "src/bytes.rs", "description": "Bytes::forget" },
+      { "path": "src/dial.rs", "description": "DOCUMENT" },
+      { "path": "src/drift.rs", "description": "module_stale_from_doc" },
+      { "path": "src/engine_stamp.rs", "description": "builtin_digest" },
+      { "path": "src/gate.rs", "description": "HARNESS_EMPTY_RULE, gate_in" },
+      { "path": "src/install.rs", "description": "area_decision, discover_in, guard_edge, manifest_write_findings, render_manifest_findings, with_area" },
+      { "path": "src/kind.rs", "description": "ABSENCE_GATE_COLUMN, absence_closer, glob_folded_at, glob_leaves" },
+      { "path": "src/tool.rs", "description": "NPM_LOCKFILE, PNPM_LOCKFILE, UNLOCKED_RULE, package_tools, read_lockfile, PackageTool::lock_dir" },
+      { "path": "src/builtin_kind.rs", "description": "OFF_TREE_SCOPES" },
+      { "path": "sdk/src/declarations.ts", "description": "listItem, targetList, kindEdges, contractedRequirements, isShippedKind, clauseField" },
+      { "path": "sdk/src/kind.ts", "description": "locationPrefix" }
+    ]
+  },
+  "summary": "Narrow each named zero-consumer pub item and SDK export to module-private, deleting any its own module does not use",
+  "per": { "path": ".claude/skills/engineering/export-earns-consumer.md", "section": "An export earns its consumer" },
+  "acceptance": "No named item is pub or exported; behavior and snapshots unchanged; cargo gates and pnpm --dir sdk test green.",
+  "notes": "3rd noting since ZERO-CONSUMER-EXPORTS-NARROW (a07231d0, 0a30a195, this tick), filed as a shape fold claiming no property. Every name verified at 029ffa65 by grep -w over src, tests, sdk/src, sdk/test: no reference outside its own file, none re-exported from sdk/src/index.ts. Types in consumed signatures excluded."
+}

@@ -1,0 +1,17 @@
+{
+  "tag": "AT-LOCUS-UNDER-WORKSPACE-NORMALIZES-ROOT",
+  "gate": { "kind": "parked", "reason": "Held out of 0.0.33, which ships temper#99 only (desk, 2026-12-03). Reopen to open after the 0.0.33 release PR merges." },
+  "files": {
+    "edit": [
+      { "path": "src/kind.rs", "description": "at_locus_is_under_workspace compares the root through the crate's path normalization, so a ./-spelled root is judged as its bare spelling" },
+      { "path": "tests/it/local_locus.rs", "description": "the ./-spelled case beside the under-workspace tests" }
+    ]
+  },
+  "summary": "at_locus_is_under_workspace misses a root spelled `./.temper/...`, so the at-locus-under-workspace refusal and emit's matching check pass a locus discovery never reads",
+  "per": { "path": ".claude/skills/engineering/one-job-one-home.md", "section": "One job, one home" },
+  "acceptance": "An at locus rooted at `./.temper/<dir>` refuses at check and at emit exactly as `.temper/<dir>` does; other roots unchanged; cargo gates green.",
+  "tests": [
+    "an at locus rooted at a dot-slash spelling under the workspace refuses as under the workspace"
+  ],
+  "notes": "Verified at 029ffa65: kind.rs at_locus_is_under_workspace is Path::new(root).starts_with(WORKSPACE_DIR); probed with rustc 1.96: Path::new(\"./.temper/specs\").starts_with(\".temper\") is false. Consumers admissibility.rs:616 and drift.rs:2804. The discovery fence drops every `.temper` directory, so such a kind's members emit and lock but are never read."
+}

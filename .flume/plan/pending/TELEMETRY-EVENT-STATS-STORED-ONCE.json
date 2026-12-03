@@ -1,0 +1,13 @@
+{
+  "tag": "TELEMETRY-EVENT-STATS-STORED-ONCE",
+  "gate": { "kind": "parked", "reason": "Held out of 0.0.33, which ships temper#99 only (desk, 2026-12-03). Reopen to open after the 0.0.33 release PR merges." },
+  "files": {
+    "edit": [
+      { "path": "src/telemetry.rs", "description": "EventStats drops entities_with_records; requirement_field reads the members set it always equalled" }
+    ]
+  },
+  "summary": "requirement_field's EventStats keeps members and entities_with_records, two sets inserted together with the same value",
+  "per": { "path": ".claude/skills/engineering/derived-state.md", "section": "Derived state is computed, never stored beside its source" },
+  "acceptance": "One set per event; requirement telemetry output byte-identical; cargo gates green.",
+  "notes": "3rd noting of derived-state-stored-twice (two earlier plan bodies, the first naming this site), filed as a shape fold claiming no property. Verified at 029ffa65: telemetry.rs:571-577 inserts normalized_identity into both sets in one branch; :600/:612 read entities_with_records, :630 reads members."
+}
