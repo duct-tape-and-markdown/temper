@@ -556,7 +556,7 @@ function relocationInvariants(facts: KindFacts): Record<string, unknown> {
  * relocation lossless. Checked rather than assumed, because the marker carries a name and
  * a name is what is in dispute — a value bearing it whose facts are not the other's
  * superset is a third kind of the same name, and dropping *that* would be the very silent
- * loss this decision exists to end.
+ * loss this check exists to prevent.
  */
 function isRelocationOf(relocation: KindFacts, base: KindFacts): boolean {
   if (relocation.relocates !== base.name || base.relocates !== undefined) return false;
@@ -818,8 +818,8 @@ export interface EdgeIntent {
 /**
  * The edges at a kind's two ends, with their intent: `outbound` its own edge fields in
  * declared order, `inbound` every kind-in-play's edge field whose `to` set names it, in
- * `kinds` order. The one assembly of edge intent the guidance rules and the reference's
- * kind topics both state, so a relationship's intent reads the same at every surface.
+ * `kinds` order. The one assembly of edge intent the guidance rules state, so a
+ * relationship's intent reads the same at both its ends.
  */
 export function kindEdges(
   facts: KindFacts,

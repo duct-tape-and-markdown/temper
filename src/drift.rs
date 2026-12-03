@@ -2321,10 +2321,10 @@ const TYPECHECK_FLAGS: [&str; 2] = ["--noEmit", "--project"];
 
 /// Run the program's declared typecheck: the compiler the declaration's `tool` names,
 /// over its project, before any byte of the payload is compiled. The command is read off
-/// the tool and never guessed — a `{ package, bin }` tool runs the program's own
-/// `node_modules/.bin/<bin>` (the anchored `.bin`, never a PATH lookup), a `{ file }`
+/// the tool and never guessed — a `{ package, bin }` tool runs `node_modules/.bin/<bin>`
+/// under its named project, else the program's own (never a PATH lookup), a `{ file }`
 /// tool its harness-relative script, a `{ system }` tool the name on the PATH it claims.
-/// The run's working directory is the workspace, the program's own package.
+/// The run's working directory is the workspace.
 ///
 /// # Errors
 /// [`DriftError::TypecheckTool`] when the tool is not a composed root-hosted tool with a

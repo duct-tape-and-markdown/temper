@@ -13,7 +13,7 @@
  * the `./claude-code` subpath, never here.
  */
 
-// Prose — four constructors, one field type; references (mention · include) ride `text`,
+// Prose — one field type; references (mention · include) ride `text`,
 // and `span()` is the same inline prose from a string the program computed.
 export type { Blocks, File, Include, Mention, Mentionable, MentionForm, MentionOptions, Prose, Reference, Text } from "./prose.js";
 export { blocks, file, include, mentionOf, renderText, span, text } from "./prose.js";
@@ -118,7 +118,7 @@ export { embeddedMemberValue, extend, kind, relocate } from "./kind.js";
 // than on the prose line.
 export { input } from "./kind.js";
 
-// The assembly — `harness()` and its six fields.
+// The assembly — `harness()`.
 export type { Admission, EnforcementMode, ExpectBinding, Harness, Typecheck } from "./assembly.js";
 export { harness, rootDefaultContract } from "./assembly.js";
 

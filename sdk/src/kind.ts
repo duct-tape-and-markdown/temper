@@ -290,7 +290,7 @@ export type Shape = "fields";
  *
  * The record is **exhaustive** — `-?` strips optionality, so omitting one key of `T` is a
  * compile error and a key that is not `T`'s own is one too. That binding is what keeps
- * the witness from degrading into the free-hand leaf schema the decision rejected: a
+ * the witness from degrading into a free-hand leaf schema: a
  * partial set is unwritable rather than merely discouraged.
  *
  * Key order is the order the lowered row carries (`declarations.ts`), so a kind's leaves
@@ -1779,16 +1779,13 @@ export interface EmbeddedMemberCollectionEntry {
  * (`pipeline.md`, "Emit"). There is no prescribed child-kind ontology — a
  * corpus that wants one declares its own child kind with the same machinery.
  */
-/** One authored leaf: text, or a `many` edge field's addresses. */
-export type LeafValue = string | Text | readonly string[];
-
 export interface EmbeddedMemberValue {
   /** The child kind this value instantiates — the fence info string's `member.<kind>`. */
   readonly kind: string;
   /** The value's key — the identity a leaf address carries (`surface-authority`). */
   readonly key: string;
   /**
-   * Leaves: authored strings, law-5 protected one by one, or a `Text` template carrying
+   * Leaves: authored strings, or a `Text` template carrying
    * its own mentions — a leaf mention lifts into the host's mention rows and resolves the
    * way a member-level `Text` body does — or, on an edge field declared `many`, the list
    * of addresses it names.
@@ -1805,6 +1802,9 @@ export interface EmbeddedMemberValue {
    */
   readonly edgeFields?: readonly EdgeField[];
 }
+
+/** One authored leaf: text, or a `many` edge field's addresses. */
+export type LeafValue = string | Text | readonly string[];
 
 /**
  * One resolved sibling-collection entry: its own key plus its leaf fields,
@@ -1826,7 +1826,7 @@ export interface ResolvedEmbeddedMemberCollectionEntry {
 export interface EdgeTargetFacts {
   /** The target member's identity within its kind. */
   readonly name: string;
-  /** The target's `kind:name` address — what the edge field's leaf authored. */
+  /** The target's canonical address, whichever spelling the edge field's leaf authored. */
   readonly address: string;
   /** The target member's kind. */
   readonly kind: string;
@@ -2156,9 +2156,7 @@ function refuseLeafShapes(
  * this one twice — it judges a committed lock (hand-edited, or written by an older SDK),
  * this one judges the composing program.
  *
- * Scoped to the member's own key: a `collections` entry key lands inside the **leaf tail**,
- * which the grammar defines as the whole remainder after the third slash, so it aliases
- * nothing and is deliberately left legal.
+ * Scoped to the member's own key: a `collections` entry key is not refused here.
  *
  * # Throws
  * If `key` is empty or carries `/`.

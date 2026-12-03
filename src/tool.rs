@@ -159,7 +159,7 @@ pub enum ToolLockError {
         /// The `package.json` read.
         path: PathBuf,
     },
-    /// The program's `package.json` names a manager temper does not read.
+    /// The `package.json` (the program's, or a named project's) names a manager temper does not read.
     #[error(
         "`{}` declares the package manager `{declared}`, which temper does not read — a `{{ package, bin }}` tool's version is read from npm's or pnpm's lockfile",
         path.display()
@@ -167,24 +167,24 @@ pub enum ToolLockError {
     #[diagnostic(
         code(temper::tool::unsupported_package_manager),
         help(
-            "install the program's packages with npm or pnpm and declare it in `packageManager`, or declare the tool as a `{{ file }}` or `{{ system }}` tool"
+            "install its packages with npm or pnpm and declare it in `packageManager`, or declare the tool as a `{{ file }}` or `{{ system }}` tool"
         )
     )]
     UnsupportedManager {
-        /// The program's `package.json`.
+        /// The `package.json` read.
         path: PathBuf,
         /// The field's value.
         declared: String,
     },
-    /// The workspace's packages are held by a lockfile temper does not read.
+    /// The packages are held by a lockfile temper does not read.
     #[error(
-        "the program's packages are locked by `{}`, which temper does not read — a `{{ package, bin }}` tool's version is read from `package-lock.json` or `pnpm-lock.yaml`",
+        "the packages are locked by `{}`, which temper does not read — a `{{ package, bin }}` tool's version is read from `package-lock.json` or `pnpm-lock.yaml`",
         path.display()
     )]
     #[diagnostic(
         code(temper::tool::unsupported_lockfile),
         help(
-            "install the program's packages with npm or pnpm, or declare the tool as a `{{ file }}` or `{{ system }}` tool"
+            "install the packages with npm or pnpm, or declare the tool as a `{{ file }}` or `{{ system }}` tool"
         )
     )]
     Unsupported {

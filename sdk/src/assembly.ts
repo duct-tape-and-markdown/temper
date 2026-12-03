@@ -3,7 +3,7 @@
  * members · expect · admit · require · settings · mode · contract · typecheck`. Like every SDK type it
  * erases at the seam — the engine never sees the constructor, only the
  * declaration rows it compiles to. There is no second authoring surface: no
- * `temper.toml`, no roster/bindings dialect (the Decision rejects both);
+ * `temper.toml`, no roster/bindings dialect;
  * composing partial harnesses is ordinary code.
  */
 

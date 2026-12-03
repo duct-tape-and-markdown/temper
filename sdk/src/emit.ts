@@ -384,7 +384,7 @@ function relativeProjection(from: string, to: string): string {
  * keyed by edge field: the declaring kind names which leaves are addresses, and each
  * address resolves against the program's composed members — the same table a mention
  * resolves against. The facts are read off the resolved target, so a format that
- * selects them renders a reference true by construction; the four are the whole set.
+ * selects them renders a reference true by construction.
  *
  * An unfilled leaf is no edge, so it contributes no entry: requiredness is the kind's
  * own field schema, which fails in the author's program at compose time. A filled leaf
@@ -501,7 +501,7 @@ function isNested(target: EdgeTarget): target is readonly EmbeddedTarget[] {
 }
 
 /**
- * The four derived facts one resolved edge target contributes, read off the target
+ * The derived facts one resolved edge target contributes, read off the target
  * itself and never off the citing instance. A member answers with its own identity, its own
  * {@link memberAddress} — the canonical one, whichever of its spellings the leaf authored,
  * so a file child cited by its bare key still renders the host-qualified address it
@@ -908,13 +908,8 @@ function isProjected(member: Member): boolean {
 
 /**
  * The resolved absolute path of a `file()` prose asset, or `undefined` for
- * `text`/`blocks` prose (or no prose) — the lift's own-path detection
- * (drift: the lock is what names a path a
- * projection, so the engine needs each `file()` member's true source path to
- * tell a lifted member's own file apart from a generated one). Resolves
- * against the declaring module's own `import.meta.url` (`prose.moduleUrl`),
- * never the process cwd — the path is the stating module's, not the
- * workspace's.
+ * `text`/`blocks` prose (or no prose). Resolves against the declaring module's
+ * own `import.meta.url` (`prose.moduleUrl`), never the process cwd.
  */
 function fileSourcePath(member: Member): string | undefined {
   const prose = member.prose;

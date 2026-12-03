@@ -22,8 +22,7 @@
 //! private re-derivation, so `why`'s edge narration cannot disagree with `graph::check`.
 //! None adds engine semantics and none ever gates: `explain` returns narration, and
 //! `main` prints it and exits zero on every input, ambiguous or unknown targets included
-//! (the read family is not the gate; a reporting verb whose exit code CI trusts is
-//! exactly what the Decision rejects).
+//! (the read family is not the gate, so no exit code of its can be one CI trusts).
 //!
 //! The output is a **teaching surface**, not a table dump: full sentences over the author's own artifacts, in the
 //! corpus's vocabulary. The narration is derived, never persisted.

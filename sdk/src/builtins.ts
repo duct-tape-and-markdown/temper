@@ -2,7 +2,7 @@
  * The built-in Claude Code kinds — the face nouns a harness author imports.
  * Each is an
  * ordinary `kind<T>()` value built with the same constructor every provider uses
- * (ownership not privilege). Their five facts are external facts about the Claude
+ * (ownership not privilege). Their facts are external facts about the Claude
  * Code harness, cited at the point of claim.
  *
  * These are the SDK's own provider-face exports, surfaced through the

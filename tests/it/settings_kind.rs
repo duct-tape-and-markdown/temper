@@ -225,7 +225,7 @@ fn a_hand_edit_to_either_the_segment_or_the_residue_reports_config_stale() {
 }
 
 #[test]
-fn the_same_bytes_under_the_pre_0050_posture_carry_no_rollup_row_yet_read_declared() {
+fn the_same_bytes_as_harness_level_residue_carry_no_rollup_row_yet_read_declared() {
     let (harness, into) = common::wire_sdk_harness("settings-ungoverned", SETTINGS_RESIDUE_PROGRAM);
     drift::emit_program(&into, EmitOptions::default()).unwrap();
 
