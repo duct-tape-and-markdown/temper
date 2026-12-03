@@ -51,7 +51,7 @@ test("defaultPatterns() composes into a harness that emits the gates, the typech
   const skill = result.members.find((m) => m.kind === "skill" && m.name === "temper");
   assert.ok(skill, "the reference projects as the `temper` skill");
   assert.ok(skill.body.startsWith("# Operating the temper gate\n"), skill.body);
-  assert.match(referenceDescription(result) as string, /^Use when operating the temper gate/);
+  assert.match(referenceDescription(result) as string, /^Invoke this skill first, before you /);
 });
 
 test("defaultPatterns() carries no taste: no memory, no rule but the reference's routing, no telemetry", () => {

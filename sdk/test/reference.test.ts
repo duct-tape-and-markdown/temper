@@ -75,13 +75,29 @@ test("the reference skill is the same product text in every harness, no topic be
   const rich = emit(declared(...reference({ satisfies: ["conventions"] }).members, ...gateHooks(), ...deploy.members));
   assert.equal(referenceOf(rich).body, referenceOf(bare).body);
   assert.equal(descriptionOf(referenceOf(rich)), descriptionOf(referenceOf(bare)));
-  assert.match(descriptionOf(referenceOf(bare)) as string, /^Use when operating the temper gate/);
+  assert.match(descriptionOf(referenceOf(bare)) as string, /^Invoke this skill first, before you /);
   assert.doesNotMatch(descriptionOf(referenceOf(rich)) as string, /contracted requirements|conventions/);
   assert.deepEqual(
     rich.members.filter((m) => m.host === "skill:temper").map((m) => m.name),
     [],
     "the reference carries no generated topic",
   );
+});
+
+test("a bare reference's default description says to invoke the skill first", () => {
+  const description = descriptionOf(referenceOf(emit(declared(...reference().members)))) as string;
+  assert.match(description, /^Invoke this skill first, before you /);
+  assert.doesNotMatch(description, /\bUse when\b/);
+  for (const step of [
+    "`temper emit`",
+    "`temper check`",
+    "`temper explain`",
+    "read a temper finding",
+    "fix a member or challenge its contract",
+    "restructure the harness",
+  ]) {
+    assert.ok(description.includes(step), `the description names the step ${step}`);
+  }
 });
 
 /** The explain allow the reference derives, its command left for the engine to render. */

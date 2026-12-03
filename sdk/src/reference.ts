@@ -207,11 +207,15 @@ This guidance is advisory: \`explain\` says what is contracted, never that the h
 is closed, and new members are expected.
 `;
 
-/** The trigger every reference description is, absent one the program declares. */
+/**
+ * The trigger every reference description is, absent one the program declares: an
+ * imperative to invoke the skill first, naming only the steps that need it, since an
+ * invoke-first description is invoked where a third-person "Use when …" waits.
+ */
 const TRIGGER =
-  "Use when operating the temper gate on this harness — running `temper emit`, `temper check` or " +
-  "`temper explain`, reading a temper finding, deciding whether to fix a member or challenge its " +
-  "contract — or before adding to or restructuring the harness.";
+  "Invoke this skill first, before you run `temper emit`, `temper check` or `temper explain` on " +
+  "this harness, read a temper finding, decide whether to fix a member or challenge its contract, " +
+  "or add to or restructure the harness.";
 
 /**
  * Declare the harness reference as a playbook: a `skill` named {@link REFERENCE_NAME}
