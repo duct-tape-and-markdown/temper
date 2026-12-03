@@ -12,7 +12,7 @@
     ]
   },
   "summary": "Make the decision matches over shared enums exhaustive, so a new variant refuses to compile until each site answers it",
-  "per": { "path": ".claude/skills/engineering/shared-concept.md", "section": "A shared concept is one type" },
+  "per": { "path": ".claude/rules/engineering.md", "section": "A shared concept is one type" },
   "acceptance": "each named match lists every variant of its enum (no `_` arm), and reporter::context partitions Severity in one exhaustive match; behavior and snapshots unchanged; cargo gates green",
   "notes": "3rd noting of shared-concept (0a30a195, 692fa671, this tick): shape fold, no property claimed. Sites verified at 692fa671. Out of scope: single-variant picks (`filter_map(|r| match r { X => Some, _ => None })`, gate.rs:357, compose.rs:1288/:2203), whose `_` correctly skips a new variant, and matches over strings."
 }

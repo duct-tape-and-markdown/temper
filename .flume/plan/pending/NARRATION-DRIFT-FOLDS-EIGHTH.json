@@ -23,7 +23,7 @@
     ]
   },
   "summary": "Fold the narration-drift family an eighth time: retired fill and decision references, era and 'later slice' narration, stale symbol names, a spec path in finding text",
-  "per": { "path": ".claude/skills/engineering/narration.md", "section": "Narration is the ladder's bottom rung" },
+  "per": { "path": ".claude/rules/engineering.md", "section": "Narration is the ladder's bottom rung" },
   "acceptance": "each named site is cut or states what the code does now; no comment names a removed symbol, a retired mechanism or a future slice; comment lines net-negative; cargo and sdk gates green",
   "notes": "3rd noting since NARRATION-DRIFT-FOLDS-SEVENTH (0a30a195, 692fa671, this tick), so it files as a shape fold claiming no property. Every site verified on disk at 692fa671. Comment, message and test-name wording only. graph.rs:2735 is finding text: keep its meaning, drop the spec path."
 }

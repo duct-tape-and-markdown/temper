@@ -62,7 +62,7 @@
   },
   "summary": "Narrow the exports that have no consumer outside their own module",
   "per": {
-    "path": ".claude/skills/engineering/export-earns-consumer.md",
+    "path": ".claude/rules/engineering.md",
     "section": "An export earns its consumer"
   },
   "acceptance": "Each named item is module-private (Rust) or unexported (TS). No other behavior changes. cargo gates and pnpm --dir sdk test are green, and dead code a narrowing exposes is deleted rather than allowed.",
