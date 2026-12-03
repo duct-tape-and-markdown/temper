@@ -600,11 +600,32 @@ pub(crate) mod embedded_edge {
         );
     }
 
+    /// The vacuity pin every verdict over this fixture rides: the principle node's
+    /// `serves` edge resolves to `tenet`, so a fill verdict discounts a real edge.
+    pub(crate) fn assert_principle_serves_tenet(root: &Path) {
+        let out = common::explain_in(root, "guide:guide/principle/p");
+        assert!(
+            out.contains(
+                "it points at `root/requirement/tenet` (requirement) via its `serves` field"
+            ),
+            "the nested principle binds and its serves edge reaches tenet, got:\n{out}"
+        );
+    }
+
+    #[test]
+    fn the_embedded_edge_fixtures_principle_node_reaches_the_requirement_tenet_by_its_serves_edge()
+    {
+        let root = common::scaffold("embedded-edge-reaches");
+        write(&root);
+        assert_principle_serves_tenet(&root);
+    }
+
     #[test]
     fn a_required_requirement_no_member_satisfies_stays_unfilled_when_only_embedded_nodes_edges_reach_it()
      {
         let root = common::scaffold("embedded-edge-unfilled");
         write(&root);
+        assert_principle_serves_tenet(&root);
 
         let run = common::check_in(&root, &[], None);
         assert!(

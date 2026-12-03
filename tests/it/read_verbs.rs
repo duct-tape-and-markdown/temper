@@ -4628,6 +4628,7 @@ fn embedded_edge_with_a_satisfier(slug: &str) -> std::path::PathBuf {
     crate::coverage::embedded_edge::write(&root);
     common::write_skill(&root, "filler", &common::clean_skill("filler"));
     common::author_satisfies(&root, "skills", "filler", &["tenet"]);
+    crate::coverage::embedded_edge::assert_principle_serves_tenet(&root);
     root
 }
 
