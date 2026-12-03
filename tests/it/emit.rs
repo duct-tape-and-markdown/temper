@@ -4539,3 +4539,67 @@ fn emit_refuses_when_the_gate_hooks_run_different_tool_members() {
         "the refusal names the disagreement: {err:?}"
     );
 }
+
+/// A program workspace no install created, carrying a telemetry verifier — so its
+/// harness writes a tap log beside the SDK dependency it resolves.
+const TELEMETRY_PROGRAM: &str = r#"
+import { harness, telemetry } from "@dtmd/temper";
+
+const program = harness({
+  members: [],
+  require: {
+    "skill-fires": { prose: "the skill fires", verifier: telemetry(["SkillInvoked"]) },
+  },
+});
+
+export default program;
+"#;
+
+fn emit_options(frozen: bool) -> EmitOptions {
+    EmitOptions {
+        frozen,
+        ..EmitOptions::default()
+    }
+}
+
+#[test]
+fn an_emit_writes_the_workspace_gitignore_naming_node_modules_and_the_tap_log() {
+    let (_harness, into) = common::wire_sdk_harness("emit-workspace-gitignore", TELEMETRY_PROGRAM);
+    let ignore = into.join(".gitignore");
+    assert!(!ignore.exists());
+    drift::emit_program(&into, emit_options(false)).unwrap();
+    assert_eq!(
+        fs::read_to_string(&ignore).unwrap(),
+        "node_modules/\n/tap.jsonl\n"
+    );
+}
+
+#[test]
+fn a_second_emit_leaves_the_workspace_gitignore_byte_identical() {
+    let (_harness, into) =
+        common::wire_sdk_harness("emit-workspace-gitignore-twice", TELEMETRY_PROGRAM);
+    drift::emit_program(&into, emit_options(false)).unwrap();
+    let first = fs::read(into.join(".gitignore")).unwrap();
+    drift::emit_program(&into, emit_options(false)).unwrap();
+    assert_eq!(fs::read(into.join(".gitignore")).unwrap(), first);
+}
+
+#[test]
+fn an_emit_appends_the_missing_ignore_lines_beneath_an_authors_own_line() {
+    let (_harness, into) =
+        common::wire_sdk_harness("emit-workspace-gitignore-author", TELEMETRY_PROGRAM);
+    fs::write(into.join(".gitignore"), "scratch/\nnode_modules/").unwrap();
+    drift::emit_program(&into, emit_options(false)).unwrap();
+    assert_eq!(
+        fs::read_to_string(into.join(".gitignore")).unwrap(),
+        "scratch/\nnode_modules/\n/tap.jsonl\n"
+    );
+}
+
+#[test]
+fn a_frozen_emit_writes_no_workspace_gitignore() {
+    let (_harness, into) =
+        common::wire_sdk_harness("emit-workspace-gitignore-frozen", TELEMETRY_PROGRAM);
+    drift::emit_program(&into, emit_options(true)).unwrap();
+    assert!(!into.join(".gitignore").exists());
+}
