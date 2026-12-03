@@ -176,19 +176,7 @@ A requirement is a member of a built-in kind (embedded locus). Its template:
 - **attached clauses** over its opt-in selection. "This must be filled" is
   the shipped default: a whole-grain cardinality clause (at least one
   satisfier) at required severity — overridable, so an advisory requirement
-  is expressible. A requirement may declare its fill **edges**: it then
-  counts every declared edge that reaches it, satisfies links and the edges
-  embedded members draw to it alike, recognized by the requirement kind
-  they target and never by a field's name. A requirement that nodes carry
-  and no member fills (a principle a standard rests on) is then filled by
-  what carries it. The default stays satisfiers only, because a node
-  composed into a satisfying member inherits an edge to the same
-  requirement, and counting it would inflate every satisfier's fill. Under
-  `edges` that inheritance counts: the fill's max bound counts inherited
-  edges too. `check` and `explain` read the one count. An `edges` fill
-  changes what the fill clause counts, never a selection's members: a
-  count clause the requirement attaches itself still bounds the members
-  that opt in, since a selection holds members and an edge is none.
+  is expressible.
 
 The requirement's prose and verifier are the model's declared boundary
 with the undecidable: the two slots that stay human.
