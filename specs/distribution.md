@@ -88,7 +88,14 @@ program, riding the lock or embedded in the engine — none can drift.
    **block vocabulary**: embedded kinds, each a node representing one piece
    of information, with its leaves, its edges, its render and the contracts
    its edges allow. Each field is one the gate judges, an edge it resolves,
-   or words the session reads; a field nobody acts on does not ship. A
+   or words the session reads; a field nobody acts on does not ship. A fact the vocabulary does not
+   carry, such as a consumer's classification of its areas, is a kind the
+   consumer declares and admits beside the vocabulary: admissions over one
+   host combine, and the consumer's contracts judge its leaves. Who may
+   amend a standard is the consumer's rule (`model/representation.md`,
+   "kind"). A check over a node's words is the consumer's own program
+   code, refusing at compose, because the predicate vocabulary is closed
+   to author-written patterns (`model/contract.md`, "clause"). A
    **section** heads the nodes beneath it at the level its depth gives it,
    so headings nest by position and no node's words open one. An
    **orientation** states; a **directive** instructs, and only a directive
