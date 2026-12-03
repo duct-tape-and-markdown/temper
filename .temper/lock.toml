@@ -3,8 +3,8 @@ engine = "0.0.33+unreleased.573bfa09febe"
 [[memory]]
 name = "CLAUDE"
 source_path = "CLAUDE.md"
-source_hash = "773f7c2c3bf8d2fefb225583d9cf1e552c9459f6dffbb5da098514ecaf9cc0c5"
-emit_hash = "773f7c2c3bf8d2fefb225583d9cf1e552c9459f6dffbb5da098514ecaf9cc0c5"
+source_hash = "65f64bda98ebf6e0e614bd939298fb28b73993326c4f52219dbba87e428ba690"
+emit_hash = "65f64bda98ebf6e0e614bd939298fb28b73993326c4f52219dbba87e428ba690"
 
 [[rule]]
 name = "collaboration"
@@ -714,14 +714,29 @@ rendered_chars = 473
 
 [[declaration.nested_member]]
 host = "memory:CLAUDE"
+kind = "directive"
+key = "context-loading"
+leaves = { says = """
+**Context loading (a known Claude Code gap).** A path-scoped rule loads only
+when a file in its area is opened with Read, Edit or Write, or with a plain
+single-file `cat`, `head` or `sed -n` (no pipe, no redirect, no `cd &&`).
+Multi-file reads, `grep -r`, pipes and every shell write load nothing. Before
+working in a directory, read one file there with the Read tool; after that, use
+whatever is most efficient. Repeat after compaction.""" }
+rendered_lines = 6
+rendered_chars = 437
+
+[[declaration.nested_member]]
+host = "memory:CLAUDE"
 kind = "orientation"
 key = "14"
 leaves = { says = """
-Conventions live in `.claude/rules/*.md`, auto-loaded by Claude Code at launch
-(no import needed): `rust.md` and `sdk.md` are `paths:`-scoped to their trees;
-`collaboration.md` loads unconditionally.""" }
-rendered_lines = 3
-rendered_chars = 199
+Conventions live in `.claude/rules/*.md`, with no import needed.
+`collaboration.md` loads at launch. Every other rule is `paths:`-scoped to its
+area (`rust.md` and `sdk.md` to their trees) and loads only when a file there
+is touched.""" }
+rendered_lines = 4
+rendered_chars = 233
 
 [[declaration.nested_member]]
 host = "memory:CLAUDE"
@@ -2866,7 +2881,7 @@ import_hash = "38c8241965d380a48c078cc5c5dbeed20f52fbfb1275fe14d10b22e3257b4063"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/memory/CLAUDE.ts"
-import_hash = "e63f92ed5337e99fa6d46106c71d8386a9aceef22cde4c927d956df30823cea1"
+import_hash = "e34cc405847dd5b727a64a711356766d843aa18177112dca91976100de737de9"
 
 [[declaration.module]]
 member = "root"

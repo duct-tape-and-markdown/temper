@@ -67,9 +67,17 @@ written to be read by you, and originating context is git's to keep.
   `tempfile` (dev: test temp dirs).
 - **flume** control plane (`.flume/`) runs on Node via `@dtmd/flume` (pnpm).
 
-Conventions live in `.claude/rules/*.md`, auto-loaded by Claude Code at launch
-(no import needed): `rust.md` and `sdk.md` are `paths:`-scoped to their trees;
-`collaboration.md` loads unconditionally.
+Conventions live in `.claude/rules/*.md`, with no import needed.
+`collaboration.md` loads at launch. Every other rule is `paths:`-scoped to its
+area (`rust.md` and `sdk.md` to their trees) and loads only when a file there
+is touched.
+
+**Context loading (a known Claude Code gap).** A path-scoped rule loads only
+when a file in its area is opened with Read, Edit or Write, or with a plain
+single-file `cat`, `head` or `sed -n` (no pipe, no redirect, no `cd &&`).
+Multi-file reads, `grep -r`, pipes and every shell write load nothing. Before
+working in a directory, read one file there with the Read tool; after that, use
+whatever is most efficient. Repeat after compaction.
 
 ## Workflow: flume drives the build
 
