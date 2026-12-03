@@ -1,9 +1,6 @@
 {
   "tag": "PLAYBOOK-STANDARD-RENDERS-IN-RULE",
-  "gate": {
-    "kind": "parked",
-    "reason": "Needs a human chore(harness) commit first: .temper/rules/collaboration.ts:74 and .temper/skills/capture-friction.ts:26 mention topic_oneJobOneHome (.temper/playbooks/engineering.ts:501), which is undefined once standards leave topics, so the dogfood stops composing. Retarget them to the rule, then reopen."
-  },
+  "gate": { "kind": "open" },
   "files": {
     "edit": [
       {
