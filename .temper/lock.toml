@@ -167,8 +167,8 @@ emit_hash = "b10bebecb7fd54b6949b15d74a900da1a2a693e5357fc82382ce523e19325357"
 name = "fix-ships-its-test"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/fix-ships-its-test.md"
-source_hash = "26cab3bcb2189dd00e5fa956ed96fa8f71a93a06b71c3db6559b4d38483aff8e"
-emit_hash = "26cab3bcb2189dd00e5fa956ed96fa8f71a93a06b71c3db6559b4d38483aff8e"
+source_hash = "92b3624574ce466f79e0c275a7ab5009f705cd38c5ea841dc4b4296c536a9a73"
+emit_hash = "92b3624574ce466f79e0c275a7ab5009f705cd38c5ea841dc4b4296c536a9a73"
 
 [[supporting-doc]]
 name = "flat-tree"
