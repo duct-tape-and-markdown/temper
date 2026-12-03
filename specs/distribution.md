@@ -325,14 +325,19 @@ toolchain; the plugin a stranger installs is the one that gates this repo
     costs at most a rule delivered twice.
   - **What attaches**: each rule's body as projected, without its
     frontmatter, under one line naming the rule and the path that touched
-    it. Claude Code caps an `additionalContext` value at 10,000 characters
-    and above it passes only a 2,000-character preview of a saved file,
-    which it never asks Claude to read (code.claude.com/docs/en/hooks, "JSON
-    output", retrieved 2026-12-03). So bodies attach whole, in rule order,
-    while the value stays within the cap. A rule that would cross it
-    attaches as one line telling the agent to read the rule's file with the
-    Read tool before continuing (probed on 2.1.335: followed in 3 of 3
-    runs), and it is held from then on, since that read loads it.
+    it, and only ever whole. Claude Code caps an `additionalContext` value
+    at 10,000 characters and above it passes only a 2,000-character preview
+    of a saved file, which it never asks Claude to read; one hook call
+    returns one value (code.claude.com/docs/en/hooks, "JSON output" and "Add
+    context for Claude", retrieved 2026-12-03). So a rule whose body would
+    cross the cap splits at its top-level headings into parts, each whole,
+    and a call attaches whole rules and parts in order while its value stays
+    within the cap. What remains is still owed: the next `Bash` or `Grep`
+    call in the same context attaches the next of it, whatever that call
+    touched, and each part's line names it ("part 2 of 3"). A file tool
+    that loads the rule natively settles the debt, since the runtime then
+    holds it whole. Only a single section over the cap attaches as a line
+    telling the agent to read the rule's file with the Read tool.
   - **Cost**: one engine start per `Bash` or `Grep` call (about 35 ms through
     the launcher, measured 2026-12-03), and each rule's text at most once per
     context, the same text the runtime's own load costs.
