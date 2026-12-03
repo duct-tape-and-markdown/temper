@@ -252,7 +252,13 @@ toolchain; the plugin a stranger installs is the one that gates this repo
   `additionalContext` (capped to Claude Code's 10k limit) with an instruction
   to notify the user and get approval before continuing. It surfaces and
   asks; it never blocks — a hard block on a live session is hostile, and a
-  hostile gate gets disabled — and never silently passes.
+  hostile gate gets disabled — and never silently passes. A blocking
+  finding arrives whole. An advisory arrives as one line per clause, naming
+  the clause, its count, and the `temper check` that lists each finding,
+  because this context lands in every session and tick: its weight follows
+  the contract's clauses, never the tree's findings, so a contract that
+  adds advisories costs each session one line, not one per member. An
+  advisory a dial raises to required arrives whole.
 - **CI** — **hard gate**, a documented two-line user-authored job (never an
   install-managed workflow file): run `temper check`; where the harness is
   SDK-emitted, re-run `emit --frozen` and byte-compare — the check that makes
