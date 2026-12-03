@@ -536,12 +536,11 @@ fn a_harness_require_requirement_keeps_the_fill_default_and_refuses_unfilled() {
 /// A requirement only embedded nodes reach: a `guide` layout host nests one `principle`
 /// node whose `serves` edge targets the requirement `tenet`, and no member's `satisfies`
 /// names it.
-pub(crate) mod edges_fill {
+pub(crate) mod embedded_edge {
     use super::*;
     use std::collections::BTreeMap;
     use std::path::Path;
 
-    use temper::compose::Fill;
     use temper::drift::{LayoutRow, NestedMemberRow};
     use temper::extract::Leaf;
 
@@ -578,8 +577,7 @@ pub(crate) mod edges_fill {
         }
     }
 
-    /// Write the fixture with `tenet` declaring `fill`.
-    pub(crate) fn write(root: &Path, fill: Option<Fill>) {
+    pub(crate) fn write(root: &Path) {
         fs::write(root.join("specs/guide.md"), "# Purpose\nA guide.\n").unwrap();
         common::write_lock(
             root,
@@ -595,10 +593,7 @@ pub(crate) mod edges_fill {
                     ),
                     nested("root", "requirement", "tenet", None),
                 ],
-                requirements: vec![drift::RequirementRow {
-                    fill,
-                    ..common::requirement("tenet", true, None)
-                }],
+                requirements: vec![common::requirement("tenet", true, None)],
                 ..Declarations::default()
             },
             Vec::new(),
@@ -606,27 +601,15 @@ pub(crate) mod edges_fill {
     }
 
     #[test]
-    fn a_requirement_declaring_fill_edges_is_filled_by_an_embedded_nodes_edge_reaching_it() {
-        let root = common::scaffold("fill-edges-filled");
-        write(&root, Some(Fill::Edges));
-
-        let run = common::check_in(&root, &[], None);
-        assert!(
-            run.ok && !run.output.contains("requirement.count"),
-            "an embedded node's edge fills an `edges` requirement, got:\n{}",
-            run.output
-        );
-    }
-
-    #[test]
-    fn a_requirement_without_fill_edges_stays_unfilled_when_only_embedded_edges_reach_it() {
-        let root = common::scaffold("fill-edges-default");
-        write(&root, None);
+    fn a_required_requirement_no_member_satisfies_stays_unfilled_when_only_embedded_nodes_edges_reach_it()
+     {
+        let root = common::scaffold("embedded-edge-unfilled");
+        write(&root);
 
         let run = common::check_in(&root, &[], None);
         assert!(
             !run.ok && run.output.contains("requirement.count"),
-            "the default fill counts satisfiers alone, got:\n{}",
+            "the fill counts satisfiers alone, got:\n{}",
             run.output
         );
     }

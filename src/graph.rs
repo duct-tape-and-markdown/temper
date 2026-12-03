@@ -3312,7 +3312,6 @@ mod tests {
         BTreeMap::from([(
             "gate".to_string(),
             crate::compose::Requirement {
-                fill: Default::default(),
                 name: "gate".to_string(),
                 prose: None,
                 kind: kind.map(str::to_string),

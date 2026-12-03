@@ -258,7 +258,6 @@ mod tests {
     /// facets it needs via struct-update syntax.
     fn requirement(name: &str) -> Requirement {
         Requirement {
-            fill: Default::default(),
             name: name.to_string(),
             prose: None,
             kind: None,

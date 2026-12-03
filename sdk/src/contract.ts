@@ -7,7 +7,7 @@
  * outside it is a squiggle, not a runtime rejection.
  */
 
-import type { Fill, Shape, ValueType } from "./generated/index.js";
+import type { Shape, ValueType } from "./generated/index.js";
 import type { KindDefinition, Member, Remedy } from "./kind.js";
 import { isTool } from "./kind.js";
 
@@ -635,11 +635,6 @@ export interface Requirement {
   readonly required?: boolean;
   readonly clauses?: readonly Clause[];
   readonly verifier?: Verifier;
-  /**
-   * What its fill counts. Unset counts satisfiers only; `"edges"` counts every declared
-   * edge reaching it, satisfies links and the edges embedded members draw to it alike.
-   */
-  readonly fill?: Fill;
 }
 
 /**

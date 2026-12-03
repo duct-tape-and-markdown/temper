@@ -1371,7 +1371,6 @@ mod tests {
         let declarations = drift::Declarations {
             clauses: vec![clause_row(Some("skill"), "skill.required", "required")],
             requirements: vec![drift::RequirementRow {
-                fill: Default::default(),
                 name: "approved-model".to_string(),
                 kind: None,
                 required: true,

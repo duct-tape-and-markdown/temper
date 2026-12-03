@@ -1458,8 +1458,6 @@ fn gate_counted(
     diagnostics.extend(coverage::check(
         &requirements,
         &all_features,
-        resolved_edges,
-        &requirement_kinds,
         requirement_clauses,
     ));
 

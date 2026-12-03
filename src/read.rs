@@ -437,7 +437,6 @@ pub fn explain(
             let resolved = graph::resolved_edges(edges, by_kind).resolved;
             out.push_str(&impact_impl(
                 roster,
-                &admissibility::requirement_kinds(kind_facts),
                 by_kind,
                 registrations,
                 &resolved,
@@ -479,7 +478,6 @@ pub fn explain(
             roster,
             by_kind,
             &admissibility::requirement_kinds(kind_facts),
-            &graph::resolved_edges(edges, by_kind).resolved,
             tap_records,
             tap_older_version,
             name,
@@ -571,8 +569,6 @@ pub fn overview(
     roster: &BTreeMap<String, Requirement>,
     patterns: &[drift::PatternRow],
     by_kind: &BTreeMap<&str, &[Features]>,
-    edges: &[ResolvedEdge],
-    requirement_kinds: &BTreeSet<String>,
     freshness: &str,
     joined: Option<&JoinedScopes<'_>>,
 ) -> String {
@@ -622,8 +618,6 @@ pub fn overview(
             let filled = coverage::fill_count(
                 requirement,
                 by_kind.values().flat_map(|members| members.iter()),
-                edges,
-                requirement_kinds,
             );
             let state = coverage_state(requirement, filled);
             (
@@ -1877,7 +1871,6 @@ fn narrate_filled(out: &mut String, satisfies: &Satisfies, roster: &BTreeMap<Str
 #[allow(clippy::too_many_arguments)]
 fn impact_impl(
     roster: &BTreeMap<String, Requirement>,
-    requirement_kinds: &BTreeSet<String>,
     by_kind: &BTreeMap<&str, &[Features]>,
     registrations: &BTreeMap<&str, Vec<Registration>>,
     resolved_edges: &[ResolvedEdge],
@@ -1909,7 +1902,6 @@ fn impact_impl(
             kind,
             features,
             roster,
-            requirement_kinds,
             by_kind,
             registrations,
             resolved_edges,
@@ -2436,15 +2428,12 @@ fn narrate_satisfied_impl(
 
 /// The requirements removing the member `(kind, features)` drops to a zero
 /// [`coverage::fill_count`] from a nonzero one. Removal takes the member's embedded nodes
-/// with it — their opt-ins and the edges they draw — so an `edges` fill reached only
-/// through them strands too. The member's own `satisfies` order leads, then the roster's.
+/// and their opt-ins with it. The member's own `satisfies` order leads, then the roster's.
 fn left_unfilled<'a>(
     kind: &str,
     features: &Features,
     roster: &'a BTreeMap<String, Requirement>,
     by_kind: &BTreeMap<&str, &[Features]>,
-    resolved_edges: &[ResolvedEdge],
-    requirement_kinds: &BTreeSet<String>,
 ) -> Vec<&'a Requirement> {
     let nested_prefix = format!("{}/", member_address::address_of(kind, &features.id));
     let removed = |node_kind: &str, id: &str| {
@@ -2458,11 +2447,6 @@ fn left_unfilled<'a>(
                 .filter(|member| !removed(node_kind, &member.id))
         })
     };
-    let remaining_edges: Vec<ResolvedEdge> = resolved_edges
-        .iter()
-        .filter(|edge| !removed(&edge.from.0, &edge.from.1))
-        .cloned()
-        .collect();
 
     let mut seen = BTreeSet::new();
     features
@@ -2472,13 +2456,8 @@ fn left_unfilled<'a>(
         .chain(roster.values())
         .filter(|requirement| seen.insert(requirement.name.as_str()))
         .filter(|requirement| {
-            coverage::fill_count(
-                requirement,
-                remaining(),
-                &remaining_edges,
-                requirement_kinds,
-            ) == 0
-                && coverage::fill_count(requirement, all(), resolved_edges, requirement_kinds) > 0
+            coverage::fill_count(requirement, remaining()) == 0
+                && coverage::fill_count(requirement, all()) > 0
         })
         .collect()
 }
@@ -2493,7 +2472,6 @@ fn impact_one_impl(
     kind: &str,
     features: &Features,
     roster: &BTreeMap<String, Requirement>,
-    requirement_kinds: &BTreeSet<String>,
     by_kind: &BTreeMap<&str, &[Features]>,
     registrations: &BTreeMap<&str, Vec<Registration>>,
     resolved_edges: &[ResolvedEdge],
@@ -2508,14 +2486,7 @@ fn impact_one_impl(
     );
 
     // (1) Requirements it is the sole satisfier of — removing it drops them to zero.
-    let sole = left_unfilled(
-        kind,
-        features,
-        roster,
-        by_kind,
-        resolved_edges,
-        requirement_kinds,
-    );
+    let sole = left_unfilled(kind, features, roster, by_kind);
     if sole.is_empty() {
         let _ = writeln!(
             out,
@@ -2627,7 +2598,6 @@ fn requirements(
     roster: &BTreeMap<String, Requirement>,
     by_kind: &BTreeMap<&str, &[Features]>,
     requirement_kinds: &BTreeSet<String>,
-    edges: &[ResolvedEdge],
     tap_records: &[TapRecord],
     tap_older_version: usize,
     name: &str,
@@ -2638,7 +2608,6 @@ fn requirements(
         &members,
         by_kind,
         requirement_kinds,
-        edges,
         roster,
         tap_records,
         tap_older_version,
@@ -2657,7 +2626,6 @@ fn requirement_detail(
     members: &[Member],
     by_kind: &BTreeMap<&str, &[Features]>,
     requirement_kinds: &BTreeSet<String>,
-    edges: &[ResolvedEdge],
     roster: &BTreeMap<String, Requirement>,
     tap_records: &[TapRecord],
     tap_older_version: usize,
@@ -2677,7 +2645,6 @@ fn requirement_detail(
                 required: false,
                 clauses: Vec::new(),
                 verifier: None,
-                fill: compose::Fill::Satisfiers,
             },
         )
     };
@@ -2713,8 +2680,6 @@ fn requirement_detail(
             coverage::fill_count(
                 requirement,
                 by_kind.values().flat_map(|members| members.iter()),
-                edges,
-                requirement_kinds,
             )
         )
     );
@@ -2777,23 +2742,15 @@ fn requirement_detail(
     }
 
     // A required requirement resting on a single satisfier is load-bearing the other
-    // direction only when removing *that member* drops the fill count to zero — under an
-    // `edges` fill another edge may still reach it.
+    // direction only when removing *that member* drops the fill count to zero.
     let load_bearing = match satisfiers.as_slice() {
         [(member, _)] if requirement.required => by_kind
             .get(member.kind.as_str())
             .and_then(|features| features.iter().find(|f| f.id == member.id))
             .filter(|features| {
-                left_unfilled(
-                    &member.kind,
-                    features,
-                    roster,
-                    by_kind,
-                    edges,
-                    requirement_kinds,
-                )
-                .iter()
-                .any(|stranded| stranded.name == requirement.name)
+                left_unfilled(&member.kind, features, roster, by_kind)
+                    .iter()
+                    .any(|stranded| stranded.name == requirement.name)
             })
             .map(|_| member),
         _ => None,
@@ -2830,8 +2787,7 @@ fn requirement_detail(
 /// this set (selectors do not compose — `contract.md`, "selection"). The facet sources an
 /// each-grain clause over exactly this kind-blind set ([`compose::kind_narrowing_clause`]),
 /// so a wrong-kind opt-in is narrated as a satisfier the gate will indict, never dropped
-/// before it can be seen. It lists opt-ins only: under an `edges` fill the count
-/// ([`coverage::fill_count`]) also reaches edges this set never names.
+/// before it can be seen.
 fn satisfiers_of(
     members: &[Member],
     by_kind: &BTreeMap<&str, &[Features]>,
@@ -2892,20 +2848,13 @@ fn held_by(verifier: Option<&compose::Verifier>) -> String {
 /// a `required` requirement with no satisfier is unfilled,
 /// which `check` reports as an error; an advisory one is never a gate.
 fn coverage_state(requirement: &Requirement, filled: usize) -> String {
-    let (unfilled, counted) = match requirement.fill {
-        compose::Fill::Satisfiers => ("no member opts in", "member(s)"),
-        compose::Fill::Edges => (
-            "no member opts in and no declared edge reaches it",
-            "edge(s), satisfies links and declared edges alike",
-        ),
-    };
     match (requirement.required, filled) {
-        (true, 0) => {
-            format!("required, and unfilled — {unfilled}, which `check` reports as an error")
-        }
-        (true, count) => format!("required, filled by {count} {counted}"),
+        (true, 0) => "required, and unfilled — no member opts in, which `check` reports as \
+                      an error"
+            .to_string(),
+        (true, count) => format!("required, filled by {count} member(s)"),
         (false, 0) => "advisory, and unfilled — never a gate".to_string(),
-        (false, count) => format!("advisory, filled by {count} {counted}"),
+        (false, count) => format!("advisory, filled by {count} member(s)"),
     }
 }
 
@@ -3678,22 +3627,11 @@ pub fn explain_target(
             members: &joined_members,
             host_members: &host_members,
         };
-        // The edge walk only an `edges` fill reads.
-        let resolved = if roster
-            .values()
-            .any(|requirement| requirement.fill == compose::Fill::Edges)
-        {
-            crate::graph::resolved_edges(&assembly_edges, &by_kind).resolved
-        } else {
-            Vec::new()
-        };
         return Ok(overview(
             &contracts,
             &roster,
             &declarations.patterns,
             &by_kind,
-            &resolved,
-            &requirement_kinds,
             &telemetry::freshness(
                 &readout.records,
                 declares_telemetry(&roster),
@@ -3906,7 +3844,6 @@ mod impact_tests {
     /// entry the coverage strand reads.
     fn req(name: &str, required: bool) -> Requirement {
         Requirement {
-            fill: Default::default(),
             name: name.to_string(),
             prose: None,
             kind: None,
@@ -3945,7 +3882,6 @@ mod impact_tests {
 
         let solo = impact_impl(
             &roster,
-            &BTreeSet::new(),
             &by_kind,
             &registrations,
             &[],
@@ -3964,7 +3900,6 @@ mod impact_tests {
 
         let pair = impact_impl(
             &roster,
-            &BTreeSet::new(),
             &by_kind,
             &registrations,
             &[],
@@ -3996,7 +3931,6 @@ mod impact_tests {
 
         let out = impact_impl(
             &empty,
-            &BTreeSet::new(),
             &by_kind,
             &registrations,
             &[],
@@ -4015,7 +3949,6 @@ mod impact_tests {
         // `hub` imports but is not imported, so nothing points *at* it.
         let out = impact_impl(
             &empty,
-            &BTreeSet::new(),
             &by_kind,
             &registrations,
             &[],
@@ -4050,7 +3983,6 @@ mod impact_tests {
 
         let out = impact_impl(
             &empty,
-            &BTreeSet::new(),
             &by_kind,
             &registrations,
             &[],
@@ -4069,7 +4001,6 @@ mod impact_tests {
         // Removing `leaf` orphans nobody — it imports nothing.
         let out = impact_impl(
             &empty,
-            &BTreeSet::new(),
             &by_kind,
             &registrations,
             &[],
@@ -4095,7 +4026,6 @@ mod impact_tests {
         let index = build_member_index(&by_kind);
         let out = impact_impl(
             &empty,
-            &BTreeSet::new(),
             &by_kind,
             &registrations,
             &[],

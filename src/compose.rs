@@ -170,32 +170,6 @@ pub enum Verifier {
     },
 }
 
-/// What a requirement's fill counts. One shared shape: [`crate::drift::RequirementRow`]
-/// carries it on the wire, [`Requirement`] in the model.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Deserialize, ts_rs::TS)]
-#[serde(rename_all = "snake_case")]
-pub enum Fill {
-    /// Only members whose `satisfies` names the requirement. A node composed into a
-    /// satisfying member inherits an edge to the same requirement, so counting edges
-    /// by default would inflate every satisfier's fill.
-    #[default]
-    Satisfiers,
-    /// Every declared edge reaching the requirement: each satisfier, beside each
-    /// resolved field edge targeting the requirement's own node.
-    Edges,
-}
-
-impl Fill {
-    /// The lock's spelling of this fill.
-    #[must_use]
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Satisfiers => "satisfiers",
-            Self::Edges => "edges",
-        }
-    }
-}
-
 /// A named **requirement** — the harness's named obligation, declared in the
 /// assembly's `[requirement.<name>]`. **Every facet is optional
 /// except the name.** Fill is by the artifact's opt-in `satisfies` alone — there is
@@ -241,8 +215,6 @@ pub struct Requirement {
     /// declared species; whether it *resolves* — a script's path, a telemetry event's
     /// documented name — is an admissibility check ([`crate::roster`]).
     pub verifier: Option<Verifier>,
-    /// What its fill counts; [`Fill::Satisfiers`] unless the author declares `edges`.
-    pub fill: Fill,
 }
 
 /// A kind's whole default [`Contract`], built directly from the clause rows naming it

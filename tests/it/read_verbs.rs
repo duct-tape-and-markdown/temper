@@ -42,7 +42,6 @@ fn feature(id: &str, satisfies: &[&str]) -> Features {
 /// A `required`/advisory requirement with everything else defaulted.
 fn req(name: &str, required: bool) -> Requirement {
     Requirement {
-        fill: Default::default(),
         name: name.to_string(),
         prose: None,
         kind: None,
@@ -185,17 +184,12 @@ fn a_requirements_kind_facet_never_narrows_its_satisfier_set() {
 
     // The same corpus through the gate: no `requirement.count`, so read and verdict
     // state one fact between them.
-    let unfilled: Vec<String> = coverage::check(
-        &roster,
-        &members,
-        &[],
-        &Default::default(),
-        &common::shipped_requirement_clauses(),
-    )
-    .into_iter()
-    .filter(|diagnostic| diagnostic.rule == "requirement.count")
-    .map(|diagnostic| diagnostic.artifact)
-    .collect();
+    let unfilled: Vec<String> =
+        coverage::check(&roster, &members, &common::shipped_requirement_clauses())
+            .into_iter()
+            .filter(|diagnostic| diagnostic.rule == "requirement.count")
+            .map(|diagnostic| diagnostic.artifact)
+            .collect();
     assert!(
         unfilled.is_empty(),
         "the gate reports nothing unfilled over the same stream the read narrated as \
@@ -1883,7 +1877,6 @@ fn a_requirement_with_a_telemetry_verifier_narrates_the_field_strand() {
     let roster = BTreeMap::from([(
         "telemetry-req".to_string(),
         Requirement {
-            fill: Default::default(),
             name: "telemetry-req".to_string(),
             prose: None,
             kind: None,
@@ -1930,7 +1923,6 @@ fn a_requirement_with_no_telemetry_verifier_gets_no_field_strand() {
     let roster = BTreeMap::from([(
         "script-req".to_string(),
         Requirement {
-            fill: Default::default(),
             name: "script-req".to_string(),
             prose: None,
             kind: None,
@@ -1976,7 +1968,6 @@ fn a_requirement_telemetry_field_strand_shows_event_counts_per_satisfier() {
     let roster = BTreeMap::from([(
         "telemetry-req".to_string(),
         Requirement {
-            fill: Default::default(),
             name: "telemetry-req".to_string(),
             prose: None,
             kind: None,
@@ -2030,7 +2021,6 @@ fn a_requirement_telemetry_field_strand_names_zero_hit_satisfiers() {
     let roster = BTreeMap::from([(
         "telemetry-req".to_string(),
         Requirement {
-            fill: Default::default(),
             name: "telemetry-req".to_string(),
             prose: None,
             kind: None,
@@ -2077,7 +2067,6 @@ fn an_unfilled_telemetry_requirement_with_an_empty_log_narrates_the_field_strand
     let roster = BTreeMap::from([(
         "unfilled-telemetry-req".to_string(),
         Requirement {
-            fill: Default::default(),
             name: "unfilled-telemetry-req".to_string(),
             prose: None,
             kind: None,
@@ -2120,7 +2109,6 @@ fn an_unfilled_telemetry_requirement_narrates_records_against_the_declared_membe
     let roster = BTreeMap::from([(
         "unfilled-telemetry-req".to_string(),
         Requirement {
-            fill: Default::default(),
             name: "unfilled-telemetry-req".to_string(),
             prose: None,
             kind: None,
@@ -2526,16 +2514,10 @@ fn verdict_without_verifiers(
     members: &[Features],
 ) -> (Vec<String>, Vec<String>) {
     let render = |roster: &BTreeMap<String, Requirement>| -> Vec<String> {
-        coverage::check(
-            roster,
-            members,
-            &[],
-            &Default::default(),
-            &common::shipped_requirement_clauses(),
-        )
-        .into_iter()
-        .map(|d| format!("{} {}", d.rule, d.artifact))
-        .collect()
+        coverage::check(roster, members, &common::shipped_requirement_clauses())
+            .into_iter()
+            .map(|d| format!("{} {}", d.rule, d.artifact))
+            .collect()
     };
     let stripped: BTreeMap<String, Requirement> = roster
         .iter()
@@ -2603,17 +2585,11 @@ fn explain_names_a_requirement_with_no_verifier_as_unheld() {
     assert!(!out.contains("Held by"), "{out}");
 
     // The optional requirement's unfilled advisory is the fill clause's, not unheldness.
-    let unheld: Vec<String> = coverage::check(
-        &roster,
-        &[],
-        &[],
-        &Default::default(),
-        &common::shipped_requirement_clauses(),
-    )
-    .into_iter()
-    .map(|d| d.rule)
-    .filter(|rule| rule != "requirement.count")
-    .collect();
+    let unheld: Vec<String> = coverage::check(&roster, &[], &common::shipped_requirement_clauses())
+        .into_iter()
+        .map(|d| d.rule)
+        .filter(|rule| rule != "requirement.count")
+        .collect();
     assert!(
         unheld.is_empty(),
         "unheld is narration, never a finding: {unheld:?}"
@@ -4200,8 +4176,6 @@ fn overview_fixture() -> String {
         &roster,
         &[deploy_pattern()],
         &by_kind,
-        &[],
-        &Default::default(),
         &temper::telemetry::freshness(&[], false, std::time::SystemTime::now()),
         None,
     )
@@ -4299,8 +4273,6 @@ fn mixed_kinds_overview() -> String {
         &BTreeMap::new(),
         &[],
         &by_kind,
-        &[],
-        &Default::default(),
         &temper::telemetry::freshness(&[], false, std::time::SystemTime::now()),
         None,
     )
@@ -4650,96 +4622,30 @@ fn explain_without_a_layer_narrates_the_host_alone() {
     );
 }
 
-#[test]
-fn explain_reports_the_edges_fill_count_check_judges() {
-    let root = common::scaffold("explain-fill-edges");
-    crate::coverage::edges_fill::write(&root, Some(temper::compose::Fill::Edges));
-
-    let narration = common::explain_in(&root, "requirement:tenet");
-    assert!(
-        narration.contains("required, filled by 1 edge(s)"),
-        "explain states the one edge check counts, got:\n{narration}"
-    );
-    let out = std::process::Command::new(env!("CARGO_BIN_EXE_temper"))
-        .current_dir(&root)
-        .arg("explain")
-        .output()
-        .unwrap();
-    let overview = String::from_utf8_lossy(&out.stdout);
-    assert!(
-        overview.contains("`tenet` — required, filled by 1 edge(s)"),
-        "the overview reads the same count, got:\n{overview}"
-    );
-    assert!(common::check_in(&root, &[], None).ok);
-}
-
-/// The edges-fill fixture beside a skill `filler` opting into `tenet` by `satisfies`.
-fn edges_fill_with_a_satisfier(slug: &str, fill: temper::compose::Fill) -> std::path::PathBuf {
+/// The embedded-edge fixture beside a skill `filler` opting into `tenet` by `satisfies`.
+fn embedded_edge_with_a_satisfier(slug: &str) -> std::path::PathBuf {
     let root = common::scaffold(slug);
-    crate::coverage::edges_fill::write(&root, Some(fill));
+    crate::coverage::embedded_edge::write(&root);
     common::write_skill(&root, "filler", &common::clean_skill("filler"));
     common::author_satisfies(&root, "skills", "filler", &["tenet"]);
     root
 }
 
 #[test]
-fn impact_does_not_report_an_edges_fill_requirement_unfilled_when_another_edge_still_reaches_it() {
-    let root =
-        edges_fill_with_a_satisfier("impact-edges-still-reached", temper::compose::Fill::Edges);
-
-    let out = common::explain_in(&root, "filler");
-    assert!(
-        out.contains("Requirements left unfilled: none"),
-        "the guide's principle still reaches `tenet`, so removing `filler` strands nothing, \
-         got:\n{out}"
-    );
-}
-
-#[test]
-fn impact_reports_an_edges_fill_requirement_unfilled_when_the_removed_member_carries_its_only_reaching_edge()
- {
-    let root = common::scaffold("impact-edges-sole-edge");
-    crate::coverage::edges_fill::write(&root, Some(temper::compose::Fill::Edges));
-
-    let out = common::explain_in(&root, "guide");
-    assert!(
-        out.contains("Requirements left unfilled (it is the only member filling them):")
-            && out.contains("`tenet` — required, so removing `guide` leaves it unfilled"),
-        "the guide's embedded principle carries the only edge reaching `tenet`, got:\n{out}"
-    );
-}
-
-#[test]
-fn impact_reports_a_satisfiers_fill_requirement_unfilled_when_the_member_is_its_sole_satisfier() {
-    let root =
-        edges_fill_with_a_satisfier("impact-satisfiers-sole", temper::compose::Fill::Satisfiers);
+fn impact_reports_a_requirement_unfilled_when_the_removed_member_is_its_sole_satisfier() {
+    let root = embedded_edge_with_a_satisfier("impact-satisfiers-sole");
 
     let out = common::explain_in(&root, "filler");
     assert!(
         out.contains("`tenet` — required, so removing `filler` leaves it unfilled"),
-        "the guide's edge does not count under the default fill, so `filler` is the sole \
+        "the guide's edge does not count toward the fill, so `filler` is the sole \
          satisfier, got:\n{out}"
     );
 }
 
 #[test]
-fn explain_on_an_edges_fill_required_requirement_does_not_call_its_sole_satisfier_load_bearing_when_another_edge_still_reaches_it()
- {
-    let root =
-        edges_fill_with_a_satisfier("detail-edges-still-reached", temper::compose::Fill::Edges);
-
-    let out = common::explain_in(&root, "tenet");
-    assert!(
-        out.contains("`filler`") && !out.contains("rests on a single satisfier"),
-        "the guide's principle still reaches `tenet`, so `filler` is not load-bearing, \
-         got:\n{out}"
-    );
-}
-
-#[test]
-fn explain_on_a_satisfiers_fill_required_requirement_calls_its_sole_satisfier_load_bearing() {
-    let root =
-        edges_fill_with_a_satisfier("detail-satisfiers-sole", temper::compose::Fill::Satisfiers);
+fn explain_calls_a_required_requirements_sole_satisfier_load_bearing() {
+    let root = embedded_edge_with_a_satisfier("detail-satisfiers-sole");
 
     let out = common::explain_in(&root, "tenet");
     assert!(
@@ -4747,7 +4653,7 @@ fn explain_on_a_satisfiers_fill_required_requirement_calls_its_sole_satisfier_lo
             "`tenet` is required and rests on a single satisfier — removing `filler` (skill) \
              would leave it unfilled, failing the gate."
         ),
-        "the guide's edge does not count under the default fill, so `filler` is load-bearing, \
+        "the guide's edge does not count toward the fill, so `filler` is load-bearing, \
          got:\n{out}"
     );
 }

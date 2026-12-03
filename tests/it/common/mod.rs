@@ -1751,7 +1751,6 @@ pub fn shipped_requirement_clauses() -> Vec<temper::contract::Clause> {
 /// callers need: `required` and an optional `kind` narrowing.
 pub fn requirement(name: &str, required: bool, kind: Option<&str>) -> RequirementRow {
     RequirementRow {
-        fill: Default::default(),
         name: name.to_string(),
         kind: kind.map(str::to_string),
         required,

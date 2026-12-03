@@ -4449,3 +4449,17 @@ fn a_release_stamp_disagrees_with_another_release_lines_unreleased_stamp() {
     ));
     assert!(!temper::engine_stamp::stamp_agrees("1.4.0", "1.3.0", facts));
 }
+
+#[test]
+fn the_builtin_requirement_kinds_lock_leaves_are_kind_required_clauses_and_verifier() {
+    let requirement = builtin_lock::declarations()
+        .kinds
+        .iter()
+        .find(|row| row.name == compose::REQUIREMENT_KIND)
+        .expect("the built-in lock declares the requirement kind");
+    assert_eq!(
+        requirement.leaves,
+        ["kind", "required", "clauses", "verifier"],
+        "the requirement kind's leaf set carries no fill mode"
+    );
+}

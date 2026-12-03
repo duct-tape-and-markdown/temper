@@ -43,7 +43,6 @@ import {
   when,
 } from "./contract.js";
 import type { Clause, Requirement, RequirementValue, Verifier } from "./contract.js";
-import type { Fill } from "./generated/index.js";
 
 /** A Claude Code skill — a directory whose entry file is `SKILL.md` with YAML frontmatter. */
 export interface Skill {
@@ -789,8 +788,6 @@ export interface RequirementFields {
   readonly clauses?: readonly Clause[];
   /** The typed delegate judging its behavioral remainder; absent, it is unheld. */
   readonly verifier?: Verifier;
-  /** What its fill counts; absent, satisfiers only. `"edges"` counts every declared edge reaching it. */
-  readonly fill?: Fill;
 }
 
 /** What `requirement(…)` takes: a {@link Requirement} literal, plus the member's `name` where no map key supplies it. */
@@ -806,7 +803,7 @@ const requirementKind: KindDefinition<RequirementFields> = kind<RequirementField
   locus: { kind: "embedded" },
   unitShape: "file",
   shape: "fields",
-  leaves: { kind: true, required: true, clauses: true, verifier: true, fill: true },
+  leaves: { kind: true, required: true, clauses: true, verifier: true },
 });
 
 /**
@@ -904,7 +901,6 @@ export function requirementOf(name: string, value: RequirementValue): Requiremen
     required: field("required") as boolean | undefined,
     clauses: field("clauses") as readonly Clause[] | undefined,
     verifier: field("verifier") as Verifier | undefined,
-    fill: field("fill") as Fill | undefined,
   };
   REQUIREMENT_MEMBERS.set(read, value);
   return read;

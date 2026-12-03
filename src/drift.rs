@@ -6738,9 +6738,6 @@ pub struct RequirementRow {
     /// carried verbatim, never interpreted.
     #[serde(default)]
     pub prose: Option<String>,
-    /// What its fill counts, when declared. Absent ⇒ satisfiers only.
-    #[serde(default)]
-    pub fill: Option<crate::compose::Fill>,
 }
 
 /// The corpus default for a requirement row's absent `required` column, the one
@@ -8143,9 +8140,6 @@ impl RequirementRow {
         if let Some(prose) = &self.prose {
             table.insert("prose", value(prose.clone()));
         }
-        if let Some(fill) = self.fill {
-            table.insert("fill", value(fill.as_str()));
-        }
         table
     }
 
@@ -8154,12 +8148,6 @@ impl RequirementRow {
             name: req_str(table, "name")?,
             kind: opt_str(table, "kind")?,
             required: opt_bool(table, "required")?.unwrap_or_else(required_by_default),
-            fill: match opt_str(table, "fill")?.as_deref() {
-                None => None,
-                Some("satisfiers") => Some(crate::compose::Fill::Satisfiers),
-                Some("edges") => Some(crate::compose::Fill::Edges),
-                Some(other) => return Err(RowError::vocabulary("fill", other.to_string())),
-            },
             clauses: match table.get("clauses") {
                 None => Vec::new(),
                 Some(item) => {
@@ -8861,7 +8849,6 @@ pub fn requirement_from_row(
             .map(clause_from_row)
             .collect::<Result<Vec<_>, _>>()?,
         verifier: row.verifier.clone(),
-        fill: row.fill.unwrap_or_default(),
     })
 }
 
