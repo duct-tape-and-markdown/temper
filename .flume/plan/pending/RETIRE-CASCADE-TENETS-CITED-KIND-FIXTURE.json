@@ -1,0 +1,13 @@
+{
+  "tag": "RETIRE-CASCADE-TENETS-CITED-KIND-FIXTURE",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "tests/it/vocabulary_consumers.rs", "description": "remove the Cascade tenets-as-a-cited-kind fixture (cascade_tenets and its three tests, ~604-757)" }
+    ]
+  },
+  "summary": "Retire the Cascade tenets cited-kind demonstration the spec no longer carries",
+  "per": { "path": "specs/model/contract.md", "section": "requirement — a shipped kind, not a primitive" },
+  "acceptance": "No test or fixture demonstrates principles as a consumer-declared cited kind; mentionOf(host, value) and its sdk tests stay; cargo gates green.",
+  "notes": "df4548d0 drops the cited-kind paragraph and names CASCADE-TENETS-CITED-KIND's fixture as the only thing that goes. Do not touch mentionOf or sdk/test/mention.test.ts (shipped surface stays, per that commit)."
+}

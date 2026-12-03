@@ -1,0 +1,33 @@
+{
+  "tag": "PLAYBOOK-STANDARD-RENDERS-IN-RULE",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/playbook.ts", "description": "a standard topic composes into the rule (its inputs onto the rule), not a supporting-doc; router routes and pointer forms skip standards" },
+      { "path": "sdk/src/vocabulary.ts", "description": "admission(): rule admits invariant, supportingDoc no longer does; doc comment per the new admission" },
+      { "path": "sdk/src/reference.ts", "description": "the admission paragraph states where invariants now live" },
+      { "path": "src/bundled_reference/SKILL.md", "description": "re-derived from reference.ts" },
+      { "path": "examples/base-harness/.claude/skills/temper/SKILL.md", "description": "re-emitted reference" },
+      { "path": "sdk/test/playbook.test.ts", "description": "standard topic and pointer-form cases" },
+      { "path": "sdk/test/vocabulary.test.ts", "description": "admission opinion case and standard address rows" },
+      { "path": "tests/it/vocabulary_consumers.rs", "description": "Cascade/flume standard fixtures re-addressed to rule:<area>; the invariant-in-rule refusal test inverts" },
+      { "path": "tests/it/typed_body.rs", "description": "invariant fixture hosted in a rule under admission()" }
+    ]
+  },
+  "summary": "A playbook's standards render whole in its path-bound rule; admission moves invariants from topics to rules",
+  "per": { "path": "specs/distribution.md", "section": "What ships — three channels" },
+  "acceptance": "A playbook standard's invariants and entailed directives emit in the area's rule, no topic file carries them, the router/pointer name only procedure and prose topics, and admission() admits invariants in rules only; sdk and cargo gates green.",
+  "tests": [
+    "a playbook's standard renders its invariants in the area's rule and emits no topic file for it",
+    "a standard's check inputs are declared on the area's rule",
+    "admission admits an invariant in a rule and refuses one in a skill topic",
+    "a playbook's router routes only to its procedure and prose topics",
+    "a playbook's default pointer names only the forms its skill's topics take, never standard"
+  ],
+  "interface": {
+    "changes": "PointerView.forms never carries \"standard\"; a standard invariant's address is rule:<area>/invariant/<key>; admission() moves invariant from supportingDoc to rule",
+    "hides": "where a standard renders: authors still declare it as one of playbook({ topics })",
+    "rejected": "a second factory (playbook({ standards })) for rule-rendered standards: the spec keeps one way to declare an area"
+  },
+  "notes": "8a66df5e. The rule body is facts, then standards, then pointer (order is build's call). No Rust engine change expected: admission rides the templates row. A standards-only playbook is PLAYBOOK-STANDARDS-ONLY-EMITS-NO-SKILL. Dogfood re-emit after ship is a harness commit, not this entry."
+}
