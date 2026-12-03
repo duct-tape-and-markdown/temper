@@ -1,4 +1,4 @@
-engine = "0.0.30+unreleased.573bfa09febe"
+engine = "0.0.31+unreleased.573bfa09febe"
 
 [[memory]]
 name = "CLAUDE"
@@ -3236,7 +3236,7 @@ project = ".temper/tsconfig.json"
 [[declaration.input]]
 member = "skill:engineering/supporting-doc/shared-concept"
 source_path = "src/drift.rs"
-import_hash = "7226f518a786754e82782ccbf33355b89ac517995dd83edfa5e8bc931b19e047"
+import_hash = "5c2db3170bb45e0286dc5db3b5591050bc71b65a46001ebab002155fc296b2f7"
 
 [[declaration.input]]
 member = "skill:engineering/supporting-doc/gauntlet"

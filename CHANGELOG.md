@@ -9,6 +9,8 @@ breaking changes. Releases are small and frequent.
 
 ## [Unreleased]
 
+## [0.0.31] — 2026-12-03
+
 ### Upgrading from 0.0.30
 
 Each line is what a 0.0.30 setup may see first, then what to do.
