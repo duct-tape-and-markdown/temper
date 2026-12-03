@@ -1,0 +1,30 @@
+{
+  "tag": "SHELL-TOUCH-DELIVERY-VERB",
+  "gate": { "kind": "open" },
+  "files": {
+    "new": [
+      { "path": "src/deliver.rs", "description": "the deliver verb: held set per session+agent, InstructionsLoaded holds, PostCompact clears, Grep path touches, whole-body attach" },
+      { "path": "tests/it/deliver.rs", "description": "delivery behavior over a fixture harness with path rules" }
+    ],
+    "edit": [
+      { "path": "src/main.rs", "description": "Deliver subcommand, thin dispatch; prints additionalContext JSON, always exits zero" },
+      { "path": "src/lib.rs", "description": "mod deliver" },
+      { "path": "src/builtin_kind.rs", "description": "provider facts the verb reads (Grep path key, PostToolUse output shape); reuse the hook payload classifier and session/agent readers" },
+      { "path": "tests/it/main.rs", "description": "mod deliver" }
+    ]
+  },
+  "summary": "Ship `temper deliver`: attach a path rule a Grep call touched that the agent's context does not hold, tracking held rules per session and agent",
+  "per": { "path": "specs/distribution.md", "section": "The placements and their enforcement modes" },
+  "acceptance": "the \"Per shell touch\" bullet's Touched (Grep path), Held and What-attaches (whole bodies) clauses hold for `temper deliver`; it never blocks; cargo gates green",
+  "tests": [
+    "a grep call whose path lies in a rule's area attaches that rule's body",
+    "the attached rule carries no frontmatter under a line naming the rule and its touching path",
+    "a rule the runtime loaded in the session is not attached on a later touch",
+    "a rule the delivery attached is not attached again in the same agent context",
+    "a subagent touching a rule its main agent holds gets the rule attached",
+    "a compaction clears the held set so the next touch attaches the rule again",
+    "a grep over a directory wider than a rule's base attaches nothing",
+    "a delivery whose payload does not parse attaches nothing and exits zero"
+  ],
+  "notes": "Reuse builtin_kind's hook payload classifier (tap.rs's reader) and reporter::ADDITIONAL_CONTEXT_CAP rather than a second home. Held set: one file per session in the system temp dir. Bash command words are SHELL-TOUCH-BASH-WORDS; the over-cap read instruction is DELIVERY-OVER-CAP-READ-INSTRUCTION. builtins.md's reversal (\"The shipped kinds\") rides this entry."
+}

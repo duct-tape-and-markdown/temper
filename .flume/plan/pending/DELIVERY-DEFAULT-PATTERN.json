@@ -1,0 +1,25 @@
+{
+  "tag": "DELIVERY-DEFAULT-PATTERN",
+  "gate": { "kind": "blockedBy", "tags": ["SHELL-TOUCH-DELIVERY-VERB"] },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/patterns.ts", "description": "the delivery shape, composed by defaultPatterns unless delivery: false" },
+      { "path": "sdk/src/builtins.ts", "description": "the delivery hooks' events and matcher (Bash|Grep)" },
+      { "path": "sdk/src/declarations.ts", "description": "the delivery hook row carries what the engine renders its command from" },
+      { "path": "src/install.rs", "description": "a deliver verb renders `deliver .` anchored as a gate command is; PostToolUse no longer keys one verb alone" },
+      { "path": "src/drift.rs", "description": "the gate handler render tells the delivery row from the guard's at PostToolUse" },
+      { "path": "sdk/test/patterns.test.ts", "description": "registration and opt-out" },
+      { "path": "tests/it/emit.rs", "description": "emitted delivery handler command" },
+      { "path": "tests/it/install.rs", "description": "scaffolded programs compose defaultPatterns; snapshots move" }
+    ]
+  },
+  "summary": "Delivery ships as a default pattern on PostToolUse (Bash|Grep), InstructionsLoaded and PostCompact, with a delivery: false opt-out",
+  "per": { "path": "specs/distribution.md", "section": "The placements and their enforcement modes" },
+  "acceptance": "defaultPatterns emits the three delivery registrations running `temper deliver`, none with delivery: false; cargo and sdk gates green",
+  "tests": [
+    "default patterns register the delivery on post tool use over bash and grep on instructions loaded and on post compact",
+    "default patterns with delivery false register no delivery hook",
+    "an emitted delivery hook runs temper deliver at the project"
+  ],
+  "notes": "Gate rendering is keyed by event today (install.rs GATE_HOOKS, drift.rs render_gate_handler), and PostToolUse already renders the guard: the delivery row needs its own key, never a matcher special case. After ship, re-emit the dogfood (CLAUDE.md, Operating the loop)."
+}
