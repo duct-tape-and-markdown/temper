@@ -4597,9 +4597,24 @@ fn an_emit_appends_the_missing_ignore_lines_beneath_an_authors_own_line() {
 }
 
 #[test]
-fn a_frozen_emit_writes_no_workspace_gitignore() {
+fn a_frozen_emit_writes_the_workspace_gitignore() {
     let (_harness, into) =
         common::wire_sdk_harness("emit-workspace-gitignore-frozen", TELEMETRY_PROGRAM);
     drift::emit_program(&into, emit_options(true)).unwrap();
+    assert_eq!(
+        fs::read_to_string(into.join(".gitignore")).unwrap(),
+        "node_modules/\n/tap.jsonl\n"
+    );
+}
+
+#[test]
+fn a_dry_run_emit_writes_no_workspace_gitignore() {
+    let (_harness, into) =
+        common::wire_sdk_harness("emit-workspace-gitignore-dry-run", TELEMETRY_PROGRAM);
+    let options = EmitOptions {
+        dry_run: true,
+        ..EmitOptions::default()
+    };
+    drift::emit_program(&into, options).unwrap();
     assert!(!into.join(".gitignore").exists());
 }

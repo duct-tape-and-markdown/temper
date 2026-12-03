@@ -2289,7 +2289,7 @@ pub fn emit_program(workspace_dir: &Path, options: EmitOptions) -> miette::Resul
     }
     let report = emit(&payload, workspace_dir, options)?;
     // A program written by hand has the same per-machine files an installed one does.
-    if !options.dry_run && !options.frozen {
+    if !options.dry_run {
         crate::install::ensure_workspace_gitignore(workspace_dir)?;
     }
     Ok(report)
