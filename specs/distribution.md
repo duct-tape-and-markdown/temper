@@ -142,7 +142,9 @@ program, riding the lock or embedded in the engine — none can drift.
    and the intent trace reports only a node whose enclosing members
    declare no intent either. A citation is a mention inside a
    leaf, never a node of its own, so its text renders from its target and
-   counts as the edge it is. A node renders the same in every host.
+   counts as the edge it is. A node renders the same in every host. A
+   labeled leaf (an invariant's tell, its holder, its fix) renders as a
+   paragraph of its own, so two leaves never read as one sentence.
    The vocabulary's **admission** states temper's opinion of where each
    node belongs: what loads unprompted orients and points, and what loads
    on demand teaches. Memory admits sections, orientations and directives;
