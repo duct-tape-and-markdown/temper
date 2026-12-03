@@ -1,0 +1,22 @@
+{
+  "tag": "REFERENCE-DESCRIPTION-INVOKE-FIRST",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/reference.ts", "description": "TRIGGER rewritten invoke-first, naming the narrow moments it names today; its doc comment says so" },
+      { "path": "src/bundled_reference/SKILL.md", "description": "re-rendered from the SDK's memberless emit (tests/it/bundle.rs byte-equality)" },
+      { "path": "sdk/test/reference.test.ts", "description": ":78 asserts the invoke-first opening" },
+      { "path": "sdk/test/patterns.test.ts", "description": ":54 asserts the invoke-first opening" }
+    ]
+  },
+  "summary": "The shipped reference skill's default description is invoke-first and as narrow as its moment, replacing the third-person \"Use when …\"",
+  "per": { "path": "specs/distribution.md", "section": "What ships — three channels" },
+  "acceptance": "reference()'s default description opens with an imperative to invoke the skill first and names the steps that need it; the bundled SKILL.md byte-equals the SDK emit; pnpm --dir sdk test and cargo gates green",
+  "tests": [
+    "a bare reference's default description says to invoke the skill first"
+  ],
+  "pins": [
+    "the bundled reference byte equals the sdks memberless emit"
+  ],
+  "notes": "Only description-default temper writes: playbook() takes the consumer's description, and builtins.ts counsel is advice, not a written description. Keep the existing moments (emit/check/explain, reading a finding, fix-or-challenge, restructuring the harness). The dogfood's re-emit of .claude/skills/temper is a human chore(harness) half."
+}
