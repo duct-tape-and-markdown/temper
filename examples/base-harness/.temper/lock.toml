@@ -27,8 +27,8 @@ emit_hash = "27227247fb748e906c6de810b5bdcf48b824973c865ff817cb147d5f5f300c99"
 [[rule]]
 name = "corpus"
 source_path = ".claude/rules/corpus.md"
-source_hash = "f35e2fbe99dcaaca15c97fae587c13f090bc0348332ce53dc083861df2a8d00c"
-emit_hash = "f35e2fbe99dcaaca15c97fae587c13f090bc0348332ce53dc083861df2a8d00c"
+source_hash = "04b7607e2d500a03b7ea190a446206ed717b7df51b934f634139f1d714debd18"
+emit_hash = "04b7607e2d500a03b7ea190a446206ed717b7df51b934f634139f1d714debd18"
 
 [[rule]]
 name = "temper"

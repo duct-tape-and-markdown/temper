@@ -50,6 +50,7 @@ export type {
   PointerView,
   RouterView,
   TopicBody,
+  TopicForm,
 } from "./playbook.js";
 export { playbook, procedure, standard } from "./playbook.js";
 export type {

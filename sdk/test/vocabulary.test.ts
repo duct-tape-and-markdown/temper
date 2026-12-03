@@ -66,9 +66,17 @@ test("an invariant renders its rule, why, tell, holder and fix, under the headin
   assert.equal(
     body(h, "flat"),
     "# Code\n\n## The tree stays flat\n\n`src/` is a flat module list.\n\nA flat list reads at a glance.\n\n" +
-      "**Tell:** a directory under `src/`. **Held by:** review.\n\n**Fix:** [fix-it](fix-it.md).\n",
+      "**Tell:** a directory under `src/`.\n\n**Held by:** review.\n\n**Fix:** [fix-it](fix-it.md).\n",
   );
   assert.equal(flat.value.leaves.held, "review");
+});
+
+test("an invariants tell and held by render as separate paragraphs", () => {
+  const held = invariantOf({ key: "held", title: "Held", rule: "The rule.", tell: "the tell.", held: { review: "the read." } });
+  const area = skill({ name: "area", description: "Use in the area.", prose: blocks() });
+  const topic = supportingDoc({ name: "held", host: area, prose: doc(held) });
+  const out = body(harness({ members: [area, topic], admit: admission() }), "held");
+  assert.equal(out, "# Held\n\nThe rule.\n\n**Tell:** the tell.\n\n**Held by:** the read.\n");
 });
 
 test("a check holder is an edge to the tool that executes the judgment, and its file an input the host fingerprints", () => {
@@ -324,7 +332,7 @@ test("an invariant held through its standards composes them a heading beneath it
   const { principle } = ladder();
   const h = ladderHarness(principle);
   const out = body(h, "posture");
-  assert.match(out, /^# Posture\n\n## Principle\n\nThe principle\.\n\n\*\*Tell:\*\* z\. \*\*Held by:\*\* the 2 standards beneath it; the read for the rest\.\n\n### Checked\n/);
+  assert.match(out, /^# Posture\n\n## Principle\n\nThe principle\.\n\n\*\*Tell:\*\* z\.\n\n\*\*Held by:\*\* the 2 standards beneath it; the read for the rest\.\n\n### Checked\n/);
   assert.match(out, /### Unheld\n/);
   const row = emit(h).declarations.nested_members.find((r) => r.key === "principle")!;
   const topic = "skill:area/supporting-doc/posture";

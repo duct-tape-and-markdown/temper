@@ -405,6 +405,38 @@ fn cascade_standards_edited(
 }
 
 #[test]
+fn a_playbook_whose_only_topic_is_a_standard_points_to_a_standard_not_a_procedure() {
+    // The gaps playbook with its procedure topic dropped: an invariants topic alone, as
+    // Cascade's own architecture skill routes to.
+    let (harness, into) = cascade_standards_edited(
+        "cascade-standard-only-pointer",
+        "  ],\n});\n\nexport default harness",
+        "  ].slice(0, 1),\n});\n\nexport default harness",
+    );
+    emitted(&into);
+    let gaps = read(&harness, ".claude/rules/gaps.md");
+    assert!(
+        gaps.ends_with(
+            "For a standard in this area, use the `gaps` skill: it routes to one topic per standard.\n"
+        ),
+        "the pointer names the one form its topics take: {gaps}"
+    );
+    assert!(!gaps.contains("procedure"), "{gaps}");
+    let architecture = read(&harness, ".claude/rules/architecture.md");
+    assert!(
+        architecture.contains(
+            "For a procedure or standard in this area, use the `architecture` skill: it routes to one topic per procedure or standard."
+        ),
+        "a standard beside a procedure names both: {architecture}"
+    );
+    let topic = read(&harness, ".claude/skills/gaps/invariants.md");
+    assert!(
+        topic.contains("**Tell:** a park that names no command, or one a listed move would have resolved\n\n**Held by:**"),
+        "the tell and the holder are separate paragraphs: {topic}"
+    );
+}
+
+#[test]
 fn a_list_element_naming_no_tenet_refuses_emit_by_its_own_address() {
     let (_harness, into) = cascade_standards_edited(
         "cascade-rests-dangling",

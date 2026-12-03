@@ -188,7 +188,8 @@ export const invariant: KindDefinition<InvariantFields> = kind<InvariantFields>(
         heading(level, title),
         rule,
         why,
-        `**Tell:** ${tell ?? ""} **Held by:** ${held}`,
+        `**Tell:** ${tell ?? ""}`,
+        `**Held by:** ${held}`,
         fix === undefined ? undefined : `**Fix:** [${fix.name}](${fix.path}).`,
       );
     },
