@@ -2650,8 +2650,8 @@ fn requirements(
 /// The reverse walk over a named requirement: its satisfiers (with the rationale
 /// each authored) and the blast radius a removal would strand — the members whose
 /// `satisfies` link would dangle, and, for a `required` requirement resting on a
-/// single satisfier, that removing that one member leaves it unfilled and fails the
-/// gate.
+/// single satisfier whose removal drops its fill count to zero, that removing that one
+/// member leaves it unfilled and fails the gate.
 #[allow(clippy::too_many_arguments)]
 fn requirement_detail(
     members: &[Member],
@@ -2777,9 +2777,28 @@ fn requirement_detail(
     }
 
     // A required requirement resting on a single satisfier is load-bearing the other
-    // direction: removing *that member* leaves the requirement unfilled and fails the gate.
-    if requirement.required && satisfiers.len() == 1 {
-        let (member, _) = &satisfiers[0];
+    // direction only when removing *that member* drops the fill count to zero — under an
+    // `edges` fill another edge may still reach it.
+    let load_bearing = match satisfiers.as_slice() {
+        [(member, _)] if requirement.required => by_kind
+            .get(member.kind.as_str())
+            .and_then(|features| features.iter().find(|f| f.id == member.id))
+            .filter(|features| {
+                left_unfilled(
+                    &member.kind,
+                    features,
+                    roster,
+                    by_kind,
+                    edges,
+                    requirement_kinds,
+                )
+                .iter()
+                .any(|stranded| stranded.name == requirement.name)
+            })
+            .map(|_| member),
+        _ => None,
+    };
+    if let Some(member) = load_bearing {
         let _ = writeln!(
             &mut out,
             "\n  `{name}` is required and rests on a single satisfier — removing \

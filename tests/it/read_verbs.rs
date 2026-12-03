@@ -4721,3 +4721,33 @@ fn impact_reports_a_satisfiers_fill_requirement_unfilled_when_the_member_is_its_
          satisfier, got:\n{out}"
     );
 }
+
+#[test]
+fn explain_on_an_edges_fill_required_requirement_does_not_call_its_sole_satisfier_load_bearing_when_another_edge_still_reaches_it()
+ {
+    let root =
+        edges_fill_with_a_satisfier("detail-edges-still-reached", temper::compose::Fill::Edges);
+
+    let out = common::explain_in(&root, "tenet");
+    assert!(
+        out.contains("`filler`") && !out.contains("rests on a single satisfier"),
+        "the guide's principle still reaches `tenet`, so `filler` is not load-bearing, \
+         got:\n{out}"
+    );
+}
+
+#[test]
+fn explain_on_a_satisfiers_fill_required_requirement_calls_its_sole_satisfier_load_bearing() {
+    let root =
+        edges_fill_with_a_satisfier("detail-satisfiers-sole", temper::compose::Fill::Satisfiers);
+
+    let out = common::explain_in(&root, "tenet");
+    assert!(
+        out.contains(
+            "`tenet` is required and rests on a single satisfier — removing `filler` (skill) \
+             would leave it unfilled, failing the gate."
+        ),
+        "the guide's edge does not count under the default fill, so `filler` is load-bearing, \
+         got:\n{out}"
+    );
+}
