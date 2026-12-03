@@ -1907,6 +1907,7 @@ export function embeddedMemberValue(init: {
   refuseReservedLeaf(kindKey, init.key, init.leaves);
   for (const [collection, entries] of Object.entries(init.collections ?? {})) {
     for (const entry of entries) {
+      refuseSegmentedEntryKey(kindKey, init.key, collection, entry.key);
       refuseReservedLeaf(kindKey, `${init.key}.${collection}.${entry.key}`, entry.leaves);
     }
   }
@@ -2156,8 +2157,6 @@ function refuseLeafShapes(
  * this one twice — it judges a committed lock (hand-edited, or written by an older SDK),
  * this one judges the composing program.
  *
- * Scoped to the member's own key: a `collections` entry key is not refused here.
- *
  * # Throws
  * If `key` is empty or carries `/`.
  */
@@ -2166,6 +2165,29 @@ function refuseSegmentedKey(kind: string, key: string): void {
   throw new Error(
     `embedded member \`${kind}\` \`${key}\`: a member's key is one address segment — ` +
       `non-empty and carrying no \`/\`, the separator its address is cut at`,
+  );
+}
+
+/**
+ * Refuse a `collections` entry key that is not one address segment. The entry key
+ * lands in a leaf path (`<collection>.<key>.<field>`), and the grammar has no escaping,
+ * so a key carrying `/` is refused at compose on the posture {@link refuseSegmentedKey}
+ * states, never encoded.
+ *
+ * # Throws
+ * If `entryKey` is empty or carries `/`.
+ */
+function refuseSegmentedEntryKey(
+  kind: string,
+  key: string,
+  collection: string,
+  entryKey: string,
+): void {
+  if (isOneSegment(entryKey)) return;
+  throw new Error(
+    `embedded member \`${kind}\` \`${key}\`: collection \`${collection}\` entry key ` +
+      `\`${entryKey}\` is one address segment — non-empty and carrying no \`/\`, ` +
+      `the separator its address is cut at`,
   );
 }
 
