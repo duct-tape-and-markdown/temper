@@ -1,0 +1,23 @@
+{
+  "tag": "NARRATION-DRIFT-FOLDS-SEVENTH",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/index.ts", "description": ":16 'four constructors' and :121 'six fields' disagree with prose.ts and harness()'s eight fields" },
+      { "path": "sdk/src/prose.ts", "description": ":2 'three constructors'; :218-220 names src/extract.rs parse_embedded_info/parse_embedded_member, which no longer exist" },
+      { "path": "sdk/src/assembly.ts", "description": ":6 '(the Decision rejects both)' cites a retired decision" },
+      { "path": "sdk/src/emit.ts", "description": ":387 'the four are the whole set', :504 'four derived facts' vs EdgeTargetFacts' five; :910-918 fileSourcePath cites the retired own-path lift" },
+      { "path": "sdk/src/kind.ts", "description": ":1772-1781 EmbeddedMemberValue doc detached above LeafValue; :1791 'law-5'; :293 'the decision rejected'; :1829 address doc says authored, emit gives canonical; :2159-2161 leaf tail vs final segment" },
+      { "path": "sdk/src/declarations.ts", "description": ":559 'this decision exists to end'; :821-822 names the reference's kind topics, which no longer exist" },
+      { "path": "sdk/src/builtins.ts", "description": ":5 'Their five facts' vs kind.ts's seven" },
+      { "path": "src/read.rs", "description": ":26 'exactly what the Decision rejects' cites a retired decision" },
+      { "path": "src/tool.rs", "description": ":162, :170, :181, :187 UnsupportedManager/Unsupported say 'the program's' though a tool may name a project" },
+      { "path": "src/drift.rs", "description": ":2322-2327 run_typecheck doc says a package tool runs the program's own .bin; typecheck_command uses the named project's" },
+      { "path": "tests/it/settings_kind.rs", "description": ":228 test name carries 'pre_0050', a decision number" }
+    ]
+  },
+  "summary": "Fold the narration-drift family a seventh time: miscounted fact and field sets, retired decision and lift references, a detached doc comment, program-only tool wording",
+  "per": { "path": ".claude/skills/engineering/narration.md", "section": "Narration is the ladder's bottom rung" },
+  "acceptance": "each named site is cut or states what the code does; no comment or test name cites a decision number or a removed function; comment lines net-negative",
+  "notes": "3rd noting since NARRATION-DRIFT-FOLDS-SIXTH (cc251a5a, 600a7e53, this tick). Every site verified on disk at 7a630a17. Comment, message and test-name wording only: claims no new property. The tool.rs sites are messages NoManager's sixth-fold fix did not reach."
+}
