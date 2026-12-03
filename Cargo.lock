@@ -866,7 +866,7 @@ dependencies = [
 
 [[package]]
 name = "temper"
-version = "0.0.32"
+version = "0.0.31"
 dependencies = [
  "clap",
  "globset",
