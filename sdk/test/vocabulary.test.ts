@@ -355,7 +355,11 @@ test("an invariant held through its standards composes them a heading beneath it
 
 test("a standard named by value but composed twice refuses at emit as ambiguous", () => {
   const { principle, checked } = ladder();
-  assert.throws(() => emit(ladderHarness(principle, [checked])), /edge field `through` names `invariant` `checked` by value, which is composed in 2 places/);
+  // A second host, so the two compositions sit at two addresses rather than one.
+  const other = rule({ name: "other", prose: doc(sectionOf("Other", checked)) });
+  const h = ladderHarness(principle);
+  const twice = harness({ members: [...h.members, other], admit: admission() });
+  assert.throws(() => emit(twice), /edge field `through` names `invariant` `checked` by value, which is composed in 2 places/);
 });
 
 test("a standard named by value but composed nowhere refuses at emit as dangling", () => {

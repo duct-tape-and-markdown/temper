@@ -180,6 +180,32 @@ test("emit refuses a blocks() value whose kind the corpus admits nowhere", () =>
   assert.throws(() => emit(h), /does not nest within host kind/);
 });
 
+test("two nested members on one address refuse at compose naming the address and its host", () => {
+  const decision = decisionKind();
+  const h = harness({
+    members: [
+      memory({
+        name: "CLAUDE",
+        prose: blocks(
+          embeddedMemberValue({ kind: decision, key: "one", leaves: { chosen: "x" } }),
+          embeddedMemberValue({ kind: decision, key: "one", leaves: { chosen: "y" } }),
+        ),
+      }),
+    ],
+    admit: [{ host: memory, admits: [decision] }],
+  });
+  assert.throws(
+    () => emit(h),
+    (error: Error) => {
+      assert.match(error.message, /`memory:CLAUDE` composes two `decision` values keyed `one`/);
+      assert.match(error.message, /`memory:CLAUDE\/decision\/one`/);
+      assert.match(error.message, /another key/);
+      assert.doesNotMatch(error.message, /duplicate identity key/);
+      return true;
+    },
+  );
+});
+
 test("emit refuses an admission naming a kind that is not embedded", () => {
   // A file-locus kind owns a file; admitting one over a host declares a nesting no
   // locus backs.

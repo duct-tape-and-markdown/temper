@@ -889,6 +889,35 @@ function refuseBrokenSource(harness: Harness): void {
 }
 
 /**
+ * Refuse two embedded values one host's body composes onto one nested address — an
+ * author's error named by its address and host, ahead of the address-keyed tables
+ * ({@link edgePlacements}, {@link renderedExtents}, {@link nestedTargets}) whose
+ * {@link uniqueMap} would otherwise throw a bare `duplicate identity key`.
+ *
+ * # Throws
+ * On the first address a host composes twice.
+ */
+function refuseCoincidentNested(harness: Harness): void {
+  for (const member of harness.members) {
+    if (member.prose?.kind !== "blocks") continue;
+    const host = memberAddress(member, isRootHosted);
+    const seen = new Set<string>();
+    for (const value of member.prose.values) {
+      if (isTextSpan(value)) continue;
+      const address = nestedAddress(host, value.kind, value.key);
+      if (seen.has(address)) {
+        throw new Error(
+          `\`${host}\` composes two \`${value.kind}\` values keyed \`${value.key}\`, both at ` +
+            `\`${address}\` — a key is unique under its host. Give one of them another key, ` +
+            `or merge the two into one value.`,
+        );
+      }
+      seen.add(address);
+    }
+  }
+}
+
+/**
  * A fields-only registration member (a hook, an MCP server) surfaces embedded in a
  * host manifest, so it owns no standalone artifact — its facts erase into a
  * {@link RegistrationFact} for the manifest write face, never a projected member.
@@ -1075,8 +1104,8 @@ function nodeAddress(target: EdgeTarget | undefined): string | undefined {
 /**
  * Every composed embedded value as member-table entries, under both of its spellings: the
  * full `<host-address>/<kind>/<key>` address, whose one carrier is the host whose body
- * composed it — two of those coincident are a malformed lock, refused by the shared
- * {@link uniqueMap} the way two members at one address are — and the bare `kind:key`,
+ * composed it — two of those coincident are refused by name before this runs
+ * ({@link refuseCoincidentNested}) — and the bare `kind:key`,
  * whose entry carries *every* host that spells it. A bare key names a nested member only
  * when a single host carries it; several is ambiguous, refused by name at resolution
  * ({@link resolvedTargetFacts}) rather than here, since uniqueness is the resolver's bar
@@ -1237,6 +1266,7 @@ export function loadedLocalModules(): string[] {
 export function emit(program: Harness): EmitResult {
   const harness = withDerivedPermissions(withGuidanceRules(withReference(program)));
   refuseBrokenSource(harness);
+  refuseCoincidentNested(harness);
   const composed = composedValues(harness.members);
   let table: Map<string, EdgeTarget> | undefined;
   const tableOnce = (): Map<string, EdgeTarget> => (table ??= memberTable(harness));
