@@ -1,7 +1,7 @@
 ---
 # temper: managed projection — a direct edit here is drift; edit the owning .temper/ module or document and re-run temper emit, never this generated file.
 name: "blind-review"
-description: "Use when a design, a set of names, or a proposal needs a fresh read not anchored on this session's reasoning — before encoding something the session argued itself into, or to test how a stranger reads it. Briefs a fresh agent from primary sources and a self-written definition, withholds the session's own answer, and reads the divergence as the finding."
+description: "Invoke this skill before you encode a design, a set of names or a proposal this session argued itself into, or when you need to know how a stranger reads one: it briefs a fresh agent from primary sources and a self-written definition, withholds this session's answer, and reads the divergence as the finding."
 ---
 # Blind review
 

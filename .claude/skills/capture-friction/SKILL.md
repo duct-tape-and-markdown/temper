@@ -1,7 +1,7 @@
 ---
 # temper: managed projection — a direct edit here is drift; edit the owning .temper/ module or document and re-run temper emit, never this generated file.
 name: "capture-friction"
-description: "Use when this tick or session hit real, disproportionately costly friction with the harness (a pitfall it could have warned about, a slow gate, missing operational knowledge), or touched structural debt it can't fix right now (a duplicate surface, a hand-roll a sanctioned crate already covers). Files one terse note to .flume/friction/ or a build note under .flume/plan/notes/ in the documented format — exceptional, never a duty; most ticks file nothing."
+description: "Invoke this skill as soon as this tick or session hits disproportionately costly friction with the harness (a pitfall nothing warned about, a slow gate, missing operational knowledge) or touches structural debt it can't fix now (a duplicate surface, a hand-roll a sanctioned crate covers): it files one terse note in the documented format. Never a routine step: most ticks file nothing."
 ---
 # Capture friction or structural debt
 

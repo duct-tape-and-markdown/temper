@@ -8,7 +8,7 @@ import { direct, doc, orient, playbook, procedure, sectionOf } from "@dtmd/tempe
 export const playbook_release = playbook({
   name: "release",
   description:
-    "Cutting a temper version: curating the changelog, bumping every version home, re-emitting the locks, tagging, watching the publish and syncing the npm locks. Use before starting a release cut.",
+    "Invoke this skill first when you are about to cut a temper release: bump the version in Cargo.toml or sdk/package.json, curate CHANGELOG.md for a version, or tag and publish. It holds the cut step by step, from the changelog to the npm lock sync. Not for any other change, including edits to CHANGELOG.md's Unreleased section.",
   trigger: {
     paths: [
       "Cargo.toml",
