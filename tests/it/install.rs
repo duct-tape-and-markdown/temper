@@ -3279,6 +3279,82 @@ fn a_fresh_represented_install_wires_the_three_gate_hooks() {
     );
 }
 
+#[test]
+fn a_represented_install_s_emitted_settings_run_temper_deliver_on_each_delivery_hook() {
+    // The seam's real writer: the SDK's default patterns compose `deliveryHook(...)` rows
+    // keyed by its `DELIVER_TOOL_KEY`, and the engine renders each through its own key.
+    // A spelling drift on either side folds the row as-is, leaving the reserved key in the
+    // settings and no `deliver .` command — which this reads off the written file.
+    common::ensure_sdk_built();
+    let root = write_harness("represented-delivery-hooks", false);
+    let temper_dir = root.join(".temper");
+    fs::create_dir_all(&temper_dir).unwrap();
+    common::vendor_install_workspace(&temper_dir);
+    let discovery = install::discover(&root).unwrap();
+    install::run(&root, &discovery, Represent::Yes, false).unwrap();
+
+    let settings = fs::read_to_string(root.join(".claude").join("settings.json")).unwrap();
+    let json: serde_json::Value = serde_json::from_str(&settings).unwrap();
+    fn reserved_keys(value: &serde_json::Value, found: &mut Vec<String>) {
+        match value {
+            serde_json::Value::Object(map) => {
+                for (key, inner) in map {
+                    if key.starts_with("temper:") {
+                        found.push(key.clone());
+                    }
+                    reserved_keys(inner, found);
+                }
+            }
+            serde_json::Value::Array(items) => {
+                items.iter().for_each(|inner| reserved_keys(inner, found));
+            }
+            _ => {}
+        }
+    }
+    let mut reserved = Vec::new();
+    reserved_keys(&json, &mut reserved);
+    assert!(
+        reserved.is_empty(),
+        "no reserved verb key survives into the settings ({reserved:?}), got:\n{settings}"
+    );
+    let mut expected = serde_json::Map::new();
+    temper::install::render_delivery_handler("./.temper/node_modules/.bin/temper", &mut expected);
+    let command = expected["command"].as_str().unwrap();
+    assert!(command.ends_with("temper deliver ."), "{command}");
+    for (event, matcher) in [
+        ("PostToolUse", Some("Bash|Grep")),
+        ("InstructionsLoaded", None),
+        ("PostCompact", None),
+    ] {
+        let groups = json["hooks"][event]
+            .as_array()
+            .unwrap_or_else(|| panic!("no `hooks.{event}` array, got:\n{settings}"));
+        let delivering: Vec<&serde_json::Value> = groups
+            .iter()
+            .filter(|group| {
+                group["hooks"]
+                    .as_array()
+                    .is_some_and(|handlers| handlers.iter().any(|h| h["command"] == command))
+            })
+            .collect();
+        assert_eq!(
+            delivering.len(),
+            1,
+            "exactly one `{event}` group runs temper deliver, got:\n{settings}"
+        );
+        match matcher {
+            Some(matcher) => assert_eq!(
+                delivering[0]["matcher"], matcher,
+                "the `{event}` delivery group binds its matcher"
+            ),
+            None => assert!(
+                delivering[0].get("matcher").is_none(),
+                "the `{event}` delivery group declares no matcher, got:\n{settings}"
+            ),
+        }
+    }
+}
+
 /// Take temper's gate hook at `event` (a hook member's name is its event, then `:` and any
 /// matcher) out of the default patterns' members in `harness.ts` and
 /// compose `idents`, imported from `module`, in its place — how an author replaces one of

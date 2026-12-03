@@ -642,28 +642,63 @@ fn build_heading_nodes(
     hi: usize,
     range_end: usize,
 ) -> Vec<HeadingNode> {
-    let mut nodes = Vec::new();
+    sibling_spans(heads, lo, hi)
+        .into_iter()
+        .map(|(i, j)| {
+            let (start, level, ref text) = heads[i];
+            let child_end = if j < hi { heads[j].0 } else { range_end };
+            HeadingNode {
+                heading: text.clone(),
+                level,
+                body: lines[start + 1..child_end].join("\n"),
+                children: build_heading_nodes(heads, lines, i + 1, j, child_end),
+            }
+        })
+        .collect()
+}
+
+/// The sibling headings of `heads[lo..hi)`: each as `(i, j)`, its own index and the
+/// index past its descendants — the strictly-deeper run up to the next same-or-shallower
+/// heading (or `hi`).
+fn sibling_spans(heads: &[(usize, usize, String)], lo: usize, hi: usize) -> Vec<(usize, usize)> {
+    let mut spans = Vec::new();
     let mut i = lo;
     while i < hi {
-        let (start, level, ref text) = heads[i];
-        // Advance past every strictly-deeper heading — the node's descendants — to the
-        // next same-or-shallower sibling (or the range end).
+        let level = heads[i].1;
         let mut j = i + 1;
         while j < hi && heads[j].1 > level {
             j += 1;
         }
-        let child_end = if j < hi { heads[j].0 } else { range_end };
-        let body = lines[start + 1..child_end].join("\n");
-        let children = build_heading_nodes(heads, lines, i + 1, j, child_end);
-        nodes.push(HeadingNode {
-            heading: text.clone(),
-            level,
-            body,
-            children,
-        });
+        spans.push((i, j));
         i = j;
     }
-    nodes
+    spans
+}
+
+/// Split a markdown body byte-faithfully at its top-level headings — the nodes
+/// [`body_heading_tree`] returns — into parts whose concatenation is the body. Text
+/// before the first heading rides with the first part; a body with at most one
+/// top-level heading is one part.
+pub(crate) fn body_top_level_parts(body: &str) -> Vec<&str> {
+    let lines: Vec<&str> = body.lines().collect();
+    let heads = collect_heads(&lines);
+    let line_starts: Vec<usize> = body
+        .split_inclusive('\n')
+        .scan(0, |at, line| {
+            let start = *at;
+            *at += line.len();
+            Some(start)
+        })
+        .collect();
+    let mut parts = Vec::new();
+    let mut from = 0;
+    for (i, _) in sibling_spans(&heads, 0, heads.len()).into_iter().skip(1) {
+        let cut = line_starts[heads[i].0];
+        parts.push(&body[from..cut]);
+        from = cut;
+    }
+    parts.push(&body[from..]);
+    parts
 }
 
 /// The verbatim **preamble** of a byte-faithful markdown body — the text before its

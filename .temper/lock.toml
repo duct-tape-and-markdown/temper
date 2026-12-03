@@ -1,4 +1,4 @@
-engine = "0.0.33+unreleased.573bfa09febe"
+engine = "0.0.34+unreleased.573bfa09febe"
 
 [[memory]]
 name = "CLAUDE"
@@ -81,32 +81,32 @@ emit_hash = "053f38664f3fcaaddc77410a80adbc4bf8a37dbbcd48c2451dfa53a6d5fb2fb3"
 [[skill]]
 name = "blind-review"
 source_path = ".claude/skills/blind-review/SKILL.md"
-source_hash = "1eafda58ad7aa6da305479a330a70b427e79eb9018115f9b79cba9063dc145e7"
-emit_hash = "1eafda58ad7aa6da305479a330a70b427e79eb9018115f9b79cba9063dc145e7"
+source_hash = "31db79269145ad2bec8672fffbacdca9a70a7c5d8f3a35455d21a9d687ee68be"
+emit_hash = "31db79269145ad2bec8672fffbacdca9a70a7c5d8f3a35455d21a9d687ee68be"
 
 [[skill]]
 name = "capture-friction"
 source_path = ".claude/skills/capture-friction/SKILL.md"
-source_hash = "2e73228efc9e1af3b2ee45d1dbbac3017a3abc1894d191046e35bbef8c94bb7b"
-emit_hash = "2e73228efc9e1af3b2ee45d1dbbac3017a3abc1894d191046e35bbef8c94bb7b"
+source_hash = "023e57b47155c635882324caca91673d53fd164dc7ba7dc2fec944f552394a9f"
+emit_hash = "023e57b47155c635882324caca91673d53fd164dc7ba7dc2fec944f552394a9f"
 
 [[skill]]
 name = "design"
 source_path = ".claude/skills/design/SKILL.md"
-source_hash = "72de9319d2872b2cb9a23eefbe57e3b92318ca3a2c8688e3b3d633d7c096552e"
-emit_hash = "72de9319d2872b2cb9a23eefbe57e3b92318ca3a2c8688e3b3d633d7c096552e"
+source_hash = "7db501b42251a28bd9626161414728ad096a73d73a6846669da5da217a17d029"
+emit_hash = "7db501b42251a28bd9626161414728ad096a73d73a6846669da5da217a17d029"
 
 [[skill]]
 name = "release"
 source_path = ".claude/skills/release/SKILL.md"
-source_hash = "02b0b9ca59162a3027f1de72d9d1988e6b2bcd5fa61c563b6ee16690482bd587"
-emit_hash = "02b0b9ca59162a3027f1de72d9d1988e6b2bcd5fa61c563b6ee16690482bd587"
+source_hash = "6a875f2d0cfead21dbc2c8b80531e8899f6d9bf5b2841b263e5dce0863f57015"
+emit_hash = "6a875f2d0cfead21dbc2c8b80531e8899f6d9bf5b2841b263e5dce0863f57015"
 
 [[skill]]
 name = "temper"
 source_path = ".claude/skills/temper/SKILL.md"
-source_hash = "ae821969cb24fb65d42d84d8f10547c26e88e2700e428f826c8ceaf7dc6a19f9"
-emit_hash = "ae821969cb24fb65d42d84d8f10547c26e88e2700e428f826c8ceaf7dc6a19f9"
+source_hash = "caed00d45748a8c7cea574032e2fc516a40fa72ea129436248c3868948725509"
+emit_hash = "caed00d45748a8c7cea574032e2fc516a40fa72ea129436248c3868948725509"
 
 [[supporting-doc]]
 name = "check-the-neighbors"
@@ -2831,7 +2831,7 @@ project = ".temper/tsconfig.json"
 [[declaration.input]]
 member = "rule:engineering"
 source_path = "src/drift.rs"
-import_hash = "2e939b5400db5196df957f6b7ab5099be039c6ee8d09aaa0fa262c1d1cf7f691"
+import_hash = "959bad6cc986f5456c3d8ef02f5ac8d6373c6e6d2a9f5179733466d9846dd5a0"
 
 [[declaration.input]]
 member = "rule:engineering"
@@ -2886,7 +2886,7 @@ import_hash = "e34cc405847dd5b727a64a711356766d843aa18177112dca91976100de737de9"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/design.ts"
-import_hash = "2e240911dc80cb34e654bdfd252883f339256075e27a7a11d4aa836c3276e376"
+import_hash = "376b30fe09b5a7f7eda87912b4d4640715a38540265edd282832ee34e6bcd071"
 
 [[declaration.module]]
 member = "root"
@@ -2896,7 +2896,7 @@ import_hash = "4019742c3733202cb0552705bf71e0888748b5afa2498f55744c9eb8320f8146"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/release.ts"
-import_hash = "5819d6e645712425f026a4bc78c3701fd0da765e15d84aaa9976dd1e9489b50a"
+import_hash = "7c093acaa6a3b98b30b9ba554de010d08cfe9e9c0d73a9d211fa2154954fd2bd"
 
 [[declaration.module]]
 member = "root"
@@ -2921,9 +2921,9 @@ import_hash = "32b98f8f89b958cc12b0ac8aa4997258590f0d692f724a3e1f225f338f09321c"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/skills/blind-review.ts"
-import_hash = "7d724b9287ab5e8d53e9c6fb33b8eb00c078ae1bba51bcacaaaf02558e41b982"
+import_hash = "2ffa73990b803169891bdb0e8e4c395d594d84a53d08037c91582e6d0a674ca1"
 
 [[declaration.module]]
 member = "root"
 source_path = ".temper/skills/capture-friction.ts"
-import_hash = "361ee408d4adc5f09fec5fa4ee83c01145368d113ac3505484dbc6b631f04fb6"
+import_hash = "77d57f590606a607f6713d3d656be328e5f301af6752de8fd3840941f57c38ad"

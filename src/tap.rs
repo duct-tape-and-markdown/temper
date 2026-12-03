@@ -361,7 +361,7 @@ pub fn append(workspace_dir: &Path, record: &TapRecord) -> Result<(), TapError> 
 /// ahead of its canonical form, so a payload spelled through a symlinked root (a
 /// macOS `/var` temp dir) still strips; a root that cannot be canonicalized
 /// contributes only what was given.
-fn run_roots(parent: &Path) -> Vec<PathBuf> {
+pub(crate) fn run_roots(parent: &Path) -> Vec<PathBuf> {
     let parent = if parent.as_os_str().is_empty() {
         Path::new(".")
     } else {
@@ -413,7 +413,7 @@ pub fn relativize_against(records: &mut [TapRecord], project_root: &Path) {
 /// `path` rewritten relative to the first of `roots` it lies under, or [`None`]
 /// when it lies under none (already relative, or a file outside the running
 /// checkout) — the caller keeps what it had.
-fn relativize(path: &str, roots: &[PathBuf]) -> Option<String> {
+pub(crate) fn relativize(path: &str, roots: &[PathBuf]) -> Option<String> {
     roots.iter().find_map(|root| {
         Path::new(path)
             .strip_prefix(root)

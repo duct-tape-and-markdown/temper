@@ -5,7 +5,7 @@ import { rule_engineering } from "../playbooks/engineering.ts";
 export const skill_captureFriction = skill({
   name: "capture-friction",
   description:
-    "Use when this tick or session hit real, disproportionately costly friction with the harness (a pitfall it could have warned about, a slow gate, missing operational knowledge), or touched structural debt it can't fix right now (a duplicate surface, a hand-roll a sanctioned crate already covers). Files one terse note to .flume/friction/ or a build note under .flume/plan/notes/ in the documented format — exceptional, never a duty; most ticks file nothing.",
+    "Invoke this skill as soon as this tick or session hits disproportionately costly friction with the harness (a pitfall nothing warned about, a slow gate, missing operational knowledge) or touches structural debt it can't fix now (a duplicate surface, a hand-roll a sanctioned crate covers): it files one terse note in the documented format. Never a routine step: most ticks file nothing.",
   prose: doc(
     sectionOf("Capture friction or structural debt",
       direct("2", `Two channels, one skill. Check the target first — never re-file a capture

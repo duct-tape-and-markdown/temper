@@ -1177,6 +1177,76 @@ fn a_synthesized_tap_hook_projects_its_matcher_group_through_the_registration_lo
     assert_eq!(fs::read_to_string(&manifest_path).unwrap(), expected);
 }
 
+/// A `hook` registration row at `event` binding `matcher`, its one handler's tool address
+/// carried under the seam's `key` — the shape `gateHook` and `deliveryHook` send.
+fn verb_hook_row(event: &str, matcher: &str, key: &str) -> RegistrationRow {
+    RegistrationRow {
+        kind: "hook".to_string(),
+        key: event.to_string(),
+        manifest: "settings.json".to_string(),
+        key_path: "hooks.<Event>".to_string(),
+        fields: vec![
+            ("matcher".to_string(), serde_json::json!(matcher)),
+            (
+                "hooks".to_string(),
+                serde_json::json!([{ "type": "command" }]),
+            ),
+            (key.to_string(), serde_json::Value::Null),
+        ],
+        emit_hash: None,
+    }
+}
+
+#[test]
+fn an_emitted_delivery_hook_runs_temper_deliver_at_the_project() {
+    // The delivery and the guard's shell edge both ride `PostToolUse`: the row's key, not
+    // the event, names the verb each handler runs.
+    let (harness, into) = tool_workspace("delivery-hook");
+    let payload = Payload {
+        version: drift::SEAM_VERSION,
+        declarations: Declarations {
+            kinds: vec![hook_kind_facts()],
+            registrations: vec![
+                verb_hook_row("PostToolUse", "Bash", "temper:gate-tool"),
+                verb_hook_row("PostToolUse", "Bash|Grep", "temper:deliver-tool"),
+            ],
+            nested_members: runner_tools(),
+            ..Default::default()
+        },
+        members: Vec::new(),
+    };
+    drift::emit(&payload, &into, EmitOptions::default()).unwrap();
+
+    let manifest: serde_json::Value = serde_json::from_str(
+        &fs::read_to_string(harness.join(".claude").join("settings.json")).unwrap(),
+    )
+    .unwrap();
+    let groups = manifest["hooks"]["PostToolUse"].as_array().unwrap();
+    let handler = |matcher: &str| {
+        groups
+            .iter()
+            .find(|group| group["matcher"] == matcher)
+            .unwrap_or_else(|| panic!("no `{matcher}` group in {groups:?}"))["hooks"][0]
+            .clone()
+    };
+    assert_eq!(
+        handler("Bash|Grep"),
+        serde_json::json!({
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 1; command -v ./.temper/node_modules/.bin/temper >/dev/null 2>&1 || { echo \"./.temper/node_modules/.bin/temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 2; } && ./.temper/node_modules/.bin/temper deliver ."
+        })
+    );
+    let guard = handler("Bash");
+    assert!(
+        guard["command"]
+            .as_str()
+            .unwrap()
+            .ends_with("temper guard ."),
+        "{guard}"
+    );
+    assert_eq!(guard["onFailure"], "block");
+}
+
 #[test]
 fn a_tap_hook_command_is_anchored_at_the_project() {
     // A declaration naming no tool runs the temper package's bin — entered at the project

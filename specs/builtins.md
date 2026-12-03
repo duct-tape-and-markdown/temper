@@ -217,10 +217,12 @@ pipeline (`cat <path> | head`) and a search (`grep … <path>`) open none
 (probed on 2.1.333, 2026-12-01, one probe per form, so the boundary between
 them is UNVERIFIED; on 2.1.281 no shell read opened one). A reach judgment
 over a path gate states that it cannot see reads made any other way.
-temper judges reach and never delivers: it ships no hook that injects a
-gated rule the runtime did not load, since a second loader works from a
-heuristic over shell text and can deliver a rule twice. An adopter who wants
-one authors it as a hook member, typed and gated like any other. The gate is the field's documented semantics,
+temper judges reach, and it also delivers: when a shell command or a search
+touches a path-scoped rule's area and the rule is not in the agent's context,
+`temper deliver` attaches it (`distribution.md`, "Per shell touch"). The
+delivery reads shell text, never runs it, so it reaches less than a file tool
+does, and it hears the runtime's own loads, so it never attaches a rule its
+context already holds. The gate is the field's documented semantics,
 carried with the field, never a channel entry. A gate may also be a
 document's absence: an `AGENTS.md` opens its channels only where the
 `CLAUDE.md` the runtime would load instead is absent, a gate carried with

@@ -240,6 +240,9 @@ enum GateVerb {
     /// ([`tap_hook_command`]) — anchored as a gate command is, though no gate member
     /// carries it (`specs/model/pipeline.md`, "Telemetry").
     Tap,
+    /// The delivery of path rules a shell touch reached ([`render_delivery_handler`]) —
+    /// keyed by its row, never its event, since it shares `PostToolUse` with the guard.
+    Deliver,
 }
 
 impl GateVerb {
@@ -249,6 +252,7 @@ impl GateVerb {
             Self::SessionStart => "check . --reporter session-start",
             Self::Guard => "guard .",
             Self::Tap => "tap .",
+            Self::Deliver => "deliver .",
         }
     }
 
@@ -263,33 +267,19 @@ impl GateVerb {
     /// Claude Code v2.1.295 or later; the page does not say what an older runtime does
     /// with the key (`code.claude.com/docs/en/hooks`, "Timeouts", retrieved 2026-11-30).
     ///
-    /// The session-start reporter is advisory by contract and never blocks, and the tap
-    /// records rather than gates, so neither carries the field.
+    /// The session-start reporter is advisory by contract and never blocks, the tap
+    /// records rather than gates, and a failed delivery attaches nothing and lets the
+    /// call's result stand, so none of them carries the field.
     fn on_failure(self) -> Option<&'static str> {
         match self {
             Self::Guard => Some("block"),
-            Self::SessionStart | Self::Tap => None,
+            Self::SessionStart | Self::Tap | Self::Deliver => None,
         }
     }
 }
 
 /// The handler key a gate handler's failure policy rides ([`GateVerb::on_failure`]).
 const ON_FAILURE_KEY: &str = "onFailure";
-
-/// `word` as one POSIX shell word: bare when every byte is one no shell treats specially
-/// (so `temper` and `./node_modules/.bin/temper` render as written), single-quoted
-/// otherwise, with each embedded `'` closed, escaped and reopened.
-fn shell_word(word: &str) -> std::borrow::Cow<'_, str> {
-    let bare = !word.is_empty()
-        && word
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b"-_./+@%:=,".contains(&b));
-    if bare {
-        std::borrow::Cow::Borrowed(word)
-    } else {
-        std::borrow::Cow::Owned(format!("'{}'", word.replace('\'', "'\\''")))
-    }
-}
 
 /// The prefix every gate command opens with: enter the project root Claude Code names, so
 /// a relative binary and the `.` target resolve there whatever directory the session has
@@ -316,11 +306,12 @@ const INSTALL_HINT: &str = "; install temper with npm install -g @dtmd/temper, o
 /// included, is a non-blocking error that lets the action through
 /// (`code.claude.com/docs/en/hooks`, "Exit code output", retrieved 2026-11-27).
 fn render_gate_command(verb: GateVerb, binary: &str) -> String {
-    let word = shell_word(binary);
+    let word = crate::shell::shell_word(binary);
     let missing = match &word {
         std::borrow::Cow::Borrowed(_) => format!("\"{binary}: command not found{INSTALL_HINT}\""),
         std::borrow::Cow::Owned(_) => {
-            shell_word(&format!("{binary}: command not found{INSTALL_HINT}")).into_owned()
+            crate::shell::shell_word(&format!("{binary}: command not found{INSTALL_HINT}"))
+                .into_owned()
         }
     };
     format!(
@@ -335,11 +326,11 @@ fn render_gate_command(verb: GateVerb, binary: &str) -> String {
 /// before it, the same body with no anchor. Recognized exactly so a re-run converges
 /// either to today's rendering rather than seating a second gate beside it.
 fn retired_gate_renderings(verb: GateVerb, binary: &str) -> [String; 2] {
-    let word = shell_word(binary);
+    let word = crate::shell::shell_word(binary);
     let missing = match &word {
         std::borrow::Cow::Borrowed(_) => format!("\"{binary}: command not found\""),
         std::borrow::Cow::Owned(_) => {
-            shell_word(&format!("{binary}: command not found")).into_owned()
+            crate::shell::shell_word(&format!("{binary}: command not found")).into_owned()
         }
     };
     let unanchored = format!(
@@ -391,6 +382,16 @@ pub fn render_gate_handler(
         );
     }
     Some(())
+}
+
+/// Render a delivery hook's handler into `handler`: its command at `binary`, the anchored,
+/// probed rendering a gate command takes ([`render_gate_command`]), firing `deliver .`.
+/// The delivery row names its verb by its own key, whatever event it rides.
+pub fn render_delivery_handler(binary: &str, handler: &mut serde_json::Map<String, JsonValue>) {
+    handler.insert(
+        "command".to_string(),
+        JsonValue::String(render_gate_command(GateVerb::Deliver, binary)),
+    );
 }
 
 /// The command a telemetry declaration's tap hook runs with `binary` as temper — the same
@@ -452,7 +453,7 @@ fn gate_rendering(verb: GateVerb, command: &str) -> Option<(String, GateRenderin
 /// guard cannot see them; this row runs the same guard after the call and judges the
 /// tree it left ([`shell_edge_findings`]).
 /// (`code.claude.com/docs/en/hooks`, retrieved 2026-09-03).
-const BASH_MATCHER: &str = "Bash";
+const BASH_MATCHER: &str = crate::builtin_kind::BASH_TOOL;
 
 /// How many hook groups temper's gate rides — the width of [`GATE_HOOKS`] and of every
 /// per-hook reading taken beside it.

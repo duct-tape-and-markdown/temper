@@ -613,12 +613,12 @@ fn listed_subcommands() -> Vec<String> {
 
 #[test]
 fn the_cli_surface_is_exactly_the_shipped_verbs() {
-    // The surface: the nouns plus `guard`, `tap`, and `explain` — the one read verb.
-    // `--help` lists exactly these.
+    // The surface: the nouns plus `guard`, `tap`, `deliver`, and `explain` — the one
+    // read verb. `--help` lists exactly these.
     let mut listed = listed_subcommands();
     listed.sort();
     let mut expected = [
-        "check", "emit", "install", "bundle", "schema", "guard", "tap", "explain",
+        "check", "emit", "install", "bundle", "schema", "guard", "tap", "deliver", "explain",
     ];
     expected.sort_unstable();
     assert_eq!(

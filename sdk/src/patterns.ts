@@ -9,6 +9,7 @@
  *
  * - {@link gateHooks} — the three gate hooks: the session-start report and the guard's
  *   two edges.
+ * - {@link deliveryHooks} — the delivery of path rules a shell touch reached.
  * - {@link typecheck} — the compiler `emit` runs over the program before running it.
  * - {@link reference} — the harness reference, a playbook whose skill is temper's product
  *   text, its description hydratable, and whose rule paths derive from what is declared.
@@ -24,7 +25,7 @@
  */
 
 import type { Typecheck } from "./assembly.js";
-import { GUARD_MATCHER, gateHook, tool as toolMember } from "./builtins.js";
+import { DELIVERY_MATCHER, GUARD_MATCHER, deliveryHook, gateHook, tool as toolMember } from "./builtins.js";
 import type { Input, Member } from "./kind.js";
 import { isTool } from "./kind.js";
 import { recordPattern } from "./pattern-origin.js";
@@ -154,6 +155,36 @@ export function gateHooks(init: GateHooksInit = {}): readonly Member[] {
   return hooks;
 }
 
+/** What {@link deliveryHooks} takes — mechanics alone. */
+export interface DeliveryHooksInit {
+  /** The {@link tool} member each delivery hook runs as temper; absent, the temper package's bin. */
+  readonly tool?: Member;
+}
+
+/**
+ * The delivery's three hooks: `temper deliver` after a `Bash` or `Grep` call
+ * (`PostToolUse`), on the runtime's own instruction load (`InstructionsLoaded`), and after
+ * a compaction (`PostCompact`). Each is a `deliveryHook(...)` member, so the engine renders
+ * its command.
+ *
+ * # Throws
+ * If `tool` is not a `tool(...)` member (`deliveryHook`).
+ */
+export function deliveryHooks(init: DeliveryHooksInit = {}): readonly Member[] {
+  const tool = init.tool === undefined ? {} : { tool: init.tool };
+  const hooks = [
+    deliveryHook({ event: "PostToolUse", matcher: DELIVERY_MATCHER, ...tool }),
+    deliveryHook({ event: "InstructionsLoaded", ...tool }),
+    deliveryHook({ event: "PostCompact", ...tool }),
+  ] as const;
+  recordPattern({ id: "delivery", title: "the delivery", axes: [] }, [
+    [hooks[0], "the path rules a `Bash` or `Grep` call touched and the context does not hold"],
+    [hooks[1], "the rules the runtime loaded, held"],
+    [hooks[2], "the held rules, cleared at compaction"],
+  ]);
+  return hooks;
+}
+
 /** What {@link typecheck} takes — the project file is the consumer's; the compiler is mechanics. */
 export interface TypecheckInit {
   /** The project file the compiler checks — `input(import.meta.url, "./tsconfig.json")`. */
@@ -192,6 +223,8 @@ export interface DefaultPatternsOptions {
   readonly typecheck: TypecheckInit;
   /** The {@link gateHooks}' mechanics; absent, their defaults. */
   readonly gates?: GateHooksInit;
+  /** `false` composes no {@link deliveryHooks}; absent, they run the gates' tool. */
+  readonly delivery?: false;
   /** The {@link reference}'s description and what it fills; absent, its defaults. */
   readonly reference?: ReferenceInit;
   /** The {@link playbook}s the harness declares — the consumer's own areas; absent, none. */
@@ -204,7 +237,7 @@ export interface DefaultPatternsOptions {
  * (`harness({ ...base, members: [...base.members, ...mine] })`).
  */
 export interface DefaultPatterns {
-  /** Every tool the shapes run, then the gate hooks, the reference, and each playbook's members. */
+  /** Every tool the shapes run, then the gate hooks, the delivery hooks, the reference, and each playbook's members. */
   readonly members: readonly Member[];
   /** The program's typecheck, its tool among {@link members}. */
   readonly typecheck: Typecheck;
@@ -212,7 +245,7 @@ export interface DefaultPatterns {
 
 /**
  * Compose every mechanics shape with its defaults: the typecheck and its compiler, the
- * three gate hooks and any tool they run, the harness reference, then every playbook given.
+ * three gate hooks and any tool they run, the delivery hooks unless `delivery: false`, the harness reference, then every playbook given.
  * A tool two shapes share is composed once.
  */
 export function defaultPatterns(options: DefaultPatternsOptions): DefaultPatterns {
@@ -222,6 +255,7 @@ export function defaultPatterns(options: DefaultPatternsOptions): DefaultPattern
     members: [
       ...tools,
       ...gateHooks(options.gates),
+      ...(options.delivery === false ? [] : deliveryHooks(options.gates?.tool === undefined ? {} : { tool: options.gates.tool })),
       ...reference(options.reference).members,
       ...(options.playbooks ?? []).flatMap((playbook) => playbook.members),
     ],

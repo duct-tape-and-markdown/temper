@@ -1,7 +1,7 @@
 ---
 # temper: managed projection — a direct edit here is drift; edit the owning .temper/ module or document and re-run temper emit, never this generated file.
 name: "design"
-description: "How a design lands in this repository's spec corpus: deriving before declaring a gap, checking existing surfaces before adding one, parking a paused thread, and landing a ruling. Use before editing specs/, ruling an open question, or starting a design that may add a surface."
+description: "Invoke this skill first, before you edit any file under specs/, rule an open question in .flume/plan/questions/, or start a design that may add a surface: it holds how a ruling lands here (derive before declaring a gap, check the neighbors before adding a surface, park a paused thread, land the ruling). Not needed for a change that stays in code."
 ---
 # design
 

@@ -9,6 +9,7 @@ import { test } from "node:test";
 import { harness, input, requirement, span, text, tool } from "../src/index.js";
 import { emit } from "../src/emit.js";
 import { rule } from "../src/claude-code.js";
+import { DELIVER_TOOL_KEY, GATE_TOOL_KEY } from "../src/builtins.js";
 import { defaultPatterns, gateHooks, playbook, reference, typecheck } from "../src/patterns.js";
 
 const project = input(import.meta.url, "./tsconfig.json");
@@ -33,7 +34,14 @@ function referenceDescription(result: ReturnType<typeof emit>): unknown {
 test("defaultPatterns() composes into a harness that emits the gates, the typecheck and the reference", () => {
   const result = emit(harness(defaultPatterns({ typecheck: { project } })));
 
-  assert.deepEqual(gates(result), ["PostToolUse:Bash", "PreToolUse:Write|Edit|MultiEdit", "SessionStart"]);
+  assert.deepEqual(gates(result), [
+    "InstructionsLoaded",
+    "PostCompact",
+    "PostToolUse:Bash",
+    "PostToolUse:Bash|Grep",
+    "PreToolUse:Write|Edit|MultiEdit",
+    "SessionStart",
+  ]);
 
   const row = result.declarations.typecheck;
   assert.ok(row, "the default patterns declare the program's typecheck");
@@ -43,12 +51,22 @@ test("defaultPatterns() composes into a harness that emits the gates, the typech
   const skill = result.members.find((m) => m.kind === "skill" && m.name === "temper");
   assert.ok(skill, "the reference projects as the `temper` skill");
   assert.ok(skill.body.startsWith("# Operating the temper gate\n"), skill.body);
-  assert.match(referenceDescription(result) as string, /^Use when operating the temper gate/);
+  assert.match(referenceDescription(result) as string, /^Invoke this skill first, before you /);
 });
 
 test("defaultPatterns() carries no taste: no memory, no rule but the reference's routing, no telemetry", () => {
   const base = defaultPatterns({ typecheck: { project } });
-  assert.deepEqual(base.members.map((member) => member.kind).sort(), ["hook", "hook", "hook", "rule", "skill", "tool"]);
+  assert.deepEqual(base.members.map((member) => member.kind).sort(), [
+    "hook",
+    "hook",
+    "hook",
+    "hook",
+    "hook",
+    "hook",
+    "rule",
+    "skill",
+    "tool",
+  ]);
   assert.deepEqual(
     base.members.filter((member) => member.kind === "rule").map((member) => member.name),
     ["temper"],
@@ -56,6 +74,44 @@ test("defaultPatterns() carries no taste: no memory, no rule but the reference's
   const result = emit(harness(base));
   assert.ok(!result.members.some((m) => m.kind === "memory"));
   assert.ok(!result.registrations.some((r) => r.fields.some(([, value]) => JSON.stringify(value).includes("tap"))));
+});
+
+/** The registrations a result's delivery hooks carry: `event:matcher` → the row's tool address. */
+function deliveries(result: ReturnType<typeof emit>): Map<string, unknown> {
+  const rows = new Map<string, unknown>();
+  for (const registration of result.registrations) {
+    const tool = registration.fields.find(([key]) => key === DELIVER_TOOL_KEY);
+    if (tool === undefined) continue;
+    const matcher = registration.fields.find(([key]) => key === "matcher")?.[1];
+    rows.set(matcher === undefined ? registration.key : `${registration.key}:${String(matcher)}`, tool[1]);
+  }
+  return rows;
+}
+
+test("default patterns register the delivery on post tool use over bash and grep on instructions loaded and on post compact", () => {
+  const result = emit(harness(defaultPatterns({ typecheck: { project } })));
+  const rows = deliveries(result);
+  assert.deepEqual([...rows.keys()].sort(), ["InstructionsLoaded", "PostCompact", "PostToolUse:Bash|Grep"]);
+  // No tool declared: the engine's default, the temper package's bin.
+  assert.ok([...rows.values()].every((tool) => tool === null));
+  // The guard's shell edge stays its own gate row, never a delivery.
+  const guard = result.registrations.find(
+    (r) => r.key === "PostToolUse" && r.fields.some(([key, value]) => key === "matcher" && value === "Bash"),
+  );
+  assert.ok(guard?.fields.some(([key]) => key === GATE_TOOL_KEY));
+  assert.ok(!guard?.fields.some(([key]) => key === DELIVER_TOOL_KEY));
+
+  const gate = tool({ package: "@dtmd/temper", bin: "temper", name: "gate" });
+  const declared = deliveries(emit(harness(defaultPatterns({ typecheck: { project }, gates: { tool: gate } }))));
+  assert.equal(declared.size, 3);
+  assert.ok([...declared.values()].every((address) => address === "root/tool/gate"));
+});
+
+test("default patterns with delivery false register no delivery hook", () => {
+  const result = emit(harness(defaultPatterns({ typecheck: { project }, delivery: false })));
+  assert.ok(result.registrations.length > 0, "the gates still register");
+  assert.equal(deliveries(result).size, 0);
+  assert.deepEqual(gates(result), ["PostToolUse:Bash", "PreToolUse:Write|Edit|MultiEdit", "SessionStart"]);
 });
 
 test("a consumer composes its own members beside the default patterns'", () => {

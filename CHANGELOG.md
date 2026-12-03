@@ -9,6 +9,24 @@ breaking changes. Releases are small and frequent.
 
 ## [Unreleased]
 
+## [0.0.34] — 2026-12-03
+
+### Upgrading from 0.0.33
+
+Each line is what a 0.0.33 setup may see first, then what to do.
+
+- **`emit` refuses two blocks keyed alike in one rule**, naming both
+  topics. A program that restarts its keys in each standard
+  (`direct("1", …)`) failed on 0.0.33 with a raw `duplicate identity key`.
+  Give each key a name unique in the area.
+- **A program built on `defaultPatterns` gains three hooks** in its
+  `settings.json` on re-emit: `temper deliver` on `PostToolUse`
+  (`Bash|Grep`), `InstructionsLoaded` and `PostCompact`. Commit them, or
+  opt out with `defaultPatterns({ delivery: false })`. A program that
+  composes its own hooks gets none until it adds `...deliveryHooks()`.
+
+Full steps: [`docs/MIGRATING-0.0.34.md`](docs/MIGRATING-0.0.34.md).
+
 ### Breaking
 
 - **A standard's keys share its rule's key space (0.0.33).** 0.0.33
@@ -18,6 +36,31 @@ breaking changes. Releases are small and frequent.
   and a program reusing a key across standards failed with a raw
   `duplicate identity key` error. Rename the key; it is not rewritten for
   you, since the key you write is the node's address.
+
+### Added
+
+- **`temper deliver` attaches a path rule a shell command touched.**
+  Claude Code loads a path-scoped rule only when a file tool, or a plain
+  single-file `cat`, opens a file in its area. Pipes, redirects,
+  `cd &&`, recursive searches and every shell write load nothing
+  (anthropics/claude-code#95083). `temper deliver` runs after each `Bash`
+  and `Grep` call. Each word of the command that names a file or a
+  directory in a rule's area attaches that rule as `additionalContext`,
+  once per session and agent, and again after a compaction. It hears the
+  runtime's own loads, so it never attaches a rule the agent already
+  holds. It never blocks a command. A rule longer than the hook's
+  10,000-character cap arrives whole in parts split at its headings, the
+  rest on the next commands. About 35 ms per call.
+- **`deliveryHooks()`** composes the three delivery hooks.
+  `defaultPatterns` includes them unless `delivery: false`.
+
+### Changed
+
+- **The `temper` skill's description says to invoke it first**, before
+  running `temper emit`, `check` or `explain`, reading a finding, or
+  changing the harness. In an eval under a real build-tick prompt, an
+  invoke-first description was invoked 16 times in 16 runs, against 11 in
+  20 for "Use when …".
 
 ### Fixed
 

@@ -517,6 +517,40 @@ pub(crate) fn hook_payload_agent_id(value: &JsonValue) -> Option<String> {
         .map(str::to_string)
 }
 
+/// The `Grep` tool's name in a `PostToolUse` payload's `tool_name`, and the
+/// `tool_input` key naming the file or directory it searched — absent when it searched
+/// the working directory (code.claude.com/docs/en/hooks, "PostToolUse input", and
+/// code.claude.com/docs/en/tools-reference, retrieved 2026-12-03).
+pub const GREP_TOOL: &str = "Grep";
+
+/// The `tool_input` key a [`GREP_TOOL`] call names its searched path under.
+pub const GREP_PATH_KEY: &str = "path";
+
+/// The `Bash` tool's name in a hook payload's `tool_name` and a hook's tool matcher, and
+/// the `tool_input` key carrying the command it ran (code.claude.com/docs/en/hooks,
+/// "PreToolUse input" and "PostToolUse input", retrieved 2026-12-03).
+pub const BASH_TOOL: &str = "Bash";
+
+/// The `tool_input` key a [`BASH_TOOL`] call names its command under.
+pub const BASH_COMMAND_KEY: &str = "command";
+
+/// The string a `PostToolUse` payload's `tool_input` carries at `key`, if any.
+#[must_use]
+pub(crate) fn hook_payload_tool_input<'a>(value: &'a JsonValue, key: &str) -> Option<&'a str> {
+    value
+        .get("tool_input")
+        .and_then(|input| input.get(key))
+        .and_then(JsonValue::as_str)
+}
+
+/// The working directory a hook payload carries (`cwd`), against which a relative path
+/// in its `tool_input` resolves (code.claude.com/docs/en/hooks, "Common input fields",
+/// retrieved 2026-12-03).
+#[must_use]
+pub(crate) fn hook_payload_cwd(value: &JsonValue) -> Option<&str> {
+    value.get("cwd").and_then(JsonValue::as_str)
+}
+
 /// The `agent_type` a fork's hook payloads carry ([`hook_payload_agent_type`]). An
 /// external fact, probed: Claude Code 2.1.332, 2026-11-30, headless.
 pub const FORK_AGENT_TYPE: &str = "fork";

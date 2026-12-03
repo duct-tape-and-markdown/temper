@@ -1,4 +1,4 @@
-engine = "0.0.33+unreleased.573bfa09febe"
+engine = "0.0.34+unreleased.573bfa09febe"
 
 [[decision]]
 name = "authority-arrow"
@@ -69,8 +69,8 @@ emit_hash = "6fbf50e05365df8109c0d48c0054263cd6b7e64c285af872850cae8c5517fa17"
 [[settings]]
 name = "settings"
 source_path = ".claude/settings.json"
-source_hash = "ddfd18d45a7a91ab803154a5ae633cd67ecbfa47020d3793524bfcc57dd9af6f"
-emit_hash = "ddfd18d45a7a91ab803154a5ae633cd67ecbfa47020d3793524bfcc57dd9af6f"
+source_hash = "131b76260de0a70cd44e404a344ac50eeca8ddfa4a7e05eb76aae3d7947d089c"
+emit_hash = "131b76260de0a70cd44e404a344ac50eeca8ddfa4a7e05eb76aae3d7947d089c"
 
 [[skill]]
 name = "corpus"
@@ -803,6 +803,24 @@ guessed at.""" }
 
 [[declaration.registration]]
 kind = "hook"
+key = "InstructionsLoaded"
+manifest = "settings.json"
+key_path = "hooks.<Event>"
+
+[[declaration.registration]]
+kind = "hook"
+key = "PostCompact"
+manifest = "settings.json"
+key_path = "hooks.<Event>"
+
+[[declaration.registration]]
+kind = "hook"
+key = "PostToolUse"
+manifest = "settings.json"
+key_path = "hooks.<Event>"
+
+[[declaration.registration]]
+kind = "hook"
 key = "PostToolUse"
 manifest = "settings.json"
 key_path = "hooks.<Event>"
@@ -818,6 +836,22 @@ kind = "hook"
 key = "SessionStart"
 manifest = "settings.json"
 key_path = "hooks.<Event>"
+
+[[declaration.pattern]]
+id = "delivery"
+title = "the delivery"
+
+[[declaration.pattern.members]]
+member = "hook:PostToolUse:Bash|Grep"
+surface = "the path rules a `Bash` or `Grep` call touched and the context does not hold"
+
+[[declaration.pattern.members]]
+member = "hook:InstructionsLoaded"
+surface = "the rules the runtime loaded, held"
+
+[[declaration.pattern.members]]
+member = "hook:PostCompact"
+surface = "the held rules, cleared at compaction"
 
 [[declaration.pattern]]
 id = "gate-hooks"
@@ -869,7 +903,19 @@ member = "glossary:glossary"
 source_path = ".temper/harness.ts"
 
 [[declaration.member_source]]
+member = "hook:InstructionsLoaded"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "hook:PostCompact"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
 member = "hook:PostToolUse:Bash"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "hook:PostToolUse:Bash|Grep"
 source_path = ".temper/harness.ts"
 
 [[declaration.member_source]]

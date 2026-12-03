@@ -40,13 +40,11 @@ import * as shippedBuiltins from "./builtins.js";
 import { dial } from "./dial.js";
 import { COUNSEL_RULE_NAME, GUIDANCE_RULE_PREFIX, SDK_COUNSEL } from "./counsel.js";
 import {
-  GATE_TOOL_KEY,
   HOOK_HANDLER_KEY,
   HOOK_MATCHER_KEY,
   RUNS_FIELD,
   SETTINGS_MANIFEST,
   TELEMETRY_EVENT_HOOKS,
-  gateHookTool,
   hook,
   hookCollectionKey,
   requirement,
@@ -56,6 +54,7 @@ import {
   settings,
   tapHookRegistration,
   tool,
+  verbHookFact,
 } from "./builtins.js";
 import { ROOT_ADDRESS, leafAddress, memberAddress, nestedAddress } from "./member-address.js";
 import { patternUnits } from "./pattern-origin.js";
@@ -1642,15 +1641,16 @@ function typecheckRow(harness: Harness): TypecheckRow | null {
   };
 }
 
-/** The gate hook row's tool field — `[GATE_TOOL_KEY, address]` for a {@link gateHook}
- * member, `null` declaring none, and nothing for every other member.
+/** A temper-verb hook row's tool field — `[key, address]` for a `gateHook` or
+ * `deliveryHook` member, the key naming the verb the engine renders and `null` declaring
+ * no tool, and nothing for every other member.
  *
  * # Throws
- * If the gate hook names a tool the harness does not compose ({@link composedToolAddress}). */
+ * If the hook names a tool the harness does not compose ({@link composedToolAddress}). */
 function gateToolField(harness: Harness, member: Member): Array<[string, unknown]> {
-  const reached = gateHookTool(member);
-  if (reached === undefined) return [];
-  return [[GATE_TOOL_KEY, reached === null ? null : composedToolAddress(harness, memberAddress(member, isRootHosted), "tool", reached)]];
+  const fact = verbHookFact(member);
+  if (fact === undefined) return [];
+  return [[fact.key, fact.tool === null ? null : composedToolAddress(harness, memberAddress(member, isRootHosted), "tool", fact.tool)]];
 }
 
 /**

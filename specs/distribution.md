@@ -74,7 +74,21 @@ program, riding the lock or embedded in the engine — none can drift.
    before a file is touched and never on a search hit. A path-triggered
    playbook's skill stays listed by default, so a question asked before any
    file is read can find it; listing it only once its area is read is the
-   trigger's option, which spends no listing budget until then. Its router
+   trigger's option, which spends no listing budget until then, and which a
+   skill needed before code is read never takes: a shell read never lists it
+   (invocation 0/8 against 7/12 listed, the skill-invocation eval, 2.1.335,
+   2026-12-03). A skill's description is the only text an agent reads
+   before it chooses to invoke the skill, and its form moves that choice:
+   an imperative naming the moment and saying to invoke first, before
+   reading or editing, took invocation under a real build-tick prompt from
+   11/20 to 16/16, always as the first call, where a third-person "Use
+   when …" waited (the same eval). So every description temper writes is
+   invoke-first and as narrow as its moment, naming the step that needs the
+   skill, so a procedure bound to one step never fires on every change. The
+   platform's advice to write descriptions in the third person is set aside
+   on that evidence. A consumer's description is its own, and no clause
+   refuses the third-person form: what the form moves is a rate a verifier
+   reads, never a property a gate decides. Its router
    wording is a default renderer the consumer replaces, never fixed
    phrasing, and the default is true of every topic it names: the rule's
    pointer names the forms its skill's topics take (procedures, and a
@@ -292,6 +306,58 @@ toolchain; the plugin a stranger installs is the one that gates this repo
   `check`'s judges over `check`'s member enumeration, so every finding it
   raises is one `check` would raise on the tree it judges, and a clause it
   binds it judges whole.
+- **Per shell touch** — the delivery is `temper deliver`, after a `Bash` or
+  `Grep` call (`PostToolUse`). Claude Code loads a path-scoped rule only when
+  a file tool, or a plain single-file shell read, opens a matching file; a
+  pipe, a redirect, `cd &&`, a recursive search and every shell write load
+  nothing (anthropics/claude-code#95083, measured on 2.1.296; the
+  harness-reach eval, 2.1.335). An agent acts on a rule whose text reaches it
+  and acts as if none existed when it does not (the same eval), so reach is
+  the miss. The delivery attaches, as `additionalContext`, each path-scoped
+  rule the call touched that the agent's context does not hold (`PostToolUse`
+  `additionalContext` reaches the model in `-p`, bypass and default mode,
+  probed on 2.1.335, 2026-12-03). It never blocks and never judges: a delivery
+  that fails attaches nothing, and the call's result stands.
+  - **Touched**: a word of the command, its quoting undone, names a path in
+    the project that exists after the call and that a rule's `paths` glob
+    matches, or names a directory inside a glob's literal base. A `Grep`
+    call's `path` is one such word. The command is never run or expanded, so
+    a variable, a glob the shell would expand, a path reached through `cd`,
+    a heredoc's body and a path inside another program's argument (`python
+    -c`) touch nothing. A search over a directory wider than a rule's base
+    (`grep -r x .`) touches no rule, since it works in no one area; the file
+    the agent opens next does. `Glob` lists names and reads no content, so
+    it touches nothing.
+  - **Held**: keyed by session and agent (`session_id`, `agent_id`), since a
+    subagent has its own context. A rule is held once the runtime loads it
+    (`InstructionsLoaded`) or the delivery attaches it. Nothing is held after
+    the context compacts (`PostCompact`): attached text does not survive a
+    compaction, and the runtime re-arms its own path rules after one (observed
+    in temper's tap, 12 compactions: the `compact` reloads follow
+    `PostCompact` and name only the always-loaded files). The held set is
+    ephemeral, one file per session in the system temp directory; losing it
+    costs at most a rule delivered twice.
+  - **What attaches**: each rule's body as projected, without its
+    frontmatter, under one line naming the rule and the path that touched
+    it, and only ever whole. Claude Code caps an `additionalContext` value
+    at 10,000 characters and above it passes only a 2,000-character preview
+    of a saved file, which it never asks Claude to read; one hook call
+    returns one value (code.claude.com/docs/en/hooks, "JSON output" and "Add
+    context for Claude", retrieved 2026-12-03). So a rule whose body would
+    cross the cap splits at its top-level headings into parts, each whole,
+    and a call attaches whole rules and parts in order while its value stays
+    within the cap. What remains is still owed: the next `Bash` or `Grep`
+    call in the same context attaches the next of it, whatever that call
+    touched, and each part's line names it ("part 2 of 3"). A file tool
+    that loads the rule natively settles the debt, since the runtime then
+    holds it whole. Only a single section over the cap attaches as a line
+    telling the agent to read the rule's file with the Read tool.
+  - **Cost**: one engine start per `Bash` or `Grep` call (about 35 ms through
+    the launcher, measured 2026-12-03), and each rule's text at most once per
+    context, the same text the runtime's own load costs.
+  - It is a default pattern, registered on `PostToolUse` (`Bash|Grep`),
+    `InstructionsLoaded` and `PostCompact`. A consumer opts out with
+    `defaultPatterns({ delivery: false })`.
 
 `temper install` is the one on-ramp: discovery report, one question, every
 answer flag-spelled (`--yes`), no invisible state — re-running converges.

@@ -50,6 +50,7 @@ pub mod compose;
 pub mod contract;
 pub mod coverage;
 pub mod coverage_note;
+pub mod deliver;
 pub mod dial;
 pub mod display;
 pub mod document;
@@ -76,6 +77,7 @@ pub mod read;
 pub mod reporter;
 pub mod roster;
 pub mod schema;
+pub(crate) mod shell;
 pub mod tap;
 pub mod telemetry;
 #[cfg(test)]
