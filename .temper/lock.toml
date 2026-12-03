@@ -174,8 +174,8 @@ emit_hash = "26cab3bcb2189dd00e5fa956ed96fa8f71a93a06b71c3db6559b4d38483aff8e"
 name = "flat-tree"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/flat-tree.md"
-source_hash = "79dbe9de6d44fbcd0c5e2f5026d01583ce0ac2750655813feef046add7a7116e"
-emit_hash = "79dbe9de6d44fbcd0c5e2f5026d01583ce0ac2750655813feef046add7a7116e"
+source_hash = "25835cfa4252a1724cbc76109e23b3d6d08550fc09d01e54ceda64dd9e39d9e1"
+emit_hash = "25835cfa4252a1724cbc76109e23b3d6d08550fc09d01e54ceda64dd9e39d9e1"
 
 [[supporting-doc]]
 name = "gauntlet"
@@ -2461,7 +2461,7 @@ rendered_chars = 433
 host = "skill:engineering/supporting-doc/flat-tree"
 kind = "invariant"
 key = "flat-tree"
-leaves = { held = "none", holder = "nothing.", level = "1", rule = "The tree stays flat: `src/` is a flat module list, and a split lands as a new flat module.", serves = ["root/requirement/engineering-standard"], tell = "a directory under `src/`.", title = "The tree stays flat", why = """
+leaves = { held = "none", holder = "nothing.", level = "1", rule = "The tree stays flat: `src/` is a flat module list, and a split lands as a new flat module.", serves = ["root/requirement/engineering-standard"], tell = "a module directory under `src/`: a `.rs` file below its top level. An asset a module embeds (`bundled_reference/`) splits no module.", title = "The tree stays flat", why = """
 The evidence-backed modern practice for this size class is flat-over-nested:
 "even comparatively large lists are easier to understand at a glance than even
 small trees," and tree structure deteriorates where flat lists cannot (matklad,
@@ -2469,7 +2469,7 @@ small trees," and tree structure deteriorates where flat lists cannot (matklad,
 of a genuine multi-crate need, which no part of the tree has.""" }
 placed_edges = []
 rendered_lines = 11
-rendered_chars = 553
+rendered_chars = 660
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/gauntlet"
@@ -3291,7 +3291,7 @@ import_hash = "709bf21fd24ec9cfc67515afdc879a115050fe64c4754cdc38f194f15958d7c5"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/engineering.ts"
-import_hash = "3dbe646e9d19e559c3ac7c16954658df9c22ef9f481c5acbcdf647105f244734"
+import_hash = "6944ead42e1c537a4abb583c4be1ef6807670d454dd8950b766ee8e194d1bd12"
 
 [[declaration.module]]
 member = "root"

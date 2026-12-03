@@ -231,7 +231,7 @@ const inv_flatTree = invariantOf({
 small trees," and tree structure deteriorates where flat lists cannot (matklad,
 "Large Rust Workspaces", retrieved 2026-07-17). Directories are not adopted ahead
 of a genuine multi-crate need, which no part of the tree has.`,
-  tell: "a directory under `src/`.",
+  tell: "a module directory under `src/`: a `.rs` file below its top level. An asset a module embeds (`bundled_reference/`) splits no module.",
   held: "none",
   serves,
 });
