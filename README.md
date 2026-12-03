@@ -92,6 +92,7 @@ same contract as any file.
 | `temper emit [workspace]` | Compile the authored surface (default `.temper/`) into the projected files and the lock |
 | `temper schema` | Emit the active contract as an editor JSON Schema |
 | `temper guard` | `PreToolUse` hook body that protects projected files from hand edits |
+| `temper deliver` | `PostToolUse` hook body that attaches a path rule a search touched but did not load |
 | `temper install` | Wire the gate into a project |
 | `temper bundle` | Compose the surface into a Claude Code plugin plus a `marketplace.json` |
 

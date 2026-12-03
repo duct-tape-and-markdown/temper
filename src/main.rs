@@ -18,6 +18,7 @@ use temper::builtin_kind;
 use temper::bundle;
 use temper::check::{self, Severity};
 use temper::compose;
+use temper::deliver;
 use temper::drift;
 use temper::gate;
 use temper::install;
@@ -186,6 +187,17 @@ enum Command {
         /// The harness root whose `.temper/` workspace carries the event log
         /// (defaults to the current directory, the project Claude Code runs the
         /// hook from).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+    },
+    /// The shell-touch delivery: read a Claude Code hook payload from stdin and attach,
+    /// as `additionalContext`, each path-scoped rule a search touched that the agent's
+    /// context does not hold. `InstructionsLoaded` and `PostCompact` payloads keep the
+    /// held set. It never blocks: it always exits zero, and a payload it cannot read
+    /// attaches nothing.
+    Deliver {
+        /// The project root whose path rules are delivered (defaults to the current
+        /// directory, the project Claude Code runs the hook from).
         #[arg(default_value = ".")]
         path: PathBuf,
     },
@@ -496,6 +508,18 @@ fn main() -> miette::Result<ExitCode> {
                 && let Err(err) = tap::append(&workspace_dir, &record)
             {
                 eprintln!("temper tap: {err}");
+            }
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Deliver { path } => {
+            let mut payload = String::new();
+            if io::Read::read_to_string(&mut io::stdin(), &mut payload).is_ok()
+                && let Some(context) = deliver::deliver(&path, &payload)
+            {
+                println!(
+                    "{}",
+                    reporter::tool_use(reporter::HookEvent::PostToolUse, &context)
+                );
             }
             Ok(ExitCode::SUCCESS)
         }

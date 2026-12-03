@@ -50,6 +50,7 @@ pub mod compose;
 pub mod contract;
 pub mod coverage;
 pub mod coverage_note;
+pub mod deliver;
 pub mod dial;
 pub mod display;
 pub mod document;

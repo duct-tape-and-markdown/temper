@@ -86,6 +86,25 @@ pub(crate) fn is_placement_template(glob: &str) -> bool {
     stars <= 1
 }
 
+/// The literal base of `glob`: its leading `/`-separated segments that carry no pattern
+/// syntax, short of the final segment, which names the matched files rather than a
+/// directory holding them (`src/**/*.rs` → `src`, `docs/README.md` → `docs`). Empty when
+/// the glob opens with a pattern (`**/*.rs`). A leading `./` is not part of the base.
+#[must_use]
+pub(crate) fn literal_base(glob: &str) -> String {
+    let body = glob.trim_start_matches("./");
+    let segments: Vec<&str> = body.split('/').collect();
+    let directories = &segments[..segments.len().saturating_sub(1)];
+    directories
+        .iter()
+        .take_while(|segment| {
+            !segment.is_empty() && !segment.contains(['*', '?', '[', ']', '{', '}', '\\', '!'])
+        })
+        .copied()
+        .collect::<Vec<_>>()
+        .join("/")
+}
+
 thread_local! {
     /// Per-thread memo of compiled glob matchers, keyed by the glob string. A matcher is a
     /// pure function of its glob, so a cache entry never goes stale within a process; the
@@ -113,6 +132,16 @@ pub fn glob_compile_count() -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_glob_s_literal_base_is_its_leading_pattern_free_directories() {
+        assert_eq!(literal_base("src/**/*.rs"), "src");
+        assert_eq!(literal_base("./src/cli/*.rs"), "src/cli");
+        assert_eq!(literal_base("docs/README.md"), "docs");
+        assert_eq!(literal_base("src/{a,b}/*.rs"), "src");
+        assert_eq!(literal_base("**/*.rs"), "");
+        assert_eq!(literal_base("*.md"), "");
+    }
 
     /// Whether `glob` matches `candidate` through the shared `crate::glob::compile_glob` surface —
     /// `None` (an uncompilable glob) reported as no match, the polarity every

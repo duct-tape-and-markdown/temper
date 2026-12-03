@@ -26,6 +26,7 @@ mod contract_template;
 mod coverage;
 mod coverage_note;
 mod declared_input;
+mod deliver;
 mod dial_kind;
 mod directive_classing;
 mod display_rule;
