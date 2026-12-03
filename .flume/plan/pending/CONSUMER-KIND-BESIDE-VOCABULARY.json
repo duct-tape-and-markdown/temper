@@ -1,17 +1,31 @@
 {
   "tag": "CONSUMER-KIND-BESIDE-VOCABULARY",
-  "gate": { "kind": "blockedBy", "tags": ["PLAYBOOK-POINTER-NAMES-TOPIC-FORMS"] },
+  "gate": {
+    "kind": "open"
+  },
+  "dependsOnForks": [],
+  "kind": "work",
   "files": {
+    "new": [],
     "edit": [
-      { "path": "tests/it/vocabulary_consumers.rs", "description": "Cascade's area and owner as a consumer-declared embedded kind beside admission()" }
-    ]
+      {
+        "path": "tests/it/vocabulary_consumers.rs",
+        "description": "Cascade's area and owner as a consumer-declared embedded kind beside admission()"
+      }
+    ],
+    "retire": []
   },
   "summary": "Pin Cascade's area and owner as a consumer kind admitted beside the vocabulary and judged by an enumOf clause (temper#94)",
-  "per": { "path": "specs/distribution.md", "section": "What ships — three channels" },
+  "per": {
+    "path": "specs/distribution.md",
+    "section": "What ships — three channels"
+  },
   "acceptance": "A consumer-declared embedded kind carrying area and owner, admitted on the rule beside admission() and composed into a playbook's facts, renders its line, and enumOf(\"area\", [\"harness\",\"code\",\"product\"]) reports a scope whose area is outside the set",
+  "tests": [],
   "pins": [
     "a consumer scope kind beside the vocabulary renders its line in a playbooks facts",
     "an enum clause reports a consumer scope whose area is outside the set"
   ],
+  "laneTests": [],
   "notes": "Ruling cd83ceec is keep-different: no product change, and its body records a probe that this already holds, so these are pins, not tests. If either is red on the base, park: that is a product gap the ruling did not foresee. Blocked to serialize on the shared test file."
 }
