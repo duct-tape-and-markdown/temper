@@ -9,6 +9,43 @@ breaking changes. Releases are small and frequent.
 
 ## [Unreleased]
 
+## [0.0.33] — 2026-12-03
+
+### Upgrading from 0.0.32
+
+Each line is what a 0.0.32 setup may see first, then what to do.
+
+- **A playbook whose every topic is a standard refuses `satisfies.skill`,
+  a `precondition` or task scripts.** It now emits no skill, so nothing
+  can fill or require one. Drop them, or move the requirement to
+  `satisfies.rule`.
+- **A mention of a standard topic has no target.** A standard is no
+  longer a topic member. Cite the playbook's rule (`playbook.rule`).
+- **`Playbook.skill` is optional.** It is absent for a playbook of
+  standards only.
+
+Full steps: [`docs/MIGRATING-0.0.33.md`](docs/MIGRATING-0.0.33.md).
+
+### Changed
+
+- **A playbook's standards render whole in its path-bound rule**, each
+  invariant with its tell and holder, not in skill topic files behind a
+  pointer. The rule is what Claude Code loads when an agent reads or edits
+  a file in the area, once per session. Procedures and facts stay skill
+  topics. The declaration is unchanged; only the projection moves. temper's
+  own sessions loaded its engineering rule in 76 of 401 and opened the
+  skill holding the standards in none.
+- **A playbook whose every topic is a standard emits no skill** and no
+  pointer line.
+- The vocabulary's admission places an invariant in a rule, and refuses
+  one in a skill topic.
+
+### Removed
+
+- The Cascade tenets-as-a-cited-kind demonstration and its spec guidance.
+  The links it served are read by no agent and no gate (temper#91,
+  temper#99 closed). `mentionOf(host, value)` stays.
+
 ## [0.0.32] — 2026-12-03
 
 ### Upgrading from 0.0.31
