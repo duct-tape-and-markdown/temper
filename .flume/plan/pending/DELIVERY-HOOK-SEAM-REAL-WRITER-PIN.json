@@ -1,6 +1,6 @@
 {
   "tag": "DELIVERY-HOOK-SEAM-REAL-WRITER-PIN",
-  "gate": { "kind": "parked", "reason": "Held out of the depth arena release, which ships its own rulings only (desk, 2026-12-03). Reopen to open after that release PR merges, or now if the desk counts the delivery as that release's." },
+  "gate": { "kind": "open" },
   "files": {
     "edit": [
       { "path": "tests/it/install.rs", "description": "beside a_fresh_represented_install_wires_the_three_gate_hooks: the real defaultPatterns emit's settings.json carries the three delivery hooks running `deliver .`" }

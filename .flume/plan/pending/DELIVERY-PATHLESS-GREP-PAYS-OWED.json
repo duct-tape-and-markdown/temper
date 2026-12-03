@@ -1,6 +1,6 @@
 {
   "tag": "DELIVERY-PATHLESS-GREP-PAYS-OWED",
-  "gate": { "kind": "parked", "reason": "Held out of the depth arena release, which ships its own rulings only (desk, 2026-12-03). Reopen to open after that release PR merges, or now if the desk counts the delivery as that release's." },
+  "gate": { "kind": "open" },
   "files": {
     "edit": [
       { "path": "src/deliver.rs", "description": "the Grep arm's `?` on an absent tool_input path returns before attach; a pathless Grep touches nothing but still pays what is owed" },
