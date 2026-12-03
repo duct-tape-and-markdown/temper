@@ -163,10 +163,10 @@ test("a playbook refuses a blank description, no topics, and a duplicated topic"
 test("a playbook's rule and skill each fill the requirements named for them", () => {
   const book = playbook({ ...base, satisfies: { rule: ["standards"], skill: ["operations"] } });
   assert.deepEqual(book.rule.satisfies, ["standards"]);
-  assert.deepEqual(book.skill.satisfies, ["operations"]);
+  assert.deepEqual(book.skill!.satisfies, ["operations"]);
   for (const topic of book.topics) assert.deepEqual(topic.satisfies, []);
   const bare = playbook(base);
-  assert.deepEqual([bare.rule.satisfies, bare.skill.satisfies], [[], []]);
+  assert.deepEqual([bare.rule.satisfies, bare.skill!.satisfies], [[], []]);
 });
 
 test("an attached clause lands in the lock over the area's rule, skill and topics", () => {
@@ -219,7 +219,7 @@ test("a task script's allow rule is the Bash rule of the command as invoked", ()
     ask: [],
   });
   assert.deepEqual(
-    book.skill.needs.map((need) => need.permission),
+    book.skill!.needs.map((need) => need.permission),
     ["Bash(./scripts/deploy.sh staging)", "Bash(cargo xtask lint)"],
   );
 });
@@ -521,10 +521,33 @@ test("a playbook's default pointer names only the forms its skill's topics take,
   assert.deepEqual(seen, [["procedure", "prose"]]);
 });
 
-test("a playbook whose every topic is a standard closes its rule on its standards, with no pointer", () => {
-  const out = pointerOf([{ name: "tidy", when: "tidying", prose: tidy }], "user");
-  assert.ok(out.endsWith("**Held by:** review.\n"), out);
-  assert.doesNotMatch(out, /skill|invokes/);
+test("a playbook whose every topic is a standard emits its rule alone with no skill and no pointer", () => {
+  const book = areaBook([{ name: "tidy", when: "tidying", prose: tidy }], "user");
+  assert.equal(book.skill, undefined);
+  assert.deepEqual(book.members, [book.rule]);
+  assert.deepEqual(book.topics, []);
+  const out = emit(harness({ members: [...book.members], admit: admission() })).members;
+  assert.deepEqual(out.filter((m) => m.kind === "skill" || m.kind === "supporting-doc"), []);
+  const body = out.find((m) => m.kind === "rule" && m.name === "area")!.body;
+  assert.ok(body.endsWith("**Held by:** review.\n"), body);
+  assert.doesNotMatch(body, /skill|invokes/);
+});
+
+test("a playbook whose every topic is a standard refuses a precondition attachment, having no skill to require", () => {
+  const standardsOnly = {
+    name: "area",
+    description: "Use in the area.",
+    facts: doc(orient("about", "The area.")),
+    topics: [{ name: "tidy", when: "tidying", prose: tidy }],
+    trigger: { paths: ["src/**"] },
+  };
+  assert.throws(
+    () => playbook({ ...standardsOnly, attachments: { precondition: {} } }),
+    /every topic is a standard, so it emits no skill .* a `precondition`/,
+  );
+  assert.throws(() => playbook({ ...standardsOnly, attachments: { tasks: ["make"] } }), /`tasks`/);
+  assert.throws(() => playbook({ ...standardsOnly, satisfies: { skill: ["ops"] } }), /`satisfies.skill`/);
+  assert.equal(playbook({ ...standardsOnly, attachments: { guard: { mode: "point" } } }).members.length, 2);
 });
 
 /** One standard's body, emitted through a playbook's rule after its facts. */

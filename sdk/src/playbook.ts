@@ -293,12 +293,13 @@ export interface PlaybookInit {
 /** The playbook's members — spread `members` into `harness({ members })`. */
 export interface Playbook {
   readonly rule: Member;
-  readonly skill: Member;
+  /** The routing skill — absent when every topic is a standard, leaving nothing to route to. */
+  readonly skill?: Member;
   /** The topic files — the procedures and prose topics, never a standard. */
   readonly topics: readonly Member[];
   /** The guard hook a guard or precondition attachment places, when the playbook declares one. */
   readonly guard?: Member;
-  /** The rule, the skill, its topics, then its guard hook. */
+  /** The rule, the skill when there is one, its topics, then its guard hook. */
   readonly members: readonly Member[];
 }
 
@@ -510,15 +511,16 @@ function playbookAxes(
   invocation: PlaybookInvocation,
   attached: PlaybookAttachments,
   area: string | undefined,
+  hasSkill: boolean,
 ): string[] {
   const code = (values: readonly string[]) => values.map((value) => `\`${value}\``).join(", ");
   const loads =
     trigger === undefined
       ? "Its rule loads at launch."
       : "nested" in trigger
-        ? `It is nested in \`${trigger.nested}\`: its rule and skill load once Claude works there.`
-        : `Its rule loads on a read of ${code(trigger.paths)}; its skill is listed ${
-            trigger.listing === "on-touch" ? "only once the area is read" : "always"
+        ? `It is nested in \`${trigger.nested}\`: its rule${hasSkill ? " and skill load" : " loads"} once Claude works there.`
+        : `Its rule loads on a read of ${code(trigger.paths)}${
+            hasSkill ? `; its skill is listed ${trigger.listing === "on-touch" ? "only once the area is read" : "always"}` : ""
           }.`;
   const invoked = {
     "model-and-user": "Both the model and the user may invoke its skill.",
@@ -527,7 +529,7 @@ function playbookAxes(
   }[invocation];
   return [
     loads,
-    invoked,
+    ...(hasSkill ? [invoked] : ["Every topic is a standard, so it emits no skill."]),
     ...(area === undefined ? [] : [`Its clauses hold the area through the \`${area}\` requirement.`]),
     ...((attached.fence ?? []).length === 0 ? [] : [`Edits to ${code(attached.fence ?? [])} ask for an owner.`]),
     ...((attached.tasks ?? []).length === 0 ? [] : [`Its task scripts are allowed: ${code(attached.tasks ?? [])}.`]),
@@ -552,7 +554,8 @@ function playbookAxes(
  * relative path, if a fence path or task command is malformed, if a guard or precondition
  * attachment is declared on a playbook with no trigger or with a tool that is not a
  * `tool(...)` member, if the two name different tools, or if a precondition requires a
- * user-only skill the model could never load.
+ * user-only skill the model could never load, or if a playbook whose every topic is a standard
+ * — and so emits no skill — declares a precondition, task scripts or a skill `satisfies`.
  */
 export function playbook(init: PlaybookInit): Playbook {
   const { name } = init;
@@ -615,6 +618,22 @@ export function playbook(init: PlaybookInit): Playbook {
   const host = memberAddress(draft, isRootHosted);
   const standards = init.topics.filter(isStandard);
   const routed = init.topics.filter((topic) => !isStandard(topic));
+  // Every topic a standard leaves the skill nothing to route to, so it is not emitted, and
+  // what only a skill could carry refuses rather than vanish with it.
+  const hasSkill = routed.length > 0;
+  if (!hasSkill) {
+    const skillOnly = [
+      ...(init.attachments?.precondition === undefined ? [] : ["a `precondition`, which requires the skill in context"]),
+      ...((init.attachments?.tasks ?? []).length === 0 ? [] : ["`tasks`, whose allow rules the skill carries"]),
+      ...(init.satisfies?.skill === undefined ? [] : ["`satisfies.skill`, which the skill fills"]),
+    ];
+    if (skillOnly.length > 0) {
+      throw new Error(
+        `playbook \`${name}\`: every topic is a standard, so it emits no skill — and it declares ` +
+          `${series(skillOnly, "and")}; add a procedure topic for the skill to route to, or drop them.`,
+      );
+    }
+  }
   const body = router({
     name,
     topics: routed.map((topic) => ({
@@ -654,7 +673,7 @@ export function playbook(init: PlaybookInit): Playbook {
   );
   // A skill with no topic left has nothing to point to, so the rule closes on its standards.
   const pointing =
-    routed.length === 0 ? undefined : pointer({ invocation, skill: mentionOf(routing), forms: formsOf(routed) });
+    !hasSkill ? undefined : pointer({ invocation, skill: mentionOf(routing), forms: formsOf(routed) });
   const bound = standards.flatMap((topic) => topic.prose.compose(topic.name).values);
   const inputs = standards.flatMap((topic) => topic.prose.inputs);
   const standing = rule({
@@ -673,17 +692,19 @@ export function playbook(init: PlaybookInit): Playbook {
   const { guard: guarding, precondition } = attached;
   const surfaces: [Member, string][] = [
     [standing, `the rule — the area's standing facts${standards.length === 0 ? "" : " and its standards"}`],
-    [routing, "the skill — the router to its procedures"],
+    ...(hasSkill ? [[routing, "the skill — the router to its procedures"] as [Member, string]] : []),
     ...topics.map((topic, i): [Member, string] => [topic, `the procedure for when ${routed[i]!.when}`]),
   ];
   const origin = {
     id: `playbook-${id.replaceAll(":", "-")}`,
     title: `the \`${id}\` playbook`,
-    axes: playbookAxes(trigger, invocation, attached, area),
+    axes: playbookAxes(trigger, invocation, attached, area, hasSkill),
   };
+  const skilled = hasSkill ? { skill: routing } : {};
+  const emitted = hasSkill ? [standing, routing, ...topics] : [standing, ...topics];
   if (guarding === undefined && precondition === undefined) {
     recordPattern(origin, surfaces);
-    return { rule: standing, skill: routing, topics, members: [standing, routing, ...topics] };
+    return { rule: standing, ...skilled, topics, members: emitted };
   }
   if (precondition !== undefined && invocation === "user") {
     throw new Error(
@@ -700,5 +721,5 @@ export function playbook(init: PlaybookInit): Playbook {
   });
   const guard = gateHook({ event: "PreToolUse", matcher: GUARD_MATCHER, ...(tool === undefined ? {} : { tool }) });
   recordPattern(origin, [...surfaces, [guard, "the guard hook over the area's paths"]]);
-  return { rule: standing, skill: routing, topics, guard, members: [standing, routing, ...topics, guard] };
+  return { rule: standing, ...skilled, topics, guard, members: [...emitted, guard] };
 }
