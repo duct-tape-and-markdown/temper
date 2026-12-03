@@ -33,8 +33,8 @@ emit_hash = "f2d0237074092304b23be5df951fb79609ab6260b26f5df25e8066ddb9ae0068"
 [[rule]]
 name = "release"
 source_path = ".claude/rules/release.md"
-source_hash = "f92c418ea8c6f6f57a630d566db30d92f56e2717c53fd0ef6c6df8f54d86c709"
-emit_hash = "f92c418ea8c6f6f57a630d566db30d92f56e2717c53fd0ef6c6df8f54d86c709"
+source_hash = "891663b8fdb9954c057ecfb9c2dc1e4b2f007b3de33400db0f80a10072429018"
+emit_hash = "891663b8fdb9954c057ecfb9c2dc1e4b2f007b3de33400db0f80a10072429018"
 
 [[rule]]
 name = "rust"
@@ -1412,10 +1412,12 @@ red between the tag push and that sync, which is expected — a red `main` never
 release, and a green release never proves `main`; reconcile both. **Never
 hand-edit `sdk/package-lock.json`'s version fields** — a hand-bumped field
 leaves the resolved pins stale. The same lag is why the bump is the
-branch's last commit, after any loop run: on a bumped tree a tick worktree's
-`npm ci` installs no engine, and the guard hook refuses every write.""" }
-rendered_lines = 11
-rendered_chars = 840
+branch's last commit, after any loop run: on a bumped tree the harness's
+`npm -C .temper ci` exits 0 having installed no engine, since its SDK is a
+`file:` link whose engine pins its lock does not hold, so a tick worktree's
+guard hook refuses every write.""" }
+rendered_lines = 13
+rendered_chars = 950
 
 [[declaration.nested_member]]
 host = "rule:release"
