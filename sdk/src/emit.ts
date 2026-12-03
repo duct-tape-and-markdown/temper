@@ -889,15 +889,31 @@ function refuseBrokenSource(harness: Harness): void {
 }
 
 /**
- * Refuse two embedded values one host's body composes onto one nested address — an
- * author's error named by its address and host, ahead of the address-keyed tables
- * ({@link edgePlacements}, {@link renderedExtents}, {@link nestedTargets}) whose
- * {@link uniqueMap} would otherwise throw a bare `duplicate identity key`.
+ * Refuse two nested members composing one address — an author's error named by its
+ * address and host, ahead of the address-keyed tables ({@link memberTable},
+ * {@link edgePlacements}, {@link renderedExtents}, {@link nestedTargets}) whose
+ * {@link uniqueMap} would otherwise throw a bare `duplicate identity key`. Both nested
+ * grains are judged: two embedded values one host's body composes, and two file children
+ * of one kind and name under one host — the latter would project onto one file.
  *
  * # Throws
  * On the first address a host composes twice.
  */
 function refuseCoincidentNested(harness: Harness): void {
+  const fileChildren = new Set<string>();
+  for (const member of harness.members) {
+    if (member.host === undefined) continue;
+    const address = memberAddress(member, isRootHosted);
+    if (fileChildren.has(address)) {
+      const host = memberAddress(member.host, isRootHosted);
+      throw new Error(
+        `\`${host}\` hosts two \`${member.kind}\` file children named \`${member.name}\`, both ` +
+          `at \`${address}\` — a key is unique under its host. Rename one of them, or merge ` +
+          `the two into one member.`,
+      );
+    }
+    fileChildren.add(address);
+  }
   for (const member of harness.members) {
     if (member.prose?.kind !== "blocks") continue;
     const host = memberAddress(member, isRootHosted);

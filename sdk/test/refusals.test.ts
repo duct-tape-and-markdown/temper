@@ -771,7 +771,7 @@ const guide = kind<Record<never, never>>({
   templates: [{ kind: supportingDoc, path: "*.md" }],
 });
 
-test("emit refuses two file children of one kind under one host — one address, twice", () => {
+test("emit refuses two file children of one kind under one host naming the address and its host", () => {
   const alpha = guide({ name: "alpha" });
   const h = harness({
     members: [
@@ -782,7 +782,10 @@ test("emit refuses two file children of one kind under one host — one address,
   });
   // Coincident addresses are a malformed lock, and here they truly coincide: one host,
   // one key, twice — the two would project onto the very same file.
-  assert.throws(() => emit(h), /duplicate identity key `guide:alpha\/supporting-doc\/home`/);
+  assert.throws(
+    () => emit(h),
+    /`guide:alpha` hosts two `supporting-doc` file children named `home`, both at `guide:alpha\/supporting-doc\/home` — a key is unique under its host/,
+  );
 });
 
 test("two hosts each carrying the same child name is two members, and emits", () => {
