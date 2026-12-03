@@ -184,8 +184,11 @@ A requirement is a member of a built-in kind (embedded locus). Its template:
   what carries it. The default stays satisfiers only, because a node
   composed into a satisfying member inherits an edge to the same
   requirement, and counting it would inflate every satisfier's fill. Under
-  `edges` that inheritance counts: a max bound counts inherited edges too.
-  `check` and `explain` read the one count.
+  `edges` that inheritance counts: the fill's max bound counts inherited
+  edges too. `check` and `explain` read the one count. An `edges` fill
+  changes what the fill clause counts, never a selection's members: a
+  count clause the requirement attaches itself still bounds the members
+  that opt in, since a selection holds members and an edge is none.
 
 The requirement's prose and verifier are the model's declared boundary
 with the undecidable: the two slots that stay human.
