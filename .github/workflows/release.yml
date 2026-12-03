@@ -190,12 +190,15 @@ jobs:
           mkdir -p .claude/rules
           printf '# Smoke rule\n\nOne line of prose.\n' > .claude/rules/smoke.md
           npm init -y > /dev/null
-          # Registry propagation lag: wait until the SDK and both engines are
-          # viewable. npm skips an optionalDependency it cannot resolve yet, so
-          # an engine still propagating installs as missing, not as an error.
+          # Registry propagation lag: wait until the SDK's and both engines'
+          # tarballs download. npm skips an optionalDependency it cannot fetch,
+          # so an engine still propagating installs as missing, not as an
+          # error. The listing is not enough: it can serve the version minutes
+          # before its tarball stops returning 404.
           for pkg in @dtmd/temper @dtmd/temper-linux-x64 @dtmd/temper-win32-x64; do
             for i in $(seq 1 20); do
-              npm view "$pkg@$VERSION" version > /dev/null 2>&1 && break
+              tarball=$(npm view "$pkg@$VERSION" dist.tarball 2> /dev/null)
+              [ -n "$tarball" ] && curl -fsSL -o /dev/null "$tarball" && break
               sleep 15
             done
           done
