@@ -4,7 +4,8 @@
 //! delivery's own attachments make a rule held in the firing agent's context; a
 //! `PostCompact` clears that context's held set; a `PostToolUse` search or shell command
 //! touches the rules whose area its path or a literal command word names, and each touched rule the context does not hold
-//! attaches whole, its frontmatter dropped, under one line naming it and the path.
+//! attaches, its frontmatter dropped, under one line naming it and the path: whole, or
+//! in whole parts owed across calls when it would cross the `additionalContext` cap.
 //! The held set is ephemeral, one file per session in the system temp directory.
 //! The verb never blocks and never judges: a payload it cannot read attaches nothing.
 
@@ -12,10 +13,12 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use serde::{Deserialize, Serialize};
 use serde_json::Value as JsonValue;
 
 use crate::builtin_kind;
 use crate::kind::{CustomKind, Registration};
+use crate::reporter::ADDITIONAL_CONTEXT_CAP;
 use crate::tap::TapEvent;
 
 /// What one hook payload asks of the delivery: the context it fired in and the event.
@@ -32,8 +35,25 @@ struct PathRule {
     body: String,
 }
 
-/// The held sets of one session, keyed by agent: the rules each context holds.
-type Held = BTreeMap<String, BTreeSet<String>>;
+/// What one agent's context holds: the rules it holds whole, and the rules the delivery
+/// began or was due to attach but could not fit, each with what it still owes.
+#[derive(Default, Serialize, Deserialize)]
+struct Context {
+    #[serde(default)]
+    held: BTreeSet<String>,
+    #[serde(default)]
+    owed: BTreeMap<String, Owed>,
+}
+
+/// A rule's remaining debt: the next part to attach, and the path whose touch incurred it.
+#[derive(Clone, Serialize, Deserialize)]
+struct Owed {
+    next: usize,
+    path: String,
+}
+
+/// The contexts of one session, keyed by agent.
+type Held = BTreeMap<String, Context>;
 
 /// Run the delivery for `payload` against the project at `root`, returning the
 /// `additionalContext` text to attach, or `None` when nothing attaches.
@@ -58,7 +78,9 @@ pub fn deliver(root: &Path, payload: &str) -> Option<String> {
         TapEvent::InstructionsLoaded => {
             let loaded = crate::tap::relativize(&classified.identity, &roots)?;
             let mut held = read_held(&store);
-            held.entry(firing.agent).or_default().insert(loaded);
+            let context = held.entry(firing.agent).or_default();
+            context.owed.remove(&loaded);
+            context.held.insert(loaded);
             write_held(&store, &held);
             None
         }
@@ -73,8 +95,10 @@ pub fn deliver(root: &Path, payload: &str) -> Option<String> {
             let word = builtin_kind::hook_payload_tool_input(&value, builtin_kind::GREP_PATH_KEY)?;
             let cwd =
                 builtin_kind::hook_payload_cwd(&value).map_or_else(|| root.clone(), PathBuf::from);
-            let touched = project_path(&root, &roots, &cwd, word)?;
-            attach(&root, &store, &firing.agent, &[touched])
+            let touched: Vec<(String, bool)> = project_path(&root, &roots, &cwd, word)
+                .into_iter()
+                .collect();
+            attach(&root, &store, &firing.agent, &touched)
         }
         TapEvent::ToolUse if classified.identity == builtin_kind::BASH_TOOL => {
             let command =
@@ -88,9 +112,6 @@ pub fn deliver(root: &Path, payload: &str) -> Option<String> {
                 {
                     touched.push(path);
                 }
-            }
-            if touched.is_empty() {
-                return None;
             }
             attach(&root, &store, &firing.agent, &touched)
         }
@@ -112,45 +133,109 @@ fn project_path(root: &Path, roots: &[PathBuf], cwd: &Path, word: &str) -> Optio
     Some((relative.replace('\\', "/"), is_dir))
 }
 
-/// Attach each rule a touched path reaches that `agent`'s context does not hold, in
-/// rule order, while the attached text stays within Claude Code's `additionalContext`
-/// cap; a rule that would cross it stays unheld for a later touch.
+/// Attach what `agent`'s context is owed, then each rule a touched path reaches that it
+/// neither holds nor is owed, in rule order, while the attached value stays within
+/// Claude Code's `additionalContext` cap. A rule whose text would cross the cap goes in
+/// whole parts; whatever a call cannot fit stays owed to the next call. A rule is held
+/// once its last part attaches.
 fn attach(root: &Path, store: &Path, agent: &str, touched: &[(String, bool)]) -> Option<String> {
-    let rules = path_rules(root);
     let mut held = read_held(store);
-    let holds = held.entry(agent.to_string()).or_default();
-    let mut text = String::new();
-    for rule in &rules {
-        if holds.contains(&rule.path) {
-            continue;
-        }
-        let Some((path, _)) = touched
-            .iter()
-            .find(|(path, is_dir)| touches(rule, path, *is_dir))
-        else {
-            continue;
-        };
-        let section = format!(
-            "temper: the path rule `{}` applies to `{path}`, which this call touched; its text follows.\n{}",
-            rule.path, rule.body
-        );
-        let joined = if text.is_empty() { 0 } else { 2 };
-        if text.chars().count() + joined + section.chars().count()
-            > crate::reporter::ADDITIONAL_CONTEXT_CAP
-        {
-            break;
-        }
-        if !text.is_empty() {
-            text.push_str("\n\n");
-        }
-        text.push_str(&section);
-        holds.insert(rule.path.clone());
-    }
-    if text.is_empty() {
+    if touched.is_empty()
+        && held
+            .get(agent)
+            .is_none_or(|context| context.owed.is_empty())
+    {
         return None;
     }
+    let rules = path_rules(root);
+    let context = held.entry(agent.to_string()).or_default();
+    let mut queue: Vec<(&PathRule, Owed)> = rules
+        .iter()
+        .filter_map(|rule| Some((rule, context.owed.get(&rule.path)?.clone())))
+        .collect();
+    for rule in &rules {
+        if context.held.contains(&rule.path) || context.owed.contains_key(&rule.path) {
+            continue;
+        }
+        if let Some((path, _)) = touched
+            .iter()
+            .find(|(path, is_dir)| touches(rule, path, *is_dir))
+        {
+            let path = path.clone();
+            queue.push((rule, Owed { next: 0, path }));
+        }
+    }
+    context
+        .owed
+        .retain(|owed, _| rules.iter().any(|rule| &rule.path == owed));
+
+    let mut text = String::new();
+    let mut full = false;
+    for (rule, mut owed) in queue {
+        let parts = rule_parts(rule, &owed.path);
+        while !full && owed.next < parts.len() {
+            let section = part_section(root, rule, &owed.path, owed.next, &parts);
+            let joined = if text.is_empty() { 0 } else { 2 };
+            if text.chars().count() + joined + section.chars().count() > ADDITIONAL_CONTEXT_CAP {
+                full = true;
+                break;
+            }
+            if !text.is_empty() {
+                text.push_str("\n\n");
+            }
+            text.push_str(&section);
+            owed.next += 1;
+        }
+        if owed.next >= parts.len() {
+            context.owed.remove(&rule.path);
+            context.held.insert(rule.path.clone());
+        } else {
+            context.owed.insert(rule.path.clone(), owed);
+        }
+    }
     write_held(store, &held);
-    Some(text)
+    (!text.is_empty()).then_some(text)
+}
+
+/// The line naming `rule` and the `path` that touched it, numbering the part when the
+/// rule goes in more than one.
+fn rule_line(rule: &PathRule, path: &str, part: Option<(usize, usize)>) -> String {
+    let what = match part {
+        Some((index, count)) => format!("part {} of {count} of its text", index + 1),
+        None => "its text".to_string(),
+    };
+    format!(
+        "temper: the path rule `{}` applies to `{path}`, which a call touched; {what} follows.\n",
+        rule.path
+    )
+}
+
+/// `rule`'s body as it attaches: whole when it fits the cap under its line, otherwise
+/// split at its top-level headings.
+fn rule_parts<'a>(rule: &'a PathRule, path: &str) -> Vec<&'a str> {
+    let whole = rule_line(rule, path, None).chars().count() + rule.body.chars().count();
+    if whole <= ADDITIONAL_CONTEXT_CAP {
+        return vec![rule.body.as_str()];
+    }
+    crate::extract::body_top_level_parts(&rule.body)
+}
+
+/// The attached text of part `index` of `parts`: the part under its line, or, for a
+/// single section over the cap, a line telling the agent to read the rule's file.
+fn part_section(root: &Path, rule: &PathRule, path: &str, index: usize, parts: &[&str]) -> String {
+    let numbered = (parts.len() > 1).then_some((index, parts.len()));
+    let section = format!("{}{}", rule_line(rule, path, numbered), parts[index]);
+    if section.chars().count() <= ADDITIONAL_CONTEXT_CAP {
+        return section;
+    }
+    let which = numbered.map_or_else(String::new, |(index, count)| {
+        format!(" (part {} of {count})", index + 1)
+    });
+    format!(
+        "temper: the path rule `{}` applies to `{path}`, which a call touched; its text{which} is a single section over the context cap, so read `{}` with the Read tool.",
+        rule.path,
+        root.join(&rule.path).display()
+    )
 }
 
 /// Whether a touched project path reaches `rule`: a file its globs match, or a

@@ -308,6 +308,221 @@ fn a_variable_a_shell_glob_and_a_heredoc_body_in_a_bash_command_touch_nothing() 
     assert_attaches_rust_rule(context.as_deref());
 }
 
+/// Claude Code's `additionalContext` cap, in characters.
+const CAP: usize = 10_000;
+
+/// One top-level section of `chars` characters or so, headed `# {heading}`.
+fn section(heading: &str, chars: usize) -> String {
+    format!("# {heading}\n\n{}\n", "word ".repeat(chars / 5))
+}
+
+impl Project {
+    /// Add a path rule at `.claude/rules/{name}.md` over `docs/{name}/**`, with `body`,
+    /// and a file in its area, returning that file's repo-relative path.
+    fn with_rule(&self, name: &str, body: &str) -> String {
+        common::write_sibling(
+            &self.root,
+            &format!(".claude/rules/{name}.md"),
+            &format!("---\npaths:\n  - \"docs/{name}/**\"\n---\n{body}"),
+        );
+        let file = format!("docs/{name}/guide.md");
+        common::write_sibling(&self.root, &file, "guide\n");
+        file
+    }
+
+    /// Run a delivery over `payload`, asserting it exits zero and stays within the cap.
+    fn attached(&self, payload: &str) -> Option<String> {
+        let (ok, context) = self.deliver(payload);
+        assert!(ok, "a delivery never blocks");
+        if let Some(context) = &context {
+            assert!(
+                context.chars().count() <= CAP,
+                "no delivered value exceeds the cap: {}",
+                context.chars().count()
+            );
+        }
+        context
+    }
+}
+
+#[test]
+fn bodies_attach_whole_in_rule_order_while_the_attached_value_stays_within_the_additional_context_cap()
+ {
+    let project = Project::new("deliver-cap-whole");
+    let first = section("First", 6_000);
+    let second = section("Second", 6_000);
+    project.with_rule("a", &first);
+    project.with_rule("b", &second);
+    let context = project
+        .attached(&project.bash("cat docs/a/guide.md docs/b/guide.md"))
+        .expect("the first touched rule attaches");
+    assert!(context.ends_with(&format!("its text follows.\n{first}")));
+    assert!(context.contains(".claude/rules/a.md"), "{context}");
+    assert!(
+        !context.contains(".claude/rules/b.md"),
+        "a rule that would cross the cap does not attach beside it"
+    );
+}
+
+#[test]
+fn a_rule_whose_body_would_cross_the_additional_context_cap_attaches_as_whole_parts_split_at_its_top_level_headings()
+ {
+    let project = Project::new("deliver-cap-parts");
+    let (a, b, c) = (
+        section("Alpha", 4_000),
+        format!("{}## Alpha child\n\nnested\n", section("Beta", 3_500)),
+        section("Gamma", 4_000),
+    );
+    let body = format!("{a}{b}{c}");
+    assert!(body.chars().count() > CAP);
+    let file = project.with_rule("big", &body);
+    let context = project
+        .attached(&project.grep(&file, None))
+        .expect("the over-cap rule attaches in parts");
+    let expected = format!(
+        "part 1 of 3 of its text follows.\n{a}\n\ntemper: the path rule `.claude/rules/big.md` applies to `{file}`, which a call touched; part 2 of 3 of its text follows.\n{b}"
+    );
+    assert!(
+        context.ends_with(&expected),
+        "parts 1 and 2 attach whole, split at the top-level headings, the nested heading staying in its part: {context}"
+    );
+    assert!(!context.contains("# Gamma"), "the third part does not fit");
+}
+
+#[test]
+fn each_attached_part_s_line_names_the_rule_and_its_part_number_out_of_the_part_count() {
+    let project = Project::new("deliver-part-lines");
+    let file = project.with_rule(
+        "big",
+        &format!(
+            "{}{}{}",
+            section("A", 6_000),
+            section("B", 6_000),
+            section("C", 6_000)
+        ),
+    );
+    for (n, call) in [
+        project.grep(&file, None),
+        project.bash("true"),
+        project.bash("true"),
+    ]
+    .iter()
+    .enumerate()
+    {
+        let context = project.attached(call).expect("one part per call");
+        let line = context.lines().next().unwrap();
+        assert!(line.contains(".claude/rules/big.md"), "{line}");
+        assert!(line.contains(&format!("part {} of 3", n + 1)), "{line}");
+    }
+}
+
+#[test]
+fn parts_a_call_could_not_fit_attach_on_the_next_bash_or_grep_call_whatever_that_call_touched() {
+    let project = Project::new("deliver-owed-next");
+    let gamma = section("Gamma", 4_000);
+    let file = project.with_rule(
+        "big",
+        &format!(
+            "{}{}{gamma}",
+            section("Alpha", 4_000),
+            section("Beta", 4_000)
+        ),
+    );
+    let first = project.attached(&project.grep(&file, None)).unwrap();
+    assert!(!first.contains("# Gamma"));
+    // A call that touches no rule's area still drains the debt, ahead of the touched rule.
+    let next = project
+        .attached(&project.bash("echo hi && cat src/lib.rs"))
+        .expect("the owed part attaches");
+    assert!(
+        next.starts_with("temper: the path rule `.claude/rules/big.md`"),
+        "owed parts precede newly touched rules: {next}"
+    );
+    assert!(next.contains(&format!("part 3 of 3 of its text follows.\n{gamma}")));
+    assert!(next.contains(RUST_RULE_BODY), "the touched rule follows");
+    // A Grep call over a path outside every area drains it too.
+    let other = Project::new("deliver-owed-grep");
+    let file = other.with_rule(
+        "big",
+        &format!(
+            "{}{}{gamma}",
+            section("Alpha", 4_000),
+            section("Beta", 4_000)
+        ),
+    );
+    other.attached(&other.grep(&file, None)).unwrap();
+    let next = other.attached(&other.grep("missing", None)).unwrap();
+    assert!(next.contains("part 3 of 3"), "{next}");
+}
+
+#[test]
+fn a_rule_with_parts_still_owed_is_held_only_once_its_last_part_attaches() {
+    let project = Project::new("deliver-owed-held");
+    let file = project.with_rule(
+        "big",
+        &format!(
+            "{}{}{}",
+            section("A", 6_000),
+            section("B", 6_000),
+            section("C", 6_000)
+        ),
+    );
+    for part in 1..=3 {
+        let context = project
+            .attached(&project.grep(&file, None))
+            .expect("a rule still owed is not held");
+        assert!(context.contains(&format!("part {part} of 3")), "{context}");
+    }
+    assert_eq!(
+        project.attached(&project.grep(&file, None)),
+        None,
+        "held once its last part attached"
+    );
+}
+
+#[test]
+fn a_runtime_load_of_a_rule_settles_the_parts_still_owed_for_it() {
+    let project = Project::new("deliver-owed-loaded");
+    let file = project.with_rule(
+        "big",
+        &format!("{}{}", section("A", 6_000), section("B", 6_000)),
+    );
+    let first = project.attached(&project.grep(&file, None)).unwrap();
+    assert!(first.contains("part 1 of 2"), "{first}");
+    assert_eq!(
+        project.attached(&project.loaded(".claude/rules/big.md")),
+        None
+    );
+    assert_eq!(
+        project.attached(&project.bash("true")),
+        None,
+        "nothing owed"
+    );
+    assert_eq!(project.attached(&project.grep(&file, None)), None, "held");
+}
+
+#[test]
+fn a_single_section_over_the_additional_context_cap_attaches_as_one_line_telling_the_agent_to_read_the_rule_s_file_with_the_read_tool()
+ {
+    let project = Project::new("deliver-cap-read");
+    let file = project.with_rule("huge", &section("Only", 11_000));
+    let context = project
+        .attached(&project.grep(&file, None))
+        .expect("the over-cap section attaches as a read line");
+    assert_eq!(context.lines().count(), 1, "{context}");
+    assert!(context.contains("Read tool"), "{context}");
+    let rule_file = project.root.join(".claude/rules/huge.md");
+    assert!(
+        context.contains(&rule_file.display().to_string()),
+        "{context}"
+    );
+    assert_eq!(
+        project.attached(&project.bash("true")),
+        None,
+        "the read line counts as the attachment"
+    );
+}
+
 #[test]
 fn a_recursive_grep_over_the_project_root_in_bash_touches_no_rule() {
     let project = Project::new("deliver-bash-wide");
