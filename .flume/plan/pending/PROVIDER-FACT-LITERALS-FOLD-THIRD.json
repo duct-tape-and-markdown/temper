@@ -4,8 +4,8 @@
   "files": {
     "edit": [
       { "path": "src/builtin_kind.rs", "description": "the face gains whatever constants the sites below need (settings kind names, handler command key, .claude/settings.json path)" },
-      { "path": "src/install.rs", "description": "precondition_decision, member_dir, plan_lift, settings_path, ownerless_settings_keys, hoist_settings_residue, GATE_HOOK_KIND, render_gate_handler, group_runs_session_start_check, handler_rendering read the face" },
-      { "path": "src/read.rs", "description": "runtime_match_strand's settings/settings-local/agent arms read the face" },
+      { "path": "src/install.rs", "description": "precondition_decision, member_dir, plan_lift, settings_path, ownerless_settings_keys, hoist_settings_residue, GATE_HOOK_KIND, render_gate_handler, group_runs_session_start_check, handler_rendering read the face; the SessionStart/PreToolUse event literals (GATE_HOOKS :488/:494, :1394, :3538, :3577, :3598-3614, :3651) too" },
+      { "path": "src/read.rs", "description": "runtime_match_strand's settings/settings-local/agent arms and permission_path_lines' \"permissions\" key (:3178) read the face" },
       { "path": "src/coverage_note.rs", "description": "SETTINGS_KINDS and settings_run_a_command read the face" },
       { "path": "src/drift.rs", "description": "tap_rendered_handlers' command key reads the face" },
       { "path": "src/kind.rs", "description": "member_home's .claude literal reads builtin_kind::CLAUDE_ROOT" }

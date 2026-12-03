@@ -28,7 +28,7 @@
       },
       {
         "path": "src/install.rs",
-        "description": "discover_in, guard_edge, area_decision, with_area, manifest_write_findings, render_manifest_findings narrow to private"
+        "description": "discover_in, guard_edge, area_decision, with_area, manifest_write_findings, render_manifest_findings, GuardedLocus (:2415, only private fns name it) narrow to private"
       },
       {
         "path": "src/import.rs",
