@@ -437,6 +437,7 @@ pub fn explain(
             let resolved = graph::resolved_edges(edges, by_kind).resolved;
             out.push_str(&impact_impl(
                 roster,
+                &admissibility::requirement_kinds(kind_facts),
                 by_kind,
                 registrations,
                 &resolved,
@@ -1876,6 +1877,7 @@ fn narrate_filled(out: &mut String, satisfies: &Satisfies, roster: &BTreeMap<Str
 #[allow(clippy::too_many_arguments)]
 fn impact_impl(
     roster: &BTreeMap<String, Requirement>,
+    requirement_kinds: &BTreeSet<String>,
     by_kind: &BTreeMap<&str, &[Features]>,
     registrations: &BTreeMap<&str, Vec<Registration>>,
     resolved_edges: &[ResolvedEdge],
@@ -1907,6 +1909,7 @@ fn impact_impl(
             kind,
             features,
             roster,
+            requirement_kinds,
             by_kind,
             registrations,
             resolved_edges,
@@ -2431,15 +2434,53 @@ fn narrate_satisfied_impl(
     }
 }
 
-/// The count of members opting into the requirement named `name`, across every kind —
-/// the same opt-in join coverage counts, read off [`Features::satisfies`] so `impact`
-/// agrees with a green `check`.
-fn count_satisfiers(by_kind: &BTreeMap<&str, &[Features]>, name: &str) -> usize {
-    by_kind
-        .values()
-        .flat_map(|members| members.iter())
-        .filter(|features| roster::is_satisfier(name, features))
-        .count()
+/// The requirements removing the member `(kind, features)` drops to a zero
+/// [`coverage::fill_count`] from a nonzero one. Removal takes the member's embedded nodes
+/// with it — their opt-ins and the edges they draw — so an `edges` fill reached only
+/// through them strands too. The member's own `satisfies` order leads, then the roster's.
+fn left_unfilled<'a>(
+    kind: &str,
+    features: &Features,
+    roster: &'a BTreeMap<String, Requirement>,
+    by_kind: &BTreeMap<&str, &[Features]>,
+    resolved_edges: &[ResolvedEdge],
+    requirement_kinds: &BTreeSet<String>,
+) -> Vec<&'a Requirement> {
+    let nested_prefix = format!("{}/", member_address::address_of(kind, &features.id));
+    let removed = |node_kind: &str, id: &str| {
+        (node_kind == kind && id == features.id) || id.starts_with(&nested_prefix)
+    };
+    let all = || by_kind.values().flat_map(|members| members.iter());
+    let remaining = || {
+        by_kind.iter().flat_map(|(node_kind, members)| {
+            members
+                .iter()
+                .filter(|member| !removed(node_kind, &member.id))
+        })
+    };
+    let remaining_edges: Vec<ResolvedEdge> = resolved_edges
+        .iter()
+        .filter(|edge| !removed(&edge.from.0, &edge.from.1))
+        .cloned()
+        .collect();
+
+    let mut seen = BTreeSet::new();
+    features
+        .satisfies
+        .iter()
+        .filter_map(|name| roster.get(name))
+        .chain(roster.values())
+        .filter(|requirement| seen.insert(requirement.name.as_str()))
+        .filter(|requirement| {
+            coverage::fill_count(
+                requirement,
+                remaining(),
+                &remaining_edges,
+                requirement_kinds,
+            ) == 0
+                && coverage::fill_count(requirement, all(), resolved_edges, requirement_kinds) > 0
+        })
+        .collect()
 }
 
 /// Narrate one matched node's blast radius into `out` — the deterministic impact of
@@ -2452,6 +2493,7 @@ fn impact_one_impl(
     kind: &str,
     features: &Features,
     roster: &BTreeMap<String, Requirement>,
+    requirement_kinds: &BTreeSet<String>,
     by_kind: &BTreeMap<&str, &[Features]>,
     registrations: &BTreeMap<&str, Vec<Registration>>,
     resolved_edges: &[ResolvedEdge],
@@ -2466,12 +2508,14 @@ fn impact_one_impl(
     );
 
     // (1) Requirements it is the sole satisfier of — removing it drops them to zero.
-    let sole: Vec<&Requirement> = features
-        .satisfies
-        .iter()
-        .filter_map(|name| roster.get(name))
-        .filter(|requirement| count_satisfiers(by_kind, &requirement.name) == 1)
-        .collect();
+    let sole = left_unfilled(
+        kind,
+        features,
+        roster,
+        by_kind,
+        resolved_edges,
+        requirement_kinds,
+    );
     if sole.is_empty() {
         let _ = writeln!(
             out,
@@ -2767,8 +2811,8 @@ fn requirement_detail(
 /// this set (selectors do not compose — `contract.md`, "selection"). The facet sources an
 /// each-grain clause over exactly this kind-blind set ([`compose::kind_narrowing_clause`]),
 /// so a wrong-kind opt-in is narrated as a satisfier the gate will indict, never dropped
-/// before it can be seen. This set and [`count_satisfiers`] therefore agree, and both
-/// agree with [`coverage::check`](crate::coverage::check).
+/// before it can be seen. It lists opt-ins only: under an `edges` fill the count
+/// ([`coverage::fill_count`]) also reaches edges this set never names.
 fn satisfiers_of(
     members: &[Member],
     by_kind: &BTreeMap<&str, &[Features]>,
@@ -3882,6 +3926,7 @@ mod impact_tests {
 
         let solo = impact_impl(
             &roster,
+            &BTreeSet::new(),
             &by_kind,
             &registrations,
             &[],
@@ -3900,6 +3945,7 @@ mod impact_tests {
 
         let pair = impact_impl(
             &roster,
+            &BTreeSet::new(),
             &by_kind,
             &registrations,
             &[],
@@ -3931,6 +3977,7 @@ mod impact_tests {
 
         let out = impact_impl(
             &empty,
+            &BTreeSet::new(),
             &by_kind,
             &registrations,
             &[],
@@ -3949,6 +3996,7 @@ mod impact_tests {
         // `hub` imports but is not imported, so nothing points *at* it.
         let out = impact_impl(
             &empty,
+            &BTreeSet::new(),
             &by_kind,
             &registrations,
             &[],
@@ -3983,6 +4031,7 @@ mod impact_tests {
 
         let out = impact_impl(
             &empty,
+            &BTreeSet::new(),
             &by_kind,
             &registrations,
             &[],
@@ -4001,6 +4050,7 @@ mod impact_tests {
         // Removing `leaf` orphans nobody — it imports nothing.
         let out = impact_impl(
             &empty,
+            &BTreeSet::new(),
             &by_kind,
             &registrations,
             &[],
@@ -4026,6 +4076,7 @@ mod impact_tests {
         let index = build_member_index(&by_kind);
         let out = impact_impl(
             &empty,
+            &BTreeSet::new(),
             &by_kind,
             &registrations,
             &[],

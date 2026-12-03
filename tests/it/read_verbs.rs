@@ -4672,3 +4672,52 @@ fn explain_reports_the_edges_fill_count_check_judges() {
     );
     assert!(common::check_in(&root, &[], None).ok);
 }
+
+/// The edges-fill fixture beside a skill `filler` opting into `tenet` by `satisfies`.
+fn edges_fill_with_a_satisfier(slug: &str, fill: temper::compose::Fill) -> std::path::PathBuf {
+    let root = common::scaffold(slug);
+    crate::coverage::edges_fill::write(&root, Some(fill));
+    common::write_skill(&root, "filler", &common::clean_skill("filler"));
+    common::author_satisfies(&root, "skills", "filler", &["tenet"]);
+    root
+}
+
+#[test]
+fn impact_does_not_report_an_edges_fill_requirement_unfilled_when_another_edge_still_reaches_it() {
+    let root =
+        edges_fill_with_a_satisfier("impact-edges-still-reached", temper::compose::Fill::Edges);
+
+    let out = common::explain_in(&root, "filler");
+    assert!(
+        out.contains("Requirements left unfilled: none"),
+        "the guide's principle still reaches `tenet`, so removing `filler` strands nothing, \
+         got:\n{out}"
+    );
+}
+
+#[test]
+fn impact_reports_an_edges_fill_requirement_unfilled_when_the_removed_member_carries_its_only_reaching_edge()
+ {
+    let root = common::scaffold("impact-edges-sole-edge");
+    crate::coverage::edges_fill::write(&root, Some(temper::compose::Fill::Edges));
+
+    let out = common::explain_in(&root, "guide");
+    assert!(
+        out.contains("Requirements left unfilled (it is the only member filling them):")
+            && out.contains("`tenet` — required, so removing `guide` leaves it unfilled"),
+        "the guide's embedded principle carries the only edge reaching `tenet`, got:\n{out}"
+    );
+}
+
+#[test]
+fn impact_reports_a_satisfiers_fill_requirement_unfilled_when_the_member_is_its_sole_satisfier() {
+    let root =
+        edges_fill_with_a_satisfier("impact-satisfiers-sole", temper::compose::Fill::Satisfiers);
+
+    let out = common::explain_in(&root, "filler");
+    assert!(
+        out.contains("`tenet` — required, so removing `filler` leaves it unfilled"),
+        "the guide's edge does not count under the default fill, so `filler` is the sole \
+         satisfier, got:\n{out}"
+    );
+}
