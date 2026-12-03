@@ -3303,7 +3303,7 @@ import_hash = "b160fe483c65c1bffe94b6c8db74d92d7822110828a2206b2c1a8d81e244ebd9"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/release.ts"
-import_hash = "a6fb8a7e46dfb9fd637097e3e686c755304c0ebc675827c7cf9c6f993d862f57"
+import_hash = "2716947b91f3c1a71835847e6568500e8b859b5851e97ea5e1854af9ba2f1bc7"
 
 [[declaration.module]]
 member = "root"
