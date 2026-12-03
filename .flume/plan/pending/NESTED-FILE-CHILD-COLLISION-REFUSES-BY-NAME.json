@@ -1,0 +1,17 @@
+{
+  "tag": "NESTED-FILE-CHILD-COLLISION-REFUSES-BY-NAME",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/emit.ts", "description": "refuseCoincidentNested (or its sibling ahead of memberTable) also refuses two file children of one kind and name under one host, naming the address and its host" },
+      { "path": "sdk/test/refusals.test.ts", "description": ":785 file-child case asserts the named refusal, not the bare duplicate identity key" }
+    ]
+  },
+  "summary": "Two file children composing one nested address refuse by address and host, not memberTable's bare duplicate identity key",
+  "per": { "path": "specs/model/representation.md", "section": "member" },
+  "acceptance": "two same-kind, same-name file children under one host refuse at emit naming the address and the host, ahead of any address-keyed table; embedded-value refusal and two-host case unchanged; pnpm --dir sdk test green",
+  "tests": [
+    "emit refuses two file children of one kind under one host naming the address and its host"
+  ],
+  "notes": "Residue of NESTED-ADDRESS-COLLISION-REFUSES-AT-COMPOSE (eb627397's ruling covers every nested member; that entry scoped to embedded blocks values). Verified at 4506513f: refusals.test.ts:785 still pins the bare uniqueMap wording."
+}
