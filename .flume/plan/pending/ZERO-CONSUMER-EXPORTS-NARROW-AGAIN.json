@@ -1,0 +1,24 @@
+{
+  "tag": "ZERO-CONSUMER-EXPORTS-NARROW-AGAIN",
+  "gate": { "kind": "parked", "reason": "Held out of the depth arena release, which ships its own rulings only (desk, 2026-12-03). Reopen to open after that release PR merges." },
+  "files": {
+    "edit": [
+      { "path": "src/bytes.rs", "description": "Bytes::forget narrows to private" },
+      { "path": "src/dial.rs", "description": "DOCUMENT narrows to private" },
+      { "path": "src/drift.rs", "description": "module_stale_from_doc narrows to private" },
+      { "path": "src/engine_stamp.rs", "description": "builtin_digest narrows to private" },
+      { "path": "src/gate.rs", "description": "HARNESS_EMPTY_RULE and gate_in narrow to private" },
+      { "path": "src/install.rs", "description": "discover_in, guard_edge, area_decision, with_area, manifest_write_findings, render_manifest_findings narrow to private" },
+      { "path": "src/kind.rs", "description": "ABSENCE_GATE_COLUMN, absence_closer, glob_folded_at, glob_leaves narrow to private" },
+      { "path": "src/tool.rs", "description": "NPM_LOCKFILE, PNPM_LOCKFILE, UNLOCKED_RULE, package_tools, read_lockfile, PackageTool::lock_dir narrow to private" },
+      { "path": "src/builtin_kind.rs", "description": "OFF_TREE_SCOPES narrows to private" },
+      { "path": "src/admissibility.rs", "description": "ROOT_HOSTED_KINDS and root_hosted_kinds narrow to private" },
+      { "path": "sdk/src/declarations.ts", "description": "clauseField, isShippedKind, listItem, targetList, kindEdges, contractedRequirements drop export" },
+      { "path": "sdk/src/kind.ts", "description": "locationPrefix drops export" }
+    ]
+  },
+  "summary": "Narrow the exports that have no consumer outside their own module",
+  "per": { "path": ".claude/skills/engineering/export-earns-consumer.md", "section": "An export earns its consumer" },
+  "acceptance": "Each named item is module-private (Rust) or unexported (TS). No other behavior changes. cargo gates and pnpm --dir sdk test are green, and dead code a narrowing exposes is deleted rather than allowed.",
+  "notes": "3rd noting since ZERO-CONSUMER-EXPORTS-NARROW (a07231d0, 0a30a195, 2978c83b): shape fold, no tests/pins. Verified at e2055e82, whole-word rg over src/ tests/ benches/: bytes.rs:154 dial.rs:24 drift.rs:6044 engine_stamp.rs:24 gate.rs:545,630 install.rs:960,1788,2744,2879,3277,3461 kind.rs:640,1064,1093,1500 tool.rs:52,54,141,232,249,318 builtin_kind.rs:78 admissibility.rs:56,61; declarations.ts:248,738,789,795,824,868 and kind.ts:873 have no importer. Types in consumed signatures stay public."
+}
