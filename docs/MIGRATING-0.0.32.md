@@ -77,19 +77,32 @@ Re-emitted projections change in two ways:
   standard in this area, use the `<name>` skill: it routes to one topic per
   standard." A playbook whose topics are all procedures renders as before.
 
-The lock's requirement kind gains the `fill` leaf, so a 0.0.32 `check` over
-a 0.0.31 lock reports `root.engine-matches`. Run `temper emit .temper` and
+The lock records the engine that wrote it, so a 0.0.32 `check` over a
+0.0.31 lock reports `root.engine-matches`. Run `temper emit .temper` and
 commit what moves.
 
-## Optional: requirements that nodes carry
+## Optional: principles your nodes rest on
 
-A requirement that only nodes serve, with no member satisfying it, was
-reported unfilled. If you declared those `required: false` to quiet them,
-declare `fill: "edges"` instead and drop `required: false`:
+A requirement is intent a member fills. A principle that nodes rest on and
+no member fills (a manifesto tenet) is not one: declared as a requirement,
+it reports unfilled on every run, and `required: false` only quiets that.
+Declare it as your own kind instead, compose it in the host where you keep
+your principles, and cite it by mention in the words of the nodes that
+rest on it:
 
 ```ts
-requirement({ prose: "The Harness Manifesto, tenet 6", fill: "edges" });
+const tenet = kind<{ says: string }>(
+  { name: "tenet", locus: { kind: "embedded" }, unitShape: "file", leaves: { says: true } },
+  { render: (v) => `${v.leaves.says}\n` },
+);
+const sixth = embeddedMemberValue({ kind: tenet, key: "tenet-6", leaves: { says: "…" } });
+const manifesto = memory({ name: "CLAUDE", prose: blocks(sixth) });
+// admit: [...admission(), { host: memory, admits: [tenet] }]
+
+why: text`Rests on ${mentionOf(manifesto, sixth)}.`,
 ```
 
-Its fill then counts every declared edge that reaches it. A max bound on it
-counts the edges that nodes inherit from a satisfying member as well.
+The citation renders from the tenet, the lock records it as an edge a
+contract can judge, and a citation of a tenet you do not compose refuses
+at emit. Drop the tenet requirements, and the `serves` edges that named
+them.

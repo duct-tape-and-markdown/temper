@@ -42,13 +42,9 @@ Each line is what a 0.0.31 setup may see first, then what to do.
 
 ### Added
 
-- **`requirement({ fill: "edges" })`.** A requirement whose intent nodes
-  carry, and which no member fills, counts every declared edge that
-  reaches it, `serves` edges included, so it is no longer reported
-  unfilled. The default stays satisfiers only, because a node inside a
-  satisfying member inherits an edge to the same requirement. Under
-  `edges`, the fill's max bound counts those inherited edges too. `check`
-  and every `explain` view read the one count (temper#91).
+- **`mentionOf(host, value)`** returns the mention of an embedded value a
+  host composes, its address spelled from the host and the value's kind
+  and key, so a citation no longer hand-spells `<host>/<kind>/<key>`.
 - **`PointerView.forms`** and the `TopicForm` type, so a replacement
   pointer renderer can name its topics' forms as the default now does.
 
