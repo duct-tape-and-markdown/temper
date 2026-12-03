@@ -1,0 +1,20 @@
+{
+  "tag": "REQUIREMENT-DETAIL-READS-FILL-COUNT",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/read.rs", "description": "requirement_detail's 'rests on a single satisfier … would leave it unfilled' line fires only when removing that satisfier drops the fill count to zero (reuse left_unfilled / coverage::fill_count), not on satisfiers_of's length alone; doc comment follows" },
+      { "path": "tests/it/read_verbs.rs", "description": "explain <requirement> over an edges-fill required requirement" }
+    ]
+  },
+  "summary": "explain <requirement> claims removing a sole satisfier fails the gate only when the fill count says so, so an edges-fill requirement other edges still reach is not misreported",
+  "per": { "path": "specs/model/contract.md", "section": "requirement — a shipped kind, not a primitive" },
+  "acceptance": "the reverse strand's load-bearing line names a satisfier iff removing it leaves the requirement's fill_count at zero; under the default fill the output is unchanged",
+  "tests": [
+    "explain on an edges-fill required requirement does not call its sole satisfier load-bearing when another edge still reaches it"
+  ],
+  "pins": [
+    "explain on a satisfiers-fill required requirement calls its sole satisfier load-bearing"
+  ],
+  "notes": "Spec: `check` and `explain` read the one count. The reverse twin of IMPACT-READS-FILL-COUNT (a4d2fc72), which fixed the forward impact strand via left_unfilled."
+}
