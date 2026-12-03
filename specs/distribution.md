@@ -292,6 +292,43 @@ toolchain; the plugin a stranger installs is the one that gates this repo
   `check`'s judges over `check`'s member enumeration, so every finding it
   raises is one `check` would raise on the tree it judges, and a clause it
   binds it judges whole.
+- **Per shell touch** — the delivery is `temper deliver`, after a `Bash` or
+  `Grep` call (`PostToolUse`). Claude Code loads a path-scoped rule only when
+  a file tool, or a plain single-file shell read, opens a matching file; a
+  pipe, a redirect, `cd &&`, a recursive search and every shell write load
+  nothing (anthropics/claude-code#95083, measured on 2.1.296; the
+  harness-reach eval, 2.1.335). An agent acts on a rule whose text reaches it
+  and acts as if none existed when it does not (the same eval), so reach is
+  the miss. The delivery attaches, as `additionalContext`, each path-scoped
+  rule the call touched that the agent's context does not hold (`PostToolUse`
+  `additionalContext` reaches the model in `-p`, bypass and default mode,
+  probed on 2.1.335, 2026-12-03). It never blocks and never judges: a delivery
+  that fails attaches nothing, and the call's result stands.
+  - **Touched**: a word of the command, its quoting undone, names a path in
+    the project that exists after the call and that a rule's `paths` glob
+    matches, or names a directory inside a glob's literal base. A `Grep`
+    call's `path` is one such word. The command is never run or expanded, so
+    a variable, a glob the shell would expand, a path reached through `cd`,
+    a heredoc's body and a path inside another program's argument (`python
+    -c`) touch nothing. A search over a directory wider than a rule's base
+    (`grep -r x .`) touches no rule, since it works in no one area; the file
+    the agent opens next does. `Glob` lists names and reads no content, so
+    it touches nothing.
+  - **Held**: keyed by session and agent (`session_id`, `agent_id`), since a
+    subagent has its own context. A rule is held once the runtime loads it
+    (`InstructionsLoaded`) or the delivery attaches it. Nothing is held after
+    the context compacts (`PostCompact`): attached text does not survive a
+    compaction, and the runtime re-arms its own path rules after one (observed
+    in temper's tap, 12 compactions: the `compact` reloads follow
+    `PostCompact` and name only the always-loaded files). The held set is
+    ephemeral, one file per session in the system temp directory; losing it
+    costs at most a rule delivered twice.
+  - **Cost**: one engine start per `Bash` or `Grep` call (about 35 ms through
+    the launcher, measured 2026-12-03), and each rule's text at most once per
+    context, the same text the runtime's own load costs.
+  - It is a default pattern, registered on `PostToolUse` (`Bash|Grep`),
+    `InstructionsLoaded` and `PostCompact`. A consumer opts out with
+    `defaultPatterns({ delivery: false })`.
 
 `temper install` is the one on-ramp: discovery report, one question, every
 answer flag-spelled (`--yes`), no invisible state — re-running converges.
