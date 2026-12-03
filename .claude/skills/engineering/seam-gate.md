@@ -10,7 +10,9 @@ bytes pin self-agreement, and a reader driven over hand-authored rows re-authors
 the writer's vocabulary by the tester's hand. A shipped release paid for this
 when a wire label serialized in one spelling and read in another passed both.
 
-**Tell:** an agreement test fed hand-authored rows. **Held by:** real-writer seam tests (`builtin_lock_frozen.rs` is the shape).
+**Tell:** an agreement test fed hand-authored rows.
+
+**Held by:** real-writer seam tests (`builtin_lock_frozen.rs` is the shape).
 
 **An agreement gate drives the real writer's output through the real reader**:
 the actual producer runs and the actual consumer decodes what it wrote, however

@@ -12,7 +12,9 @@ shape, so it lives here.
 
 **Tell:** a `_` arm over a shared enumeration; a parallel vec or struct
 beside the canonical one; an entry that widens an enumeration without naming
-its other consumers. **Held by:** exhaustive matches (the compiler) where a match exists, and review elsewhere.
+its other consumers.
+
+**Held by:** exhaustive matches (the compiler) where a match exists, and review elsewhere.
 
 A new fact-shape enters a shared concept as a **variant of the one shared type,
 never a parallel structure**. The engine's shared enumerations (edges, members,

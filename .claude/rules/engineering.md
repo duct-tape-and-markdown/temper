@@ -27,4 +27,4 @@ is a fix that holds the property lower than before, and is residue.
 - The tree stays flat: `src/` is a flat module list, and a split lands as a new flat module.
 - The provider face is data: a documented provider fact lives in the provider face, never as a literal elsewhere.
 
-For a procedure in this area, use the `engineering` skill: it routes to one topic per procedure.
+For a standard in this area, use the `engineering` skill: it routes to one topic per standard.

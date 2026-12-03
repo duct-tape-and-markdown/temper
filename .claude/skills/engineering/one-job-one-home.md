@@ -9,7 +9,9 @@ A job the tree already performs, performed again beside itself, is two homes to 
 **Tell:** two functions doing one job under different names; a count or list
 in prose that a structure already knows ("seven families"); a value built by
 hand beside its builder; a "keep in sync" or "mirror of" comment, which is
-usually a downgrade's tell. **Held by:** the sweep's read.
+usually a downgrade's tell.
+
+**Held by:** the sweep's read.
 
 Before adding a function, module, or helper, search for the existing surface. The
 priority is delete or subsume, then extend the existing surface, then generalize a

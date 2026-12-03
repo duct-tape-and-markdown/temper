@@ -9,7 +9,9 @@ surfaced them came from a real corpus using feature *combinations*. Each additio
 pays its composition cost once, at ship time, instead of in a consumer's repo
 later.
 
-**Tell:** a composable surface shipped with single-feature fixtures only. **Held by:** the gauntlet's `check` and `emit` snapshots.
+**Tell:** a composable surface shipped with single-feature fixtures only.
+
+**Held by:** the gauntlet's `check` and `emit` snapshots.
 
 One in-tree kitchen-sink fixture harness holds every composition the model claims
 legal (composed bodies over templated hosts, embedded edges with scopes on both

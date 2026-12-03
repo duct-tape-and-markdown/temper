@@ -1,4 +1,4 @@
-engine = "0.0.31+unreleased.573bfa09febe"
+engine = "0.0.31+unreleased.d1526c72d532"
 
 [[memory]]
 name = "CLAUDE"
@@ -15,14 +15,14 @@ emit_hash = "0e23b5dbe3bf51cbd52e58ce16d1970bdb6243ec6e4502b94568e3135d894311"
 [[rule]]
 name = "design"
 source_path = ".claude/rules/design.md"
-source_hash = "87d260c113390c0a86a6e2a3891d03b309eeb1bbe0efd5f10765b018c2198af0"
-emit_hash = "87d260c113390c0a86a6e2a3891d03b309eeb1bbe0efd5f10765b018c2198af0"
+source_hash = "70f331cece300006fe7e954023daf370e8b8c71561ca86296c1d79cd3812bde0"
+emit_hash = "70f331cece300006fe7e954023daf370e8b8c71561ca86296c1d79cd3812bde0"
 
 [[rule]]
 name = "engineering"
 source_path = ".claude/rules/engineering.md"
-source_hash = "8525d6b10bc40b1f2ff57f62f7674f8b2d83066129e8a531aeaaf5e326cdb479"
-emit_hash = "8525d6b10bc40b1f2ff57f62f7674f8b2d83066129e8a531aeaaf5e326cdb479"
+source_hash = "e6fe5d9bd857c8edf1027eb3723eab560af543bde0b48b60f577570a6ea3ceeb"
+emit_hash = "e6fe5d9bd857c8edf1027eb3723eab560af543bde0b48b60f577570a6ea3ceeb"
 
 [[rule]]
 name = "public-prose"
@@ -125,8 +125,8 @@ emit_hash = "9eff56564175c641b9185f4ca56d4e22d22b5cddb149558d64d930e783635acd"
 name = "cost-scale"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/cost-scale.md"
-source_hash = "16343316042a24a1d7f797ddd5d55f91ecccd963cbe199a5fe757c22e68319e1"
-emit_hash = "16343316042a24a1d7f797ddd5d55f91ecccd963cbe199a5fe757c22e68319e1"
+source_hash = "0334f1f29581f0d6e23cd73eb2e36f2fd9938dba0d754a24b52c87fd9f03d599"
+emit_hash = "0334f1f29581f0d6e23cd73eb2e36f2fd9938dba0d754a24b52c87fd9f03d599"
 
 [[supporting-doc]]
 name = "cut"
@@ -139,50 +139,50 @@ emit_hash = "40907d5e0be2932bcefb8db3657f3530fb5b1beb0771e6d2b4bed9cda5e7b920"
 name = "derived-state"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/derived-state.md"
-source_hash = "2f61c0ce729dda24cbbeede388369d2823ef2ad4685f55d05251bd7e54c694cc"
-emit_hash = "2f61c0ce729dda24cbbeede388369d2823ef2ad4685f55d05251bd7e54c694cc"
+source_hash = "a23584d98a5eec2e9d67c3ed2c0fc339498f0270da8f411de9c8841c8b78d258"
+emit_hash = "a23584d98a5eec2e9d67c3ed2c0fc339498f0270da8f411de9c8841c8b78d258"
 
 [[supporting-doc]]
 name = "disciplines"
 host = "skill:design"
 source_path = ".claude/skills/design/disciplines.md"
-source_hash = "341450ff7455491a67e4fb6c37a206a5c52176b1ca9e78a3de2c5e9b78abf191"
-emit_hash = "341450ff7455491a67e4fb6c37a206a5c52176b1ca9e78a3de2c5e9b78abf191"
+source_hash = "53b7d05d45851a6efd7db9e28c47f4799d538a03d3c97e0085adb9f798723962"
+emit_hash = "53b7d05d45851a6efd7db9e28c47f4799d538a03d3c97e0085adb9f798723962"
 
 [[supporting-doc]]
 name = "export-earns-consumer"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/export-earns-consumer.md"
-source_hash = "76449ba6c7a61982bbb23e580fdcfd6b2ec8476257b81573faca3c925c3b182a"
-emit_hash = "76449ba6c7a61982bbb23e580fdcfd6b2ec8476257b81573faca3c925c3b182a"
+source_hash = "e5df5af1976182b810166f05ab7c11f84922fe893925eab8faae83a09fd44d22"
+emit_hash = "e5df5af1976182b810166f05ab7c11f84922fe893925eab8faae83a09fd44d22"
 
 [[supporting-doc]]
 name = "fix-at-the-mechanism"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/fix-at-the-mechanism.md"
-source_hash = "b10bebecb7fd54b6949b15d74a900da1a2a693e5357fc82382ce523e19325357"
-emit_hash = "b10bebecb7fd54b6949b15d74a900da1a2a693e5357fc82382ce523e19325357"
+source_hash = "5351983446e2337118794913bd4549fe9486568ef94c3d5efbad091484ae2ea2"
+emit_hash = "5351983446e2337118794913bd4549fe9486568ef94c3d5efbad091484ae2ea2"
 
 [[supporting-doc]]
 name = "fix-ships-its-test"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/fix-ships-its-test.md"
-source_hash = "92b3624574ce466f79e0c275a7ab5009f705cd38c5ea841dc4b4296c536a9a73"
-emit_hash = "92b3624574ce466f79e0c275a7ab5009f705cd38c5ea841dc4b4296c536a9a73"
+source_hash = "65edaa23b756c5dce5e49898dbfe69c1305bb2f10b5ac9d113b6a0f2a5649550"
+emit_hash = "65edaa23b756c5dce5e49898dbfe69c1305bb2f10b5ac9d113b6a0f2a5649550"
 
 [[supporting-doc]]
 name = "flat-tree"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/flat-tree.md"
-source_hash = "05d03c2974299cab57efea16951d48fb9d48f450f34619d7b7aec5e146135247"
-emit_hash = "05d03c2974299cab57efea16951d48fb9d48f450f34619d7b7aec5e146135247"
+source_hash = "0596a817047a9ecce15da56bdec4ff3043b16e95db4c4ddab4b0c861ae2a8c10"
+emit_hash = "0596a817047a9ecce15da56bdec4ff3043b16e95db4c4ddab4b0c861ae2a8c10"
 
 [[supporting-doc]]
 name = "gauntlet"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/gauntlet.md"
-source_hash = "f112127ae72fa26dd76e652eb2283627fe499aa3a0303c213b1abc6be7cb6d9e"
-emit_hash = "f112127ae72fa26dd76e652eb2283627fe499aa3a0303c213b1abc6be7cb6d9e"
+source_hash = "da537736da61b5450b2961fd34b5e6309331434f39174550a52f0eb6878723df"
+emit_hash = "da537736da61b5450b2961fd34b5e6309331434f39174550a52f0eb6878723df"
 
 [[supporting-doc]]
 name = "land-a-ruling"
@@ -195,29 +195,29 @@ emit_hash = "43eaacea0c042d14768dc0ff751a04ec2c190cc071a09988f6615920de5caa80"
 name = "libraries-first"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/libraries-first.md"
-source_hash = "c807b58845c3b1b4e45ec4812aaa1b43dbeb93c64f67cb1e66f14b27c4a90336"
-emit_hash = "c807b58845c3b1b4e45ec4812aaa1b43dbeb93c64f67cb1e66f14b27c4a90336"
+source_hash = "5d1168bbd60098856b02e96006698138c79fa1b86cc1d80c7036c7da8eda4f4e"
+emit_hash = "5d1168bbd60098856b02e96006698138c79fa1b86cc1d80c7036c7da8eda4f4e"
 
 [[supporting-doc]]
 name = "narration"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/narration.md"
-source_hash = "959366cc671d362c1c3735dee264854c3c89e92aea5bdcc1753db7cbb531ac7d"
-emit_hash = "959366cc671d362c1c3735dee264854c3c89e92aea5bdcc1753db7cbb531ac7d"
+source_hash = "5a68b7c5aecc83c157de9b91bacf563194a2087ff837e523b865d5758bb63c34"
+emit_hash = "5a68b7c5aecc83c157de9b91bacf563194a2087ff837e523b865d5758bb63c34"
 
 [[supporting-doc]]
 name = "non-vacuous"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/non-vacuous.md"
-source_hash = "a48b4bb13781e0c40b25bcd03918c40963c3d0220013a4a71e1367e0bde87e97"
-emit_hash = "a48b4bb13781e0c40b25bcd03918c40963c3d0220013a4a71e1367e0bde87e97"
+source_hash = "be47f71b4b6dc6183d1d7486b82932c505fcfbf1d4e169001f9aa5f0fb4879ec"
+emit_hash = "be47f71b4b6dc6183d1d7486b82932c505fcfbf1d4e169001f9aa5f0fb4879ec"
 
 [[supporting-doc]]
 name = "one-job-one-home"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/one-job-one-home.md"
-source_hash = "aa4f3fa75a59fbf6135a07b1802e9bafd1991c3e5487703d0fa0d96419a2c462"
-emit_hash = "aa4f3fa75a59fbf6135a07b1802e9bafd1991c3e5487703d0fa0d96419a2c462"
+source_hash = "230ddb68820a063c6da73bef7b9e362c623c458927e88f1ba2b19d6dd8cdc696"
+emit_hash = "230ddb68820a063c6da73bef7b9e362c623c458927e88f1ba2b19d6dd8cdc696"
 
 [[supporting-doc]]
 name = "park-a-thread"
@@ -230,29 +230,29 @@ emit_hash = "ac5b47c88046212ababb9829ebde03495d32db61ab1b2655c18d33e830f390ed"
 name = "provider-face"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/provider-face.md"
-source_hash = "7d0a49134964b4b9fe603f87278d0b5890b8d4eb0d2efec71f2d924ab5b21821"
-emit_hash = "7d0a49134964b4b9fe603f87278d0b5890b8d4eb0d2efec71f2d924ab5b21821"
+source_hash = "23d5956b82c560f1f680e2c1b0144b5f615d12c5937c17d4f0b16f5f05e48fe3"
+emit_hash = "23d5956b82c560f1f680e2c1b0144b5f615d12c5937c17d4f0b16f5f05e48fe3"
 
 [[supporting-doc]]
 name = "reader-reports"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/reader-reports.md"
-source_hash = "3e9aa8d6fe82f0e326b380a88c56830e59849530ddb89e24062bfcdda4107da6"
-emit_hash = "3e9aa8d6fe82f0e326b380a88c56830e59849530ddb89e24062bfcdda4107da6"
+source_hash = "c7dffbe4ded4ed06b7539b233db57e547f1d0b8cc5c1bda40b97695380567e36"
+emit_hash = "c7dffbe4ded4ed06b7539b233db57e547f1d0b8cc5c1bda40b97695380567e36"
 
 [[supporting-doc]]
 name = "seam-gate"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/seam-gate.md"
-source_hash = "5670808fd014b2e2e854c05580060b74968e43257fd8dd7f52e221af338e225b"
-emit_hash = "5670808fd014b2e2e854c05580060b74968e43257fd8dd7f52e221af338e225b"
+source_hash = "8bfa1649f9971715e6b3bd14674a95109b37d86cbe084efba57334e05946d79f"
+emit_hash = "8bfa1649f9971715e6b3bd14674a95109b37d86cbe084efba57334e05946d79f"
 
 [[supporting-doc]]
 name = "shared-concept"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/shared-concept.md"
-source_hash = "0208849a25fa45fc0b82ce1fdc30a3ed724505e9564d5376d9d889b6a312cf23"
-emit_hash = "0208849a25fa45fc0b82ce1fdc30a3ed724505e9564d5376d9d889b6a312cf23"
+source_hash = "027182be9f9e22cbf911846fd8c9226d894308307b9b1531b6741c50ac202634"
+emit_hash = "027182be9f9e22cbf911846fd8c9226d894308307b9b1531b6741c50ac202634"
 
 [[declaration.kind]]
 name = "directive"
@@ -311,7 +311,7 @@ leaves = ["title", "level", "outcome", "check", "serves"]
 name = "requirement"
 unit_shape = "file"
 shape = "fields"
-leaves = ["kind", "required", "clauses", "verifier"]
+leaves = ["kind", "required", "clauses", "verifier", "fill"]
 
 [[declaration.kind]]
 name = "route"
@@ -1197,10 +1197,10 @@ rendered_chars = 16
 host = "rule:design"
 kind = "directive"
 key = "pointer"
-leaves = { says = "For a procedure in this area, use the `design` skill: it routes to one topic per procedure.", serves = ["root/requirement/design-standard"] }
+leaves = { says = "For a procedure or standard in this area, use the `design` skill: it routes to one topic per procedure or standard.", serves = ["root/requirement/design-standard"] }
 placed_edges = []
 rendered_lines = 1
-rendered_chars = 91
+rendered_chars = 115
 
 [[declaration.nested_member]]
 host = "rule:design"
@@ -1238,10 +1238,10 @@ rendered_chars = 683
 host = "rule:engineering"
 kind = "directive"
 key = "pointer"
-leaves = { says = "For a procedure in this area, use the `engineering` skill: it routes to one topic per procedure.", serves = ["root/requirement/engineering-standard"] }
+leaves = { says = "For a standard in this area, use the `engineering` skill: it routes to one topic per standard.", serves = ["root/requirement/engineering-standard"] }
 placed_edges = []
 rendered_lines = 1
-rendered_chars = 96
+rendered_chars = 94
 
 [[declaration.nested_member]]
 host = "rule:engineering"
@@ -1998,8 +1998,8 @@ kind = "invariant"
 key = "neighbors-named"
 leaves = { fix = "skill:design/supporting-doc/check-the-neighbors/procedure/check-the-neighbors", held = "review", holder = "the read of the design", level = "2", rule = "Before a new surface, name the existing surfaces that might already do its job: verbs, kinds, patterns, hooks.", serves = ["root/requirement/design-standard"], tell = "a design that adds a verb, kind, pattern, hook or skill and names nothing it extends or replaces", title = "A new surface names its neighbors", why = "A second home for one job is the defect a design most often ships." }
 placed_edges = ["fix"]
-rendered_lines = 9
-rendered_chars = 417
+rendered_lines = 11
+rendered_chars = 418
 
 [[declaration.nested_member]]
 host = "skill:design/supporting-doc/disciplines"
@@ -2007,8 +2007,8 @@ kind = "invariant"
 key = "paused-thread-parked"
 leaves = { fix = "skill:design/supporting-doc/park-a-thread/procedure/park-a-thread", held = "review", holder = "the read of the ledger at session open", level = "2", rule = "A design that opens a deeper layer parks the paused thread in the working-context ledger, naming what it still owes, before following the new one.", serves = ["root/requirement/design-standard"], tell = "a ruling that lands a deeper layer while the thread above it owes points no ledger entry names", title = "A paused thread is parked" }
 placed_edges = ["fix"]
-rendered_lines = 7
-rendered_chars = 379
+rendered_lines = 9
+rendered_chars = 380
 
 [[declaration.nested_member]]
 host = "skill:design/supporting-doc/disciplines"
@@ -2016,8 +2016,8 @@ kind = "invariant"
 key = "ruling-carries-every-point"
 leaves = { fix = "skill:design/supporting-doc/land-a-ruling/procedure/land-a-ruling", held = "review", holder = "the read of the ruling against its conversation", level = "2", rule = "A ruling carries every point its design conversation settled: list them and check each against the spec text before committing.", serves = ["root/requirement/design-standard"], tell = "a point the conversation settled that the committed spec text omits", title = "A ruling carries every point its conversation settled" }
 placed_edges = ["fix"]
-rendered_lines = 7
-rendered_chars = 370
+rendered_lines = 9
+rendered_chars = 371
 
 [[declaration.nested_member]]
 host = "skill:design/supporting-doc/disciplines"
@@ -2025,8 +2025,8 @@ kind = "invariant"
 key = "ruling-lands-where-it-governs"
 leaves = { fix = "skill:design/supporting-doc/land-a-ruling/procedure/land-a-ruling", held = "review", holder = "the read of the `specs:` commit", level = "2", rule = "A ruling lands in the section it governs, one ruling per `specs:` commit, with its why and any rejected alternative in the commit body, and deletes its question file in the same commit.", serves = ["root/requirement/design-standard"], tell = "a `specs:` commit carrying two rulings, a ruling outside the section it changes, or a question file that outlives its ruling", title = "A ruling lands where it governs" }
 placed_edges = ["fix"]
-rendered_lines = 7
-rendered_chars = 447
+rendered_lines = 9
+rendered_chars = 448
 
 [[declaration.nested_member]]
 host = "skill:design/supporting-doc/disciplines"
@@ -2034,8 +2034,8 @@ kind = "invariant"
 key = "runtime-claims-cited"
 leaves = { held = "review", holder = "the read of the claim", level = "2", rule = "A claim about a tool's runtime behavior carries a doc cite or a probe with its version, never memory.", serves = ["root/requirement/design-standard"], tell = "a claim about Claude Code, npm, git or an API with no URL, retrieval date or probe beside it", title = "A runtime claim is cited" }
 placed_edges = []
-rendered_lines = 5
-rendered_chars = 269
+rendered_lines = 7
+rendered_chars = 270
 
 [[declaration.nested_member]]
 host = "skill:design/supporting-doc/disciplines"
@@ -2320,8 +2320,8 @@ compilations) is hoisted by design: whole-input work computes once per run and i
 shared, never recomputed per kind, member, or call site. The expectation is
 enforced the only way this repository enforces expectations: decidably.""" }
 placed_edges = []
-rendered_lines = 11
-rendered_chars = 578
+rendered_lines = 13
+rendered_chars = 579
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/derived-state"
@@ -2346,8 +2346,8 @@ is a bug class no compiler checks. The product already holds this bar for its ow
 artifacts (`pipeline.md`, "Emit": derived facts are computed, never authored
 twice); the code holds it for itself.""" }
 placed_edges = []
-rendered_lines = 11
-rendered_chars = 509
+rendered_lines = 13
+rendered_chars = 510
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/export-earns-consumer"
@@ -2381,8 +2381,8 @@ Public surface with no consumer is residue: an export born as scaffolding
 outlives its scaffold and becomes API someone must excavate later. It is
 grep-verifiable, so the sweep holds it mechanically.""" }
 placed_edges = []
-rendered_lines = 10
-rendered_chars = 409
+rendered_lines = 12
+rendered_chars = 410
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/fix-at-the-mechanism"
@@ -2417,8 +2417,8 @@ discovery override precedent was not "also read this one gitignored path" but "a
 committed kind's declared claim overrides discovery's presumptions, for exactly
 its scope."""" }
 placed_edges = []
-rendered_lines = 13
-rendered_chars = 583
+rendered_lines = 15
+rendered_chars = 584
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/fix-ships-its-test"
@@ -2442,8 +2442,8 @@ kind = "invariant"
 key = "entry-tests-red-on-base"
 leaves = { check = "root/tool/flume", held = "check", holder = "flume's judge, through the runner that finds each line's test.", level = "2", rule = "Every `tests[]` line of a build entry names a test that passes on the merged tree and fails on the base.", tell = "a `tests[]` line the judge reports green on the base, or unnamed.", title = "A build entry's test lines fail on the base" }
 placed_edges = []
-rendered_lines = 5
-rendered_chars = 305
+rendered_lines = 7
+rendered_chars = 306
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/fix-ships-its-test"
@@ -2454,8 +2454,8 @@ The cost section's "lands with its count-pin," generalized past performance: a
 walk fix with its walk-count pin, a seam fix with its gauntlet cell, a false green
 with its real assertion.""" }
 placed_edges = ["through"]
-rendered_lines = 9
-rendered_chars = 433
+rendered_lines = 11
+rendered_chars = 434
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/flat-tree"
@@ -2468,8 +2468,8 @@ small trees," and tree structure deteriorates where flat lists cannot (matklad,
 "Large Rust Workspaces", retrieved 2026-07-17). Directories are not adopted ahead
 of a genuine multi-crate need, which no part of the tree has.""" }
 placed_edges = []
-rendered_lines = 11
-rendered_chars = 670
+rendered_lines = 13
+rendered_chars = 671
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/gauntlet"
@@ -2501,8 +2501,8 @@ surfaced them came from a real corpus using feature *combinations*. Each additio
 pays its composition cost once, at ship time, instead of in a consumer's repo
 later.""" }
 placed_edges = []
-rendered_lines = 10
-rendered_chars = 470
+rendered_lines = 12
+rendered_chars = 471
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/libraries-first"
@@ -2534,8 +2534,8 @@ leaves = { held = "review", holder = "review; the sanctioned set in CLAUDE.md.",
 a hand-rolled glob, walk, parse or diff where a sanctioned crate
 carries the mechanic.""", title = "Libraries before hand-rolls", why = "A hand-rolled reimplementation of a solved mechanic is the same residue class as a second home for one job." }
 placed_edges = []
-rendered_lines = 8
-rendered_chars = 320
+rendered_lines = 10
+rendered_chars = 321
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/narration"
@@ -2572,8 +2572,8 @@ is the point: it loads exactly when an agent opens the code it governs, and it
 moves in the same diff as that code (measured: remote narration rots in days,
 adjacent narration held).""" }
 placed_edges = []
-rendered_lines = 13
-rendered_chars = 659
+rendered_lines = 15
+rendered_chars = 660
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/narration"
@@ -2615,8 +2615,8 @@ Three field incidents in one week were the same silence: a judge whose input set
 collapsed to zero kept passing. Loud-or-nothing (intent.md, invariant 6) gets its
 code-level enforcement here.""" }
 placed_edges = []
-rendered_lines = 9
-rendered_chars = 408
+rendered_lines = 11
+rendered_chars = 409
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/one-job-one-home"
@@ -2682,8 +2682,8 @@ in prose that a structure already knows ("seven families"); a value built by
 hand beside its builder; a "keep in sync" or "mirror of" comment, which is
 usually a downgrade's tell.""", title = "One job, one home", why = "A job the tree already performs, performed again beside itself, is two homes to keep in step and the first place a defect hides." }
 placed_edges = []
-rendered_lines = 10
-rendered_chars = 505
+rendered_lines = 12
+rendered_chars = 506
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/provider-face"
@@ -2699,8 +2699,8 @@ engine. The SDK mirrors the seam: `builtins` + `claude-code` are the provider
 face of the authoring layer, and `generated/` is the machine-written ts-rs
 boundary between the two languages.""" }
 placed_edges = []
-rendered_lines = 14
-rendered_chars = 836
+rendered_lines = 16
+rendered_chars = 837
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/reader-reports"
@@ -2714,8 +2714,8 @@ drop, and a regenerate that writes the document back without it destroys the
 author's bytes. Every consumed value lands somewhere a verdict can see: a member,
 an opaque field, or a finding naming it.""" }
 placed_edges = []
-rendered_lines = 11
-rendered_chars = 565
+rendered_lines = 13
+rendered_chars = 566
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/seam-gate"
@@ -2752,8 +2752,8 @@ bytes pin self-agreement, and a reader driven over hand-authored rows re-authors
 the writer's vocabulary by the tester's hand. A shipped release paid for this
 when a wire label serialized in one spelling and read in another passed both.""" }
 placed_edges = []
-rendered_lines = 11
-rendered_chars = 619
+rendered_lines = 13
+rendered_chars = 620
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/shared-concept"
@@ -2804,8 +2804,8 @@ it: a parallel vec beside the canonical edge set, an XOR branch where template
 layers are a union, a deletable class the ledger never learned. The treatment is
 shape, so it lives here.""" }
 placed_edges = []
-rendered_lines = 13
-rendered_chars = 668
+rendered_lines = 15
+rendered_chars = 669
 
 [[declaration.nested_member]]
 host = "skill:release"
@@ -3236,7 +3236,7 @@ project = ".temper/tsconfig.json"
 [[declaration.input]]
 member = "skill:engineering/supporting-doc/shared-concept"
 source_path = "src/drift.rs"
-import_hash = "5c2db3170bb45e0286dc5db3b5591050bc71b65a46001ebab002155fc296b2f7"
+import_hash = "913a7b661959d17e6843e2aeea82097e10c9d31b32c39226db89de5f71aa9636"
 
 [[declaration.input]]
 member = "skill:engineering/supporting-doc/gauntlet"
@@ -3246,7 +3246,7 @@ import_hash = "6790b44f6b25867cf1a3d4095b97f580b5b44f3cc8cb1b21bb2ed39f49dbd614"
 [[declaration.input]]
 member = "skill:engineering/supporting-doc/cost-scale"
 source_path = "tests/it/check_cost.rs"
-import_hash = "00ddfb5736f135d102a5dd07a374aba1186c2d4b04f8301b3a8ef7e53ac2496b"
+import_hash = "f0d71f774323e3ec4a61de0ea8ebde6ce591c80a5471e54753c6b8730460c282"
 
 [[declaration.input]]
 member = "skill:engineering/supporting-doc/fix-ships-its-test"
