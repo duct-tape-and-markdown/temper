@@ -740,7 +740,8 @@ function toolName(init: Tool): string {
  * Build a tool member. Absent an init, the tool is the temper package's bin.
  *
  * # Throws
- * If a variant's value is blank, or the init carries more than one variant.
+ * If a variant's value is blank, the init carries more than one variant, or a `file`
+ * runs through a `node_modules` directory.
  */
 function toolMember(init: ToolInit = TEMPER_TOOL): Member {
   const variants = (["package", "file", "system"] as const).filter((key) => key in init);
@@ -758,6 +759,14 @@ function toolMember(init: ToolInit = TEMPER_TOOL): Member {
     if (typeof value !== "string" || value.trim() === "") {
       throw new Error(`tool: \`${key}\` is blank — a tool names what it runs.`);
     }
+  }
+  // An installed file is per machine and uncommitted (pnpm's `.bin` shim embeds the
+  // checkout's absolute path), so its fingerprint holds only in the emitting checkout.
+  if ("file" in variant && variant.file.split(/[\\/]/).includes("node_modules")) {
+    throw new Error(
+      `tool: \`${variant.file}\` runs through a \`node_modules\` directory, which a package manager installs per machine — ` +
+        "declare the package form `{ package, bin, project? }` instead, whose anchored `.bin` path its lockfile pins.",
+    );
   }
   const tool = variant as Tool;
   return toolKind({ ...tool, name: name ?? toolName(tool) });
