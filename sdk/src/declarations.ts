@@ -1050,6 +1050,7 @@ function requirementRows(harness: Harness): RequirementRow[] {
       clauses: (requirement.clauses ?? []).map((clause) => clauseRow(clause)),
       verifier: verifierRow(requirement.verifier),
       prose: requirement.prose,
+      ...(requirement.fill === undefined ? {} : { fill: requirement.fill }),
     }));
 }
 

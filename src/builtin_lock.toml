@@ -252,7 +252,7 @@ guidance = "leave `version` unset while iterating, so the commit SHA drives upda
 name = "requirement"
 unit_shape = "file"
 shape = "fields"
-leaves = ["kind", "required", "clauses", "verifier"]
+leaves = ["kind", "required", "clauses", "verifier", "fill"]
 
 [[declaration.kind]]
 name = "rule"

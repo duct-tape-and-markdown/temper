@@ -19,6 +19,7 @@ export type { EmbeddedMemberCollectionEntry } from "./EmbeddedMemberCollectionEn
 export type { FeatureValue } from "./FeatureValue.js";
 export type { Features } from "./Features.js";
 export type { FencedBlock } from "./FencedBlock.js";
+export type { Fill } from "./Fill.js";
 export type { IncludeRow } from "./IncludeRow.js";
 export type { InputRow } from "./InputRow.js";
 export type { KindFactRow } from "./KindFactRow.js";

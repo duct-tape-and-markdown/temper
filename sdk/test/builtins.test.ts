@@ -642,6 +642,19 @@ test("a gate hook declaring satisfies fills its requirement", () => {
   assert.deepEqual(gateHook({ event: "SessionStart" }).satisfies, []);
 });
 
+test("a requirement's fill leaf lowers onto its row, and an unset fill lowers none", () => {
+  const h = harness({
+    members: [],
+    require: {
+      tenet: requirement({ prose: "a principle nodes carry", fill: "edges" }),
+      plain: requirement({ prose: "a demand members fill" }),
+    },
+  });
+  const rows = compileDeclarations(h).requirements;
+  assert.equal(rows.find((row) => row.name === "tenet")?.fill, "edges");
+  assert.equal(rows.find((row) => row.name === "plain")?.fill, undefined);
+});
+
 test("tapHookRegistration composes the tap's one command handler inside its matcher group", () => {
   // The provider fact `tapHookRows` fills: a synthesized tap hook is an ordinary matcher
   // group, so its `type`/`command` sit inside the single handler and only the `matcher`

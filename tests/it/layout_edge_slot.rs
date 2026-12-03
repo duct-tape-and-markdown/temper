@@ -46,6 +46,7 @@ fn guide_features(fills: &[String]) -> Features {
 /// A named requirement the coverage gate ranges over — `required`, no other facet.
 fn requirement(name: &str) -> Requirement {
     Requirement {
+        fill: Default::default(),
         name: name.to_string(),
         prose: Some(format!("the intent behind {name}")),
         kind: None,
@@ -99,6 +100,8 @@ fn a_satisfies_edge_slot_derives_fill_rows_the_gate_and_read_verbs_range_over() 
         coverage::check(
             &requirements,
             &features,
+            &[],
+            &Default::default(),
             &common::shipped_requirement_clauses()
         )
         .is_empty(),
@@ -158,6 +161,8 @@ fn a_dangling_satisfies_edge_slot_entry_refuses_through_the_existing_coverage_re
     let diagnostics = coverage::check(
         &BTreeMap::new(),
         &features,
+        &[],
+        &Default::default(),
         &common::shipped_requirement_clauses(),
     );
     let dangling: Vec<_> = diagnostics

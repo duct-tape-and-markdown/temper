@@ -21,9 +21,43 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::check::{Diagnostic, Severity};
-use crate::compose::Requirement;
-use crate::contract::{Clause, Predicate};
+use crate::compose::{Fill, Requirement};
+use crate::contract::{Clause, Predicate, ROOT_OWNER};
 use crate::extract::Features;
+use crate::graph::ResolvedEdge;
+use crate::member_address::nested_address;
+
+/// The one fill count `check` and `explain` read for `requirement`: the members among
+/// `artifacts` whose `satisfies` names it, and — under [`Fill::Edges`] — each resolved
+/// field edge targeting its own node, recognized by the requirement kind the edge
+/// reaches (`requirement_kinds`), never by the field's name.
+#[must_use]
+pub fn fill_count<'a>(
+    requirement: &Requirement,
+    artifacts: impl IntoIterator<Item = &'a Features>,
+    edges: &[ResolvedEdge],
+    requirement_kinds: &BTreeSet<String>,
+) -> usize {
+    let name = requirement.name.as_str();
+    let satisfiers = artifacts
+        .into_iter()
+        .filter(|features| features.satisfies.iter().any(|target| target == name))
+        .count();
+    match requirement.fill {
+        Fill::Satisfiers => satisfiers,
+        Fill::Edges => {
+            satisfiers
+                + edges
+                    .iter()
+                    .filter(|edge| {
+                        let (kind, id) = &edge.to;
+                        requirement_kinds.contains(kind)
+                            && *id == nested_address(ROOT_OWNER, kind, name)
+                    })
+                    .count()
+        }
+    }
+}
 
 /// Gate referential coverage over the declared requirements and the authored
 /// `satisfies` edges, under the `requirement` kind's `clauses`:
@@ -41,6 +75,8 @@ use crate::extract::Features;
 pub fn check(
     requirements: &BTreeMap<String, Requirement>,
     artifacts: &[Features],
+    edges: &[ResolvedEdge],
+    requirement_kinds: &BTreeSet<String>,
     clauses: &[Clause],
 ) -> Vec<Diagnostic> {
     let mut diagnostics = Vec::new();
@@ -52,17 +88,19 @@ pub fn check(
     if let Some((clause, min, max)) = fill {
         // Iteration is over the name-sorted `BTreeMap`, so the diagnostic set is stable.
         for (name, requirement) in requirements {
-            let filled = artifacts
-                .iter()
-                .filter(|features| features.satisfies.iter().any(|target| target == name))
-                .count();
+            let filled = fill_count(requirement, artifacts, edges, requirement_kinds);
             if (min..=max).contains(&filled) {
                 continue;
             }
             let message = if filled == 0 {
-                format!(
-                    "requirement `{name}` is unfilled: no artifact declares a `satisfies` link naming it"
-                )
+                match requirement.fill {
+                    Fill::Satisfiers => format!(
+                        "requirement `{name}` is unfilled: no artifact declares a `satisfies` link naming it"
+                    ),
+                    Fill::Edges => format!(
+                        "requirement `{name}` is unfilled: no `satisfies` link names it and no declared edge reaches it"
+                    ),
+                }
             } else {
                 format!(
                     "requirement `{name}` is filled by {filled} artifact(s), outside its fill bound of {min}..={max}"
@@ -119,7 +157,13 @@ mod tests {
     ) -> Vec<Diagnostic> {
         let shipped = crate::builtin::contract(crate::compose::REQUIREMENT_KIND)
             .expect("the requirement kind ships a default contract");
-        super::check(requirements, artifacts, &shipped.clauses)
+        super::check(
+            requirements,
+            artifacts,
+            &[],
+            &Default::default(),
+            &shipped.clauses,
+        )
     }
 
     /// A minimal [`Features`] carrying just an id and its `satisfies` edges — the
@@ -136,6 +180,7 @@ mod tests {
     /// requirement is the pure opt-in-coverage form the gate ranges over.
     fn requirement(name: &str, prose: Option<&str>, required: bool) -> Requirement {
         Requirement {
+            fill: Default::default(),
             name: name.to_string(),
             prose: prose.map(str::to_string),
             kind: None,
@@ -231,6 +276,46 @@ mod tests {
     }
 
     #[test]
+    fn a_max_bound_under_fill_edges_counts_the_edges_a_satisfying_members_nodes_inherit() {
+        // `guide` satisfies `tenet`, and its composed node inherits an edge to the same
+        // requirement: under `edges` that is two, past a max of one.
+        let mut tenet = requirement("tenet", None, true);
+        tenet.fill = Fill::Edges;
+        let requirements = BTreeMap::from([("tenet".to_string(), tenet)]);
+        let artifacts = vec![artifact("guide", &["tenet"])];
+        let edges = vec![ResolvedEdge {
+            from: (
+                "principle".to_string(),
+                "guide:guide/principle/p".to_string(),
+            ),
+            field: "serves".to_string(),
+            to: (
+                crate::compose::REQUIREMENT_KIND.to_string(),
+                nested_address(ROOT_OWNER, crate::compose::REQUIREMENT_KIND, "tenet"),
+            ),
+        }];
+        let kinds = BTreeSet::from([crate::compose::REQUIREMENT_KIND.to_string()]);
+        let mut shipped = crate::builtin::contract(crate::compose::REQUIREMENT_KIND)
+            .expect("the requirement kind ships a default contract")
+            .clauses;
+        for clause in &mut shipped {
+            if let Predicate::Count { .. } = clause.predicate {
+                clause.predicate = Predicate::Count { min: 1, max: 1 };
+            }
+        }
+
+        let diagnostics = super::check(&requirements, &artifacts, &edges, &kinds, &shipped);
+        assert_eq!(diagnostics.len(), 1, "{diagnostics:?}");
+        assert_eq!(diagnostics[0].rule, REQUIREMENT_UNFILLED_RULE);
+        assert!(diagnostics[0].message.contains("filled by 2"));
+
+        // The default fill counts the satisfier alone, inside the bound.
+        let mut default = requirements;
+        default.get_mut("tenet").unwrap().fill = Fill::Satisfiers;
+        assert!(super::check(&default, &artifacts, &edges, &kinds, &shipped).is_empty());
+    }
+
+    #[test]
     fn a_contract_binding_neither_clause_judges_nothing() {
         let requirements = BTreeMap::from([(
             "dev-standards".to_string(),
@@ -238,7 +323,7 @@ mod tests {
         )]);
         let artifacts = vec![artifact("stray-skill", &["ghost"])];
 
-        assert!(super::check(&requirements, &artifacts, &[]).is_empty());
+        assert!(super::check(&requirements, &artifacts, &[], &BTreeSet::new(), &[]).is_empty());
     }
 
     #[test]

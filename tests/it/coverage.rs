@@ -532,3 +532,102 @@ fn a_harness_require_requirement_keeps_the_fill_default_and_refuses_unfilled() {
         run.output
     );
 }
+
+/// A requirement only embedded nodes reach: a `guide` layout host nests one `principle`
+/// node whose `serves` edge targets the requirement `tenet`, and no member's `satisfies`
+/// names it.
+pub(crate) mod edges_fill {
+    use super::*;
+    use std::collections::BTreeMap;
+    use std::path::Path;
+
+    use temper::compose::Fill;
+    use temper::drift::{LayoutRow, NestedMemberRow};
+    use temper::extract::Leaf;
+
+    fn guide_kind() -> KindFactRow {
+        KindFactRow {
+            content: Some(LayoutRow {
+                regions: vec![common::field_region("purpose")],
+            }),
+            templates: vec![TemplateRow {
+                kind: "principle".to_string(),
+                path: None,
+            }],
+            ..common::kind_facts("guide", "specs", "guide.md")
+        }
+    }
+
+    fn nested(host: &str, kind: &str, key: &str, serves: Option<&str>) -> NestedMemberRow {
+        NestedMemberRow {
+            host: host.to_string(),
+            kind: kind.to_string(),
+            key: key.to_string(),
+            leaves: serves
+                .map(|target| {
+                    BTreeMap::from([(
+                        "serves".to_string(),
+                        Leaf::Addresses(vec![target.to_string()]),
+                    )])
+                })
+                .unwrap_or_default(),
+            collections: Vec::new(),
+            placed_edges: None,
+            rendered_lines: None,
+            rendered_chars: None,
+        }
+    }
+
+    /// Write the fixture with `tenet` declaring `fill`.
+    pub(crate) fn write(root: &Path, fill: Option<Fill>) {
+        fs::write(root.join("specs/guide.md"), "# Purpose\nA guide.\n").unwrap();
+        common::write_lock(
+            root,
+            Declarations {
+                kinds: vec![guide_kind()],
+                assembly: vec![common::edge("principle", "serves", "requirement")],
+                nested_members: vec![
+                    nested(
+                        "guide:guide",
+                        "principle",
+                        "p",
+                        Some("root/requirement/tenet"),
+                    ),
+                    nested("root", "requirement", "tenet", None),
+                ],
+                requirements: vec![drift::RequirementRow {
+                    fill,
+                    ..common::requirement("tenet", true, None)
+                }],
+                ..Declarations::default()
+            },
+            Vec::new(),
+        );
+    }
+
+    #[test]
+    fn a_requirement_declaring_fill_edges_is_filled_by_an_embedded_nodes_edge_reaching_it() {
+        let root = common::scaffold("fill-edges-filled");
+        write(&root, Some(Fill::Edges));
+
+        let run = common::check_in(&root, &[], None);
+        assert!(
+            run.ok && !run.output.contains("requirement.count"),
+            "an embedded node's edge fills an `edges` requirement, got:\n{}",
+            run.output
+        );
+    }
+
+    #[test]
+    fn a_requirement_without_fill_edges_stays_unfilled_when_only_embedded_edges_reach_it() {
+        let root = common::scaffold("fill-edges-default");
+        write(&root, None);
+
+        let run = common::check_in(&root, &[], None);
+        assert!(
+            !run.ok && run.output.contains("requirement.count"),
+            "the default fill counts satisfiers alone, got:\n{}",
+            run.output
+        );
+    }
+}

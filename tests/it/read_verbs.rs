@@ -42,6 +42,7 @@ fn feature(id: &str, satisfies: &[&str]) -> Features {
 /// A `required`/advisory requirement with everything else defaulted.
 fn req(name: &str, required: bool) -> Requirement {
     Requirement {
+        fill: Default::default(),
         name: name.to_string(),
         prose: None,
         kind: None,
@@ -184,12 +185,17 @@ fn a_requirements_kind_facet_never_narrows_its_satisfier_set() {
 
     // The same corpus through the gate: no `requirement.count`, so read and verdict
     // state one fact between them.
-    let unfilled: Vec<String> =
-        coverage::check(&roster, &members, &common::shipped_requirement_clauses())
-            .into_iter()
-            .filter(|diagnostic| diagnostic.rule == "requirement.count")
-            .map(|diagnostic| diagnostic.artifact)
-            .collect();
+    let unfilled: Vec<String> = coverage::check(
+        &roster,
+        &members,
+        &[],
+        &Default::default(),
+        &common::shipped_requirement_clauses(),
+    )
+    .into_iter()
+    .filter(|diagnostic| diagnostic.rule == "requirement.count")
+    .map(|diagnostic| diagnostic.artifact)
+    .collect();
     assert!(
         unfilled.is_empty(),
         "the gate reports nothing unfilled over the same stream the read narrated as \
@@ -1877,6 +1883,7 @@ fn a_requirement_with_a_telemetry_verifier_narrates_the_field_strand() {
     let roster = BTreeMap::from([(
         "telemetry-req".to_string(),
         Requirement {
+            fill: Default::default(),
             name: "telemetry-req".to_string(),
             prose: None,
             kind: None,
@@ -1923,6 +1930,7 @@ fn a_requirement_with_no_telemetry_verifier_gets_no_field_strand() {
     let roster = BTreeMap::from([(
         "script-req".to_string(),
         Requirement {
+            fill: Default::default(),
             name: "script-req".to_string(),
             prose: None,
             kind: None,
@@ -1968,6 +1976,7 @@ fn a_requirement_telemetry_field_strand_shows_event_counts_per_satisfier() {
     let roster = BTreeMap::from([(
         "telemetry-req".to_string(),
         Requirement {
+            fill: Default::default(),
             name: "telemetry-req".to_string(),
             prose: None,
             kind: None,
@@ -2021,6 +2030,7 @@ fn a_requirement_telemetry_field_strand_names_zero_hit_satisfiers() {
     let roster = BTreeMap::from([(
         "telemetry-req".to_string(),
         Requirement {
+            fill: Default::default(),
             name: "telemetry-req".to_string(),
             prose: None,
             kind: None,
@@ -2067,6 +2077,7 @@ fn an_unfilled_telemetry_requirement_with_an_empty_log_narrates_the_field_strand
     let roster = BTreeMap::from([(
         "unfilled-telemetry-req".to_string(),
         Requirement {
+            fill: Default::default(),
             name: "unfilled-telemetry-req".to_string(),
             prose: None,
             kind: None,
@@ -2109,6 +2120,7 @@ fn an_unfilled_telemetry_requirement_narrates_records_against_the_declared_membe
     let roster = BTreeMap::from([(
         "unfilled-telemetry-req".to_string(),
         Requirement {
+            fill: Default::default(),
             name: "unfilled-telemetry-req".to_string(),
             prose: None,
             kind: None,
@@ -2514,10 +2526,16 @@ fn verdict_without_verifiers(
     members: &[Features],
 ) -> (Vec<String>, Vec<String>) {
     let render = |roster: &BTreeMap<String, Requirement>| -> Vec<String> {
-        coverage::check(roster, members, &common::shipped_requirement_clauses())
-            .into_iter()
-            .map(|d| format!("{} {}", d.rule, d.artifact))
-            .collect()
+        coverage::check(
+            roster,
+            members,
+            &[],
+            &Default::default(),
+            &common::shipped_requirement_clauses(),
+        )
+        .into_iter()
+        .map(|d| format!("{} {}", d.rule, d.artifact))
+        .collect()
     };
     let stripped: BTreeMap<String, Requirement> = roster
         .iter()
@@ -2585,11 +2603,17 @@ fn explain_names_a_requirement_with_no_verifier_as_unheld() {
     assert!(!out.contains("Held by"), "{out}");
 
     // The optional requirement's unfilled advisory is the fill clause's, not unheldness.
-    let unheld: Vec<String> = coverage::check(&roster, &[], &common::shipped_requirement_clauses())
-        .into_iter()
-        .map(|d| d.rule)
-        .filter(|rule| rule != "requirement.count")
-        .collect();
+    let unheld: Vec<String> = coverage::check(
+        &roster,
+        &[],
+        &[],
+        &Default::default(),
+        &common::shipped_requirement_clauses(),
+    )
+    .into_iter()
+    .map(|d| d.rule)
+    .filter(|rule| rule != "requirement.count")
+    .collect();
     assert!(
         unheld.is_empty(),
         "unheld is narration, never a finding: {unheld:?}"
@@ -4176,6 +4200,8 @@ fn overview_fixture() -> String {
         &roster,
         &[deploy_pattern()],
         &by_kind,
+        &[],
+        &Default::default(),
         &temper::telemetry::freshness(&[], false, std::time::SystemTime::now()),
         None,
     )
@@ -4273,6 +4299,8 @@ fn mixed_kinds_overview() -> String {
         &BTreeMap::new(),
         &[],
         &by_kind,
+        &[],
+        &Default::default(),
         &temper::telemetry::freshness(&[], false, std::time::SystemTime::now()),
         None,
     )
@@ -4620,4 +4648,27 @@ fn explain_without_a_layer_narrates_the_host_alone() {
         ],
         "the host's requirements alone, unmarked: {out}"
     );
+}
+
+#[test]
+fn explain_reports_the_edges_fill_count_check_judges() {
+    let root = common::scaffold("explain-fill-edges");
+    crate::coverage::edges_fill::write(&root, Some(temper::compose::Fill::Edges));
+
+    let narration = common::explain_in(&root, "requirement:tenet");
+    assert!(
+        narration.contains("required, filled by 1 edge(s)"),
+        "explain states the one edge check counts, got:\n{narration}"
+    );
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_temper"))
+        .current_dir(&root)
+        .arg("explain")
+        .output()
+        .unwrap();
+    let overview = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        overview.contains("`tenet` — required, filled by 1 edge(s)"),
+        "the overview reads the same count, got:\n{overview}"
+    );
+    assert!(common::check_in(&root, &[], None).ok);
 }

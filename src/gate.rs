@@ -1327,11 +1327,12 @@ fn gate_counted(
     let containment_edges = &resolved_edges_result.containment;
     // A requirement is one node, its root-hosted member's, so a member-grain clause over
     // its kind counts the satisfies, mention and runs arcs at it beside its containment.
+    let requirement_kinds = admissibility::requirement_kinds(&declarations.kinds);
     let mention_edges = graph::bind_requirement_nodes(
         mention_edges,
         &by_kind,
         &assembly_requirements,
-        &admissibility::requirement_kinds(&declarations.kinds),
+        &requirement_kinds,
     );
 
     // Mention route resolution: `emit` defers a mention naming a declared kind with no
@@ -1457,6 +1458,8 @@ fn gate_counted(
     diagnostics.extend(coverage::check(
         &requirements,
         &all_features,
+        resolved_edges,
+        &requirement_kinds,
         requirement_clauses,
     ));
 

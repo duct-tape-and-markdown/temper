@@ -52,6 +52,7 @@ use crate::admissibility;
 use crate::builtin_kind;
 use crate::compose::{self, Edge, Requirement};
 use crate::contract::{Contract, LoadMoment, Predicate};
+use crate::coverage;
 use crate::document::Satisfies;
 use crate::drift;
 use crate::extract::{self, Features, MemberAddress};
@@ -477,6 +478,7 @@ pub fn explain(
             roster,
             by_kind,
             &admissibility::requirement_kinds(kind_facts),
+            &graph::resolved_edges(edges, by_kind).resolved,
             tap_records,
             tap_older_version,
             name,
@@ -562,11 +564,14 @@ const HOST_MARK: &str = "[host]";
 /// target that answers `NotFound`; its member count reads off `by_kind`, and a
 /// requirement's coverage reads through the same join `check` counts.
 #[must_use]
+#[allow(clippy::too_many_arguments)]
 pub fn overview(
     contracts: &BTreeMap<String, Contract>,
     roster: &BTreeMap<String, Requirement>,
     patterns: &[drift::PatternRow],
     by_kind: &BTreeMap<&str, &[Features]>,
+    edges: &[ResolvedEdge],
+    requirement_kinds: &BTreeSet<String>,
     freshness: &str,
     joined: Option<&JoinedScopes<'_>>,
 ) -> String {
@@ -613,7 +618,13 @@ pub fn overview(
     let mut requirement_lines: Vec<(String, u8, String, String)> = roster
         .iter()
         .map(|(name, requirement)| {
-            let state = coverage_state(requirement.required, count_satisfiers(by_kind, name));
+            let filled = coverage::fill_count(
+                requirement,
+                by_kind.values().flat_map(|members| members.iter()),
+                edges,
+                requirement_kinds,
+            );
+            let state = coverage_state(requirement, filled);
             (
                 name.clone(),
                 0,
@@ -2572,6 +2583,7 @@ fn requirements(
     roster: &BTreeMap<String, Requirement>,
     by_kind: &BTreeMap<&str, &[Features]>,
     requirement_kinds: &BTreeSet<String>,
+    edges: &[ResolvedEdge],
     tap_records: &[TapRecord],
     tap_older_version: usize,
     name: &str,
@@ -2582,6 +2594,7 @@ fn requirements(
         &members,
         by_kind,
         requirement_kinds,
+        edges,
         roster,
         tap_records,
         tap_older_version,
@@ -2600,6 +2613,7 @@ fn requirement_detail(
     members: &[Member],
     by_kind: &BTreeMap<&str, &[Features]>,
     requirement_kinds: &BTreeSet<String>,
+    edges: &[ResolvedEdge],
     roster: &BTreeMap<String, Requirement>,
     tap_records: &[TapRecord],
     tap_older_version: usize,
@@ -2619,6 +2633,7 @@ fn requirement_detail(
                 required: false,
                 clauses: Vec::new(),
                 verifier: None,
+                fill: compose::Fill::Satisfiers,
             },
         )
     };
@@ -2649,7 +2664,15 @@ fn requirement_detail(
     let _ = writeln!(
         &mut out,
         "  {}",
-        coverage_state(requirement.required, satisfiers.len())
+        coverage_state(
+            requirement,
+            coverage::fill_count(
+                requirement,
+                by_kind.values().flat_map(|members| members.iter()),
+                edges,
+                requirement_kinds,
+            )
+        )
     );
     let _ = writeln!(&mut out, "  {}\n", held_by(requirement.verifier.as_ref()));
     narrate_requirement_leaves(&mut out, by_kind, requirement_kinds, name);
@@ -2805,15 +2828,21 @@ fn held_by(verifier: Option<&compose::Verifier>) -> String {
 /// many members satisfy it — the vocabulary the coverage gate reports in:
 /// a `required` requirement with no satisfier is unfilled,
 /// which `check` reports as an error; an advisory one is never a gate.
-fn coverage_state(required: bool, satisfier_count: usize) -> String {
-    match (required, satisfier_count) {
+fn coverage_state(requirement: &Requirement, filled: usize) -> String {
+    let (unfilled, counted) = match requirement.fill {
+        compose::Fill::Satisfiers => ("no member opts in", "member(s)"),
+        compose::Fill::Edges => (
+            "no member opts in and no declared edge reaches it",
+            "edge(s), satisfies links and declared edges alike",
+        ),
+    };
+    match (requirement.required, filled) {
         (true, 0) => {
-            "required, and unfilled — no member opts in, which `check` reports as an error"
-                .to_string()
+            format!("required, and unfilled — {unfilled}, which `check` reports as an error")
         }
-        (true, count) => format!("required, filled by {count} member(s)"),
+        (true, count) => format!("required, filled by {count} {counted}"),
         (false, 0) => "advisory, and unfilled — never a gate".to_string(),
-        (false, count) => format!("advisory, filled by {count} member(s)"),
+        (false, count) => format!("advisory, filled by {count} {counted}"),
     }
 }
 
@@ -3562,6 +3591,9 @@ pub fn explain_target(
     // The project root the field strand judges against: an in-tree load an older tap
     // wrote absolute joins, and what stays absolute reads as outside the project.
     tap::relativize_against(&mut readout.records, harness_root);
+    let assembly_edges =
+        drift::edges_from_declarations(drift::edge_declarations(&declarations, &workspace))?;
+    let requirement_kinds = admissibility::requirement_kinds(&declarations.kinds);
     let Some(target) = target else {
         // The host's top-level members — the built-in and custom kinds' own discovered
         // members, before the embedded ones fold in, as a joined lock's member rows are
@@ -3583,11 +3615,22 @@ pub fn explain_target(
             members: &joined_members,
             host_members: &host_members,
         };
+        // The edge walk only an `edges` fill reads.
+        let resolved = if roster
+            .values()
+            .any(|requirement| requirement.fill == compose::Fill::Edges)
+        {
+            crate::graph::resolved_edges(&assembly_edges, &by_kind).resolved
+        } else {
+            Vec::new()
+        };
         return Ok(overview(
             &contracts,
             &roster,
             &declarations.patterns,
             &by_kind,
+            &resolved,
+            &requirement_kinds,
             &telemetry::freshness(
                 &readout.records,
                 declares_telemetry(&roster),
@@ -3596,8 +3639,6 @@ pub fn explain_target(
             (!joined_locks.is_empty()).then_some(&scopes),
         ));
     };
-    let assembly_edges =
-        drift::edges_from_declarations(drift::edge_declarations(&declarations, &workspace))?;
     // Authored mentions (route-resolved at check) and layout prose imports (path-resolved
     // at emit) both lift off the lock; `why` route-resolves them against this same corpus,
     // narrating a dangling mention as the gate's route finding rather than a resolved edge,
@@ -3605,12 +3646,8 @@ pub fn explain_target(
     let mut mention_edges = drift::mention_edges_from_declarations(&declarations);
     mention_edges.extend(drift::root_runs_edges_from_declarations(&declarations));
     mention_edges.extend(drift::import_edges_from_doc(&lock_doc)?);
-    let mention_edges = crate::graph::bind_requirement_nodes(
-        mention_edges,
-        &by_kind,
-        &roster,
-        &admissibility::requirement_kinds(&declarations.kinds),
-    );
+    let mention_edges =
+        crate::graph::bind_requirement_nodes(mention_edges, &by_kind, &roster, &requirement_kinds);
 
     // The world's inbound registration channel set into every kind — the overlaid
     // built-ins and each custom kind — through the very derivation the gate's `reachable`
@@ -3806,6 +3843,7 @@ mod impact_tests {
     /// entry the coverage strand reads.
     fn req(name: &str, required: bool) -> Requirement {
         Requirement {
+            fill: Default::default(),
             name: name.to_string(),
             prose: None,
             kind: None,

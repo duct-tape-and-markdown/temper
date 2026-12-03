@@ -265,6 +265,7 @@ fn the_kind_narrowing_clause_loads_at_required_severity() {
 fn the_kind_narrowing_clause_round_trips_in_a_requirements_clause_set() {
     let clause = temper::compose::kind_narrowing_clause("approved-model", "skill");
     let requirement = temper::compose::Requirement {
+        fill: Default::default(),
         name: "planner".to_string(),
         prose: None,
         kind: Some("skill".to_string()),

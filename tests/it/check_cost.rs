@@ -1840,6 +1840,7 @@ fn explain_builds_the_member_index_only_for_a_telemetry_verified_requirement() {
     /// A requirement with the given verifier and everything else defaulted.
     fn req(name: &str, required: bool, verifier: Option<Verifier>) -> Requirement {
         Requirement {
+            fill: Default::default(),
             name: name.to_string(),
             prose: None,
             kind: None,
