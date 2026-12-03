@@ -4438,6 +4438,35 @@ fn one_member_pattern(id: &str) -> drift::PatternRow {
     }
 }
 
+/// The overview reads no assembly edge, so an edge row only a targeted strand consumes —
+/// here one missing its `to` column — never refuses it.
+#[test]
+fn the_explain_overview_narrates_over_a_lock_whose_assembly_edge_row_omits_its_to_column() {
+    let harness = common::tmpdir("explain-overview-edge-row");
+    common::write_lock(
+        &harness,
+        drift::Declarations {
+            kinds: vec![common::kind_facts("spec", "docs/specs", "*.md")],
+            assembly: vec![drift::AssemblyFactRow {
+                fact: "edge".to_string(),
+                value: None,
+                from: Some("spec".to_string()),
+                field: Some("source".to_string()),
+                to: None,
+                provided: None,
+                member: None,
+            }],
+            ..Default::default()
+        },
+        Vec::new(),
+    );
+    let out = explain_overview_joining(&harness, &[]);
+    assert!(
+        out.contains("`kind:spec`"),
+        "the overview narrates the declared kind: {out}"
+    );
+}
+
 /// The project harness the joined-scope cases read: one skill, two requirements (one the
 /// user level also declares), and one pattern.
 fn joined_scope_host(slug: &str) -> std::path::PathBuf {

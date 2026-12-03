@@ -3603,9 +3603,6 @@ pub fn explain_target(
     // The project root the field strand judges against: an in-tree load an older tap
     // wrote absolute joins, and what stays absolute reads as outside the project.
     tap::relativize_against(&mut readout.records, harness_root);
-    let assembly_edges =
-        drift::edges_from_declarations(drift::edge_declarations(&declarations, &workspace))?;
-    let requirement_kinds = admissibility::requirement_kinds(&declarations.kinds);
     let Some(target) = target else {
         // The host's top-level members — the built-in and custom kinds' own discovered
         // members, before the embedded ones fold in, as a joined lock's member rows are
@@ -3640,6 +3637,11 @@ pub fn explain_target(
             (!joined_locks.is_empty()).then_some(&scopes),
         ));
     };
+    // The targeted strands' own derivations — the overview reads neither, so it never
+    // pays for (or refuses on) an edge row only these strands consume.
+    let assembly_edges =
+        drift::edges_from_declarations(drift::edge_declarations(&declarations, &workspace))?;
+    let requirement_kinds = admissibility::requirement_kinds(&declarations.kinds);
     // Authored mentions (route-resolved at check) and layout prose imports (path-resolved
     // at emit) both lift off the lock; `why` route-resolves them against this same corpus,
     // narrating a dangling mention as the gate's route finding rather than a resolved edge,
