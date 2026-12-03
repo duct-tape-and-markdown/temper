@@ -74,7 +74,21 @@ program, riding the lock or embedded in the engine — none can drift.
    before a file is touched and never on a search hit. A path-triggered
    playbook's skill stays listed by default, so a question asked before any
    file is read can find it; listing it only once its area is read is the
-   trigger's option, which spends no listing budget until then. Its router
+   trigger's option, which spends no listing budget until then, and which a
+   skill needed before code is read never takes: a shell read never lists it
+   (invocation 0/8 against 7/12 listed, the skill-invocation eval, 2.1.335,
+   2026-12-03). A skill's description is the only text an agent reads
+   before it chooses to invoke the skill, and its form moves that choice:
+   an imperative naming the moment and saying to invoke first, before
+   reading or editing, took invocation under a real build-tick prompt from
+   11/20 to 16/16, always as the first call, where a third-person "Use
+   when …" waited (the same eval). So every description temper writes is
+   invoke-first and as narrow as its moment, naming the step that needs the
+   skill, so a procedure bound to one step never fires on every change. The
+   platform's advice to write descriptions in the third person is set aside
+   on that evidence. A consumer's description is its own, and no clause
+   refuses the third-person form: what the form moves is a rate a verifier
+   reads, never a property a gate decides. Its router
    wording is a default renderer the consumer replaces, never fixed
    phrasing, and the default is true of every topic it names: the rule's
    pointer names the forms its skill's topics take (procedures, and a
