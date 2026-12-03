@@ -323,6 +323,16 @@ toolchain; the plugin a stranger installs is the one that gates this repo
     `PostCompact` and name only the always-loaded files). The held set is
     ephemeral, one file per session in the system temp directory; losing it
     costs at most a rule delivered twice.
+  - **What attaches**: each rule's body as projected, without its
+    frontmatter, under one line naming the rule and the path that touched
+    it. Claude Code caps an `additionalContext` value at 10,000 characters
+    and above it passes only a 2,000-character preview of a saved file,
+    which it never asks Claude to read (code.claude.com/docs/en/hooks, "JSON
+    output", retrieved 2026-12-03). So bodies attach whole, in rule order,
+    while the value stays within the cap. A rule that would cross it
+    attaches as one line telling the agent to read the rule's file with the
+    Read tool before continuing (probed on 2.1.335: followed in 3 of 3
+    runs), and it is held from then on, since that read loads it.
   - **Cost**: one engine start per `Bash` or `Grep` call (about 35 ms through
     the launcher, measured 2026-12-03), and each rule's text at most once per
     context, the same text the runtime's own load costs.
