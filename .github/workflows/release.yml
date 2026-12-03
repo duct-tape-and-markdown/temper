@@ -195,12 +195,23 @@ jobs:
           # so an engine still propagating installs as missing, not as an
           # error. The listing is not enough: it can serve the version minutes
           # before its tarball stops returning 404.
+          # `|| true`: before the version is listed, `npm view` exits non-zero,
+          # and under `set -e` a bare assignment would end the step on try one.
+          tries=20
           for pkg in @dtmd/temper @dtmd/temper-linux-x64 @dtmd/temper-win32-x64; do
-            for i in $(seq 1 20); do
-              tarball=$(npm view "$pkg@$VERSION" dist.tarball 2> /dev/null)
-              [ -n "$tarball" ] && curl -fsSL -o /dev/null "$tarball" && break
+            ready=
+            for i in $(seq 1 "$tries"); do
+              tarball=$(npm view "$pkg@$VERSION" dist.tarball 2> /dev/null || true)
+              if [ -n "$tarball" ] && curl -fsSL -o /dev/null "$tarball"; then
+                ready=1
+                break
+              fi
               sleep 15
             done
+            if [ -z "$ready" ]; then
+              echo "::error::$pkg@$VERSION not downloadable after $tries tries"
+              exit 1
+            fi
           done
           npm install "@dtmd/temper@$VERSION" > /dev/null
           npx temper --version
