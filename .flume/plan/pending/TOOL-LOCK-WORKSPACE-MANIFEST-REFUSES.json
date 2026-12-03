@@ -1,6 +1,6 @@
 {
   "tag": "TOOL-LOCK-WORKSPACE-MANIFEST-REFUSES",
-  "gate": { "kind": "open" },
+  "gate": { "kind": "parked", "reason": "Held out of 0.0.33, which ships temper#99 only (desk, 2026-12-03). Reopen to open after the 0.0.33 release PR merges." },
   "files": {
     "edit": [
       { "path": "src/tool.rs", "description": "workspace_globs refuses (ToolLockError::Malformed) a consulted ancestor manifest it cannot read, instead of treating it as no workspace" },
