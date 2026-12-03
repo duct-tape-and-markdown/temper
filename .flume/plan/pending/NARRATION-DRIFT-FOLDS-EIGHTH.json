@@ -19,7 +19,8 @@
       { "path": "src/graph.rs", "description": ":1668 'a later slice'; :2735 a spec path inside user-facing finding text" },
       { "path": "src/member_address.rs", "description": ":566 names a ..._deeper_slashes test that does not exist (:445 is ..._is_one_segment)" },
       { "path": "src/drift.rs", "description": ":8784 and :8808 'the retired fence fold'" },
-      { "path": "src/install.rs", "description": ":4452 'Replaces the retired own-path lift'" }
+      { "path": "src/install.rs", "description": ":4452 'Replaces the retired own-path lift'" },
+      { "path": "sdk/src/vocabulary.ts", "description": ":139 invariant 'composed into a topic' and :308 'A topic built by standard() carries its inputs': a standard now renders in the area's rule, which carries them" }
     ]
   },
   "summary": "Fold the narration-drift family an eighth time: retired fill and decision references, era and 'later slice' narration, stale symbol names, a spec path in finding text",
