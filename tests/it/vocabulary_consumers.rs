@@ -393,11 +393,20 @@ fn cascade_standards_edited(
     from: &str,
     to: &str,
 ) -> (std::path::PathBuf, std::path::PathBuf) {
-    assert!(
-        CASCADE_STANDARDS.contains(from),
-        "the fixture spells `{from}`"
-    );
-    let (harness, into) = common::wire_sdk_harness(label, &CASCADE_STANDARDS.replace(from, to));
+    cascade_standards_with(label, &[(from, to)])
+}
+
+/// The standards with each edit applied to the program text in turn.
+fn cascade_standards_with(
+    label: &str,
+    edits: &[(&str, &str)],
+) -> (std::path::PathBuf, std::path::PathBuf) {
+    let mut program = CASCADE_STANDARDS.to_string();
+    for (from, to) in edits {
+        assert!(program.contains(from), "the fixture spells `{from}`");
+        program = program.replace(from, to);
+    }
+    let (harness, into) = common::wire_sdk_harness(label, &program);
     common::write_sibling(&harness, "tools/structure.mjs", "export {};\n");
     common::write_sibling(&harness, "tools/knip.mjs", "export {};\n");
     write_lint_rules(&harness);
@@ -433,6 +442,104 @@ fn a_playbook_whose_only_topic_is_a_standard_points_to_a_standard_not_a_procedur
     assert!(
         topic.contains("**Tell:** a park that names no command, or one a listed move would have resolved\n\n**Held by:**"),
         "the tell and the holder are separate paragraphs: {topic}"
+    );
+}
+
+/// Cascade's area and owner as its own embedded kind, declared and admitted on the rule
+/// beside the vocabulary's `admission()`: the vocabulary carries no field temper never
+/// acts on, so the consumer's classification of its areas is a consumer kind its own
+/// `enumOf` clause judges. Each edit replaces the prose orientation that spelled them.
+fn cascade_scoped(
+    label: &str,
+    architecture_area: &str,
+) -> (std::path::PathBuf, std::path::PathBuf) {
+    let declare = r#"import { clause, degree, enumOf, harness, input, kind, embeddedMemberValue, requirement, tool } from "@dtmd/temper";
+import { rule } from "@dtmd/temper/claude-code";
+
+const scope = kind<{ area: string; owner: string }>(
+  { name: "scope", locus: { kind: "embedded" }, unitShape: "file", leaves: { area: true, owner: true } },
+  { render: (value) => `Area: ${value.leaves.area ?? ""}. Owner: ${value.leaves.owner ?? ""}.` },
+);
+const scoped = (area: string, owner: string) =>
+  embeddedMemberValue({ kind: scope, key: "scope", leaves: { area, owner } });"#;
+    let architecture = format!("scoped(\"{architecture_area}\", \"the harness design\")");
+    cascade_standards_with(
+        label,
+        &[
+            (
+                r#"import { clause, degree, harness, input, requirement, tool } from "@dtmd/temper";"#,
+                declare,
+            ),
+            (
+                r#"orient("area", "Area: code. Owner: the harness design.")"#,
+                &architecture,
+            ),
+            (
+                r#"orient("area", "Area: harness. Owner: the harness design.")"#,
+                r#"scoped("harness", "the harness design")"#,
+            ),
+            (
+                "admit: admission(),",
+                "admit: [...admission(), { host: rule, admits: [scope] }],",
+            ),
+            (
+                "  expect: [\n    ...vocabularyContracts,",
+                "  expect: [\n    ...vocabularyContracts,\n    { kind: scope, clauses: [clause(enumOf(\"area\", [\"harness\", \"code\", \"product\"]), { severity: \"required\" })] },",
+            ),
+        ],
+    )
+}
+
+/// The `scope` findings `check` reports on the harness.
+fn scope_findings(harness: &std::path::Path) -> Vec<String> {
+    let (findings, _) = common::check_harness(harness);
+    findings
+        .into_iter()
+        .filter(|line| line.contains("title=scope."))
+        .collect()
+}
+
+#[test]
+fn a_consumer_scope_kind_beside_the_vocabulary_renders_its_line_in_a_playbooks_facts() {
+    let (harness, into) = cascade_scoped("cascade-scope-renders", "code");
+    emitted(&into);
+    let architecture = read(&harness, ".claude/rules/architecture.md");
+    assert!(
+        architecture.contains("Area: code. Owner: the harness design."),
+        "the consumer's node renders its line in the rule: {architecture}"
+    );
+    let gaps = read(&harness, ".claude/rules/gaps.md");
+    assert!(
+        gaps.contains("Area: harness. Owner: the harness design."),
+        "{gaps}"
+    );
+    let lock = read(&harness, ".temper/lock.toml");
+    let row = nested_row(&lock, "rule:architecture", "scope");
+    assert!(
+        row.contains("area = \"code\"") && row.contains("owner = \"the harness design\""),
+        "the lock row carries area and owner as leaves: {row}"
+    );
+    let findings = scope_findings(&harness);
+    assert!(
+        findings.is_empty(),
+        "an area inside the set draws nothing: {findings:?}"
+    );
+}
+
+#[test]
+fn an_enum_clause_reports_a_consumer_scope_whose_area_is_outside_the_set() {
+    let (harness, into) = cascade_scoped("cascade-scope-enum", "infra");
+    emitted(&into);
+    let findings = scope_findings(&harness);
+    assert!(
+        findings
+            .iter()
+            .any(|line| line.contains("architecture") && line.contains("infra")),
+        "the clause reports the architecture scope by its area: {findings:?}"
+    );
+    assert!(
+        !findings.iter().any(|line| line.contains("rule:gaps")),
+        "the in-set scope draws nothing: {findings:?}"
     );
 }
 
