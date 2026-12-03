@@ -1,0 +1,21 @@
+{
+  "tag": "IMPACT-READS-FILL-COUNT",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/read.rs", "description": "impact's unfilled-requirement strand reads coverage::fill_count with the member removed, not count_satisfiers; retire count_satisfiers; satisfiers_of doc stops claiming count agreement" },
+      { "path": "tests/it/read_verbs.rs", "description": "impact over an edges-fill requirement" }
+    ]
+  },
+  "summary": "explain's impact strand judges 'left unfilled' by the one fill count, so an edges-fill requirement still reached by edges is not reported stranded",
+  "per": { "path": "specs/model/contract.md", "section": "requirement — a shipped kind, not a primitive" },
+  "acceptance": "impact names a requirement as left unfilled iff its fill_count drops to zero without the member; under the default fill the output is unchanged",
+  "tests": [
+    "impact does not report an edges-fill requirement unfilled when another edge still reaches it",
+    "impact reports an edges-fill requirement unfilled when the removed member carries its only reaching edge"
+  ],
+  "pins": [
+    "impact reports a satisfiers-fill requirement unfilled when the member is its sole satisfier"
+  ],
+  "notes": "Spec: `check` and `explain` read the one count. count_satisfiers (read.rs) still counts opt-ins only. Under edges, a member reaching the requirement through an embedded node's edge (not a satisfies link) also strands it."
+}
