@@ -174,8 +174,8 @@ emit_hash = "92b3624574ce466f79e0c275a7ab5009f705cd38c5ea841dc4b4296c536a9a73"
 name = "flat-tree"
 host = "skill:engineering"
 source_path = ".claude/skills/engineering/flat-tree.md"
-source_hash = "25835cfa4252a1724cbc76109e23b3d6d08550fc09d01e54ceda64dd9e39d9e1"
-emit_hash = "25835cfa4252a1724cbc76109e23b3d6d08550fc09d01e54ceda64dd9e39d9e1"
+source_hash = "05d03c2974299cab57efea16951d48fb9d48f450f34619d7b7aec5e146135247"
+emit_hash = "05d03c2974299cab57efea16951d48fb9d48f450f34619d7b7aec5e146135247"
 
 [[supporting-doc]]
 name = "gauntlet"
@@ -2461,7 +2461,7 @@ rendered_chars = 433
 host = "skill:engineering/supporting-doc/flat-tree"
 kind = "invariant"
 key = "flat-tree"
-leaves = { held = "none", holder = "nothing.", level = "1", rule = "The tree stays flat: `src/` is a flat module list, and a split lands as a new flat module.", serves = ["root/requirement/engineering-standard"], tell = "a module directory under `src/`: a `.rs` file below its top level. An asset a module embeds (`bundled_reference/`) splits no module.", title = "The tree stays flat", why = """
+leaves = { check = "root/tool/cargo", held = "check", holder = "the flat-tree pin.", level = "1", rule = "The tree stays flat: `src/` is a flat module list, and a split lands as a new flat module.", serves = ["root/requirement/engineering-standard"], tell = "a module directory under `src/`: a `.rs` file below its top level. An asset a module embeds (`bundled_reference/`) splits no module.", title = "The tree stays flat", why = """
 The evidence-backed modern practice for this size class is flat-over-nested:
 "even comparatively large lists are easier to understand at a glance than even
 small trees," and tree structure deteriorates where flat lists cannot (matklad,
@@ -2469,7 +2469,7 @@ small trees," and tree structure deteriorates where flat lists cannot (matklad,
 of a genuine multi-crate need, which no part of the tree has.""" }
 placed_edges = []
 rendered_lines = 11
-rendered_chars = 660
+rendered_chars = 670
 
 [[declaration.nested_member]]
 host = "skill:engineering/supporting-doc/gauntlet"
@@ -3259,6 +3259,11 @@ source_path = "tests/it/builtin_lock_frozen.rs"
 import_hash = "cdcc29d8dc03b6d4e3f976a3143090c7bc0dff2aebac1c64aa4781454ba5c6a2"
 
 [[declaration.input]]
+member = "skill:engineering/supporting-doc/flat-tree"
+source_path = "tests/it/flat_tree.rs"
+import_hash = "ae5ae7e115801981659a34b05096adcbea4b87e6adc578645d1e277a98822eea"
+
+[[declaration.input]]
 member = "root"
 source_path = ".temper/tsconfig.json"
 import_hash = "3513a2dd05c72537a95430096150cb3880a14abcfae52295ebdc64ce3306cc37"
@@ -3291,7 +3296,7 @@ import_hash = "709bf21fd24ec9cfc67515afdc879a115050fe64c4754cdc38f194f15958d7c5"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/engineering.ts"
-import_hash = "6944ead42e1c537a4abb583c4be1ef6807670d454dd8950b766ee8e194d1bd12"
+import_hash = "b160fe483c65c1bffe94b6c8db74d92d7822110828a2206b2c1a8d81e244ebd9"
 
 [[declaration.module]]
 member = "root"
