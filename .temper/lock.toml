@@ -3,8 +3,8 @@ engine = "0.0.34+unreleased.573bfa09febe"
 [[memory]]
 name = "CLAUDE"
 source_path = "CLAUDE.md"
-source_hash = "65f64bda98ebf6e0e614bd939298fb28b73993326c4f52219dbba87e428ba690"
-emit_hash = "65f64bda98ebf6e0e614bd939298fb28b73993326c4f52219dbba87e428ba690"
+source_hash = "b1a278da7ba5ae76933f7c8689425b885efb1860e9ca4def176e546c67cc63e7"
+emit_hash = "b1a278da7ba5ae76933f7c8689425b885efb1860e9ca4def176e546c67cc63e7"
 
 [[rule]]
 name = "collaboration"
@@ -75,8 +75,8 @@ emit_hash = "6fbf50e05365df8109c0d48c0054263cd6b7e64c285af872850cae8c5517fa17"
 [[settings]]
 name = "settings"
 source_path = ".claude/settings.json"
-source_hash = "053f38664f3fcaaddc77410a80adbc4bf8a37dbbcd48c2451dfa53a6d5fb2fb3"
-emit_hash = "053f38664f3fcaaddc77410a80adbc4bf8a37dbbcd48c2451dfa53a6d5fb2fb3"
+source_hash = "6a23f7dbbac7997f05cf6944372fe7626cc20c43954d43522b07ddef06da1c12"
+emit_hash = "6a23f7dbbac7997f05cf6944372fe7626cc20c43954d43522b07ddef06da1c12"
 
 [[skill]]
 name = "blind-review"
@@ -714,20 +714,6 @@ rendered_chars = 473
 
 [[declaration.nested_member]]
 host = "memory:CLAUDE"
-kind = "directive"
-key = "context-loading"
-leaves = { says = """
-**Context loading (a known Claude Code gap).** A path-scoped rule loads only
-when a file in its area is opened with Read, Edit or Write, or with a plain
-single-file `cat`, `head` or `sed -n` (no pipe, no redirect, no `cd &&`).
-Multi-file reads, `grep -r`, pipes and every shell write load nothing. Before
-working in a directory, read one file there with the Read tool; after that, use
-whatever is most efficient. Repeat after compaction.""" }
-rendered_lines = 6
-rendered_chars = 437
-
-[[declaration.nested_member]]
-host = "memory:CLAUDE"
 kind = "orientation"
 key = "14"
 leaves = { says = """
@@ -794,13 +780,13 @@ leaves = { says = """
   The harness is authored as a typed program (`@dtmd/temper`), compiled by a
   deterministic `emit` with drift routed to the authored source, and gated by
   `check` against a declared contract; a kind may type its body's layout, so
-  document content sits under the same gate. Eight verbs ship: `check`,
-  `explain`, `emit`, `schema`, `guard`, `install`, `bundle`, and `tap`,
-  which hooks run. Positioning:
+  document content sits under the same gate. Nine verbs ship: `check`,
+  `explain`, `emit`, `schema`, `guard`, `install`, `bundle`, and `tap`
+  and `deliver`, which hooks run. Positioning:
   `rulesync` makes a harness portable; marketplaces distribute; `temper`
   makes it *correct* — downstream of both.""" }
 rendered_lines = 11
-rendered_chars = 739
+rendered_chars = 752
 
 [[declaration.nested_member]]
 host = "memory:CLAUDE"
@@ -2614,6 +2600,24 @@ rendered_chars = 19
 
 [[declaration.registration]]
 kind = "hook"
+key = "InstructionsLoaded"
+manifest = "settings.json"
+key_path = "hooks.<Event>"
+
+[[declaration.registration]]
+kind = "hook"
+key = "PostCompact"
+manifest = "settings.json"
+key_path = "hooks.<Event>"
+
+[[declaration.registration]]
+kind = "hook"
+key = "PostToolUse"
+manifest = "settings.json"
+key_path = "hooks.<Event>"
+
+[[declaration.registration]]
+kind = "hook"
 key = "PostToolUse"
 manifest = "settings.json"
 key_path = "hooks.<Event>"
@@ -2664,6 +2668,22 @@ key_path = "hooks.<Event>"
 rule = "rule:design"
 paths = ["specs/**"]
 precondition = "skill:design"
+
+[[declaration.pattern]]
+id = "delivery"
+title = "the delivery"
+
+[[declaration.pattern.members]]
+member = "hook:PostToolUse:Bash|Grep"
+surface = "the path rules a `Bash` or `Grep` call touched and the context does not hold"
+
+[[declaration.pattern.members]]
+member = "hook:InstructionsLoaded"
+surface = "the rules the runtime loaded, held"
+
+[[declaration.pattern.members]]
+member = "hook:PostCompact"
+surface = "the held rules, cleared at compaction"
 
 [[declaration.pattern]]
 id = "playbook-design"
@@ -2721,8 +2741,20 @@ member = "skill:release/supporting-doc/cut"
 surface = "the procedure for when cutting a release, from the changelog draft to the synced npm locks"
 
 [[declaration.member_source]]
+member = "hook:InstructionsLoaded"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
+member = "hook:PostCompact"
+source_path = ".temper/harness.ts"
+
+[[declaration.member_source]]
 member = "hook:PostToolUse:Bash"
 source_path = ".temper/hooks.ts"
+
+[[declaration.member_source]]
+member = "hook:PostToolUse:Bash|Grep"
+source_path = ".temper/harness.ts"
 
 [[declaration.member_source]]
 member = "hook:PostToolUse:Edit|Write"
@@ -2866,7 +2898,7 @@ import_hash = "3513a2dd05c72537a95430096150cb3880a14abcfae52295ebdc64ce3306cc37"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/harness.ts"
-import_hash = "7fd7080d9045b130277e029621f2135db99013e23c79540d12cf98e1739206f7"
+import_hash = "69bf6df7812d1d9d3118b81720ae46e7caacfca8cfb4ddac01ce8466e1f85659"
 
 [[declaration.module]]
 member = "root"
@@ -2881,7 +2913,7 @@ import_hash = "38c8241965d380a48c078cc5c5dbeed20f52fbfb1275fe14d10b22e3257b4063"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/memory/CLAUDE.ts"
-import_hash = "e34cc405847dd5b727a64a711356766d843aa18177112dca91976100de737de9"
+import_hash = "c2bd00d734aa9a01ac3335d6df72addbbfbfb232305cc589361fe128b48e7b76"
 
 [[declaration.module]]
 member = "root"
