@@ -1,0 +1,29 @@
+{
+  "tag": "NARRATION-DRIFT-FOLDS-EIGHTH",
+  "gate": { "kind": "parked", "reason": "Held out of the depth arena release, which ships its own rulings only (desk, 2026-12-03). Reopen to open after that release PR merges." },
+  "files": {
+    "edit": [
+      { "path": "src/coverage.rs", "description": ":148 'fill/typing facets' (fill is retired); :305 a '`satisfied` set' that no longer exists" },
+      { "path": "src/display.rs", "description": ":42 'the corpus's decision-heading level'" },
+      { "path": "sdk/src/declarations.ts", "description": ":1362 'fill posture' (fill is retired)" },
+      { "path": "src/bundle.rs", "description": ":133 'currently just'" },
+      { "path": "src/roster.rs", "description": ":95 'kind-blind now'; :906 'no longer gates'" },
+      { "path": "src/main.rs", "description": ":146 'today'" },
+      { "path": "src/contract.rs", "description": ":67 'on disk today'; :745-747 names crate::main as a clause-row source, which it is not" },
+      { "path": "src/extract.rs", "description": ":188, :432, :1161 'a later slice'; :335 'today's fold'" },
+      { "path": "src/gate.rs", "description": ":672 'will build a proper cache'; :985 'now'; :1013 'the 09-03 event-keyed refusal' history" },
+      { "path": "src/import.rs", "description": ":106-110 history of how three callers once normalized" },
+      { "path": "src/engine.rs", "description": ":4-10 'Kills the heuristic rule registry' era narration" },
+      { "path": "src/compose.rs", "description": ":2374 and :2420 'now' narration" },
+      { "path": "src/kind.rs", "description": ":470 'Inert until REACHABILITY'; :512 'future hook kind'; :584, :2082 'future SDK-authored custom kind'; :1966 fence consumer; :2141-2145 contradicts :883-887" },
+      { "path": "src/graph.rs", "description": ":1668 'a later slice'; :2735 a spec path inside user-facing finding text" },
+      { "path": "src/member_address.rs", "description": ":566 names a ..._deeper_slashes test that does not exist (:445 is ..._is_one_segment)" },
+      { "path": "src/drift.rs", "description": ":8784 and :8808 'the retired fence fold'" },
+      { "path": "src/install.rs", "description": ":4452 'Replaces the retired own-path lift'" }
+    ]
+  },
+  "summary": "Fold the narration-drift family an eighth time: retired fill and decision references, era and 'later slice' narration, stale symbol names, a spec path in finding text",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Narration is the ladder's bottom rung" },
+  "acceptance": "each named site is cut or states what the code does now; no comment names a removed symbol, a retired mechanism or a future slice; comment lines net-negative; cargo and sdk gates green",
+  "notes": "3rd noting since NARRATION-DRIFT-FOLDS-SEVENTH (0a30a195, 692fa671, this tick), so it files as a shape fold claiming no property. Every site verified on disk at 692fa671. Comment, message and test-name wording only. graph.rs:2735 is finding text: keep its meaning, drop the spec path."
+}

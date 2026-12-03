@@ -1,10 +1,12 @@
 /**
  * The playbook — one area of guidance emitted across the surfaces Claude Code loads for
- * it: a `rule` holding the area's standing facts, and a `skill` whose `SKILL.md` routes to
- * one `supporting-doc` topic per procedure or standard, every reference between them a
- * typed mention. Each part takes the form its input takes: typed `facts` (a `blocks()`
+ * it: a `rule` holding the area's standing facts and its standards whole, and a `skill`
+ * whose `SKILL.md` routes to one `supporting-doc` topic per procedure, every reference
+ * between them a typed mention. A standard binds whenever the area is touched, so it
+ * renders in the rule Claude Code loads on that touch, never in a topic an agent must
+ * choose to open. Each part takes the form its input takes: typed `facts` (a `blocks()`
  * body) type the rule's pointer and the skill's router as directives, and a
- * {@link procedure} or {@link standard} topic is typed while a plain one stays prose.
+ * {@link procedure} or {@link standard} is typed while a plain topic stays prose.
  * The consumer supplies the content (the name, the facts, the description, the topics);
  * the shape supplies the wiring and the wording, whose router is a default the consumer
  * replaces.
@@ -71,12 +73,15 @@ export interface NestedTrigger {
  */
 export type PlaybookTrigger = PathsTrigger | NestedTrigger;
 
-/** A typed topic body — a {@link procedure} or a {@link standard}, composed once the playbook names its topic. */
+/**
+ * A typed topic body — a {@link procedure}, composed into a topic file once the playbook
+ * names its topic, or a {@link standard}, composed into the area's rule.
+ */
 export interface TopicBody {
   readonly form: "procedure" | "standard";
   /** The topic's body, given the topic's name. */
   readonly compose: (topic: string) => Blocks;
-  /** The files its invariants' checks fingerprint; the topic member declares them. */
+  /** The files its invariants' checks fingerprint; the member it renders in declares them. */
   readonly inputs: readonly Input[];
 }
 
@@ -103,11 +108,10 @@ export function procedure(init: {
 }
 
 /**
- * Compose a standard topic: the nodes that lead into it, its invariants, then the nodes
- * that follow them (the directives an invariant's rule entails) ahead of the last
- * invariant's standards, each invariant carrying
- * its check's input onto the topic member. Under a `title`, the invariants nest one level
- * beneath it.
+ * Compose a standard: the nodes that lead into it, its invariants, then the nodes that
+ * follow them (the directives an invariant's rule entails) ahead of the last invariant's
+ * standards, each invariant carrying its check's input onto the area's rule, where the
+ * standard renders. Under a `title`, the invariants nest one level beneath it.
  */
 export function standard(init: {
   title?: string;
@@ -134,7 +138,10 @@ export interface PlaybookTopic {
   readonly name: string;
   /** The moment the router sends Claude to it — "deploying to staging". */
   readonly when: string;
-  /** The topic itself: a typed {@link procedure} or {@link standard}, or plain prose. */
+  /**
+   * The topic itself: a typed {@link procedure} or plain prose, each its own file, or a
+   * {@link standard}, which renders in the area's rule and never routes from the skill.
+   */
   readonly prose: Prose | TopicBody;
 }
 
@@ -161,13 +168,14 @@ export type TopicForm = TopicBody["form"] | "prose";
 export interface PointerView {
   readonly invocation: PlaybookInvocation;
   readonly skill: Mentionable;
-  /** Each form the skill's topics take, once, in the order procedure, standard, prose. */
-  readonly forms: readonly TopicForm[];
+  /** Each form the skill's topics take, once, in the order procedure, prose — never a standard, which renders in the rule. */
+  readonly forms: readonly Exclude<TopicForm, "standard">[];
 }
 
 /**
  * The playbook's wording: `router` renders the skill's `SKILL.md` body, `pointer` the
- * line the rule closes on, sending Claude from the area's facts to its procedures.
+ * line the rule closes on, sending Claude from the area's facts and standards to its
+ * procedures.
  */
 export interface PlaybookRenderer {
   readonly router: (view: RouterView) => Text;
@@ -259,11 +267,12 @@ export interface PlaybookInit {
    */
   readonly description: string;
   /**
-   * The area's standing facts — the rule's body, before its pointer to the skill. A
-   * `blocks()` body types the playbook: its pointer and router render as directives.
+   * The area's standing facts — the rule's body, before its standards and its pointer to
+   * the skill. A `blocks()` body types the playbook: its pointer and router render as
+   * directives.
    */
   readonly facts: Text | Blocks;
-  /** The procedures, one topic file each. At least one. */
+  /** The procedures and prose topics, one topic file each, and the standards the rule renders. At least one. */
   readonly topics: readonly PlaybookTopic[];
   /** What the area loads on; absent, its rule loads at launch. */
   readonly trigger?: PlaybookTrigger;
@@ -284,11 +293,13 @@ export interface PlaybookInit {
 /** The playbook's members — spread `members` into `harness({ members })`. */
 export interface Playbook {
   readonly rule: Member;
-  readonly skill: Member;
+  /** The routing skill — absent when every topic is a standard, leaving nothing to route to. */
+  readonly skill?: Member;
+  /** The topic files — the procedures and prose topics, never a standard. */
   readonly topics: readonly Member[];
   /** The guard hook a guard or precondition attachment places, when the playbook declares one. */
   readonly guard?: Member;
-  /** The rule, the skill, its topics, then its guard hook. */
+  /** The rule, the skill when there is one, its topics, then its guard hook. */
   readonly members: readonly Member[];
 }
 
@@ -383,10 +394,15 @@ function defaultPointer(view: PointerView): Text {
   return linkedText(linked`For a ${one} in this area, use the \`${view.skill}\` skill: it routes to ${routes}.`);
 }
 
-/** The forms a playbook's topics take, each once, in a fixed order. */
-function formsOf(topics: readonly PlaybookTopic[]): TopicForm[] {
+/** Whether a topic is a standard, which renders in the rule rather than as a topic file. */
+function isStandard(topic: PlaybookTopic): topic is PlaybookTopic & { readonly prose: TopicBody } {
+  return isTopicBody(topic.prose) && topic.prose.form === "standard";
+}
+
+/** The forms the skill's topics take, each once, in a fixed order. */
+function formsOf(topics: readonly PlaybookTopic[]): Exclude<TopicForm, "standard">[] {
   const taken = new Set(topics.map((topic): TopicForm => (isTopicBody(topic.prose) ? topic.prose.form : "prose")));
-  return (["procedure", "standard", "prose"] as const).filter((form) => taken.has(form));
+  return (["procedure", "prose"] as const).filter((form) => taken.has(form));
 }
 
 /** The skill fields an invocation sets. */
@@ -495,15 +511,16 @@ function playbookAxes(
   invocation: PlaybookInvocation,
   attached: PlaybookAttachments,
   area: string | undefined,
+  hasSkill: boolean,
 ): string[] {
   const code = (values: readonly string[]) => values.map((value) => `\`${value}\``).join(", ");
   const loads =
     trigger === undefined
       ? "Its rule loads at launch."
       : "nested" in trigger
-        ? `It is nested in \`${trigger.nested}\`: its rule and skill load once Claude works there.`
-        : `Its rule loads on a read of ${code(trigger.paths)}; its skill is listed ${
-            trigger.listing === "on-touch" ? "only once the area is read" : "always"
+        ? `It is nested in \`${trigger.nested}\`: its rule${hasSkill ? " and skill load" : " loads"} once Claude works there.`
+        : `Its rule loads on a read of ${code(trigger.paths)}${
+            hasSkill ? `; its skill is listed ${trigger.listing === "on-touch" ? "only once the area is read" : "always"}` : ""
           }.`;
   const invoked = {
     "model-and-user": "Both the model and the user may invoke its skill.",
@@ -512,7 +529,7 @@ function playbookAxes(
   }[invocation];
   return [
     loads,
-    invoked,
+    ...(hasSkill ? [invoked] : ["Every topic is a standard, so it emits no skill."]),
     ...(area === undefined ? [] : [`Its clauses hold the area through the \`${area}\` requirement.`]),
     ...((attached.fence ?? []).length === 0 ? [] : [`Edits to ${code(attached.fence ?? [])} ask for an owner.`]),
     ...((attached.tasks ?? []).length === 0 ? [] : [`Its task scripts are allowed: ${code(attached.tasks ?? [])}.`]),
@@ -537,7 +554,8 @@ function playbookAxes(
  * relative path, if a fence path or task command is malformed, if a guard or precondition
  * attachment is declared on a playbook with no trigger or with a tool that is not a
  * `tool(...)` member, if the two name different tools, or if a precondition requires a
- * user-only skill the model could never load.
+ * user-only skill the model could never load, or if a playbook whose every topic is a standard
+ * — and so emits no skill — declares a precondition, task scripts or a skill `satisfies`.
  */
 export function playbook(init: PlaybookInit): Playbook {
   const { name } = init;
@@ -598,9 +616,27 @@ export function playbook(init: PlaybookInit): Playbook {
   };
   const draft = skill(fields);
   const host = memberAddress(draft, isRootHosted);
+  const standards = init.topics.filter(isStandard);
+  const routed = init.topics.filter((topic) => !isStandard(topic));
+  // Every topic a standard leaves the skill nothing to route to, so it is not emitted, and
+  // what only a skill could carry refuses rather than vanish with it.
+  const hasSkill = routed.length > 0;
+  if (!hasSkill) {
+    const skillOnly = [
+      ...(init.attachments?.precondition === undefined ? [] : ["a `precondition`, which requires the skill in context"]),
+      ...((init.attachments?.tasks ?? []).length === 0 ? [] : ["`tasks`, whose allow rules the skill carries"]),
+      ...(init.satisfies?.skill === undefined ? [] : ["`satisfies.skill`, which the skill fills"]),
+    ];
+    if (skillOnly.length > 0) {
+      throw new Error(
+        `playbook \`${name}\`: every topic is a standard, so it emits no skill — and it declares ` +
+          `${series(skillOnly, "and")}; add a procedure topic for the skill to route to, or drop them.`,
+      );
+    }
+  }
   const body = router({
     name,
-    topics: init.topics.map((topic) => ({
+    topics: routed.map((topic) => ({
       name: topic.name,
       when: topic.when,
       link: { address: nestedAddress(host, supportingDoc.key, topic.name), display: topic.name, form: "path" },
@@ -615,7 +651,7 @@ export function playbook(init: PlaybookInit): Playbook {
         "typed block cannot carry — drop it, or give the playbook plain `text` facts.",
     );
   }
-  const routes = init.topics.map((topic) =>
+  const routes = routed.map((topic) =>
     routeTo(topic.when, nestedAddress(host, supportingDoc.key, topic.name), `route-${topic.name}`),
   );
   const routing = skill({
@@ -624,7 +660,7 @@ export function playbook(init: PlaybookInit): Playbook {
       ? doc(sectionOf(name, ...routes))
       : body,
   });
-  const topics = init.topics.map((topic) =>
+  const topics = routed.map((topic) =>
     isTopicBody(topic.prose)
       ? supportingDoc({
           name: topic.name,
@@ -635,33 +671,40 @@ export function playbook(init: PlaybookInit): Playbook {
         })
       : supportingDoc({ name: topic.name, host: routing, ...claims(undefined), prose: topic.prose }),
   );
-  const pointing = pointer({ invocation, skill: mentionOf(routing), forms: formsOf(init.topics) });
+  // A skill with no topic left has nothing to point to, so the rule closes on its standards.
+  const pointing =
+    !hasSkill ? undefined : pointer({ invocation, skill: mentionOf(routing), forms: formsOf(routed) });
+  const bound = standards.flatMap((topic) => topic.prose.compose(topic.name).values);
+  const inputs = standards.flatMap((topic) => topic.prose.inputs);
   const standing = rule({
     name: id,
     ...claims(init.satisfies?.rule),
     ...requires(),
     ...needs(fence),
+    ...(inputs.length === 0 ? {} : { inputs }),
     ...(paths === undefined ? {} : { paths }),
     ...(placement.rule === undefined ? {} : { location: placement.rule }),
     prose:
       init.facts.kind === "blocks"
-        ? blocks(...init.facts.values, direct("pointer", pointing))
-        : blocks(init.facts, pointing),
+        ? blocks(...init.facts.values, ...bound, ...(pointing === undefined ? [] : [direct("pointer", pointing)]))
+        : blocks(init.facts, ...bound, ...(pointing === undefined ? [] : [pointing])),
   });
   const { guard: guarding, precondition } = attached;
   const surfaces: [Member, string][] = [
-    [standing, "the rule — the area's standing facts"],
-    [routing, "the skill — the router to its procedures"],
-    ...topics.map((topic, i): [Member, string] => [topic, `the procedure for when ${init.topics[i]!.when}`]),
+    [standing, `the rule — the area's standing facts${standards.length === 0 ? "" : " and its standards"}`],
+    ...(hasSkill ? [[routing, "the skill — the router to its procedures"] as [Member, string]] : []),
+    ...topics.map((topic, i): [Member, string] => [topic, `the procedure for when ${routed[i]!.when}`]),
   ];
   const origin = {
     id: `playbook-${id.replaceAll(":", "-")}`,
     title: `the \`${id}\` playbook`,
-    axes: playbookAxes(trigger, invocation, attached, area),
+    axes: playbookAxes(trigger, invocation, attached, area, hasSkill),
   };
+  const skilled = hasSkill ? { skill: routing } : {};
+  const emitted = hasSkill ? [standing, routing, ...topics] : [standing, ...topics];
   if (guarding === undefined && precondition === undefined) {
     recordPattern(origin, surfaces);
-    return { rule: standing, skill: routing, topics, members: [standing, routing, ...topics] };
+    return { rule: standing, ...skilled, topics, members: emitted };
   }
   if (precondition !== undefined && invocation === "user") {
     throw new Error(
@@ -678,5 +721,5 @@ export function playbook(init: PlaybookInit): Playbook {
   });
   const guard = gateHook({ event: "PreToolUse", matcher: GUARD_MATCHER, ...(tool === undefined ? {} : { tool }) });
   recordPattern(origin, [...surfaces, [guard, "the guard hook over the area's paths"]]);
-  return { rule: standing, skill: routing, topics, guard, members: [standing, routing, ...topics, guard] };
+  return { rule: standing, ...skilled, topics, guard, members: [...emitted, guard] };
 }

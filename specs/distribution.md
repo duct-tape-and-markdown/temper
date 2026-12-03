@@ -27,16 +27,21 @@ program, riding the lock or embedded in the engine — none can drift.
    the consumer may hydrate)
    and the **playbook**, the central pattern: one area of guidance emitted
    across the surfaces Claude Code loads for it, a path-bound rule holding
-   the area's standing facts as typed blocks, a skill whose `SKILL.md` routes
-   to one topic file per procedure or standard, every reference between them
-   typed. A topic is a **procedure**, one procedure node, or a **standard**,
-   its invariant nodes and the directives they entail, and the rule's
-   summary of a standard is derived from its invariants, so it cannot
-   disagree with what it summarizes. Each part
+   the area's standing facts as typed blocks and its standards whole, and a
+   skill whose `SKILL.md` routes to one topic file per procedure, every
+   reference between them typed. A **standard** is its invariant nodes and
+   the directives they entail, and it renders in the rule: it binds whenever
+   the area is touched, and the rule is what Claude Code loads on that
+   touch, while a skill topic reaches context only when an agent chooses to
+   open it. A **procedure**, one procedure node, stays a skill topic, since
+   an agent chooses when to run it. A path-triggered rule costs its
+   standards once per session that touches the area and nothing at launch;
+   a rule with no path trigger loads at launch, its standards with it. Each part
    takes the form its input takes: typed facts type the rule's pointer and
    the skill's router, whose line per topic links from the resolved topic,
-   and a plain part stays prose. A standard is a kind of topic, never a second
-   factory, since one area has one way to be declared. Its axes are its
+   and a plain part stays prose. A standard is declared as one of the playbook's
+   topics wherever it renders, never through a second factory, since one
+   area has one way to be declared. Its axes are its
    trigger (paths, a nested location, or none), its invocation (model and
    user, user only, model only), its topics and its enforcement
    attachments. An attachment holds what must always be true, never a prose MUST: a
@@ -68,9 +73,10 @@ program, riding the lock or embedded in the engine — none can drift.
    trigger's option, which spends no listing budget until then. Its router
    wording is a default renderer the consumer replaces, never fixed
    phrasing, and the default is true of every topic it names: the rule's
-   pointer names the forms its skill's topics take (procedures, standards,
-   or both, and a plain-prose topic only as a topic), read from the topics
-   themselves. A pattern emits members, and members fill requirements, so a
+   pointer names the forms its skill's topics take (procedures, and a
+   plain-prose topic only as a topic), read from the topics themselves, and
+   a playbook whose every topic is a standard emits no skill and no
+   pointer. A pattern emits members, and members fill requirements, so a
    pattern takes `satisfies` keyed by the surface it emits (a playbook's
    rule or skill, a gate hook by its event) and passes each to that member,
    never a flat list binding every surface. `defaultPatterns()` composes
@@ -127,7 +133,7 @@ program, riding the lock or embedded in the engine — none can drift.
    principle above it. Its
    **fix** edge names the procedure that restores it, the edge a loop reads
    as a violation that is its to repair. One invariant type serves a
-   standard's topic and a spec document's layout, so a product invariant
+   playbook's rule and a spec document's layout, so a product invariant
    and a harness invariant are one node in two hosts. A **fact** carries an
    external claim, what it means and its source, refused blank: a cited
    document or probe, or an explicit **unverified** marker naming what is
@@ -153,11 +159,12 @@ program, riding the lock or embedded in the engine — none can drift.
    labeled leaf (an invariant's tell, its holder, its fix) renders as a
    paragraph of its own, so two leaves never read as one sentence.
    The vocabulary's **admission** states temper's opinion of where each
-   node belongs: what loads unprompted orients and points, and what loads
-   on demand teaches. Memory admits sections, orientations and directives;
-   a rule adds a summary; a skill adds routes and a procedure; only a
-   topic holds invariants and facts, so each has one addressable home a
-   fix edge or a summary reaches. A node placed against it refuses at
+   node belongs: what loads unprompted orients and points, what loads on
+   the touch it governs binds, and what loads on demand teaches. Memory
+   admits sections, orientations and directives; a rule adds a summary and
+   the invariants of its standards; a skill adds routes and a procedure; a
+   topic holds facts and a procedure. Each node has one addressable home a
+   fix edge or a summary reaches, an invariant's being its rule. A node placed against it refuses at
    emit. The shipped contracts, which an author binds as it binds the
    admission (`model/contract.md`), use the edges within invariant 1's
    bound (`intent.md`): an invariant held by nothing is an advisory finding,

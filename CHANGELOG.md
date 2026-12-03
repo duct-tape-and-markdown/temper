@@ -9,6 +9,57 @@ breaking changes. Releases are small and frequent.
 
 ## [Unreleased]
 
+## [0.0.33] — 2026-12-03
+
+### Upgrading from 0.0.32
+
+Each line is what a 0.0.32 setup may see first, then what to do.
+
+- **A playbook whose every topic is a standard refuses `satisfies.skill`,
+  a `precondition` or task scripts.** It now emits no skill, so nothing
+  can fill or require one. Drop them, or move the requirement to
+  `satisfies.rule`.
+- **A mention of a standard topic has no target.** A standard is no
+  longer a topic member. Cite the playbook's rule (`playbook.rule`).
+- **`Playbook.skill` is optional.** It is absent for a playbook of
+  standards only.
+
+Full steps: [`docs/MIGRATING-0.0.33.md`](docs/MIGRATING-0.0.33.md).
+
+### Breaking
+
+- **A playbook whose every topic is a standard emits no skill.** Its
+  standards render in its rule, so the skill would have nothing to route
+  to. A `satisfies.skill`, a `precondition` or task scripts on such a
+  playbook now refuse at emit, naming the field, because each needs the
+  skill that no longer exists. Refusing names the loss, where silently
+  dropping the field would hide it.
+- **A standard is no longer a topic member.** It renders in the rule, so
+  `playbook.topics` holds only procedures and prose topics, and a mention
+  that found a standard there now has no target. The rule carries the
+  standard, so cite the rule.
+- **`Playbook.skill` is optional.** A playbook of standards only has none.
+- **The vocabulary's admission refuses an invariant composed in a skill
+  topic.** An invariant binds on the touch that loads its rule, so the rule
+  is its one home. A standard declared through `standard()` lands there
+  for you.
+
+### Changed
+
+- **A playbook's standards render whole in its path-bound rule**, each
+  invariant with its tell and holder, not in skill topic files behind a
+  pointer. The rule is what Claude Code loads when an agent reads or edits
+  a file in the area, once per session. Procedures and facts stay skill
+  topics. The declaration is unchanged; only the projection moves. temper's
+  own sessions loaded its engineering rule in 76 of 401 and opened the
+  skill holding the standards in none.
+
+### Removed
+
+- The Cascade tenets-as-a-cited-kind demonstration and its spec guidance.
+  The links it served are read by no agent and no gate (temper#91,
+  temper#99 closed). `mentionOf(host, value)` stays.
+
 ## [0.0.32] — 2026-12-03
 
 ### Upgrading from 0.0.31

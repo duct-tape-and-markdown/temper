@@ -1,13 +1,12 @@
 import { input, tool } from "@dtmd/temper";
-import { direct, doc, invariantOf, orient, playbook, sectionOf, standard, summaryOf } from "@dtmd/temper/patterns";
+import { direct, doc, invariantOf, orient, playbook, sectionOf, standard } from "@dtmd/temper/patterns";
 
 /**
  * The engineering posture: how code enters this repository, as one playbook. Each invariant
- * is typed with its rule, why, tell and holder; the rule's list is the summary derived from
- * them, so it cannot disagree with the topics. A binding statement an invariant entails is a
- * directive in its topic, never a bullet in its why. The rule loads when a session reads a
- * file in the trees they govern; each topic is a standard the skill routes to, and the
- * sweep's posture pages.
+ * is typed with its rule, why, tell and holder. A binding statement an invariant entails is a
+ * directive in its standard, never a bullet in its why. Every topic is a standard, so the
+ * playbook emits its rule alone, carrying the standards whole: the rule loads when a session
+ * reads a file in the trees they govern, and it is the sweep's posture page.
  */
 
 /** The tool a test or compiler holder runs: an invariant it holds draws its `check` edge here. */
@@ -282,14 +281,13 @@ export const playbook_engineering = playbook({
       "Engineering posture",
       orient(
         "ladder",
-        `How code enters this repository. Each line below is an invariant, and the
-engineering skill holds its full section: its **tell** (the observable sign of
-a break at one place) and its **holder** (the strongest thing that holds it
-today, on the ladder: a type, then a test or pin, then a clause, then prose and
-review). A **misfit** is code the next holder up would refuse. A **downgrade**
-is a fix that holds the property lower than before, and is residue.`,
+        `How code enters this repository. Each section below is an invariant, with its
+**tell** (the observable sign of a break at one place) and its **holder** (the
+strongest thing that holds it today, on the ladder: a type, then a test or pin,
+then a clause, then prose and review). A **misfit** is code the next holder up
+would refuse. A **downgrade** is a fix that holds the property lower than before,
+and is residue.`,
       ),
-      summaryOf("posture", invariants),
     ),
   ),
   topics: [
@@ -497,5 +495,5 @@ directly, are residue fileable against this section.`),
   ],
 });
 
-/** The `one-job-one-home` topic, which other members cite. */
-export const topic_oneJobOneHome = playbook_engineering.topics.find((topic) => topic.name === "one-job-one-home")!;
+/** The engineering rule, which carries the area's standards and which other members cite. */
+export const rule_engineering = playbook_engineering.rule;

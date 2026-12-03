@@ -118,7 +118,7 @@ export const declaration = {
     enabled: ["plan-inbox", "plan-derive", "plan-sweep"],
     sweep: {
       domain: ["src/**", "sdk/src/**", "tests/**"],
-      posturePages: [".claude/skills/engineering/*.md"],
+      posturePages: [".claude/rules/engineering.md"],
     },
   },
 

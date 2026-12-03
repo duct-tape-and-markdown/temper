@@ -3041,7 +3041,9 @@ pub fn emit(
     // derives nothing for is a dropped layer. The disappearance is loud because the
     // lock declares it, never because a projection's prose was scanned (invariant 1),
     // and a partial loss — a host that keeps at least one derived member — never
-    // trips it.
+    // trips it. A host member the lock records and the program no longer declares
+    // takes its layer with it: that is a member removed, which the reap governs, never
+    // a re-read mining nothing under a host that still stands.
     if !options.teardown {
         let mut derived_hosts: BTreeSet<&str> = payload
             .declarations
@@ -3050,11 +3052,21 @@ pub fn emit(
             .map(|row| row.host.as_str())
             .collect();
         derived_hosts.extend(layout_rows.iter().map(|row| row.host.as_str()));
+        let declared: BTreeSet<String> =
+            payload.members.iter().map(payload_member_address).collect();
 
         let mut prior_by_host: BTreeMap<String, usize> = BTreeMap::new();
         if let Ok(declarations) = declarations_from_doc(&lock_doc) {
+            let removed: BTreeSet<String> = declarations
+                .member_sources
+                .into_iter()
+                .map(|row| row.member)
+                .filter(|member| !declared.contains(member))
+                .collect();
             for row in declarations.nested_members {
-                *prior_by_host.entry(row.host).or_default() += 1;
+                if !removed.contains(&row.host) {
+                    *prior_by_host.entry(row.host).or_default() += 1;
+                }
             }
         }
         if let Some((host, count)) = prior_by_host

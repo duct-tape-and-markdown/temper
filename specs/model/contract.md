@@ -178,15 +178,6 @@ A requirement is a member of a built-in kind (embedded locus). Its template:
   satisfier) at required severity — overridable, so an advisory requirement
   is expressible.
 
-A requirement is intent a member fills: the fill is what makes it one. A
-principle that nodes rest on and no member fills is no requirement, and
-declaring it one makes its fill report on every run. It is a kind the
-consumer declares, as any fact the vocabulary does not carry is
-(`../distribution.md`, "What ships"), and a node cites it by a mention in
-its words. The mention resolves or refuses at emit, renders from its
-target, and counts as the edge it is, so a contract the consumer binds
-can judge it.
-
 The requirement's prose and verifier are the model's declared boundary
 with the undecidable: the two slots that stay human.
 

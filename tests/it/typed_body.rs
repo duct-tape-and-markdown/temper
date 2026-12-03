@@ -73,7 +73,7 @@ fn every_built_in_prose_host_admits_an_embedded_block_through_emit_and_check() {
 /// by nothing, with the vocabulary's opt-in contract bound.
 const INVARIANTS_WITH_HOLDERS: &str = r#"
 import { harness, input, tool } from "@dtmd/temper";
-import { rule, skill, supportingDoc } from "@dtmd/temper/claude-code";
+import { rule } from "@dtmd/temper/claude-code";
 import { admission, doc, invariantOf, vocabularyContracts } from "@dtmd/temper/patterns";
 
 const cargo = tool({ system: "cargo" });
@@ -91,15 +91,9 @@ const loose = invariantOf({
   tell: "a nested module.",
   held: "none",
 });
-const posture = skill({ name: "posture", description: "Use when changing code.", prose: doc() });
 
 export default harness({
-  members: [
-    cargo,
-    rule({ name: "posture", paths: ["src/**"], prose: doc() }),
-    posture,
-    supportingDoc({ name: "posture", host: posture, inputs: [...pinned.inputs], prose: doc(pinned, loose) }),
-  ],
+  members: [cargo, rule({ name: "posture", paths: ["src/**"], inputs: [...pinned.inputs], prose: doc(pinned, loose) })],
   admit: admission(),
   expect: [...vocabularyContracts],
 });
@@ -124,7 +118,7 @@ fn an_unheld_invariant_is_a_finding_once_the_contract_is_bound() {
         "exactly the unheld invariant reports: {findings:?}"
     );
     assert!(
-        unheld[0].contains("skill:posture/supporting-doc/posture/invariant/loose"),
+        unheld[0].contains("rule:posture/invariant/loose"),
         "{}",
         unheld[0]
     );

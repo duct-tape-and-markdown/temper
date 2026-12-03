@@ -72,7 +72,7 @@ The bars below bind both.
 - Don't quietly expand scope past the assigned entry to "improve" adjacent code.
 - Consolidation is the one sanctioned expansion: when your change would add
   or extend a duplicate of an existing surface, unifying them is the entry,
-  not creep (the engineering playbook's `one-job-one-home` topic) — name the unification in the
+  not creep ("One job, one home" in the `engineering` rule) — name the unification in the
   commit body. Structural debt you can't take this tick is a build note
   (the `capture-friction` skill), never silence.
 - If you cut a corner (a `// TODO`, a deferred case, a weaker check), say so

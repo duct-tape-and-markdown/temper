@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { clause, harness, maxLen, span, text, tool } from "../src/index.js";
 import { emit } from "../src/emit.js";
 import { gateHooks, playbook } from "../src/patterns.js";
-import type { PlaybookInit } from "../src/patterns.js";
+import type { PlaybookInit, PointerView } from "../src/patterns.js";
 import type { Text } from "../src/index.js";
 
 const base: PlaybookInit = {
@@ -163,10 +163,10 @@ test("a playbook refuses a blank description, no topics, and a duplicated topic"
 test("a playbook's rule and skill each fill the requirements named for them", () => {
   const book = playbook({ ...base, satisfies: { rule: ["standards"], skill: ["operations"] } });
   assert.deepEqual(book.rule.satisfies, ["standards"]);
-  assert.deepEqual(book.skill.satisfies, ["operations"]);
+  assert.deepEqual(book.skill!.satisfies, ["operations"]);
   for (const topic of book.topics) assert.deepEqual(topic.satisfies, []);
   const bare = playbook(base);
-  assert.deepEqual([bare.rule.satisfies, bare.skill.satisfies], [[], []]);
+  assert.deepEqual([bare.rule.satisfies, bare.skill!.satisfies], [[], []]);
 });
 
 test("an attached clause lands in the lock over the area's rule, skill and topics", () => {
@@ -219,7 +219,7 @@ test("a task script's allow rule is the Bash rule of the command as invoked", ()
     ask: [],
   });
   assert.deepEqual(
-    book.skill.needs.map((need) => need.permission),
+    book.skill!.needs.map((need) => need.permission),
     ["Bash(./scripts/deploy.sh staging)", "Bash(cargo xtask lint)"],
   );
 });
@@ -409,83 +409,97 @@ test("a custom router refuses under typed facts: its path links cannot ride a ty
   );
 });
 
-test("a procedure topic renders done-means, steps by position and its check; a standard its invariants and check inputs", () => {
-  const pin = input(import.meta.url, "./playbook.test.js");
-  const cargo = tool({ system: "cargo" });
-  const held = invariantOf({
-    key: "pinned",
-    title: "A fix ships its test",
-    rule: "A fix ships the test that would have caught it.",
-    tell: "a green pre-fix tree.",
-    held: { check: cargo, in: pin, says: "the pin." },
-    fix: procedureAddress("area", "ship"),
-  });
-  const book = playbook({
-    name: "area",
-    description: "Use in the area.",
-    facts: doc(orient("about", "The area.")),
-    topics: [
-      { name: "ship", when: "shipping", prose: ship },
-      {
-        name: "pinned",
-        when: "fixing a bug",
-        prose: standard({ invariants: [held], after: [direct("pre-fix", "The test fails on the pre-fix tree.")] }),
-      },
-    ],
-  });
-  const out = emit(harness({ members: [cargo, ...book.members], admit: admission() })).members;
-  const body = (name: string) => out.find((m) => m.name === name)!.body;
-  assert.equal(
-    body("ship"),
-    "# Ship\n\nShip from main only.\n\n**Done means:** the release is live.\n\n" +
-      "1. Run the gate.\n2. Push the tag.\n   Why: the tag push publishes.\n\n**Check:** the registry serves the version.\n",
-  );
-  assert.equal(
-    body("pinned"),
-    "# A fix ships its test\n\nA fix ships the test that would have caught it.\n\n" +
-      "**Tell:** a green pre-fix tree.\n\n**Held by:** the pin.\n\n**Fix:** [ship](ship.md).\n\n" +
-      "The test fails on the pre-fix tree.\n",
-  );
-  assert.deepEqual(book.topics.find((t) => t.name === "pinned")!.inputs, [pin]);
+const pin = input(import.meta.url, "./playbook.test.js");
+const cargo = tool({ system: "cargo" });
+const held = invariantOf({
+  key: "pinned",
+  title: "A fix ships its test",
+  rule: "A fix ships the test that would have caught it.",
+  tell: "a green pre-fix tree.",
+  held: { check: cargo, in: pin, says: "the pin." },
+  fix: procedureAddress("area", "ship"),
 });
+const pinned = {
+  name: "pinned",
+  when: "fixing a bug",
+  prose: standard({ invariants: [held], after: [direct("pre-fix", "The test fails on the pre-fix tree.")] }),
+};
+const shipping = { name: "ship", when: "shipping", prose: ship };
 
-/** The rule's body for a playbook over `topics`, its pointer last. */
-function pointerOf(topics: PlaybookInit["topics"], invocation?: PlaybookInit["invocation"]): string {
-  const book = playbook({
+/** A playbook over `topics` in a harness that admits the vocabulary. */
+function areaBook(topics: PlaybookInit["topics"], invocation?: PlaybookInit["invocation"]) {
+  return playbook({
     name: "area",
     description: "Use in the area.",
     facts: doc(orient("about", "The area.")),
     topics,
     ...(invocation === undefined ? {} : { invocation }),
   });
-  return emit(harness({ members: [...book.members], admit: admission() })).members.find((m) => m.kind === "rule")!.body;
+}
+
+test("a procedure topic renders done-means, steps by position and its check", () => {
+  const out = bodies(areaBook([shipping]).members);
+  assert.equal(
+    out["supporting-doc:ship"],
+    "# Ship\n\nShip from main only.\n\n**Done means:** the release is live.\n\n" +
+      "1. Run the gate.\n2. Push the tag.\n   Why: the tag push publishes.\n\n**Check:** the registry serves the version.\n",
+  );
+});
+
+test("a playbook's standard renders its invariants in the area's rule and emits no topic file for it", () => {
+  const book = areaBook([shipping, pinned]);
+  const out = emit(harness({ members: [cargo, ...book.members], admit: admission() })).members;
+  assert.deepEqual(
+    out.filter((m) => m.kind === "supporting-doc").map((m) => m.name),
+    ["ship"],
+  );
+  assert.deepEqual(book.topics.map((t) => t.name), ["ship"]);
+  assert.equal(
+    out.find((m) => m.kind === "rule")!.body,
+    "The area.\n\n# A fix ships its test\n\nA fix ships the test that would have caught it.\n\n" +
+      "**Tell:** a green pre-fix tree.\n\n**Held by:** the pin.\n\n**Fix:** [ship](../skills/area/ship.md).\n\n" +
+      "The test fails on the pre-fix tree.\n\n" +
+      "For a procedure in this area, use the `area` skill: it routes to one topic per procedure.\n",
+  );
+});
+
+test("a standard's check inputs are declared on the area's rule", () => {
+  const book = areaBook([shipping, pinned]);
+  assert.deepEqual(book.rule.inputs, [pin]);
+  assert.ok(book.topics.every((t) => t.inputs.length === 0));
+});
+
+test("a playbook's router routes only to its procedure and prose topics", () => {
+  const plain = { name: "notes", when: "reading notes", prose: doc(sectionOf("Notes", orient("notes", "Loose notes."))) };
+  const out = bodies([cargo, ...areaBook([pinned, shipping, plain]).members]);
+  assert.equal(
+    out["skill:area"],
+    "# area\n\n- When shipping: read [ship](ship.md).\n\n- When reading notes: read [notes](notes.md).\n",
+  );
+});
+
+/** The rule's body for a playbook over `topics`, its pointer last. */
+function pointerOf(topics: PlaybookInit["topics"], invocation?: PlaybookInit["invocation"]): string {
+  return bodies(areaBook(topics, invocation).members)["rule:area"]!;
 }
 
 const tidy = standard({
   invariants: [invariantOf({ key: "tidy", title: "The area stays tidy", rule: "Nothing lies loose.", tell: "a loose file.", held: { review: "review." } })],
 });
 
-test("a user only playbook whose only topic is a standard names a standard in its pointer", () => {
-  const out = pointerOf([{ name: "tidy", when: "tidying", prose: tidy }], "user");
-  assert.match(out, /This area's standards load only when the user invokes them: when one is needed, ask the user to run `\/area`\.\n$/);
-  assert.doesNotMatch(out, /procedure/);
-});
-
-test("the default pointer names each form its topics take, and a plain-prose topic only as a topic", () => {
+test("a playbook's default pointer names only the forms its skill's topics take, never standard", () => {
   const plain = { name: "notes", when: "reading notes", prose: doc(sectionOf("Notes", orient("notes", "Loose notes."))) };
-  const shipping = { name: "ship", when: "shipping", prose: ship };
   const tidying = { name: "tidy", when: "tidying", prose: tidy };
   const said = (topics: PlaybookInit["topics"], invocation?: PlaybookInit["invocation"]) =>
     pointerOf(topics, invocation).split("\n\n").at(-1)!;
-  assert.equal(said([tidying]), "For a standard in this area, use the `area` skill: it routes to one topic per standard.\n");
   assert.equal(said([shipping]), "For a procedure in this area, use the `area` skill: it routes to one topic per procedure.\n");
   assert.equal(
     said([tidying, shipping]),
-    "For a procedure or standard in this area, use the `area` skill: it routes to one topic per procedure or standard.\n",
+    "For a procedure in this area, use the `area` skill: it routes to one topic per procedure.\n",
   );
   assert.equal(
     said([plain, tidying, shipping]),
-    "For a procedure, standard or other topic in this area, use the `area` skill: it routes to one file per topic.\n",
+    "For a procedure or other topic in this area, use the `area` skill: it routes to one file per topic.\n",
   );
   assert.equal(said([plain]), "For a topic in this area, use the `area` skill: it routes to one file per topic.\n");
   assert.equal(
@@ -493,21 +507,53 @@ test("the default pointer names each form its topics take, and a plain-prose top
     "This area's procedures run only when the user invokes them: when one is needed, ask the user to run `/area`.\n",
   );
   assert.equal(
-    said([shipping, plain], "user"),
+    said([shipping, plain, tidying], "user"),
     "This area's procedures and other topics load only when the user invokes them: when one is needed, ask the user to run `/area`.\n",
   );
+  const seen: PointerView["forms"][] = [];
+  playbook({
+    name: "area",
+    description: "Use in the area.",
+    facts: text`The area.`,
+    topics: [tidying, shipping, plain],
+    render: { pointer: (view) => (seen.push(view.forms), text`See the skill.`) },
+  });
+  assert.deepEqual(seen, [["procedure", "prose"]]);
 });
 
-/** One standard topic's body, emitted through a playbook. */
-function standardBody(body: ReturnType<typeof standard>): string {
-  const book = playbook({
+test("a playbook whose every topic is a standard emits its rule alone with no skill and no pointer", () => {
+  const book = areaBook([{ name: "tidy", when: "tidying", prose: tidy }], "user");
+  assert.equal(book.skill, undefined);
+  assert.deepEqual(book.members, [book.rule]);
+  assert.deepEqual(book.topics, []);
+  const out = emit(harness({ members: [...book.members], admit: admission() })).members;
+  assert.deepEqual(out.filter((m) => m.kind === "skill" || m.kind === "supporting-doc"), []);
+  const body = out.find((m) => m.kind === "rule" && m.name === "area")!.body;
+  assert.ok(body.endsWith("**Held by:** review.\n"), body);
+  assert.doesNotMatch(body, /skill|invokes/);
+});
+
+test("a playbook whose every topic is a standard refuses a precondition attachment, having no skill to require", () => {
+  const standardsOnly = {
     name: "area",
     description: "Use in the area.",
     facts: doc(orient("about", "The area.")),
-    topics: [{ name: "pinned", when: "fixing a bug", prose: body }],
-  });
-  const out = emit(harness({ members: [...book.members], admit: admission() })).members;
-  return out.find((m) => m.name === "pinned")!.body;
+    topics: [{ name: "tidy", when: "tidying", prose: tidy }],
+    trigger: { paths: ["src/**"] },
+  };
+  assert.throws(
+    () => playbook({ ...standardsOnly, attachments: { precondition: {} } }),
+    /every topic is a standard, so it emits no skill .* a `precondition`/,
+  );
+  assert.throws(() => playbook({ ...standardsOnly, attachments: { tasks: ["make"] } }), /`tasks`/);
+  assert.throws(() => playbook({ ...standardsOnly, satisfies: { skill: ["ops"] } }), /`satisfies.skill`/);
+  assert.equal(playbook({ ...standardsOnly, attachments: { guard: { mode: "point" } } }).members.length, 2);
+});
+
+/** One standard's body, emitted through a playbook's rule after its facts. */
+function standardBody(body: ReturnType<typeof standard>): string {
+  const rendered = pointerOf([{ name: "pinned", when: "fixing a bug", prose: body }]);
+  return rendered.slice("The area.\n\n".length);
 }
 
 const lower = invariantOf({
@@ -518,7 +564,7 @@ const lower = invariantOf({
   held: "none",
 });
 
-test("a standard topic renders a principle's standards after the directives after places beneath it", () => {
+test("a standard renders a principle's standards after the directives after places beneath it", () => {
   const principle = invariantOf({
     key: "pinned",
     title: "A fix ships its test",
@@ -532,13 +578,13 @@ test("a standard topic renders a principle's standards after the directives afte
   assert.ok(directive > 0 && heading > directive, body);
 });
 
-test("a standard topic whose principle has no standards renders its after directives directly beneath it", () => {
+test("a standard whose principle has no standards renders its after directives directly beneath it", () => {
   const body = standardBody(standard({ invariants: [lower], after: [direct("pre-fix", "The test fails on the pre-fix tree.")] }));
   assert.ok(body.startsWith("# A test line fails on the base\n\n"), body);
   assert.ok(body.endsWith("\n\nThe test fails on the pre-fix tree.\n"), body);
 });
 
-test("a standard topic composes each standard once as a heading beneath its principle", () => {
+test("a standard composes each standard once as a heading beneath its principle", () => {
   const principle = invariantOf({
     key: "pinned",
     title: "A fix ships its test",

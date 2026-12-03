@@ -596,18 +596,19 @@ function refuseHeadingWords(value: EmbeddedMemberValue): void {
 
 /**
  * temper's opinion, as admission — what loads unprompted orients and points, what loads
- * on demand teaches. Memory holds sections, orientations and directives; a rule adds the
- * summary of what its topics hold; a skill routes to its topics or, standing alone,
- * instructs and walks a procedure; a topic teaches, and only a topic holds invariants and
+ * on the touch it governs binds, what loads on demand teaches. Memory holds sections,
+ * orientations and directives; a rule adds a summary and the invariants of its standards;
+ * a skill routes to its topics or, standing alone, instructs and walks a procedure; a
+ * topic teaches with facts and a procedure. Only a rule holds invariants and only a topic
  * facts, so each has one addressable home a fix edge or a summary can reach.
  */
 export function admission(): Admission[] {
   const always = [section, orientation, directive];
   return [
     { host: memory, admits: [...always] },
-    { host: rule, admits: [...always, summary] },
+    { host: rule, admits: [...always, summary, invariant] },
     { host: skill, admits: [...always, route, procedureNode] },
-    { host: supportingDoc, admits: [...always, procedureNode, invariant, fact, summary] },
+    { host: supportingDoc, admits: [...always, procedureNode, fact, summary] },
   ] as Admission[];
 }
 

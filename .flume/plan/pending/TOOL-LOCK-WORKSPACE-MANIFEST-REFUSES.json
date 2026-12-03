@@ -1,6 +1,6 @@
 {
   "tag": "TOOL-LOCK-WORKSPACE-MANIFEST-REFUSES",
-  "gate": { "kind": "open" },
+  "gate": { "kind": "parked", "reason": "Held out of the depth arena release, which ships its own rulings only (desk, 2026-12-03). Reopen to open after that release PR merges." },
   "files": {
     "edit": [
       { "path": "src/tool.rs", "description": "workspace_globs refuses (ToolLockError::Malformed) a consulted ancestor manifest it cannot read, instead of treating it as no workspace" },
@@ -8,7 +8,7 @@
     ]
   },
   "summary": "The tool lockfile walk reads a malformed ancestor package.json or pnpm-workspace.yaml as no workspace, misreporting the tool as unlocked or reading a higher root's lockfile",
-  "per": { "path": ".claude/skills/engineering/reader-reports.md", "section": "A reader refuses or reports what it consumes" },
+  "per": { "path": ".claude/rules/engineering.md", "section": "A reader refuses or reports what it consumes" },
   "acceptance": "A package.json above the program that does not parse, or a pnpm-workspace.yaml whose packages is not a list, refuses the tool lock read naming that file; well-formed walks unchanged; cargo gates green.",
   "tests": [
     "a package.json above the program that does not parse refuses the tool lock read naming it",

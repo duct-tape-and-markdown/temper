@@ -20,6 +20,7 @@ import {
   orient,
   playbook,
   procedureAddress,
+  procedure,
   procedureOf,
   reviewRemainder,
   sectionOf,
@@ -61,21 +62,19 @@ test("an invariant renders its rule, why, tell, holder and fix, under the headin
   });
   const area = skill({ name: "area", description: "Use in the area.", prose: blocks() });
   const topic = supportingDoc({ name: "fix-it", host: area, prose: doc(fixIt) });
-  const standing = supportingDoc({ name: "flat", host: area, prose: doc(sectionOf("Code", flat)) });
+  const standing = rule({ name: "flat", prose: doc(sectionOf("Code", flat)) });
   const h = harness({ members: [area, topic, standing], admit: admission() });
   assert.equal(
     body(h, "flat"),
     "# Code\n\n## The tree stays flat\n\n`src/` is a flat module list.\n\nA flat list reads at a glance.\n\n" +
-      "**Tell:** a directory under `src/`.\n\n**Held by:** review.\n\n**Fix:** [fix-it](fix-it.md).\n",
+      "**Tell:** a directory under `src/`.\n\n**Held by:** review.\n\n**Fix:** [fix-it](../skills/area/fix-it.md).\n",
   );
   assert.equal(flat.value.leaves.held, "review");
 });
 
 test("an invariants tell and held by render as separate paragraphs", () => {
   const held = invariantOf({ key: "held", title: "Held", rule: "The rule.", tell: "the tell.", held: { review: "the read." } });
-  const area = skill({ name: "area", description: "Use in the area.", prose: blocks() });
-  const topic = supportingDoc({ name: "held", host: area, prose: doc(held) });
-  const out = body(harness({ members: [area, topic], admit: admission() }), "held");
+  const out = body(harness({ members: [rule({ name: "held", prose: doc(held) })], admit: admission() }), "held");
   assert.equal(out, "# Held\n\nThe rule.\n\n**Tell:** the tell.\n\n**Held by:** the read.\n");
 });
 
@@ -107,9 +106,8 @@ test("a check holder is an edge to the tool that executes the judgment, and its 
 
 test("a dangling fix edge refuses at emit: an edge's facts are derived, never fabricated", () => {
   const broken = invariantOf({ key: "b", title: "B", rule: "B.", tell: "x.", held: "none", fix: procedureAddress("area", "gone") });
-  const area = skill({ name: "area", description: "Use in the area.", prose: blocks() });
-  const topic = supportingDoc({ name: "b", host: area, prose: doc(broken) });
-  assert.throws(() => emit(harness({ members: [area, topic], admit: admission() })), /edge field `fix` names .*resolves to no composed member/);
+  const standing = rule({ name: "b", prose: doc(broken) });
+  assert.throws(() => emit(harness({ members: [standing], admit: admission() })), /edge field `fix` names .*resolves to no composed member/);
 });
 
 test("a procedure numbers its steps by position and gives a step's why where one is stated", () => {
@@ -168,8 +166,7 @@ test("an unverified fact renders what is missing as its source", () => {
 
 test("an edge's embedded target kind is in play with the kind declaring it, so a harness composing none still resolves the edge", () => {
   const free = invariantOf({ key: "free", title: "Free", rule: "Free.", tell: "x.", held: "none" });
-  const area = skill({ name: "area", description: "Use in the area.", prose: blocks() });
-  const { declarations } = emit(harness({ members: [area, supportingDoc({ name: "free", host: area, prose: doc(free) })], admit: admission() }));
+  const { declarations } = emit(harness({ members: [rule({ name: "free", prose: doc(free) })], admit: admission() }));
   assert.ok(declarations.kinds.some((row) => row.name === "invariant"), "the host's node is in play");
   assert.ok(declarations.kinds.some((row) => row.name === "procedure"), "the fix edge's target kind is in play");
 });
@@ -213,18 +210,23 @@ test("a citation is a mention in a leaf: its text renders from the target", () =
   assert.equal(body(h, "CLAUDE"), "Before a deploy, use the `deploy` skill.\n");
 });
 
-test("admission states the opinion: depth is gated, so memory and rules admit no invariant, procedure or fact, and only a topic holds an invariant or fact", () => {
+test("admission states the opinion: memory orients, a rule binds with its standards' invariants, a topic teaches with facts and a procedure", () => {
   const byHost = Object.fromEntries(admission().map((entry) => [entry.host.key, entry.admits.map((kind) => kind.key)]));
   assert.deepEqual(byHost, {
     memory: ["section", "orientation", "directive"],
-    rule: ["section", "orientation", "directive", "summary"],
+    rule: ["section", "orientation", "directive", "summary", "invariant"],
     skill: ["section", "orientation", "directive", "route", "procedure"],
-    "supporting-doc": ["section", "orientation", "directive", "procedure", "invariant", "fact", "summary"],
+    "supporting-doc": ["section", "orientation", "directive", "procedure", "fact", "summary"],
   });
+});
+
+test("admission admits an invariant in a rule and refuses one in a skill topic", () => {
   const held = invariantOf({ key: "i", title: "I", rule: "I.", tell: "x.", held: "none" });
+  assert.equal(body(harness({ members: [rule({ name: "area", prose: doc(held) })], admit: admission() }), "area"), "# I\n\nI.\n\n**Tell:** x.\n\n**Held by:** nothing.\n");
+  const area = skill({ name: "area", description: "Use in the area.", prose: blocks() });
   assert.throws(
-    () => emit(harness({ members: [rule({ name: "area", prose: doc(held) })], admit: admission() })),
-    /embedded value `i` is of kind `invariant`, which does not nest within host kind `rule`/,
+    () => emit(harness({ members: [area, supportingDoc({ name: "topic", host: area, prose: doc(held) })], admit: admission() })),
+    /embedded value `i` is of kind `invariant`, which does not nest within host kind `supporting-doc`/,
   );
 });
 
@@ -264,6 +266,11 @@ const engineeringPlaybook = (extra: { serves?: string } = {}) =>
           after: [direct("1", "Extend before adding.", extra)],
         }),
       },
+      {
+        name: "fold",
+        when: "folding a duplicate",
+        prose: procedure({ title: "Fold", outcome: "one home.", steps: ["Merge the twin."], check: "one surface left." }),
+      },
     ],
   });
 
@@ -286,15 +293,19 @@ test("a playbook pointer directive carries serves to the requirement its rule sa
 
 test("a node in a skill topic with no serves takes its skill's satisfies", () => {
   const rows = servesRows(playbookHarness());
-  const topic = "skill:engineering/supporting-doc/one-job";
-  assert.deepEqual(rows[`${topic}/invariant/one-job`], ["root/requirement/routing"]);
-  assert.deepEqual(rows[`${topic}/directive/1`], ["root/requirement/routing"]);
+  assert.deepEqual(rows["skill:engineering/supporting-doc/fold/procedure/fold"], ["root/requirement/routing"]);
+});
+
+test("a standard's nodes in the rule with no serves take the rule's satisfies", () => {
+  const rows = servesRows(playbookHarness());
+  assert.deepEqual(rows["rule:engineering/invariant/one-job"], ["root/requirement/posture"]);
+  assert.deepEqual(rows["rule:engineering/directive/1"], ["root/requirement/posture"]);
 });
 
 test("a node with an explicit serves keeps its own", () => {
   const rows = servesRows(playbookHarness({ serves: "root/requirement/own" }));
-  assert.deepEqual(rows["skill:engineering/supporting-doc/one-job/directive/1"], ["root/requirement/own"]);
-  assert.deepEqual(rows["skill:engineering/supporting-doc/one-job/invariant/one-job"], ["root/requirement/routing"]);
+  assert.deepEqual(rows["rule:engineering/directive/1"], ["root/requirement/own"]);
+  assert.deepEqual(rows["rule:engineering/invariant/one-job"], ["root/requirement/posture"]);
 });
 
 test("a node whose enclosing members satisfy nothing draws no serves, so the trace still reports it", () => {
@@ -323,9 +334,8 @@ const ladder = () => {
 };
 
 const ladderHarness = (principle: ReturnType<typeof invariantOf>, extra: readonly ReturnType<typeof invariantOf>[] = []) => {
-  const area = skill({ name: "area", description: "Use in the area.", prose: blocks() });
-  const topic = supportingDoc({ name: "posture", host: area, prose: doc(sectionOf("Posture", principle, ...extra)) });
-  return harness({ members: [cargo, area, topic], admit: admission() });
+  const standing = rule({ name: "posture", prose: doc(sectionOf("Posture", principle, ...extra)) });
+  return harness({ members: [cargo, standing], admit: admission() });
 };
 
 test("an invariant held through its standards composes them a heading beneath it and draws a through edge to each", () => {
@@ -335,7 +345,7 @@ test("an invariant held through its standards composes them a heading beneath it
   assert.match(out, /^# Posture\n\n## Principle\n\nThe principle\.\n\n\*\*Tell:\*\* z\.\n\n\*\*Held by:\*\* the 2 standards beneath it; the read for the rest\.\n\n### Checked\n/);
   assert.match(out, /### Unheld\n/);
   const row = emit(h).declarations.nested_members.find((r) => r.key === "principle")!;
-  const topic = "skill:area/supporting-doc/posture";
+  const topic = "rule:posture";
   assert.deepEqual(row.leaves.through, [`${topic}/invariant/checked`, `${topic}/invariant/unheld`]);
   assert.equal(row.leaves.held, "standards");
   assert.equal(row.leaves.remainder, "the read for the rest.");
@@ -350,10 +360,9 @@ test("a standard named by value but composed twice refuses at emit as ambiguous"
 
 test("a standard named by value but composed nowhere refuses at emit as dangling", () => {
   const { principle } = ladder();
-  const area = skill({ name: "area", description: "Use in the area.", prose: blocks() });
   // The principle's own value composed bare, without doc() laying its standards beneath it.
-  const topic = supportingDoc({ name: "posture", host: area, prose: blocks(principle.value) });
-  assert.throws(() => emit(harness({ members: [area, topic], admit: admission() })), /by value, which is composed nowhere/);
+  const standing = rule({ name: "posture", prose: blocks(principle.value) });
+  assert.throws(() => emit(harness({ members: [standing], admit: admission() })), /by value, which is composed nowhere/);
 });
 
 test("a principle whose standards lead back to it refuses at emit", () => {
@@ -362,7 +371,7 @@ test("a principle whose standards lead back to it refuses at emit", () => {
     title: "Back",
     rule: "Leads back.",
     tell: "x.",
-    held: { standards: ["skill:area/supporting-doc/posture/invariant/principle"] },
+    held: { standards: ["rule:posture/invariant/principle"] },
   });
   const principle = invariantOf({ key: "principle", title: "Principle", rule: "P.", tell: "z.", held: { standards: [back] } });
   assert.throws(() => emit(ladderHarness(principle)), /`through` edges lead back to it/);
@@ -382,7 +391,7 @@ const fixByValue = (procedureHosts: number) => {
   const flat = invariantOf({ key: "flat", title: "Flat", rule: "Flat.", tell: "a directory.", held: { review: "review." }, fix: fixIt });
   const area = skill({ name: "area", description: "Use in the area.", prose: blocks() });
   const topics = Array.from({ length: procedureHosts }, (_, i) => supportingDoc({ name: `fix-${i}`, host: area, prose: doc(fixIt) }));
-  const standing = supportingDoc({ name: "flat", host: area, prose: doc(sectionOf("Code", flat)) });
+  const standing = rule({ name: "flat", prose: doc(sectionOf("Code", flat)) });
   return harness({ members: [area, ...topics, standing], admit: admission() });
 };
 
@@ -390,7 +399,7 @@ test("an invariant's fix named by value resolves to the address its procedure is
   const h = fixByValue(1);
   const row = emit(h).declarations.nested_members.find((r) => r.key === "flat")!;
   assert.equal(row.leaves.fix, "skill:area/supporting-doc/fix-0/procedure/fix-it");
-  assert.match(body(h, "flat"), /\*\*Fix:\*\* \[fix-it\]\(fix-0\.md\)\.\n$/);
+  assert.match(body(h, "flat"), /\*\*Fix:\*\* \[fix-it\]\(\.\.\/skills\/area\/fix-0\.md\)\.\n$/);
 });
 
 test("a fix named by value but composed nowhere refuses at emit as dangling", () => {
@@ -406,7 +415,7 @@ test("an invariant's fix named by address still resolves", () => {
   const flat = invariantOf({ key: "flat", title: "Flat", rule: "Flat.", tell: "x.", held: { review: "review." }, fix: procedureAddress("area", "fix-it") });
   const area = skill({ name: "area", description: "Use in the area.", prose: blocks() });
   const h = harness({
-    members: [area, supportingDoc({ name: "fix-it", host: area, prose: doc(fixIt) }), supportingDoc({ name: "flat", host: area, prose: doc(flat) })],
+    members: [area, supportingDoc({ name: "fix-it", host: area, prose: doc(fixIt) }), rule({ name: "flat", prose: doc(flat) })],
     admit: admission(),
   });
   const row = emit(h).declarations.nested_members.find((r) => r.key === "flat")!;
