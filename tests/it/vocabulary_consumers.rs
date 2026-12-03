@@ -7,8 +7,8 @@
 
 use crate::common;
 
-/// Cascade's architecture and gaps standards, through the playbook: the invariants in a
-/// standard topic, the rule carrying their summary, an invariant's holder an edge to the
+/// Cascade's architecture and gaps standards, through the playbook: the invariants in the
+/// area's rule beneath the summary of them, an invariant's holder an edge to the
 /// tool that executes it, and its fix an edge to the procedure that restores it.
 const CASCADE_STANDARDS: &str = r#"
 import { clause, degree, harness, input, requirement, tool } from "@dtmd/temper";
@@ -102,7 +102,7 @@ const architecture = playbook({
     {
       name: "invariants",
       when: "a change touches a package boundary, a tier edge, an export or a comment",
-      prose: standard({ title: "Architecture", invariants: architectureInvariants }),
+      prose: standard({ title: "Invariants", invariants: architectureInvariants }),
     },
     {
       name: "restore-a-tier-edge",
@@ -144,7 +144,7 @@ const gaps = playbook({
   description: "Use when a choice you are making has no standard behind it, or you resolved a refusal with a move no standard lists.",
   facts: doc(sectionOf("Gaps", orient("area", "Area: harness. Owner: the harness design."), summaryOf("contract", [refusalRestored, parkAtAWall]))),
   topics: [
-    { name: "invariants", when: "a check refused a change, or you are about to park", prose: standard({ title: "Gaps", invariants: [refusalRestored, parkAtAWall] }) },
+    { name: "invariants", when: "a check refused a change, or you are about to park", prose: standard({ title: "Invariants", invariants: [refusalRestored, parkAtAWall] }) },
     {
       name: "writing-a-gap-record",
       when: "a choice you are making has no standard behind it",
@@ -214,14 +214,14 @@ fn nested_row(lock: &str, host: &str, key: &str) -> String {
         .to_string()
 }
 
-const CASCADE_TOPIC: &str = "skill:architecture/supporting-doc/invariants";
+const CASCADE_RULE: &str = "rule:architecture";
 
 #[test]
 fn the_cascade_tiers_invariant_emits_with_its_three_standards_beneath_it_and_three_through_edges_on_its_lock_row()
  {
     let (harness, into) = cascade_standards("cascade-tiers-ladder");
     emitted(&into);
-    let topic = read(&harness, ".claude/skills/architecture/invariants.md");
+    let topic = read(&harness, ".claude/rules/architecture.md");
     let principle = topic
         .find("## Tiers depend only downward")
         .expect("the principle heads its ladder");
@@ -244,10 +244,10 @@ fn the_cascade_tiers_invariant_emits_with_its_three_standards_beneath_it_and_thr
     );
 
     let lock = read(&harness, ".temper/lock.toml");
-    let row = nested_row(&lock, CASCADE_TOPIC, "tiers-depend-only-downward");
+    let row = nested_row(&lock, CASCADE_RULE, "tiers-depend-only-downward");
     let through = format!(
-        "through = [\"{CASCADE_TOPIC}/invariant/structure-refuses-an-upward-edge\", \
-         \"{CASCADE_TOPIC}/invariant/no-require\", \"{CASCADE_TOPIC}/invariant/literal-dynamic-import\"]"
+        "through = [\"{CASCADE_RULE}/invariant/structure-refuses-an-upward-edge\", \
+         \"{CASCADE_RULE}/invariant/no-require\", \"{CASCADE_RULE}/invariant/literal-dynamic-import\"]"
     );
     assert!(
         row.contains(&through),
@@ -304,7 +304,7 @@ fn a_standard_whose_edge_leads_back_to_its_principle_refuses_emit() {
     let (_harness, into) = cascade_standards_edited(
         "cascade-tiers-cycle",
         r#"held: { check: structure, in: input(import.meta.url, "../tools/structure.mjs"), says: "structure" },"#,
-        r#"held: { standards: ["skill:architecture/supporting-doc/invariants/invariant/tiers-depend-only-downward"] },"#,
+        r#"held: { standards: ["rule:architecture/invariant/tiers-depend-only-downward"] },"#,
     );
     let err = temper::drift::emit_program(&into, temper::drift::EmitOptions::default())
         .expect_err("nothing would hold the cycle");
@@ -334,11 +334,19 @@ fn cascade_standards_are_written_in_the_vocabulary_and_check_clean_but_for_the_u
         rule.contains("# Architecture\n\nArea: code. Owner: the harness design.\n\n- A package has few exports"),
         "the rule carries the summary derived from the invariants: {rule}"
     );
-    let topic = read(&harness, ".claude/skills/architecture/invariants.md");
     assert!(
-        topic.contains("## Tiers depend only downward")
-            && topic.contains("**Fix:** [restore-a-tier-edge](restore-a-tier-edge.md)."),
-        "an invariant nests under its standard's title and links its fix: {topic}"
+        !harness
+            .join(".claude/skills/architecture/invariants.md")
+            .exists(),
+        "a standard emits no topic file"
+    );
+    assert!(
+        rule.contains("\n# Invariants\n\n## Modules are deep\n")
+            && rule.contains("\n## Tiers depend only downward\n")
+            && rule.contains(
+                "**Fix:** [restore-a-tier-edge](../skills/architecture/restore-a-tier-edge.md)."
+            ),
+        "an invariant nests under its standard's title in the rule and links its fix: {rule}"
     );
     let procedure = read(&harness, ".claude/skills/gaps/writing-a-gap-record.md");
     assert!(
@@ -414,9 +422,8 @@ fn cascade_standards_with(
 }
 
 #[test]
-fn a_playbook_whose_only_topic_is_a_standard_points_to_a_standard_not_a_procedure() {
-    // The gaps playbook with its procedure topic dropped: an invariants topic alone, as
-    // Cascade's own architecture skill routes to.
+fn a_playbook_whose_only_topic_is_a_standard_closes_its_rule_on_the_standard_with_no_pointer() {
+    // The gaps playbook with its procedure topic dropped: its standard alone.
     let (harness, into) = cascade_standards_edited(
         "cascade-standard-only-pointer",
         "  ],\n});\n\nexport default harness",
@@ -425,20 +432,18 @@ fn a_playbook_whose_only_topic_is_a_standard_points_to_a_standard_not_a_procedur
     emitted(&into);
     let gaps = read(&harness, ".claude/rules/gaps.md");
     assert!(
-        gaps.ends_with(
-            "For a standard in this area, use the `gaps` skill: it routes to one topic per standard.\n"
-        ),
-        "the pointer names the one form its topics take: {gaps}"
+        gaps.ends_with("**Held by:** nothing.\n"),
+        "the rule closes on its standard, with no pointer to a skill: {gaps}"
     );
-    assert!(!gaps.contains("procedure"), "{gaps}");
+    assert!(!gaps.contains("skill"), "{gaps}");
     let architecture = read(&harness, ".claude/rules/architecture.md");
     assert!(
-        architecture.contains(
-            "For a procedure or standard in this area, use the `architecture` skill: it routes to one topic per procedure or standard."
+        architecture.ends_with(
+            "For a procedure in this area, use the `architecture` skill: it routes to one topic per procedure.\n"
         ),
-        "a standard beside a procedure names both: {architecture}"
+        "a standard beside a procedure leaves the pointer naming the procedure: {architecture}"
     );
-    let topic = read(&harness, ".claude/skills/gaps/invariants.md");
+    let topic = gaps;
     assert!(
         topic.contains("**Tell:** a park that names no command, or one a listed move would have resolved\n\n**Held by:**"),
         "the tell and the holder are separate paragraphs: {topic}"
@@ -624,9 +629,15 @@ fn a_fix_edge_naming_no_procedure_refuses_emit() {
     common::write_sibling(&harness, "tools/structure.mjs", "export {};\n");
     common::write_sibling(&harness, "tools/knip.mjs", "export {};\n");
     write_lint_rules(&harness);
-    let err = temper::drift::emit_program(&into, temper::drift::EmitOptions::default())
-        .expect_err("the invariants topic holds no procedure for the fix edge to reach");
-    let rendered = format!("{err:?}");
+    let err = temper::drift::emit_program(&into, temper::drift::EmitOptions::default()).expect_err(
+        "a standard renders in the rule, so no topic holds a procedure for the fix edge to reach",
+    );
+    // The report wraps; read its words across the line breaks.
+    let rendered = format!("{err:?}")
+        .split_whitespace()
+        .filter(|word| *word != "│")
+        .collect::<Vec<_>>()
+        .join(" ");
     assert!(
         rendered.contains("edge field `fix`")
             && rendered.contains("resolves to no composed member"),
@@ -635,20 +646,25 @@ fn a_fix_edge_naming_no_procedure_refuses_emit() {
 }
 
 #[test]
-fn an_invariant_placed_in_the_always_on_rule_refuses_emit() {
+fn an_invariant_placed_in_a_skill_topic_refuses_emit() {
     let program = CASCADE_STANDARDS.replace(
-        r#"summaryOf("contract", architectureInvariants),"#,
-        r#"io,"#,
+        r#"title: "Restore a refused tier edge","#,
+        r#"title: "Restore a refused tier edge",
+        before: [invariantOf({ key: "misplaced", title: "Misplaced", rule: "M.", tell: "x.", held: "none" })],"#,
+    );
+    assert_ne!(
+        program, CASCADE_STANDARDS,
+        "the fixture spells the procedure's title"
     );
     let (harness, into) = common::wire_sdk_harness("cascade-standards-misplaced", &program);
     common::write_sibling(&harness, "tools/structure.mjs", "export {};\n");
     common::write_sibling(&harness, "tools/knip.mjs", "export {};\n");
     write_lint_rules(&harness);
     let err = temper::drift::emit_program(&into, temper::drift::EmitOptions::default())
-        .expect_err("the admission keeps depth out of the rule");
+        .expect_err("the admission keeps an invariant out of a topic an agent may never open");
     let rendered = format!("{err:?}");
     assert!(
-        rendered.contains("`invariant`") && rendered.contains("`rule`"),
+        rendered.contains("`invariant`") && rendered.contains("`supporting-doc`"),
         "the refusal names the node and the host: {rendered}"
     );
 }
@@ -912,7 +928,7 @@ const engineering = playbook({
       summaryOf("posture", invariants, (i) => `**${i.title}.** ${i.rule}`),
     ),
   ),
-  topics: [{ name: "invariants", when: "a change adds code", prose: standard({ title: "Engineering posture", invariants }) }],
+  topics: [{ name: "invariants", when: "a change adds code", prose: standard({ title: "Invariants", invariants }) }],
 });
 
 export default harness({ members: [...engineering.members], admit: admission() });
@@ -939,7 +955,7 @@ fn flume_engineering_invariants_summarize_title_led_from_their_own_nodes() {
 /// requirement the playbook satisfies, and the intent trace is bound.
 const FLUME_ENGINEERING_TRACED: &str = r#"
 import { harness } from "@dtmd/temper";
-import { admission, direct, doc, intentTrace, invariantOf, orient, playbook, sectionOf, standard, summaryOf } from "@dtmd/temper/patterns";
+import { admission, direct, doc, intentTrace, invariantOf, orient, playbook, procedure, sectionOf, standard, summaryOf } from "@dtmd/temper/patterns";
 
 const derivedState = invariantOf({
   key: "derived-state",
@@ -987,8 +1003,8 @@ const engineering = playbook({
       prose: standard({
         invariants: [derivedState],
         after: [
-          direct("1", "Two copies of one truth is a bug class no compiler checks."),
-          direct("2", "- In code: a field derivable from other fields is a getter, not storage."),
+          direct("derived-1", "Two copies of one truth is a bug class no compiler checks."),
+          direct("derived-2", "- In code: a field derivable from other fields is a getter, not storage."),
         ],
       }),
     },
@@ -997,7 +1013,7 @@ const engineering = playbook({
       when: "a consumer or hook would re-derive a fact the engine already holds",
       prose: standard({
         invariants: [engineReports],
-        after: [direct("1", "The bar above does not stop at the package boundary.")],
+        after: [direct("engine-1", "The bar above does not stop at the package boundary.")],
       }),
     },
     {
@@ -1005,7 +1021,17 @@ const engineering = playbook({
       when: "a path could degrade, reconcile or proceed over an unresolved input",
       prose: standard({
         invariants: [loudOrNothing],
-        after: [direct("1", "A failure the harness can detect is an error at the point of detection.")],
+        after: [direct("loud-1", "A failure the harness can detect is an error at the point of detection.")],
+      }),
+    },
+    {
+      name: "fold-a-restatement",
+      when: "a sweep finds a value restated beside its source",
+      prose: procedure({
+        title: "Fold a restatement",
+        outcome: "one source, and every reader computing from it.",
+        steps: ["Name the source the copy restates.", "Replace the copy with a computation over it."],
+        check: "no field is updated beside its source.",
       }),
     },
   ],
@@ -1117,14 +1143,14 @@ fn flume_narration(label: &str) -> (std::path::PathBuf, std::path::PathBuf) {
     (harness, into)
 }
 
-const NARRATION_TOPIC: &str = "skill:engineering/supporting-doc/narration";
+const NARRATION_RULE: &str = "rule:engineering";
 
 #[test]
 fn the_flume_narration_principle_emits_with_its_three_citation_pins_a_heading_deeper_and_its_lock_row_carries_three_through_edges_and_the_remainder()
  {
     let (harness, into) = flume_narration("flume-narration-ladder");
     emitted(&into);
-    let topic = read(&harness, ".claude/skills/engineering/narration.md");
+    let topic = read(&harness, ".claude/rules/engineering.md");
     assert!(
         topic.contains("## Narration is the ladder's bottom rung"),
         "{topic}"
@@ -1145,10 +1171,10 @@ fn the_flume_narration_principle_emits_with_its_three_citation_pins_a_heading_de
     );
 
     let lock = read(&harness, ".temper/lock.toml");
-    let row = nested_row(&lock, NARRATION_TOPIC, "narration");
+    let row = nested_row(&lock, NARRATION_RULE, "narration");
     let through = format!(
-        "through = [\"{NARRATION_TOPIC}/invariant/comment-citations\", \
-         \"{NARRATION_TOPIC}/invariant/doc-comments\", \"{NARRATION_TOPIC}/invariant/page-anchors\"]"
+        "through = [\"{NARRATION_RULE}/invariant/comment-citations\", \
+         \"{NARRATION_RULE}/invariant/doc-comments\", \"{NARRATION_RULE}/invariant/page-anchors\"]"
     );
     assert!(row.contains(&through), "three through edges: {row}");
     assert!(

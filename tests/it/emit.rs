@@ -23,8 +23,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use temper::drift::{
-    self, Declarations, EmitOptions, EmitOutcome, InputRow, KindFactRow, NestedMemberRow, Payload,
-    PayloadMember, RegistrationRow, SettingsRow,
+    self, Declarations, EmitOptions, EmitOutcome, InputRow, KindFactRow, MemberSourceRow,
+    NestedMemberRow, Payload, PayloadMember, RegistrationRow, SettingsRow,
 };
 use temper::json_manifest;
 use temper::placement;
@@ -2450,6 +2450,33 @@ fn a_layer_that_loses_one_of_many_members_still_emits() {
     let partial = host_with_layer(vec![embedded("rule:rust", "surface-authority")]);
     drift::emit(&partial, &into, EmitOptions::default())
         .expect("a partial member loss is not a dropped layer — it emits");
+}
+
+#[test]
+fn a_host_member_the_program_removes_takes_its_layer_with_it() {
+    // The layer's host is itself gone from the program: its nested members leave with
+    // the member, a removal the reap governs, never a re-read mining nothing under a
+    // host that still stands.
+    let (harness, into) = workspace("layer-host-removed");
+    let source = harness.join(".temper/harness.ts").display().to_string();
+    let sourced = |member: &str| MemberSourceRow {
+        member: member.to_string(),
+        source_path: source.clone(),
+    };
+    let mut full = host_with_layer(vec![
+        embedded("rule:rust", "surface-authority"),
+        embedded("rule:go", "read-lens"),
+    ]);
+    full.members
+        .push(common::rule_member("go", Some(&["**/*.go"]), RUST_BODY));
+    full.declarations.member_sources = vec![sourced("rule:rust"), sourced("rule:go")];
+    drift::emit(&full, &into, EmitOptions::default()).unwrap();
+
+    let mut without = host_with_layer(vec![embedded("rule:rust", "surface-authority")]);
+    without.declarations.member_sources = vec![sourced("rule:rust")];
+    let report = drift::emit(&without, &into, EmitOptions::default())
+        .expect("a removed host's layer leaves with it, no teardown spelled");
+    assert_eq!(outcome(&report, "go"), EmitOutcome::Reaped);
 }
 
 /// Serializes any chdir'ing test — cwd is process-global, so a relative-path
