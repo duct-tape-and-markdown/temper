@@ -1,0 +1,23 @@
+{
+  "tag": "IN-PLACE-NESTED-MENTION-DEFERS",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/prose.ts", "description": "defersToGate admits a nested/leaf address beneath an at-locus host when every kind it names is declared, per Emit" },
+      { "path": "sdk/src/declarations.ts", "description": "the mention scope carries the declared kinds the nested check reads" },
+      { "path": "sdk/test/prose.test.ts", "description": "unit cases for the widened predicate" },
+      { "path": "tests/it/vocabulary_consumers.rs", "description": "Cascade's in-place manifesto fixture (at-locus manifesto kind over MANIFESTO.md, layout [prose, collection tenet, collection tenet])" }
+    ]
+  },
+  "summary": "A mention or edge target beneath a member of a document read at its locus defers to check when every kind its address names is declared, instead of refusing at emit",
+  "per": { "path": "specs/model/pipeline.md", "section": "Emit" },
+  "acceptance": "Cascade's `manifesto:MANIFESTO/tenet/<slug>` citation emits, renders its display text, rides the lock, and checks clean; a missing tenet emits and check reports it a dangling mention (error); a misspelled kind still refuses at emit. sdk and cargo gates green.",
+  "tests": [
+    "an invariant citing a tenet of a manifesto read in place emits renders the citation and checks clean",
+    "an invariant citing a tenet the in-place manifesto does not carry emits and check reports a dangling mention"
+  ],
+  "pins": [
+    "an invariant citing an in-place manifesto address with an undeclared kind refuses at emit"
+  ],
+  "notes": "Derives 290d15be (temper#99). Verified at 10abd7d6: defersToGate reads parseHostAddress, which returns undefined on any `/`, so every nested address refuses at emit. emit.ts edgeTargetFacts already routes through defersToGate. Demonstration record: Cascade b3c1184."
+}
