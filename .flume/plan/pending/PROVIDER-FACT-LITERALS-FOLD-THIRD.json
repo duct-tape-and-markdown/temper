@@ -1,6 +1,6 @@
 {
   "tag": "PROVIDER-FACT-LITERALS-FOLD-THIRD",
-  "gate": { "kind": "open" },
+  "gate": { "kind": "parked", "reason": "Held out of the depth arena release, which ships its own rulings only (desk, 2026-12-03). Reopen to open after that release PR merges." },
   "files": {
     "edit": [
       { "path": "src/builtin_kind.rs", "description": "the face gains whatever constants the sites below need (settings kind names, handler command key, .claude/settings.json path)" },
