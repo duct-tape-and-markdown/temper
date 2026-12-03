@@ -9,8 +9,8 @@ emit_hash = "773f7c2c3bf8d2fefb225583d9cf1e552c9459f6dffbb5da098514ecaf9cc0c5"
 [[rule]]
 name = "collaboration"
 source_path = ".claude/rules/collaboration.md"
-source_hash = "0e23b5dbe3bf51cbd52e58ce16d1970bdb6243ec6e4502b94568e3135d894311"
-emit_hash = "0e23b5dbe3bf51cbd52e58ce16d1970bdb6243ec6e4502b94568e3135d894311"
+source_hash = "b6ba0f91aaf5f8316fa704be4d026283923b278bf2010de738c702552fad29a9"
+emit_hash = "b6ba0f91aaf5f8316fa704be4d026283923b278bf2010de738c702552fad29a9"
 
 [[rule]]
 name = "design"
@@ -87,8 +87,8 @@ emit_hash = "1eafda58ad7aa6da305479a330a70b427e79eb9018115f9b79cba9063dc145e7"
 [[skill]]
 name = "capture-friction"
 source_path = ".claude/skills/capture-friction/SKILL.md"
-source_hash = "69ec03150a3395f727871cee4aebbaac1839cf47efe42cf536a1b11170befe56"
-emit_hash = "69ec03150a3395f727871cee4aebbaac1839cf47efe42cf536a1b11170befe56"
+source_hash = "2e73228efc9e1af3b2ee45d1dbbac3017a3abc1894d191046e35bbef8c94bb7b"
+emit_hash = "2e73228efc9e1af3b2ee45d1dbbac3017a3abc1894d191046e35bbef8c94bb7b"
 
 [[skill]]
 name = "design"
@@ -602,11 +602,11 @@ target = "rule:collaboration"
 
 [[declaration.mention]]
 member = "rule:collaboration/directive/11/says"
-target = "skill:capture-friction"
+target = "rule:engineering"
 
 [[declaration.mention]]
 member = "rule:collaboration/directive/11/says"
-target = "skill:engineering/supporting-doc/one-job-one-home"
+target = "skill:capture-friction"
 
 [[declaration.mention]]
 member = "rule:design/directive/pointer/says"
@@ -634,7 +634,7 @@ target = "skill:temper"
 
 [[declaration.mention]]
 member = "skill:capture-friction/directive/7/says"
-target = "skill:engineering/supporting-doc/one-job-one-home"
+target = "rule:engineering"
 
 [[declaration.mention]]
 member = "skill:design/supporting-doc/check-the-neighbors/procedure/check-the-neighbors/steps.4.do"
@@ -1051,13 +1051,13 @@ leaves = { says = """
 - Don't quietly expand scope past the assigned entry to "improve" adjacent code.
 - Consolidation is the one sanctioned expansion: when your change would add
   or extend a duplicate of an existing surface, unifying them is the entry,
-  not creep (the engineering playbook's `one-job-one-home` topic) — name the unification in the
+  not creep ("One job, one home" in the `engineering` rule) — name the unification in the
   commit body. Structural debt you can't take this tick is a build note
   (the `capture-friction` skill), never silence.
 - If you cut a corner (a `// TODO`, a deferred case, a weaker check), say so
   out loud in the commit body or the response — a silent gap reads as done.""" }
 rendered_lines = 8
-rendered_chars = 602
+rendered_chars = 596
 
 [[declaration.nested_member]]
 host = "rule:collaboration"
@@ -1883,14 +1883,14 @@ kind = "directive"
 key = "7"
 leaves = { says = """
 A second implementation of one job, a hand-roll a sanctioned crate covers,
-scaffolding copied once more (the engineering playbook's `one-job-one-home` topic) — debt you
+scaffolding copied once more ("One job, one home" in the `engineering` rule) — debt you
 touched but could not fix in your entry's scope. Consolidation inside your
 own entry's surface needs no note. A build tick writes only the note its own
 tag names; outside a build tick, the same finding is an inbox record,
 `.flume/inbox/<YYYY-MM-DD>-<slug>.md`.""", serves = ["root/requirement/friction-capture-procedure"] }
 placed_edges = []
 rendered_lines = 6
-rendered_chars = 429
+rendered_chars = 423
 
 [[declaration.nested_member]]
 host = "skill:capture-friction"
@@ -3300,7 +3300,7 @@ import_hash = "709bf21fd24ec9cfc67515afdc879a115050fe64c4754cdc38f194f15958d7c5"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/engineering.ts"
-import_hash = "b160fe483c65c1bffe94b6c8db74d92d7822110828a2206b2c1a8d81e244ebd9"
+import_hash = "37c947eaf45da59bb09d04aaf85ea90bfddd2a64855a4634f483ef43a0f17467"
 
 [[declaration.module]]
 member = "root"
@@ -3310,7 +3310,7 @@ import_hash = "2716947b91f3c1a71835847e6568500e8b859b5851e97ea5e1854af9ba2f1bc7"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/rules/collaboration.ts"
-import_hash = "910d2fbf9a1b4b4caad51f119b7c8c2d68e51f7b07891dd26c5864eec0b091b5"
+import_hash = "db50ec1c4fc107f502a4ed603d067edd0afd6df6eac5a74c0ab36d8ffdc0a21c"
 
 [[declaration.module]]
 member = "root"
@@ -3335,4 +3335,4 @@ import_hash = "7d724b9287ab5e8d53e9c6fb33b8eb00c078ae1bba51bcacaaaf02558e41b982"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/skills/capture-friction.ts"
-import_hash = "1311ea525e1084452c26dbb534e50db97d2687e4dc709e967801bbe2d98b7582"
+import_hash = "361ee408d4adc5f09fec5fa4ee83c01145368d113ac3505484dbc6b631f04fb6"

@@ -2,7 +2,7 @@ import { mentionOf, text } from "@dtmd/temper";
 import { direct, doc, orient, sectionOf } from "@dtmd/temper/patterns";
 import { rule } from "../kinds.ts";
 import { skill_captureFriction } from "../skills/capture-friction.ts";
-import { topic_oneJobOneHome } from "../playbooks/engineering.ts";
+import { rule_engineering } from "../playbooks/engineering.ts";
 export const rule_collaboration = rule({
   name: "collaboration",
   prose: doc(
@@ -71,7 +71,7 @@ The bars below bind both.`),
         direct("11", text`- Don't quietly expand scope past the assigned entry to "improve" adjacent code.
 - Consolidation is the one sanctioned expansion: when your change would add
   or extend a duplicate of an existing surface, unifying them is the entry,
-  not creep (the engineering playbook's \`${mentionOf(topic_oneJobOneHome)}\` topic) — name the unification in the
+  not creep ("One job, one home" in the \`${mentionOf(rule_engineering)}\` rule) — name the unification in the
   commit body. Structural debt you can't take this tick is a build note
   (the \`${mentionOf(skill_captureFriction)}\` skill), never silence.
 - If you cut a corner (a \`// TODO\`, a deferred case, a weaker check), say so

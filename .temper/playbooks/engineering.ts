@@ -497,5 +497,5 @@ directly, are residue fileable against this section.`),
   ],
 });
 
-/** The `one-job-one-home` topic, which other members cite. */
-export const topic_oneJobOneHome = playbook_engineering.topics.find((topic) => topic.name === "one-job-one-home")!;
+/** The engineering rule, which carries the area's standards and which other members cite. */
+export const rule_engineering = playbook_engineering.rule;
