@@ -18,6 +18,14 @@ Two readings fit the page:
 **Needed:** a human ruling. Either edit the Tell in the `.temper/` source
 for the engineering skill, or amend the fence and let plan file the move.
 
+**Waiting on this ruling:** a test that holds flat-tree, so the invariant
+stops reporting `invariant.deny.held` and the dogfood can hold it through
+that test (as fix-ships-its-test is held through the judge). The module
+reading makes the test "no `.rs` file below `src/`'s top level", which
+today's tree passes (a pin); the literal reading makes it "no directory
+under `src/`", which waits on the asset move. Plan files the test once the
+Tell says which.
+
 **Recommended:** narrow the Tell to module directories. An `include_str!`
 asset beside the module that embeds it is the plainest home, and moving it
 buys no flatness in the module list.
