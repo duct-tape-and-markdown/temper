@@ -105,8 +105,8 @@ emit_hash = "6a875f2d0cfead21dbc2c8b80531e8899f6d9bf5b2841b263e5dce0863f57015"
 [[skill]]
 name = "temper"
 source_path = ".claude/skills/temper/SKILL.md"
-source_hash = "ae821969cb24fb65d42d84d8f10547c26e88e2700e428f826c8ceaf7dc6a19f9"
-emit_hash = "ae821969cb24fb65d42d84d8f10547c26e88e2700e428f826c8ceaf7dc6a19f9"
+source_hash = "caed00d45748a8c7cea574032e2fc516a40fa72ea129436248c3868948725509"
+emit_hash = "caed00d45748a8c7cea574032e2fc516a40fa72ea129436248c3868948725509"
 
 [[supporting-doc]]
 name = "check-the-neighbors"
@@ -2831,7 +2831,7 @@ project = ".temper/tsconfig.json"
 [[declaration.input]]
 member = "rule:engineering"
 source_path = "src/drift.rs"
-import_hash = "2e939b5400db5196df957f6b7ab5099be039c6ee8d09aaa0fa262c1d1cf7f691"
+import_hash = "959bad6cc986f5456c3d8ef02f5ac8d6373c6e6d2a9f5179733466d9846dd5a0"
 
 [[declaration.input]]
 member = "rule:engineering"
