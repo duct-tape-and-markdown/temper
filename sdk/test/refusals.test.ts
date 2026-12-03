@@ -647,17 +647,37 @@ test("embeddedMemberValue refuses an empty key", () => {
 });
 
 test("embeddedMemberValue admits a well-formed key, dots and a collection path included", () => {
-  // Non-vacuity, and the deliberate scope: the refusal binds the member's own key. A
-  // *collection entry* key lands inside the leaf tail — the whole remainder after the
-  // third slash — so it aliases nothing and stays legal.
+  // Non-vacuity: a one-segment member key and a one-segment collection entry key, dots
+  // included, compose.
   const decision = decisionKind();
   assert.doesNotThrow(() =>
     embeddedMemberValue({
       kind: decision,
       key: "surface-authority",
       leaves: { chosen: "x" },
-      collections: { alternatives: [{ key: "the/other.way", leaves: { rejected: "y" } }] },
+      collections: { alternatives: [{ key: "the-other.way", leaves: { rejected: "y" } }] },
     }),
+  );
+});
+
+test("an embedded collection entry key carrying a slash refuses at compose", () => {
+  // The entry key lands in a leaf path, and the grammar has no escaping: a `/` in it is
+  // refused, never encoded.
+  const decision = decisionKind();
+  assert.throws(
+    () =>
+      embeddedMemberValue({
+        kind: decision,
+        key: "surface-authority",
+        leaves: { chosen: "x" },
+        collections: { alternatives: [{ key: "the/other", leaves: { rejected: "y" } }] },
+      }),
+    (error: Error) => {
+      assert.match(error.message, /embedded member `decision` `surface-authority`:/);
+      assert.match(error.message, /collection `alternatives` entry key `the\/other`/);
+      assert.match(error.message, /one address segment/);
+      return true;
+    },
   );
 });
 

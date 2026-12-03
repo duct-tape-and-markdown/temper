@@ -376,7 +376,12 @@ check runner the project's own suite runs under is the project's
 dependency, and a copy installed beside the program would pin a version
 the judgment never runs at. A field that is absent or names another
 manager refuses by name, and a package the lockfile does not record, or no
-lockfile at all, is an advisory finding on the tool. A command has no home
+lockfile at all, is an advisory finding on the tool. A `{ file }` tool names
+a file the repository carries. A path through a `node_modules` directory
+names what a package manager installs, per machine and uncommitted (pnpm's
+`.bin` shim embeds the checkout's absolute path), so its fingerprint holds
+only in the checkout that emitted it. The tool constructor refuses it at
+compose, naming the package form, which owns the anchored `.bin` path. A command has no home
 beside its tool member, because runners reach a command through edges and
 edges need members. An unrepresented harness declares no tools, so it keeps each unclaimed
 entry's own finding (its remedy may work there), and where settings carry a

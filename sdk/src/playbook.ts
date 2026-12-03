@@ -154,10 +154,15 @@ export interface RouterView {
   }[];
 }
 
-/** What the pointer renderer receives: who may invoke the skill, and a mention of it. */
+/** The form a topic takes: a typed {@link procedure} or {@link standard}, or plain prose. */
+export type TopicForm = TopicBody["form"] | "prose";
+
+/** What the pointer renderer receives: who may invoke the skill, a mention of it, and its topics' forms. */
 export interface PointerView {
   readonly invocation: PlaybookInvocation;
   readonly skill: Mentionable;
+  /** Each form the skill's topics take, once, in the order procedure, standard, prose. */
+  readonly forms: readonly TopicForm[];
 }
 
 /**
@@ -348,18 +353,40 @@ function defaultRouter(view: RouterView): Text {
   );
 }
 
+/** `a`, `a or b`, `a, b or c` — with `last` as the final conjunction. */
+function series(words: readonly string[], last: string): string {
+  return words.length < 2 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} ${last} ${words.at(-1)!}`;
+}
+
 /**
- * The default pointer. A user-only skill is withheld from Claude, so the rule asks the
- * user to run it rather than sending Claude to a skill it cannot load.
+ * The default pointer, naming only the forms its topics take, so it is true of each: a
+ * plain-prose topic is named only as a topic. A user-only skill is withheld from Claude,
+ * so the rule asks the user to run it rather than sending Claude to a skill it cannot load.
  */
 function defaultPointer(view: PointerView): Text {
+  const prose = view.forms.includes("prose");
+  const nouns = view.forms.map((form) => (form !== "prose" ? form : view.forms.length > 1 ? "other topic" : "topic"));
   // A nested skill's mention already renders its invocation, slash and all (`/apps/web:x`).
   const slash = view.skill.display.startsWith("/") ? "" : "/";
-  const line =
-    view.invocation === "user"
-      ? linked`This area's procedures run only when the user invokes them: when one is needed, ask the user to run \`${slash}${view.skill}\`.`
-      : linked`For a procedure in this area, use the \`${view.skill}\` skill: it routes to one topic per procedure.`;
-  return linkedText(line);
+  if (view.invocation === "user") {
+    const plural = series(
+      nouns.map((noun) => `${noun}s`),
+      "and",
+    );
+    const verb = view.forms.length === 1 && view.forms[0] === "procedure" ? "run" : "load";
+    return linkedText(
+      linked`This area's ${plural} ${verb} only when the user invokes them: when one is needed, ask the user to run \`${slash}${view.skill}\`.`,
+    );
+  }
+  const one = series(nouns, "or");
+  const routes = prose ? "one file per topic" : `one topic per ${one}`;
+  return linkedText(linked`For a ${one} in this area, use the \`${view.skill}\` skill: it routes to ${routes}.`);
+}
+
+/** The forms a playbook's topics take, each once, in a fixed order. */
+function formsOf(topics: readonly PlaybookTopic[]): TopicForm[] {
+  const taken = new Set(topics.map((topic): TopicForm => (isTopicBody(topic.prose) ? topic.prose.form : "prose")));
+  return (["procedure", "standard", "prose"] as const).filter((form) => taken.has(form));
 }
 
 /** The skill fields an invocation sets. */
@@ -608,7 +635,7 @@ export function playbook(init: PlaybookInit): Playbook {
         })
       : supportingDoc({ name: topic.name, host: routing, ...claims(undefined), prose: topic.prose }),
   );
-  const pointing = pointer({ invocation, skill: mentionOf(routing) });
+  const pointing = pointer({ invocation, skill: mentionOf(routing), forms: formsOf(init.topics) });
   const standing = rule({
     name: id,
     ...claims(init.satisfies?.rule),

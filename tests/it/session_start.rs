@@ -434,3 +434,101 @@ fn a_settings_file_that_is_not_utf8_names_the_decode_failure_in_the_verdict() {
         "the verdict carries the `#[source]` detail bare `Display` drops, got:\n{context}"
     );
 }
+
+/// The `additionalContext` the reporter injects for `diagnostics`.
+fn injected(diagnostics: &[Diagnostic]) -> String {
+    let payload: serde_json::Value = serde_json::from_str(&reporter::session_start(
+        diagnostics,
+        &Announcement::default(),
+    ))
+    .expect("the session-start payload is valid JSON");
+    payload["hookSpecificOutput"]["additionalContext"]
+        .as_str()
+        .expect("findings carry additionalContext")
+        .to_string()
+}
+
+/// Several advisories under one clause beside one under another, each member distinct.
+fn advisory_flood() -> Vec<Diagnostic> {
+    let mut diagnostics: Vec<Diagnostic> = (0..5)
+        .map(|i| Diagnostic::warn("skill.extent", format!("member-{i}"), "over budget"))
+        .collect();
+    diagnostics.push(Diagnostic::warn(
+        "requirement.approved-model.count",
+        "approved-model",
+        "unfilled",
+    ));
+    diagnostics
+}
+
+#[test]
+fn session_start_reports_advisory_findings_as_one_line_per_clause_with_its_count() {
+    let context = injected(&advisory_flood());
+    let lines: Vec<&str> = context
+        .lines()
+        .skip_while(|line| *line != "Advisory findings:")
+        .skip(1)
+        .take_while(|line| line.starts_with("  - "))
+        .collect();
+    assert_eq!(lines.len(), 2, "one line per clause, got:\n{context}");
+    assert!(
+        lines
+            .iter()
+            .any(|line| line.starts_with("  - [skill.extent] 5 findings")),
+        "the clause line names its count, got:\n{context}"
+    );
+    assert!(
+        lines
+            .iter()
+            .any(|line| line.starts_with("  - [requirement.approved-model.count] 1 finding ")),
+        "a single advisory is counted singular, got:\n{context}"
+    );
+    assert!(
+        !context.contains("member-"),
+        "no advisory finding is listed member by member, got:\n{context}"
+    );
+}
+
+#[test]
+fn session_start_points_an_advisory_clause_line_at_temper_check() {
+    let context = injected(&advisory_flood());
+    let clause_lines: Vec<&str> = context
+        .lines()
+        .filter(|line| line.starts_with("  - ["))
+        .collect();
+    assert!(
+        !clause_lines.is_empty(),
+        "advisories render, got:\n{context}"
+    );
+    for line in clause_lines {
+        assert!(
+            line.contains("`temper check`"),
+            "each clause line names the command that lists its findings: {line}"
+        );
+    }
+}
+
+#[test]
+fn session_start_still_lists_each_blocking_finding_whole() {
+    let mut diagnostics: Vec<Diagnostic> = (0..3)
+        .map(|i| {
+            Diagnostic::error(
+                "skill.allowed-chars.name",
+                format!("Blocked-{i}"),
+                format!("name {i} has characters outside [a-z0-9-]"),
+            )
+        })
+        .collect();
+    diagnostics.extend(advisory_flood());
+    let context = injected(&diagnostics);
+    for i in 0..3 {
+        let line = format!(
+            "  - [skill.allowed-chars.name] Blocked-{i}: name {i} has characters outside [a-z0-9-]"
+        );
+        assert!(
+            context.contains(&line),
+            "each blocking finding arrives whole ({line}), got:\n{context}"
+        );
+    }
+    assert!(context.contains("  - [skill.extent] 5 findings"));
+}

@@ -7,7 +7,9 @@ Libraries before hand-rolls.
 A hand-rolled reimplementation of a solved mechanic is the same residue class as a second home for one job.
 
 **Tell:** a hand-rolled glob, walk, parse or diff where a sanctioned crate
-carries the mechanic. **Held by:** review; the sanctioned set in CLAUDE.md.
+carries the mechanic.
+
+**Held by:** review; the sanctioned set in CLAUDE.md.
 
 Where a crate in the sanctioned set (CLAUDE.md, "Tech stack") carries the mechanic,
 directly or transitively, adopt it. Expanding the sanctioned set is a human call,

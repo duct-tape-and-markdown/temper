@@ -8,7 +8,9 @@ Before a new surface, name the existing surfaces that might already do its job: 
 
 A second home for one job is the defect a design most often ships.
 
-**Tell:** a design that adds a verb, kind, pattern, hook or skill and names nothing it extends or replaces **Held by:** the read of the design
+**Tell:** a design that adds a verb, kind, pattern, hook or skill and names nothing it extends or replaces
+
+**Held by:** the read of the design
 
 **Fix:** [check-the-neighbors](check-the-neighbors.md).
 
@@ -16,7 +18,9 @@ A second home for one job is the defect a design most often ships.
 
 A design that opens a deeper layer parks the paused thread in the working-context ledger, naming what it still owes, before following the new one.
 
-**Tell:** a ruling that lands a deeper layer while the thread above it owes points no ledger entry names **Held by:** the read of the ledger at session open
+**Tell:** a ruling that lands a deeper layer while the thread above it owes points no ledger entry names
+
+**Held by:** the read of the ledger at session open
 
 **Fix:** [park-a-thread](park-a-thread.md).
 
@@ -24,7 +28,9 @@ A design that opens a deeper layer parks the paused thread in the working-contex
 
 A ruling carries every point its design conversation settled: list them and check each against the spec text before committing.
 
-**Tell:** a point the conversation settled that the committed spec text omits **Held by:** the read of the ruling against its conversation
+**Tell:** a point the conversation settled that the committed spec text omits
+
+**Held by:** the read of the ruling against its conversation
 
 **Fix:** [land-a-ruling](land-a-ruling.md).
 
@@ -32,7 +38,9 @@ A ruling carries every point its design conversation settled: list them and chec
 
 A ruling lands in the section it governs, one ruling per `specs:` commit, with its why and any rejected alternative in the commit body, and deletes its question file in the same commit.
 
-**Tell:** a `specs:` commit carrying two rulings, a ruling outside the section it changes, or a question file that outlives its ruling **Held by:** the read of the `specs:` commit
+**Tell:** a `specs:` commit carrying two rulings, a ruling outside the section it changes, or a question file that outlives its ruling
+
+**Held by:** the read of the `specs:` commit
 
 **Fix:** [land-a-ruling](land-a-ruling.md).
 
@@ -40,4 +48,6 @@ A ruling lands in the section it governs, one ruling per `specs:` commit, with i
 
 A claim about a tool's runtime behavior carries a doc cite or a probe with its version, never memory.
 
-**Tell:** a claim about Claude Code, npm, git or an API with no URL, retrieval date or probe beside it **Held by:** the read of the claim
+**Tell:** a claim about Claude Code, npm, git or an API with no URL, retrieval date or probe beside it
+
+**Held by:** the read of the claim

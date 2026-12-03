@@ -87,7 +87,7 @@ test("the rule holds the area's facts, then points at the skill by a typed menti
   assert.equal(
     body,
     "# Rust code\n\nRun cargo fmt before committing.\n\n" +
-      "For a procedure in this area, use the `rust-code` skill: it routes to one topic per procedure.\n",
+      "For a topic in this area, use the `rust-code` skill: it routes to one file per topic.\n",
   );
   const ruleBody = book.rule.prose;
   assert.ok(ruleBody?.kind === "blocks");
@@ -443,10 +443,59 @@ test("a procedure topic renders done-means, steps by position and its check; a s
   assert.equal(
     body("pinned"),
     "# A fix ships its test\n\nA fix ships the test that would have caught it.\n\n" +
-      "**Tell:** a green pre-fix tree. **Held by:** the pin.\n\n**Fix:** [ship](ship.md).\n\n" +
+      "**Tell:** a green pre-fix tree.\n\n**Held by:** the pin.\n\n**Fix:** [ship](ship.md).\n\n" +
       "The test fails on the pre-fix tree.\n",
   );
   assert.deepEqual(book.topics.find((t) => t.name === "pinned")!.inputs, [pin]);
+});
+
+/** The rule's body for a playbook over `topics`, its pointer last. */
+function pointerOf(topics: PlaybookInit["topics"], invocation?: PlaybookInit["invocation"]): string {
+  const book = playbook({
+    name: "area",
+    description: "Use in the area.",
+    facts: doc(orient("about", "The area.")),
+    topics,
+    ...(invocation === undefined ? {} : { invocation }),
+  });
+  return emit(harness({ members: [...book.members], admit: admission() })).members.find((m) => m.kind === "rule")!.body;
+}
+
+const tidy = standard({
+  invariants: [invariantOf({ key: "tidy", title: "The area stays tidy", rule: "Nothing lies loose.", tell: "a loose file.", held: { review: "review." } })],
+});
+
+test("a user only playbook whose only topic is a standard names a standard in its pointer", () => {
+  const out = pointerOf([{ name: "tidy", when: "tidying", prose: tidy }], "user");
+  assert.match(out, /This area's standards load only when the user invokes them: when one is needed, ask the user to run `\/area`\.\n$/);
+  assert.doesNotMatch(out, /procedure/);
+});
+
+test("the default pointer names each form its topics take, and a plain-prose topic only as a topic", () => {
+  const plain = { name: "notes", when: "reading notes", prose: doc(sectionOf("Notes", orient("notes", "Loose notes."))) };
+  const shipping = { name: "ship", when: "shipping", prose: ship };
+  const tidying = { name: "tidy", when: "tidying", prose: tidy };
+  const said = (topics: PlaybookInit["topics"], invocation?: PlaybookInit["invocation"]) =>
+    pointerOf(topics, invocation).split("\n\n").at(-1)!;
+  assert.equal(said([tidying]), "For a standard in this area, use the `area` skill: it routes to one topic per standard.\n");
+  assert.equal(said([shipping]), "For a procedure in this area, use the `area` skill: it routes to one topic per procedure.\n");
+  assert.equal(
+    said([tidying, shipping]),
+    "For a procedure or standard in this area, use the `area` skill: it routes to one topic per procedure or standard.\n",
+  );
+  assert.equal(
+    said([plain, tidying, shipping]),
+    "For a procedure, standard or other topic in this area, use the `area` skill: it routes to one file per topic.\n",
+  );
+  assert.equal(said([plain]), "For a topic in this area, use the `area` skill: it routes to one file per topic.\n");
+  assert.equal(
+    said([shipping], "user"),
+    "This area's procedures run only when the user invokes them: when one is needed, ask the user to run `/area`.\n",
+  );
+  assert.equal(
+    said([shipping, plain], "user"),
+    "This area's procedures and other topics load only when the user invokes them: when one is needed, ask the user to run `/area`.\n",
+  );
 });
 
 /** One standard topic's body, emitted through a playbook. */

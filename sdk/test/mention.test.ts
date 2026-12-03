@@ -61,6 +61,17 @@ test("a mention of a nested skill displays its invocation spelling while its add
   assert.deepEqual(mentionOf(root), { address: "skill:deploy", display: "deploy" });
 });
 
+test("mentionOf spells an embedded value's host-scoped address from its host and the value", () => {
+  const value = embeddedMemberValue({ kind: memoryDecision, key: "done-is-exact", leaves: {} });
+  const host = memory({ name: "CLAUDE", prose: blocks(value) });
+  assert.deepEqual(mentionOf(host, value), { address: "memory:CLAUDE/decision/done-is-exact", display: "done-is-exact" });
+  assert.deepEqual(mentionOf(host, value, { as: "path" }), {
+    address: "memory:CLAUDE/decision/done-is-exact",
+    display: "done-is-exact",
+    form: "path",
+  });
+});
+
 test("a mention targeting an embedded member's host-scoped address resolves without a dangling refusal", () => {
   const citer = rule({
     name: "citations",

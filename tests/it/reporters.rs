@@ -483,7 +483,9 @@ fn all_four_reporters_render_the_same_non_empty_finding_set() {
         .collect();
     sarif.sort();
 
-    // session-start: `  - [<rule>] <artifact>: <message>` bullets under a heading per severity.
+    // session-start: `  - [<rule>] <artifact>: <message>` bullets under a heading per
+    // severity, except advisories, which collapse to `  - [<rule>] <n> finding(s) …` per
+    // clause — so the pin compares them as per-clause counts of the source's warns.
     let payload: serde_json::Value =
         serde_json::from_str(&reporter::session_start(&diagnostics, &announcement))
             .expect("the session-start payload is valid JSON");
@@ -492,6 +494,7 @@ fn all_four_reporters_render_the_same_non_empty_finding_set() {
         .expect("a failing run injects additionalContext");
     let mut heading = "";
     let mut session: Vec<Finding> = Vec::new();
+    let mut session_clauses: Vec<(String, usize)> = Vec::new();
     for line in context.lines() {
         match line {
             "Blocking findings:" => heading = "error",
@@ -500,6 +503,11 @@ fn all_four_reporters_render_the_same_non_empty_finding_set() {
             _ => {
                 if let Some(bullet) = line.strip_prefix("  - [") {
                     let (rule, rest) = bullet.split_once("] ").expect("a bracketed rule");
+                    if heading == "warn" {
+                        let (count, _) = rest.split_once(' ').expect("a clause count");
+                        session_clauses.push((rule.into(), count.parse().expect("a count")));
+                        continue;
+                    }
                     let (artifact, message) = rest.split_once(": ").expect("artifact: message");
                     assert!(!heading.is_empty(), "a bullet sits under a heading: {line}");
                     session.push((word(heading), rule.into(), artifact.into(), message.into()));
@@ -511,7 +519,26 @@ fn all_four_reporters_render_the_same_non_empty_finding_set() {
 
     assert_eq!(github, source, "github renders the source set");
     assert_eq!(sarif, source, "sarif renders the source set");
-    assert_eq!(session, source, "session-start renders the source set");
+    let (source_warn, source_whole): (Vec<Finding>, Vec<Finding>) =
+        source.iter().cloned().partition(|f| f.0 == "warn");
+    let mut source_clauses: Vec<(String, usize)> = Vec::new();
+    for (_, rule, _, _) in &source_warn {
+        match source_clauses.iter_mut().find(|(r, _)| r == rule) {
+            Some((_, n)) => *n += 1,
+            None => source_clauses.push((rule.clone(), 1)),
+        }
+    }
+    source_clauses.sort();
+    session_clauses.sort();
+    assert!(!source_clauses.is_empty(), "the pin covers an advisory");
+    assert_eq!(
+        session, source_whole,
+        "session-start renders the blocking and disclosed source set whole"
+    );
+    assert_eq!(
+        session_clauses, source_clauses,
+        "session-start renders each advisory clause with its count"
+    );
 
     // terminal: miette's graphical render is prose, not a parseable record, so the
     // pin reads it per finding — every field of every source finding present, each

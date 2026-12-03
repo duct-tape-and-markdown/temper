@@ -4438,6 +4438,35 @@ fn one_member_pattern(id: &str) -> drift::PatternRow {
     }
 }
 
+/// The overview reads no assembly edge, so an edge row only a targeted strand consumes —
+/// here one missing its `to` column — never refuses it.
+#[test]
+fn the_explain_overview_narrates_over_a_lock_whose_assembly_edge_row_omits_its_to_column() {
+    let harness = common::tmpdir("explain-overview-edge-row");
+    common::write_lock(
+        &harness,
+        drift::Declarations {
+            kinds: vec![common::kind_facts("spec", "docs/specs", "*.md")],
+            assembly: vec![drift::AssemblyFactRow {
+                fact: "edge".to_string(),
+                value: None,
+                from: Some("spec".to_string()),
+                field: Some("source".to_string()),
+                to: None,
+                provided: None,
+                member: None,
+            }],
+            ..Default::default()
+        },
+        Vec::new(),
+    );
+    let out = explain_overview_joining(&harness, &[]);
+    assert!(
+        out.contains("`kind:spec`"),
+        "the overview narrates the declared kind: {out}"
+    );
+}
+
 /// The project harness the joined-scope cases read: one skill, two requirements (one the
 /// user level also declares), and one pattern.
 fn joined_scope_host(slug: &str) -> std::path::PathBuf {
@@ -4619,5 +4648,42 @@ fn explain_without_a_layer_narrates_the_host_alone() {
             "  • `host-only` — advisory, and unfilled — never a gate; ask `temper explain requirement:host-only`",
         ],
         "the host's requirements alone, unmarked: {out}"
+    );
+}
+
+/// The embedded-edge fixture beside a skill `filler` opting into `tenet` by `satisfies`.
+fn embedded_edge_with_a_satisfier(slug: &str) -> std::path::PathBuf {
+    let root = common::scaffold(slug);
+    crate::coverage::embedded_edge::write(&root);
+    common::write_skill(&root, "filler", &common::clean_skill("filler"));
+    common::author_satisfies(&root, "skills", "filler", &["tenet"]);
+    crate::coverage::embedded_edge::assert_principle_serves_tenet(&root);
+    root
+}
+
+#[test]
+fn impact_reports_a_requirement_unfilled_when_the_removed_member_is_its_sole_satisfier() {
+    let root = embedded_edge_with_a_satisfier("impact-satisfiers-sole");
+
+    let out = common::explain_in(&root, "filler");
+    assert!(
+        out.contains("`tenet` — required, so removing `filler` leaves it unfilled"),
+        "the guide's edge does not count toward the fill, so `filler` is the sole \
+         satisfier, got:\n{out}"
+    );
+}
+
+#[test]
+fn explain_calls_a_required_requirements_sole_satisfier_load_bearing() {
+    let root = embedded_edge_with_a_satisfier("detail-satisfiers-sole");
+
+    let out = common::explain_in(&root, "tenet");
+    assert!(
+        out.contains(
+            "`tenet` is required and rests on a single satisfier — removing `filler` (skill) \
+             would leave it unfilled, failing the gate."
+        ),
+        "the guide's edge does not count toward the fill, so `filler` is load-bearing, \
+         got:\n{out}"
     );
 }

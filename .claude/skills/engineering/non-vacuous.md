@@ -8,7 +8,9 @@ Three field incidents in one week were the same silence: a judge whose input set
 collapsed to zero kept passing. Loud-or-nothing (intent.md, invariant 6) gets its
 code-level enforcement here.
 
-**Tell:** a judge test with no populated-set assertion before its verdict. **Held by:** vacuity pins, and review where one is missing.
+**Tell:** a judge test with no populated-set assertion before its verdict.
+
+**Held by:** vacuity pins, and review where one is missing.
 
 **A vacuity pin rides every judge test**: the fixture asserts the judged set was
 populated (`n > 0` of the thing the test exists to judge) before asserting the

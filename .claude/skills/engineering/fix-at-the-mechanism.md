@@ -12,7 +12,9 @@ committed kind's declared claim overrides discovery's presumptions, for exactly
 its scope."
 
 **Tell:** a branch on one kind's name or one path literal inside code
-generic over its type. **Held by:** review.
+generic over its type.
+
+**Held by:** review.
 
 Generalize the mechanism until the case stops being special. A branch on a *specific instance* inside code that is otherwise generic over its type is residue fileable against this section.
 

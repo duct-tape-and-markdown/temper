@@ -42,6 +42,8 @@
 //! output is valid JSON by construction — the binary owns the output contract,
 //! no shell wrapper and no hand-escaping.
 
+use std::collections::BTreeMap;
+
 use serde_json::json;
 
 use crate::check::{Announcement, Diagnostic, Severity};
@@ -242,11 +244,18 @@ fn context(diagnostics: &[Diagnostic], announcement: &Announcement) -> Option<St
         if !blocking.is_empty() {
             out.push('\n');
         }
-        out.push_str("Advisory findings:\n");
+        // One line per clause, never per finding: this context lands in every session,
+        // so its weight follows the contract's clauses, not the tree's members. A
+        // clause dialed to required is an error and arrives whole above.
+        let mut per_clause: BTreeMap<&str, usize> = BTreeMap::new();
         for diagnostic in &advisory {
+            *per_clause.entry(diagnostic.rule.as_str()).or_default() += 1;
+        }
+        out.push_str("Advisory findings:\n");
+        for (clause, count) in per_clause {
             out.push_str(&format!(
-                "  - [{}] {}: {}\n",
-                diagnostic.rule, diagnostic.artifact, diagnostic.message
+                "  - [{clause}] {count} finding{} — run `temper check` to list each\n",
+                crate::display::plural(count),
             ));
         }
     }
@@ -525,8 +534,7 @@ mod tests {
             .as_str()
             .expect("advisory-only diagnostics must carry additionalContext");
         assert!(context.contains("Advisory findings:"));
-        assert!(context.contains("extent"));
-        assert!(context.contains("coordinate"));
+        assert!(context.contains("[extent] 1 finding"));
         // Advisory-only should not carry the notify-and-approve instruction
         // (that only leads a failing contract).
         assert!(!context.contains("approval before continuing"));

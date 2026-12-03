@@ -675,7 +675,7 @@ pub const REPRESENT_QUESTION: &str = "Represent this project as a temper program
 /// failures surface as [`drift::DriftError`]), plus the yes-path's scaffold/
 /// dependency/preflight failures.
 #[derive(Debug, thiserror::Error, miette::Diagnostic)]
-enum InstallError {
+pub(crate) enum InstallError {
     /// A placement's existing file could not be read to merge into.
     #[error("failed to read {path}")]
     #[diagnostic(code(temper::install::read))]
@@ -4845,8 +4845,9 @@ fn workspace_ignore_lines() -> [String; 2] {
 
 /// Ensure `temper_dir/.gitignore` names every [`workspace_ignore_lines`] entry: written
 /// whole when absent, otherwise appended only the lines it lacks, so an author's own
-/// lines survive and a converged file is left byte-identical.
-fn ensure_workspace_gitignore(temper_dir: &Path) -> Result<(), InstallError> {
+/// lines survive and a converged file is left byte-identical. Install and every
+/// non-frozen `emit` of a program share this one writer.
+pub(crate) fn ensure_workspace_gitignore(temper_dir: &Path) -> Result<(), InstallError> {
     let path = temper_dir.join(".gitignore");
     let existing = match crate::bytes::open_to_string(&path) {
         Ok(text) => text,

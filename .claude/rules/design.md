@@ -13,4 +13,4 @@ for; the design skill holds the disciplines whole and the procedure that restore
 - A ruling lands in the section it governs, one ruling per `specs:` commit, with its why and any rejected alternative in the commit body, and deletes its question file in the same commit.
 - A claim about a tool's runtime behavior carries a doc cite or a probe with its version, never memory.
 
-For a procedure in this area, use the `design` skill: it routes to one topic per procedure.
+For a procedure or standard in this area, use the `design` skill: it routes to one topic per procedure or standard.

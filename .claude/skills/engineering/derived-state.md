@@ -10,7 +10,9 @@ artifacts (`pipeline.md`, "Emit": derived facts are computed, never authored
 twice); the code holds it for itself.
 
 **Tell:** two fields updated together; a sync step; a cache with more than
-one invalidation. **Held by:** review.
+one invalidation.
+
+**Held by:** review.
 
 Caching a derivation is the sanctioned exception, taken for a measured cost (the
 cost-scale topic's measure-first bar), and a cache is one home with one

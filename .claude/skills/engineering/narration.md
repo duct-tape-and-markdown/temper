@@ -12,7 +12,9 @@ moves in the same diff as that code (measured: remote narration rots in days,
 adjacent narration held).
 
 **Tell:** prose asserting what a pin already holds; a paraphrase of code an
-agent reads directly; a doc claim the model retired. **Held by:** review.
+agent reads directly; a doc claim the model retired.
+
+**Held by:** review.
 
 **Cited external facts stay at point of use, permanently**: the collaboration rule already requires the cite at the claim.
 

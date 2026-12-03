@@ -9,6 +9,71 @@ breaking changes. Releases are small and frequent.
 
 ## [Unreleased]
 
+## [0.0.32] — 2026-12-03
+
+### Upgrading from 0.0.31
+
+Each line is what a 0.0.31 setup may see first, then what to do.
+[`docs/MIGRATING-0.0.32.md`](docs/MIGRATING-0.0.32.md) walks each one.
+
+- **`emit` refuses a `tool` whose `file` runs through a `node_modules`
+  directory.** Declare the package form instead: `tool({ package, bin,
+  project? })`.
+- **`emit` refuses a collection entry key carrying `/`.** Rename the key to
+  one segment (`the/other.way` becomes `the-other.way`).
+- **`emit` writes `.temper/.gitignore`.** Commit it. It names
+  `node_modules/` and the tap log, and keeps any lines you add.
+- **Re-emitted skills and rules change.** Invariant topics put Tell and
+  Held by on separate lines, and a playbook pointer names its topics'
+  forms. Re-emit and commit the projections and the lock.
+
+### Breaking
+
+- **A `{ file }` tool may not run through a `node_modules` directory.**
+  That path is installed per machine (pnpm's `.bin` shim embeds the
+  checkout's absolute path), so its fingerprint held only in the checkout
+  that emitted it, and `check` failed `root.fresh` everywhere else. The
+  tool constructor now refuses it at compose, naming the package form
+  (temper#96).
+- **A collection entry key is one address segment.** An embedded value's
+  collection entry key carrying `/` (or an empty key) now refuses at
+  compose, as a member key does. On 0.0.31 such a key composed and
+  checked clean, but it spelled a leaf address the grammar cannot cut.
+
+### Added
+
+- **`mentionOf(host, value)`** returns the mention of an embedded value a
+  host composes, its address spelled from the host and the value's kind
+  and key, so a citation no longer hand-spells `<host>/<kind>/<key>`.
+- **`PointerView.forms`** and the `TopicForm` type, so a replacement
+  pointer renderer can name its topics' forms as the default now does.
+
+### Changed
+
+- **`emit` ensures the workspace's `.temper/.gitignore`** on every run
+  that is not a dry run, through the writer `install --yes` already uses.
+  A program written by hand no longer leaves its tap log or
+  `node_modules/` one `git add -A` from a commit (temper#95).
+- **The session-start context counts advisories per clause.** Each
+  advisory clause is one line with its finding count and `temper check`
+  to list them. Blocking findings still arrive whole, and so does an
+  advisory a dial raises to required. A contract that adds advisories
+  costs each session one line, not one per member. The terminal and
+  SARIF reporters are unchanged.
+- **A playbook's default pointer names its topics' forms** ("For a
+  standard in this area…"), so it is true of a standard topic. A
+  procedures-only playbook renders as before (temper#93).
+- **An invariant's Tell and Held by render as separate paragraphs**
+  (temper#93).
+
+### Not changed
+
+- **A standard's area and owner, and a check over a node's words, stay
+  the consumer's** (temper#94). Area is a kind the consumer declares and
+  admits beside the vocabulary, judged by its own clauses. Owner is the
+  consumer's rule. A words check stays consumer code, because the clause
+  predicates are closed to author-written patterns.
+
 ## [0.0.31] — 2026-12-03
 
 ### Upgrading from 0.0.30

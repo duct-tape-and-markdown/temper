@@ -52,6 +52,7 @@ use crate::admissibility;
 use crate::builtin_kind;
 use crate::compose::{self, Edge, Requirement};
 use crate::contract::{Contract, LoadMoment, Predicate};
+use crate::coverage;
 use crate::document::Satisfies;
 use crate::drift;
 use crate::extract::{self, Features, MemberAddress};
@@ -562,6 +563,7 @@ const HOST_MARK: &str = "[host]";
 /// target that answers `NotFound`; its member count reads off `by_kind`, and a
 /// requirement's coverage reads through the same join `check` counts.
 #[must_use]
+#[allow(clippy::too_many_arguments)]
 pub fn overview(
     contracts: &BTreeMap<String, Contract>,
     roster: &BTreeMap<String, Requirement>,
@@ -613,7 +615,11 @@ pub fn overview(
     let mut requirement_lines: Vec<(String, u8, String, String)> = roster
         .iter()
         .map(|(name, requirement)| {
-            let state = coverage_state(requirement.required, count_satisfiers(by_kind, name));
+            let filled = coverage::fill_count(
+                requirement,
+                by_kind.values().flat_map(|members| members.iter()),
+            );
+            let state = coverage_state(requirement, filled);
             (
                 name.clone(),
                 0,
@@ -2420,15 +2426,40 @@ fn narrate_satisfied_impl(
     }
 }
 
-/// The count of members opting into the requirement named `name`, across every kind —
-/// the same opt-in join coverage counts, read off [`Features::satisfies`] so `impact`
-/// agrees with a green `check`.
-fn count_satisfiers(by_kind: &BTreeMap<&str, &[Features]>, name: &str) -> usize {
-    by_kind
-        .values()
-        .flat_map(|members| members.iter())
-        .filter(|features| roster::is_satisfier(name, features))
-        .count()
+/// The requirements removing the member `(kind, features)` drops to a zero
+/// [`coverage::fill_count`] from a nonzero one. Removal takes the member's embedded nodes
+/// and their opt-ins with it. The member's own `satisfies` order leads, then the roster's.
+fn left_unfilled<'a>(
+    kind: &str,
+    features: &Features,
+    roster: &'a BTreeMap<String, Requirement>,
+    by_kind: &BTreeMap<&str, &[Features]>,
+) -> Vec<&'a Requirement> {
+    let nested_prefix = format!("{}/", member_address::address_of(kind, &features.id));
+    let removed = |node_kind: &str, id: &str| {
+        (node_kind == kind && id == features.id) || id.starts_with(&nested_prefix)
+    };
+    let all = || by_kind.values().flat_map(|members| members.iter());
+    let remaining = || {
+        by_kind.iter().flat_map(|(node_kind, members)| {
+            members
+                .iter()
+                .filter(|member| !removed(node_kind, &member.id))
+        })
+    };
+
+    let mut seen = BTreeSet::new();
+    features
+        .satisfies
+        .iter()
+        .filter_map(|name| roster.get(name))
+        .chain(roster.values())
+        .filter(|requirement| seen.insert(requirement.name.as_str()))
+        .filter(|requirement| {
+            coverage::fill_count(requirement, remaining()) == 0
+                && coverage::fill_count(requirement, all()) > 0
+        })
+        .collect()
 }
 
 /// Narrate one matched node's blast radius into `out` — the deterministic impact of
@@ -2455,12 +2486,7 @@ fn impact_one_impl(
     );
 
     // (1) Requirements it is the sole satisfier of — removing it drops them to zero.
-    let sole: Vec<&Requirement> = features
-        .satisfies
-        .iter()
-        .filter_map(|name| roster.get(name))
-        .filter(|requirement| count_satisfiers(by_kind, &requirement.name) == 1)
-        .collect();
+    let sole = left_unfilled(kind, features, roster, by_kind);
     if sole.is_empty() {
         let _ = writeln!(
             out,
@@ -2593,8 +2619,8 @@ fn requirements(
 /// The reverse walk over a named requirement: its satisfiers (with the rationale
 /// each authored) and the blast radius a removal would strand — the members whose
 /// `satisfies` link would dangle, and, for a `required` requirement resting on a
-/// single satisfier, that removing that one member leaves it unfilled and fails the
-/// gate.
+/// single satisfier whose removal drops its fill count to zero, that removing that one
+/// member leaves it unfilled and fails the gate.
 #[allow(clippy::too_many_arguments)]
 fn requirement_detail(
     members: &[Member],
@@ -2649,7 +2675,13 @@ fn requirement_detail(
     let _ = writeln!(
         &mut out,
         "  {}",
-        coverage_state(requirement.required, satisfiers.len())
+        coverage_state(
+            requirement,
+            coverage::fill_count(
+                requirement,
+                by_kind.values().flat_map(|members| members.iter()),
+            )
+        )
     );
     let _ = writeln!(&mut out, "  {}\n", held_by(requirement.verifier.as_ref()));
     narrate_requirement_leaves(&mut out, by_kind, requirement_kinds, name);
@@ -2710,9 +2742,20 @@ fn requirement_detail(
     }
 
     // A required requirement resting on a single satisfier is load-bearing the other
-    // direction: removing *that member* leaves the requirement unfilled and fails the gate.
-    if requirement.required && satisfiers.len() == 1 {
-        let (member, _) = &satisfiers[0];
+    // direction only when removing *that member* drops the fill count to zero.
+    let load_bearing = match satisfiers.as_slice() {
+        [(member, _)] if requirement.required => by_kind
+            .get(member.kind.as_str())
+            .and_then(|features| features.iter().find(|f| f.id == member.id))
+            .filter(|features| {
+                left_unfilled(&member.kind, features, roster, by_kind)
+                    .iter()
+                    .any(|stranded| stranded.name == requirement.name)
+            })
+            .map(|_| member),
+        _ => None,
+    };
+    if let Some(member) = load_bearing {
         let _ = writeln!(
             &mut out,
             "\n  `{name}` is required and rests on a single satisfier — removing \
@@ -2744,8 +2787,7 @@ fn requirement_detail(
 /// this set (selectors do not compose — `contract.md`, "selection"). The facet sources an
 /// each-grain clause over exactly this kind-blind set ([`compose::kind_narrowing_clause`]),
 /// so a wrong-kind opt-in is narrated as a satisfier the gate will indict, never dropped
-/// before it can be seen. This set and [`count_satisfiers`] therefore agree, and both
-/// agree with [`coverage::check`](crate::coverage::check).
+/// before it can be seen.
 fn satisfiers_of(
     members: &[Member],
     by_kind: &BTreeMap<&str, &[Features]>,
@@ -2805,12 +2847,11 @@ fn held_by(verifier: Option<&compose::Verifier>) -> String {
 /// many members satisfy it — the vocabulary the coverage gate reports in:
 /// a `required` requirement with no satisfier is unfilled,
 /// which `check` reports as an error; an advisory one is never a gate.
-fn coverage_state(required: bool, satisfier_count: usize) -> String {
-    match (required, satisfier_count) {
-        (true, 0) => {
-            "required, and unfilled — no member opts in, which `check` reports as an error"
-                .to_string()
-        }
+fn coverage_state(requirement: &Requirement, filled: usize) -> String {
+    match (requirement.required, filled) {
+        (true, 0) => "required, and unfilled — no member opts in, which `check` reports as \
+                      an error"
+            .to_string(),
         (true, count) => format!("required, filled by {count} member(s)"),
         (false, 0) => "advisory, and unfilled — never a gate".to_string(),
         (false, count) => format!("advisory, filled by {count} member(s)"),
@@ -3596,8 +3637,11 @@ pub fn explain_target(
             (!joined_locks.is_empty()).then_some(&scopes),
         ));
     };
+    // The targeted strands' own derivations — the overview reads neither, so it never
+    // pays for (or refuses on) an edge row only these strands consume.
     let assembly_edges =
         drift::edges_from_declarations(drift::edge_declarations(&declarations, &workspace))?;
+    let requirement_kinds = admissibility::requirement_kinds(&declarations.kinds);
     // Authored mentions (route-resolved at check) and layout prose imports (path-resolved
     // at emit) both lift off the lock; `why` route-resolves them against this same corpus,
     // narrating a dangling mention as the gate's route finding rather than a resolved edge,
@@ -3605,12 +3649,8 @@ pub fn explain_target(
     let mut mention_edges = drift::mention_edges_from_declarations(&declarations);
     mention_edges.extend(drift::root_runs_edges_from_declarations(&declarations));
     mention_edges.extend(drift::import_edges_from_doc(&lock_doc)?);
-    let mention_edges = crate::graph::bind_requirement_nodes(
-        mention_edges,
-        &by_kind,
-        &roster,
-        &admissibility::requirement_kinds(&declarations.kinds),
-    );
+    let mention_edges =
+        crate::graph::bind_requirement_nodes(mention_edges, &by_kind, &roster, &requirement_kinds);
 
     // The world's inbound registration channel set into every kind — the overlaid
     // built-ins and each custom kind — through the very derivation the gate's `reachable`

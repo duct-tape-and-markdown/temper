@@ -67,7 +67,10 @@ program, riding the lock or embedded in the engine — none can drift.
    file is read can find it; listing it only once its area is read is the
    trigger's option, which spends no listing budget until then. Its router
    wording is a default renderer the consumer replaces, never fixed
-   phrasing. A pattern emits members, and members fill requirements, so a
+   phrasing, and the default is true of every topic it names: the rule's
+   pointer names the forms its skill's topics take (procedures, standards,
+   or both, and a plain-prose topic only as a topic), read from the topics
+   themselves. A pattern emits members, and members fill requirements, so a
    pattern takes `satisfies` keyed by the surface it emits (a playbook's
    rule or skill, a gate hook by its event) and passes each to that member,
    never a flat list binding every surface. `defaultPatterns()` composes
@@ -85,7 +88,14 @@ program, riding the lock or embedded in the engine — none can drift.
    **block vocabulary**: embedded kinds, each a node representing one piece
    of information, with its leaves, its edges, its render and the contracts
    its edges allow. Each field is one the gate judges, an edge it resolves,
-   or words the session reads; a field nobody acts on does not ship. A
+   or words the session reads; a field nobody acts on does not ship. A fact the vocabulary does not
+   carry, such as a consumer's classification of its areas, is a kind the
+   consumer declares and admits beside the vocabulary: admissions over one
+   host combine, and the consumer's contracts judge its leaves. Who may
+   amend a standard is the consumer's rule (`model/representation.md`,
+   "kind"). A check over a node's words is the consumer's own program
+   code, refusing at compose, because the predicate vocabulary is closed
+   to author-written patterns (`model/contract.md`, "clause"). A
    **section** heads the nodes beneath it at the level its depth gives it,
    so headings nest by position and no node's words open one. An
    **orientation** states; a **directive** instructs, and only a directive
@@ -139,7 +149,9 @@ program, riding the lock or embedded in the engine — none can drift.
    and the intent trace reports only a node whose enclosing members
    declare no intent either. A citation is a mention inside a
    leaf, never a node of its own, so its text renders from its target and
-   counts as the edge it is. A node renders the same in every host.
+   counts as the edge it is. A node renders the same in every host. A
+   labeled leaf (an invariant's tell, its holder, its fix) renders as a
+   paragraph of its own, so two leaves never read as one sentence.
    The vocabulary's **admission** states temper's opinion of where each
    node belongs: what loads unprompted orients and points, and what loads
    on demand teaches. Memory admits sections, orientations and directives;
@@ -240,7 +252,13 @@ toolchain; the plugin a stranger installs is the one that gates this repo
   `additionalContext` (capped to Claude Code's 10k limit) with an instruction
   to notify the user and get approval before continuing. It surfaces and
   asks; it never blocks — a hard block on a live session is hostile, and a
-  hostile gate gets disabled — and never silently passes.
+  hostile gate gets disabled — and never silently passes. A blocking
+  finding arrives whole. An advisory arrives as one line per clause, naming
+  the clause, its count, and the `temper check` that lists each finding,
+  because this context lands in every session and tick: its weight follows
+  the contract's clauses, never the tree's findings, so a contract that
+  adds advisories costs each session one line, not one per member. An
+  advisory a dial raises to required arrives whole.
 - **CI** — **hard gate**, a documented two-line user-authored job (never an
   install-managed workflow file): run `temper check`; where the harness is
   SDK-emitted, re-run `emit --frozen` and byte-compare — the check that makes

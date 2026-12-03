@@ -2287,7 +2287,12 @@ pub fn emit_program(workspace_dir: &Path, options: EmitOptions) -> miette::Resul
             workspace_dir,
         )?;
     }
-    emit(&payload, workspace_dir, options)
+    let report = emit(&payload, workspace_dir, options)?;
+    // A program written by hand has the same per-machine files an installed one does.
+    if !options.dry_run {
+        crate::install::ensure_workspace_gitignore(workspace_dir)?;
+    }
+    Ok(report)
 }
 
 /// The typecheck the workspace's last lock records, with the lock's `nested_member` rows

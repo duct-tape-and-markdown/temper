@@ -10,4 +10,6 @@ author's bytes. Every consumed value lands somewhere a verdict can see: a member
 an opaque field, or a finding naming it.
 
 **Tell:** a key a reader marks consumed on a path that yields no member,
-field or finding. **Held by:** a reader test per consumed key over a malformed value, and review where one is missing.
+field or finding.
+
+**Held by:** a reader test per consumed key over a malformed value, and review where one is missing.

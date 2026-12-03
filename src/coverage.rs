@@ -25,6 +25,22 @@ use crate::compose::Requirement;
 use crate::contract::{Clause, Predicate};
 use crate::extract::Features;
 
+/// The one fill count `check` and `explain` read for `requirement`: the members among
+/// `artifacts` whose `satisfies` names it. An edge reaching the requirement's node
+/// never counts — a node composed into a satisfier inherits one, which would inflate
+/// every satisfier's fill.
+#[must_use]
+pub fn fill_count<'a>(
+    requirement: &Requirement,
+    artifacts: impl IntoIterator<Item = &'a Features>,
+) -> usize {
+    let name = requirement.name.as_str();
+    artifacts
+        .into_iter()
+        .filter(|features| features.satisfies.iter().any(|target| target == name))
+        .count()
+}
+
 /// Gate referential coverage over the declared requirements and the authored
 /// `satisfies` edges, under the `requirement` kind's `clauses`:
 ///
@@ -52,10 +68,7 @@ pub fn check(
     if let Some((clause, min, max)) = fill {
         // Iteration is over the name-sorted `BTreeMap`, so the diagnostic set is stable.
         for (name, requirement) in requirements {
-            let filled = artifacts
-                .iter()
-                .filter(|features| features.satisfies.iter().any(|target| target == name))
-                .count();
+            let filled = fill_count(requirement, artifacts);
             if (min..=max).contains(&filled) {
                 continue;
             }

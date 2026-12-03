@@ -603,6 +603,65 @@ fn a_project_with_no_package_manager_field_refuses_the_tool_read_naming_the_proj
     );
 }
 
+/// Cascade's moon tool in its `{ file }` form: the `tools` project's installed `.bin` shim.
+const MOON_FILE_PROGRAM: &str = r#"
+import { harness, tool } from "@dtmd/temper";
+
+const moon = tool({ name: "moon", file: "tools/node_modules/.bin/moon" });
+
+export default harness({ members: [moon] });
+"#;
+
+/// Cascade's moon tool in its package form: the `tools` project's `@moonrepo/cli`.
+const MOON_PACKAGE_PROGRAM: &str = r#"
+import { harness, tool } from "@dtmd/temper";
+
+const moon = tool({ name: "moon", package: "@moonrepo/cli", bin: "moon", project: "tools" });
+
+export default harness({ members: [moon] });
+"#;
+
+#[test]
+fn a_file_tool_inside_node_modules_refuses_at_compose_naming_the_package_form() {
+    common::ensure_sdk_built();
+    let (harness, into) = common::wire_sdk_harness("tool-file-node-modules", MOON_FILE_PROGRAM);
+    common::write_sibling(&harness, "tools/node_modules/.bin/moon", "#!/bin/sh\n");
+    let err = format!(
+        "{:?}",
+        drift::emit_program(&into, EmitOptions::default()).unwrap_err()
+    );
+    assert!(
+        err.contains("tools/node_modules/.bin/moon")
+            && err.contains("node_modules")
+            && err.contains("{ package, bin, project? }"),
+        "the file tool refuses at compose naming the package form: {err}"
+    );
+}
+
+#[test]
+fn a_package_tool_with_a_project_composes_for_cascades_moon() {
+    common::ensure_sdk_built();
+    let (harness, into) = common::wire_sdk_harness("tool-moon-package", MOON_PACKAGE_PROGRAM);
+    common::write_sibling(
+        &harness,
+        "tools/package.json",
+        "{ \"packageManager\": \"pnpm@10.20.0\" }\n",
+    );
+    common::write_sibling(
+        &harness,
+        "tools/pnpm-lock.yaml",
+        "lockfileVersion: '9.0'\n\nimporters:\n\n  .:\n    devDependencies:\n      '@moonrepo/cli':\n        specifier: 2.6.5\n        version: 2.6.5\n\npackages:\n\n  '@moonrepo/cli@2.6.5':\n    resolution: {integrity: sha512-x}\n",
+    );
+    drift::emit_program(&into, EmitOptions::default()).unwrap();
+
+    let narration = common::explain_in(&harness, "member:root/tool/moon");
+    assert!(
+        narration
+            .contains("`@moonrepo/cli` 2.6.5, locked by the project `tools`'s `pnpm-lock.yaml`"),
+        "the package form composes and its project's lockfile locks it: {narration}"
+    );
+}
+
 /// A program whose only runner of its `{ package, bin }` compiler tool is its typecheck.
 const TYPECHECK_ONLY_PROGRAM: &str = r#"
 import { harness, input, tool } from "@dtmd/temper";

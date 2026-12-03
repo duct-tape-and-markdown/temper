@@ -393,15 +393,154 @@ fn cascade_standards_edited(
     from: &str,
     to: &str,
 ) -> (std::path::PathBuf, std::path::PathBuf) {
-    assert!(
-        CASCADE_STANDARDS.contains(from),
-        "the fixture spells `{from}`"
-    );
-    let (harness, into) = common::wire_sdk_harness(label, &CASCADE_STANDARDS.replace(from, to));
+    cascade_standards_with(label, &[(from, to)])
+}
+
+/// The standards with each edit applied to the program text in turn.
+fn cascade_standards_with(
+    label: &str,
+    edits: &[(&str, &str)],
+) -> (std::path::PathBuf, std::path::PathBuf) {
+    let mut program = CASCADE_STANDARDS.to_string();
+    for (from, to) in edits {
+        assert!(program.contains(from), "the fixture spells `{from}`");
+        program = program.replace(from, to);
+    }
+    let (harness, into) = common::wire_sdk_harness(label, &program);
     common::write_sibling(&harness, "tools/structure.mjs", "export {};\n");
     common::write_sibling(&harness, "tools/knip.mjs", "export {};\n");
     write_lint_rules(&harness);
     (harness, into)
+}
+
+#[test]
+fn a_playbook_whose_only_topic_is_a_standard_points_to_a_standard_not_a_procedure() {
+    // The gaps playbook with its procedure topic dropped: an invariants topic alone, as
+    // Cascade's own architecture skill routes to.
+    let (harness, into) = cascade_standards_edited(
+        "cascade-standard-only-pointer",
+        "  ],\n});\n\nexport default harness",
+        "  ].slice(0, 1),\n});\n\nexport default harness",
+    );
+    emitted(&into);
+    let gaps = read(&harness, ".claude/rules/gaps.md");
+    assert!(
+        gaps.ends_with(
+            "For a standard in this area, use the `gaps` skill: it routes to one topic per standard.\n"
+        ),
+        "the pointer names the one form its topics take: {gaps}"
+    );
+    assert!(!gaps.contains("procedure"), "{gaps}");
+    let architecture = read(&harness, ".claude/rules/architecture.md");
+    assert!(
+        architecture.contains(
+            "For a procedure or standard in this area, use the `architecture` skill: it routes to one topic per procedure or standard."
+        ),
+        "a standard beside a procedure names both: {architecture}"
+    );
+    let topic = read(&harness, ".claude/skills/gaps/invariants.md");
+    assert!(
+        topic.contains("**Tell:** a park that names no command, or one a listed move would have resolved\n\n**Held by:**"),
+        "the tell and the holder are separate paragraphs: {topic}"
+    );
+}
+
+/// Cascade's area and owner as its own embedded kind, declared and admitted on the rule
+/// beside the vocabulary's `admission()`: the vocabulary carries no field temper never
+/// acts on, so the consumer's classification of its areas is a consumer kind its own
+/// `enumOf` clause judges. Each edit replaces the prose orientation that spelled them.
+fn cascade_scoped(
+    label: &str,
+    architecture_area: &str,
+) -> (std::path::PathBuf, std::path::PathBuf) {
+    let declare = r#"import { clause, degree, enumOf, harness, input, kind, embeddedMemberValue, requirement, tool } from "@dtmd/temper";
+import { rule } from "@dtmd/temper/claude-code";
+
+const scope = kind<{ area: string; owner: string }>(
+  { name: "scope", locus: { kind: "embedded" }, unitShape: "file", leaves: { area: true, owner: true } },
+  { render: (value) => `Area: ${value.leaves.area ?? ""}. Owner: ${value.leaves.owner ?? ""}.` },
+);
+const scoped = (area: string, owner: string) =>
+  embeddedMemberValue({ kind: scope, key: "scope", leaves: { area, owner } });"#;
+    let architecture = format!("scoped(\"{architecture_area}\", \"the harness design\")");
+    cascade_standards_with(
+        label,
+        &[
+            (
+                r#"import { clause, degree, harness, input, requirement, tool } from "@dtmd/temper";"#,
+                declare,
+            ),
+            (
+                r#"orient("area", "Area: code. Owner: the harness design.")"#,
+                &architecture,
+            ),
+            (
+                r#"orient("area", "Area: harness. Owner: the harness design.")"#,
+                r#"scoped("harness", "the harness design")"#,
+            ),
+            (
+                "admit: admission(),",
+                "admit: [...admission(), { host: rule, admits: [scope] }],",
+            ),
+            (
+                "  expect: [\n    ...vocabularyContracts,",
+                "  expect: [\n    ...vocabularyContracts,\n    { kind: scope, clauses: [clause(enumOf(\"area\", [\"harness\", \"code\", \"product\"]), { severity: \"required\" })] },",
+            ),
+        ],
+    )
+}
+
+/// The `scope` findings `check` reports on the harness.
+fn scope_findings(harness: &std::path::Path) -> Vec<String> {
+    let (findings, _) = common::check_harness(harness);
+    findings
+        .into_iter()
+        .filter(|line| line.contains("title=scope."))
+        .collect()
+}
+
+#[test]
+fn a_consumer_scope_kind_beside_the_vocabulary_renders_its_line_in_a_playbooks_facts() {
+    let (harness, into) = cascade_scoped("cascade-scope-renders", "code");
+    emitted(&into);
+    let architecture = read(&harness, ".claude/rules/architecture.md");
+    assert!(
+        architecture.contains("Area: code. Owner: the harness design."),
+        "the consumer's node renders its line in the rule: {architecture}"
+    );
+    let gaps = read(&harness, ".claude/rules/gaps.md");
+    assert!(
+        gaps.contains("Area: harness. Owner: the harness design."),
+        "{gaps}"
+    );
+    let lock = read(&harness, ".temper/lock.toml");
+    let row = nested_row(&lock, "rule:architecture", "scope");
+    assert!(
+        row.contains("area = \"code\"") && row.contains("owner = \"the harness design\""),
+        "the lock row carries area and owner as leaves: {row}"
+    );
+    let findings = scope_findings(&harness);
+    assert!(
+        findings.is_empty(),
+        "an area inside the set draws nothing: {findings:?}"
+    );
+}
+
+#[test]
+fn an_enum_clause_reports_a_consumer_scope_whose_area_is_outside_the_set() {
+    let (harness, into) = cascade_scoped("cascade-scope-enum", "infra");
+    emitted(&into);
+    let findings = scope_findings(&harness);
+    assert!(
+        findings
+            .iter()
+            .any(|line| line.contains("architecture") && line.contains("infra")),
+        "the clause reports the architecture scope by its area: {findings:?}"
+    );
+    assert!(
+        !findings.iter().any(|line| line.contains("rule:gaps")),
+        "the in-set scope draws nothing: {findings:?}"
+    );
 }
 
 #[test]
@@ -459,6 +598,160 @@ fn a_lock_whose_list_names_no_tenet_fails_check_on_that_element() {
     assert!(
         findings.iter().any(|line| line.contains("tenet-99")),
         "the finding names the dangling element: {findings:?}"
+    );
+}
+
+/// Cascade's standards with its tenets as a kind it declares, composed in its memory: no
+/// requirement stands for a tenet, and each invariant cites the tenets it rests on by a
+/// mention in its `why` rather than a `serves` edge.
+fn cascade_tenets(label: &str, composed: &str) -> (std::path::PathBuf, std::path::PathBuf) {
+    let declare = r#"import { blocks, embeddedMemberValue, harness, input, kind, mentionOf, text, tool, type Mentionable } from "@dtmd/temper";
+import { memory } from "@dtmd/temper/claude-code";
+
+const tenet = kind<{ number: string; words: string }>(
+  { name: "tenet", locus: { kind: "embedded" }, unitShape: "file", leaves: { number: true, words: true } },
+  { render: (value) => `${value.leaves.number ?? ""}. ${value.leaves.words ?? ""}` },
+);
+const tenets = [
+  ["6", "Every fact has exactly one home."],
+  ["13", "Modules are deep."],
+  ["14", "Information is hidden behind the interface that owns it."],
+  ["15", "Every change leaves the system looking designed that way."],
+].map(([number, words]) => embeddedMemberValue({ kind: tenet, key: `tenet-${number}`, leaves: { number, words } }));
+const claude = memory({ name: "CLAUDE", prose: blocks(text`# Tenets`, ...COMPOSED) });
+const cite = (number: string): Mentionable => ({
+  ...mentionOf(claude, tenets.find((value) => value.leaves.number === number)!),
+  display: `tenet ${number}`,
+});"#
+        .replace("COMPOSED", composed);
+    cascade_standards_with(
+        label,
+        &[
+            (
+                r#"import { clause, degree, harness, input, requirement, tool } from "@dtmd/temper";"#,
+                &declare,
+            ),
+            (
+                r#"a package boundary exists only where a dependency direction must hold.","#,
+                r#"a package boundary exists only where a dependency direction must hold. Rests on ${cite("13")} and ${cite("14")}.`,"#,
+            ),
+            (r#"why: "A caller passes"#, "why: text`A caller passes"),
+            (
+                "  serves: [\"root/requirement/tenet-13\", \"root/requirement/tenet-14\"],\n",
+                "",
+            ),
+            (
+                r#"History goes in the commit body.","#,
+                r#"History goes in the commit body. Rests on ${cite("15")}.`,"#,
+            ),
+            (r#"why: "TSDoc goes"#, "why: text`TSDoc goes"),
+            ("  serves: \"root/requirement/tenet-15\",\n", ""),
+            (
+                r#"why: "A domain may also depend on another domain, and nothing depends on tools. New code goes in the lowest tier that holds everything it reads.","#,
+                r#"why: text`A domain may also depend on another domain, and nothing depends on tools. New code goes in the lowest tier that holds everything it reads. Rests on ${cite("6")}.`,"#,
+            ),
+            (
+                "  fix: procedureAddress(\"architecture\", \"restore-a-tier-edge\"),\n  serves: \"root/requirement/tenet-6\",",
+                "  fix: procedureAddress(\"architecture\", \"restore-a-tier-edge\"),",
+            ),
+            (
+                r#"why: "What it reads arrives as an argument from a higher tier, so a domain stays pure and its tests need no mocks.","#,
+                r#"why: text`What it reads arrives as an argument from a higher tier, so a domain stays pure and its tests need no mocks. Rests on ${cite("13")}.`,"#,
+            ),
+            ("  serves: \"root/requirement/tenet-13\",\n", ""),
+            (
+                r#"    "tenet-6": requirement({ prose: "Every fact has exactly one home.", required: false }),
+    "tenet-13": requirement({ prose: "Modules are deep.", required: false }),
+    "tenet-14": requirement({ prose: "Information is hidden behind the interface that owns it.", required: false }),
+    "tenet-15": requirement({ prose: "Every change leaves the system looking designed that way.", required: false }),
+"#,
+                "",
+            ),
+            (
+                "members: [structure, knip, lint,",
+                "members: [claude, structure, knip, lint,",
+            ),
+            (
+                "admit: admission(),",
+                "admit: [...admission(), { host: memory, admits: [tenet], prose: true }],",
+            ),
+            (
+                r#"    // An invariant rests on two tenets or more: each `serves` element is one outgoing edge.
+    { kind: invariant, clauses: [clause(degree({ outgoing: { min: 2 }, fields: ["serves"] }), { severity: "advisory" })] },
+"#,
+                "",
+            ),
+        ],
+    )
+}
+
+#[test]
+fn a_cascade_invariant_citing_a_composed_tenet_by_mention_emits_and_the_topic_renders_the_citation_from_the_tenet()
+ {
+    let (harness, into) = cascade_tenets("cascade-tenets-cited", "tenets");
+    emitted(&into);
+    let topic = read(&harness, ".claude/skills/architecture/invariants.md");
+    for citation in [
+        "dependency direction must hold. Rests on tenet 13 and tenet 14.",
+        "History goes in the commit body. Rests on tenet 15.",
+        "holds everything it reads. Rests on tenet 6.",
+        "its tests need no mocks. Rests on tenet 13.",
+    ] {
+        assert!(
+            topic.contains(citation),
+            "`{citation}` renders from its tenet: {topic}"
+        );
+    }
+    assert!(
+        !topic.contains("memory:CLAUDE"),
+        "a citation renders its display, never its address: {topic}"
+    );
+    let memory = read(&harness, "CLAUDE.md");
+    assert!(
+        memory.contains("6. Every fact has exactly one home."),
+        "the tenet renders in the host that composes it: {memory}"
+    );
+    let lock = read(&harness, ".temper/lock.toml");
+    assert!(
+        lock.contains(&format!(
+            "[[declaration.mention]]\nmember = \"{CASCADE_TOPIC}/invariant/tiers-depend-only-downward/why\"\ntarget = \"memory:CLAUDE/tenet/tenet-6\""
+        )),
+        "the lock carries the citation as the edge it is: {lock}"
+    );
+    assert!(
+        !lock.contains("root/requirement/tenet"),
+        "no invariant serves a tenet: {lock}"
+    );
+}
+
+#[test]
+fn cascade_standards_with_tenets_as_a_cited_kind_report_no_requirement_count_finding_for_any_tenet()
+{
+    let (harness, into) = cascade_tenets("cascade-tenets-no-fill", "tenets");
+    emitted(&into);
+    let (findings, ok) = common::check_harness(&harness);
+    assert!(ok, "every citation resolves at check: {findings:?}");
+    assert!(
+        !findings
+            .iter()
+            .any(|line| line.contains("requirement.count")),
+        "a tenet is no requirement, so nothing reports it unfilled: {findings:?}"
+    );
+}
+
+#[test]
+fn an_invariant_citing_a_tenet_that_is_not_composed_refuses_emit_naming_the_dangling_mention() {
+    let (_harness, into) = cascade_tenets(
+        "cascade-tenets-dangling",
+        "tenets.filter((value) => value.key !== \"tenet-15\")",
+    );
+    let err = temper::drift::emit_program(&into, temper::drift::EmitOptions::default())
+        .expect_err("a citation of a tenet no host composes dangles");
+    let rendered = format!("{err:?}");
+    assert!(
+        rendered
+            .contains("mention of `memory:CLAUDE/tenet/tenet-15` resolves to no declared value"),
+        "the refusal names the dangling mention: {rendered}"
     );
 }
 

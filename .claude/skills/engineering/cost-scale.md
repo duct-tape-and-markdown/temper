@@ -10,7 +10,9 @@ shared, never recomputed per kind, member, or call site. The expectation is
 enforced the only way this repository enforces expectations: decidably.
 
 **Tell:** a walk, read or glob compile inside a per-member or per-kind loop;
-a wall-clock threshold in a test. **Held by:** count pins.
+a wall-clock threshold in a test.
+
+**Held by:** count pins.
 
 **A run reads each input once, through one owner.** A verb invocation holds one
 owner per input it judges (the tree's file index, a file's bytes, the parsed lock),

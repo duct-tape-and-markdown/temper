@@ -152,6 +152,10 @@ projections of it.
 === .gitignore ===
 .claude/local/
 
+=== .temper/.gitignore ===
+node_modules/
+/tap.jsonl
+
 === .temper/fixture-tsc ===
 #!/bin/sh
 exit 0

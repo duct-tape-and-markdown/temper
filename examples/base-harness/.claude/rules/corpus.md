@@ -21,4 +21,4 @@ disagree, the code has the bug or the corpus needs an authored amendment.
   by the program and `temper check .`, not by this rule.
 - Accepted decisions receive corrections, not new meanings.
 
-For a procedure in this area, use the `corpus` skill: it routes to one topic per procedure.
+For a topic in this area, use the `corpus` skill: it routes to one file per topic.

@@ -9,7 +9,9 @@ outlives its scaffold and becomes API someone must excavate later. It is
 grep-verifiable, so the sweep holds it mechanically.
 
 **Tell:** a `pub` item or SDK export with no caller outside its module and
-no public re-export. **Held by:** the sweep's grep, a mechanical read.
+no public re-export.
+
+**Held by:** the sweep's grep, a mechanical read.
 
 An SDK root export, a `pub` item, a widened `pub(crate)`: each needs a caller
 outside its own module (a test counts), **or a re-export from the package's public
