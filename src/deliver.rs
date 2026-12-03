@@ -92,12 +92,15 @@ pub fn deliver(root: &Path, payload: &str) -> Option<String> {
             None
         }
         TapEvent::ToolUse if classified.identity == builtin_kind::GREP_TOOL => {
-            let word = builtin_kind::hook_payload_tool_input(&value, builtin_kind::GREP_PATH_KEY)?;
+            // A pathless Grep searches the working directory, wider than any rule's
+            // base, so it touches nothing; it still pays what is owed.
             let cwd =
                 builtin_kind::hook_payload_cwd(&value).map_or_else(|| root.clone(), PathBuf::from);
-            let touched: Vec<(String, bool)> = project_path(&root, &roots, &cwd, word)
-                .into_iter()
-                .collect();
+            let touched: Vec<(String, bool)> =
+                builtin_kind::hook_payload_tool_input(&value, builtin_kind::GREP_PATH_KEY)
+                    .and_then(|word| project_path(&root, &roots, &cwd, word))
+                    .into_iter()
+                    .collect();
             attach(&root, &store, &firing.agent, &touched)
         }
         TapEvent::ToolUse if classified.identity == builtin_kind::BASH_TOOL => {

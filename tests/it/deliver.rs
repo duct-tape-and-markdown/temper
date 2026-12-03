@@ -456,6 +456,33 @@ fn parts_a_call_could_not_fit_attach_on_the_next_bash_or_grep_call_whatever_that
 }
 
 #[test]
+fn parts_still_owed_attach_on_a_grep_call_that_names_no_path() {
+    let project = Project::new("deliver-owed-pathless-grep");
+    let gamma = section("Gamma", 4_000);
+    let file = project.with_rule(
+        "big",
+        &format!(
+            "{}{}{gamma}",
+            section("Alpha", 4_000),
+            section("Beta", 4_000)
+        ),
+    );
+    project.attached(&project.grep(&file, None)).unwrap();
+    let mut pathless: serde_json::Value = serde_json::from_str(&project.grep("", None)).unwrap();
+    pathless["tool_input"]
+        .as_object_mut()
+        .unwrap()
+        .remove("path");
+    let next = project
+        .attached(&pathless.to_string())
+        .expect("the owed part attaches on a pathless Grep");
+    assert!(
+        next.contains(&format!("part 3 of 3 of its text follows.\n{gamma}")),
+        "{next}"
+    );
+}
+
+#[test]
 fn a_rule_with_parts_still_owed_is_held_only_once_its_last_part_attaches() {
     let project = Project::new("deliver-owed-held");
     let file = project.with_rule(
