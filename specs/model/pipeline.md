@@ -51,12 +51,7 @@ into a harness, so it lies outside emit's codomain.
   a field the kind's schema marks optional is no edge when absent; a mention
   addressing a declared kind whose member is not a composed value defers to
   the gate — the row rides the lock, `check` owns the verdict — and a
-  mention addressing no declared kind refuses. A member nested in a
-  document read at its locus is such a member: a mention or edge target
-  beneath one defers when every kind its address names is declared, and
-  `check` resolves it against the members it reads there, refusing one
-  that dangles. A misspelled kind still refuses at emit, and a key waits
-  for the gate, since only the read document holds it. Before running the program,
+  mention addressing no declared kind refuses. Before running the program,
   emit runs the **typecheck the program declares**, as the last lock records
   it (a first emit, with no lock yet, runs it right after), (a command
   reference, `authoring.md`, and its project, the consumer's own toolchain,
