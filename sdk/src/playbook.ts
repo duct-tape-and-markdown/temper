@@ -25,7 +25,7 @@ import type { Capability } from "./needs.js";
 import { blocks, joined, linked, linkedText, mentionOf } from "./prose.js";
 import type { Blocks, Mentionable, Prose, Text } from "./prose.js";
 import type { EmbeddedMemberValue, Input } from "./kind.js";
-import { direct, doc, procedureOf, routeTo, sectionOf } from "./vocabulary.js";
+import { direct, doc, entailing, procedureOf, routeTo, sectionOf } from "./vocabulary.js";
 import type { Child, Intent, InvariantNode, Step, Words } from "./vocabulary.js";
 import type { AreaMode, AreaRow } from "./generated/index.js";
 
@@ -104,7 +104,8 @@ export function procedure(init: {
 
 /**
  * Compose a standard topic: the nodes that lead into it, its invariants, then the nodes
- * that follow them (the directives an invariant's rule entails), each invariant carrying
+ * that follow them (the directives an invariant's rule entails) ahead of the last
+ * invariant's standards, each invariant carrying
  * its check's input onto the topic member. Under a `title`, the invariants nest one level
  * beneath it.
  */
@@ -114,7 +115,12 @@ export function standard(init: {
   invariants: readonly [InvariantNode, ...InvariantNode[]];
   after?: readonly Child[];
 }): TopicBody {
-  const children: Child[] = [...(init.before ?? []), ...init.invariants, ...(init.after ?? [])];
+  // The `after` nodes follow the last invariant ahead of its standards, so they sit under
+  // the principle, never under its last standard's heading.
+  const invariants = [...init.invariants];
+  const last = invariants.length - 1;
+  invariants[last] = entailing(invariants[last]!, init.after ?? []);
+  const children: Child[] = [...(init.before ?? []), ...invariants];
   return {
     form: "standard",
     compose: () => (init.title === undefined ? doc(...children) : doc(sectionOf(init.title, ...children))),

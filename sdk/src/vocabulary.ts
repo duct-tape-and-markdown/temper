@@ -521,11 +521,24 @@ function slug(title: string): string {
     .replace(/^-|-$/g, "");
 }
 
+/** The nodes an invariant's rule entails, which {@link doc} composes between it and its standards. */
+const ENTAILED = new WeakMap<InvariantNode, readonly Child[]>();
+
+/**
+ * The same invariant, followed in {@link doc} by the nodes its rule entails ahead of its
+ * standards, so those nodes sit under the principle and never under a standard's heading.
+ */
+export function entailing(node: InvariantNode, after: readonly Child[]): InvariantNode {
+  const copy = { ...node };
+  ENTAILED.set(copy, after);
+  return copy;
+}
+
 /**
  * Lower a document tree to a typed body. A titled node's heading level is its depth: a
  * top-level one is `#`, each section nests its children one deeper, and an invariant's
- * standards follow it one deeper. Headings nest by position, so no node's words open a
- * heading of their own.
+ * standards follow it one deeper, after the nodes its rule entails ({@link entailing}).
+ * Headings nest by position, so no node's words open a heading of their own.
  *
  * # Throws
  * If two sections at once slug to one key, or a node's words open a markdown heading.
@@ -548,7 +561,10 @@ export function doc(...children: readonly Child[]): Blocks {
       values.push(
         TITLED.has(value.kind) ? copiedValue(value, { ...value.leaves, level: String(level) }) : value,
       );
-      if ("standards" in child) walk(child.standards ?? [], level + 1);
+      if ("standards" in child) {
+        walk(ENTAILED.get(child) ?? [], level);
+        walk(child.standards ?? [], level + 1);
+      }
     }
   };
   walk(children, 1);
