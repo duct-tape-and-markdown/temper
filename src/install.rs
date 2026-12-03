@@ -240,6 +240,9 @@ enum GateVerb {
     /// ([`tap_hook_command`]) — anchored as a gate command is, though no gate member
     /// carries it (`specs/model/pipeline.md`, "Telemetry").
     Tap,
+    /// The delivery of path rules a shell touch reached ([`render_delivery_handler`]) —
+    /// keyed by its row, never its event, since it shares `PostToolUse` with the guard.
+    Deliver,
 }
 
 impl GateVerb {
@@ -249,6 +252,7 @@ impl GateVerb {
             Self::SessionStart => "check . --reporter session-start",
             Self::Guard => "guard .",
             Self::Tap => "tap .",
+            Self::Deliver => "deliver .",
         }
     }
 
@@ -263,12 +267,13 @@ impl GateVerb {
     /// Claude Code v2.1.295 or later; the page does not say what an older runtime does
     /// with the key (`code.claude.com/docs/en/hooks`, "Timeouts", retrieved 2026-11-30).
     ///
-    /// The session-start reporter is advisory by contract and never blocks, and the tap
-    /// records rather than gates, so neither carries the field.
+    /// The session-start reporter is advisory by contract and never blocks, the tap
+    /// records rather than gates, and a failed delivery attaches nothing and lets the
+    /// call's result stand, so none of them carries the field.
     fn on_failure(self) -> Option<&'static str> {
         match self {
             Self::Guard => Some("block"),
-            Self::SessionStart | Self::Tap => None,
+            Self::SessionStart | Self::Tap | Self::Deliver => None,
         }
     }
 }
@@ -391,6 +396,16 @@ pub fn render_gate_handler(
         );
     }
     Some(())
+}
+
+/// Render a delivery hook's handler into `handler`: its command at `binary`, the anchored,
+/// probed rendering a gate command takes ([`render_gate_command`]), firing `deliver .`.
+/// The delivery row names its verb by its own key, whatever event it rides.
+pub fn render_delivery_handler(binary: &str, handler: &mut serde_json::Map<String, JsonValue>) {
+    handler.insert(
+        "command".to_string(),
+        JsonValue::String(render_gate_command(GateVerb::Deliver, binary)),
+    );
 }
 
 /// The command a telemetry declaration's tap hook runs with `binary` as temper — the same

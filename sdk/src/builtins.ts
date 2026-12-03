@@ -1166,10 +1166,53 @@ export const COMMAND_TOOL_KEY = "temper:command-tool";
 /** Where a member carrying {@link COMMAND_TOOL_KEY} places the rendered temper command. */
 export const COMMAND_SLOT = "{{temper:command}}";
 
-/** Each gate hook member's declared tool (`null` declaring none) — the fact
- * {@link gateHook} records and {@link gateHookTool} reads, keyed by the member itself so
- * the member's typed fields stay exactly the manifest entry they project to. */
-const gateHookTools = new WeakMap<Member, Member | null>();
+/**
+ * The key a delivery hook's registration row carries the address of the tool it runs under
+ * — the engine's `DELIVER_TOOL_KEY` (`src/drift.rs`), which renders the handler's command
+ * as `deliver .` in its place. Its own key, apart from {@link GATE_TOOL_KEY}, because the
+ * delivery and the guard's shell edge both ride `PostToolUse`: the row names its verb.
+ */
+export const DELIVER_TOOL_KEY = "temper:deliver-tool";
+
+/** The tool-name matcher the delivery's `PostToolUse` hook binds: the shell and the search tool. */
+export const DELIVERY_MATCHER = "Bash|Grep";
+
+/** The lifecycle events the delivery rides: the touch, the runtime's own load, and the compaction that clears what is held. */
+export type DeliveryHookEvent = "PostToolUse" | "InstructionsLoaded" | "PostCompact";
+
+/** A temper-verb hook's fact: the row key its tool address rides under, which names the
+ * verb the engine renders, and its declared tool (`null` declaring none). */
+interface VerbHookFact {
+  readonly key: typeof GATE_TOOL_KEY | typeof DELIVER_TOOL_KEY;
+  readonly tool: Member | null;
+}
+
+/** Each temper-verb hook member's fact — what {@link gateHook} and {@link deliveryHook}
+ * record and {@link verbHookFact} reads, keyed by the member itself so the member's typed
+ * fields stay exactly the manifest entry they project to. */
+const verbHookFacts = new WeakMap<Member, VerbHookFact>();
+
+/** The one `command` handler a temper-verb hook carries, its `runs` edge the tool. */
+function verbHookMember(
+  constructor: string,
+  init: { readonly event: string; readonly matcher?: string; readonly tool?: Member; readonly satisfies?: readonly string[] },
+  key: VerbHookFact["key"],
+): Member {
+  if (init.tool !== undefined && !isTool(init.tool)) {
+    throw new Error(
+      `${constructor} \`${init.event}\`: \`tool\` names what the hook runs — pass a \`tool(...)\` ` +
+        `member, or omit it for the temper package's bin.`,
+    );
+  }
+  const handlers: readonly Handler[] = [init.tool === undefined ? { type: "command" } : { type: "command", runs: init.tool }];
+  const satisfies = init.satisfies === undefined ? {} : { satisfies: init.satisfies };
+  const member =
+    init.matcher === undefined
+      ? hook({ event: init.event, hooks: handlers, ...satisfies })
+      : hook({ event: init.event, matcher: init.matcher, hooks: handlers, ...satisfies });
+  verbHookFacts.set(member, { key, tool: init.tool ?? null });
+  return member;
+}
 
 /**
  * A temper gate hook — a {@link hook} member whose single `command` handler runs the
@@ -1184,30 +1227,47 @@ const gateHookTools = new WeakMap<Member, Member | null>();
  */
 export function gateHook(init: GateHookInit): Member {
   refuseAuthoredName("gateHook", init, GATE_HOOK_NAME_REMEDY);
-  if (init.tool !== undefined && !isTool(init.tool)) {
-    throw new Error(
-      `gate hook \`${init.event}\`: \`tool\` names what the hook runs — pass a \`tool(...)\` ` +
-        `member, or omit it for the temper package's bin.`,
-    );
-  }
-  const handlers: readonly Handler[] = [init.tool === undefined ? { type: "command" } : { type: "command", runs: init.tool }];
-  const satisfies = init.satisfies === undefined ? {} : { satisfies: init.satisfies };
-  const member =
-    init.matcher === undefined
-      ? hook({ event: init.event, hooks: handlers, ...satisfies })
-      : hook({ event: init.event, matcher: init.matcher, hooks: handlers, ...satisfies });
-  gateHookTools.set(member, init.tool ?? null);
-  return member;
+  return verbHookMember("gate hook", init, GATE_TOOL_KEY);
+}
+
+/** What {@link deliveryHook} takes: the event and matcher that place its group, and the tool it runs. */
+export interface DeliveryHookInit {
+  /** The lifecycle event the group registers under. */
+  readonly event: DeliveryHookEvent;
+  /** The tool-name filter the group binds — {@link DELIVERY_MATCHER} on `PostToolUse`. */
+  readonly matcher?: string;
+  /** The {@link tool} the hook runs as temper; absent, the temper package's bin. */
+  readonly tool?: Member;
+  /** The requirements this member fills, as on {@link hook}. */
+  readonly satisfies?: readonly string[];
+}
+
+/**
+ * A temper delivery hook — a {@link hook} member whose single `command` handler runs
+ * `temper deliver`, the engine rendering the command from the tool as it does a gate
+ * hook's. A matcher group like any other in every other respect.
+ *
+ * # Throws
+ * If `tool` is not a `tool(...)` member, or the matcher carries a `/` ({@link hook}).
+ */
+export function deliveryHook(init: DeliveryHookInit): Member {
+  return verbHookMember("delivery hook", init, DELIVER_TOOL_KEY);
 }
 
 /**
  * The tool a gate hook member reaches — `null` where it declares none (the temper
- * package's bin) — or `undefined` where `member` is not a gate hook at all. The one reader
- * is the registration erasure (`declarations.ts`), which carries its address under
- * {@link GATE_TOOL_KEY}.
+ * package's bin) — or `undefined` where `member` is not a gate hook (a delivery hook is
+ * not one: the gate's command is the guard's and the report's alone).
  */
 export function gateHookTool(member: Member): Member | null | undefined {
-  return gateHookTools.get(member);
+  const fact = verbHookFacts.get(member);
+  return fact?.key === GATE_TOOL_KEY ? fact.tool : undefined;
+}
+
+/** A gate or delivery hook member's fact — its row key and tool — or `undefined` where
+ * `member` is neither. The one reader is the registration erasure (`declarations.ts`). */
+export function verbHookFact(member: Member): VerbHookFact | undefined {
+  return verbHookFacts.get(member);
 }
 
 /**

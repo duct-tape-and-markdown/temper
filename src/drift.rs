@@ -1306,6 +1306,11 @@ pub struct Payload {
 /// projected, so the bytes a gate hook runs have one home, the engine's.
 const GATE_TOOL_KEY: &str = "temper:gate-tool";
 
+/// The reserved key a delivery hook's row carries its tool address under — the SDK's
+/// `DELIVER_TOOL_KEY`. Its own key because the delivery rides `PostToolUse` beside the
+/// guard, so the event alone cannot name the verb.
+const DELIVER_TOOL_KEY: &str = "temper:deliver-tool";
+
 /// The reserved key a tap handler carries its telemetry declaration's tool address under
 /// (`null` declaring none) — the SDK's `TAP_TOOL_KEY`. On the handler, not the row, because
 /// a tap joins an authored group at its (event, matcher) as a further handler.
@@ -1526,7 +1531,7 @@ fn tap_rendered_handlers(
 
 /// `registration`'s fields as its manifest entry folds them, every tap handler's command
 /// rendered first ([`tap_rendered_handlers`]). A gate hook's row — one carrying
-/// [`GATE_TOOL_KEY`] — drops that key and has its first handler rendered from
+/// [`GATE_TOOL_KEY`], or [`DELIVER_TOOL_KEY`] for the delivery — drops that key and has its first handler rendered from
 /// the declared tool (its `command`, and a guard row's `onFailure`): the gate handler `gateHook(...)` builds, ahead of any tap handler the
 /// SDK joined after it. Every other row folds its own fields as-is.
 ///
@@ -1537,11 +1542,12 @@ fn gate_rendered_fields<'r>(
     registration: &'r RegistrationRow,
     tools: &RunnerTools<'_>,
 ) -> Result<std::borrow::Cow<'r, [(String, JsonValue)]>, DriftError> {
-    let Some(declared) = registration
-        .fields
-        .iter()
-        .find_map(|(name, value)| (name == GATE_TOOL_KEY).then_some(value))
-    else {
+    let Some((key, declared)) = registration.fields.iter().find_map(|(name, value)| {
+        [GATE_TOOL_KEY, DELIVER_TOOL_KEY]
+            .into_iter()
+            .find(|key| name == key)
+            .map(|key| (key, value))
+    }) else {
         let mut fields = registration.fields.clone();
         return Ok(
             if tap_rendered_handlers(&registration.key, &mut fields, tools)? {
@@ -1554,7 +1560,7 @@ fn gate_rendered_fields<'r>(
     let mut fields: Vec<(String, JsonValue)> = registration
         .fields
         .iter()
-        .filter(|(name, _)| name != GATE_TOOL_KEY)
+        .filter(|(name, _)| name != key)
         .cloned()
         .collect();
     // The member's name, as the SDK joined it: the event, then the matcher after a `:`.
@@ -1596,8 +1602,13 @@ fn gate_rendered_fields<'r>(
     // timeout, a start failure or unparseable output, which exit 2 cannot reach
     // (`code.claude.com/docs/en/hooks`, "Timeouts", retrieved 2026-11-30; Claude Code
     // v2.1.295+). Install owns which rows carry it ([`crate::install::render_gate_handler`]).
-    crate::install::render_gate_handler(&registration.key, &program, gate_handler)
-        .ok_or_else(not_ridden)?;
+    // A delivery row names its verb by its key: it shares `PostToolUse` with the guard.
+    if key == DELIVER_TOOL_KEY {
+        crate::install::render_delivery_handler(&program, gate_handler);
+    } else {
+        crate::install::render_gate_handler(&registration.key, &program, gate_handler)
+            .ok_or_else(not_ridden)?;
+    }
     // A tap joined behind the gate handler renders as any tap does.
     tap_rendered_handlers(&registration.key, &mut fields, tools)?;
     Ok(std::borrow::Cow::Owned(fields))
