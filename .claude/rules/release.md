@@ -19,10 +19,10 @@ red between the tag push and that sync, which is expected — a red `main` never
 release, and a green release never proves `main`; reconcile both. **Never
 hand-edit `sdk/package-lock.json`'s version fields** — a hand-bumped field
 leaves the resolved pins stale. The same lag is why the bump is the
-branch's last commit, after any loop run: on a bumped tree the harness's
-`npm -C .temper ci` exits 0 having installed no engine, since its SDK is a
-`file:` link whose engine pins its lock does not hold, so a tick worktree's
-guard hook refuses every write.
+branch's last commit, after any loop run: the hooks' engine reaches
+`.temper` through the SDK's own install, which refuses on a bumped tree,
+while `npm -C .temper ci` still exits 0, so a tick worktree has no engine
+and its guard hook refuses every write.
 
 ## Standing constraints
 

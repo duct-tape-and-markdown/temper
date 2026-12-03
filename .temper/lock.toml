@@ -33,8 +33,8 @@ emit_hash = "f2d0237074092304b23be5df951fb79609ab6260b26f5df25e8066ddb9ae0068"
 [[rule]]
 name = "release"
 source_path = ".claude/rules/release.md"
-source_hash = "891663b8fdb9954c057ecfb9c2dc1e4b2f007b3de33400db0f80a10072429018"
-emit_hash = "891663b8fdb9954c057ecfb9c2dc1e4b2f007b3de33400db0f80a10072429018"
+source_hash = "b1ef349cee53d092a993806db116bcfb52b29949cf7197e016b93f713500db14"
+emit_hash = "b1ef349cee53d092a993806db116bcfb52b29949cf7197e016b93f713500db14"
 
 [[rule]]
 name = "rust"
@@ -1881,12 +1881,12 @@ red between the tag push and that sync, which is expected — a red `main` never
 release, and a green release never proves `main`; reconcile both. **Never
 hand-edit `sdk/package-lock.json`'s version fields** — a hand-bumped field
 leaves the resolved pins stale. The same lag is why the bump is the
-branch's last commit, after any loop run: on a bumped tree the harness's
-`npm -C .temper ci` exits 0 having installed no engine, since its SDK is a
-`file:` link whose engine pins its lock does not hold, so a tick worktree's
-guard hook refuses every write.""" }
+branch's last commit, after any loop run: the hooks' engine reaches
+`.temper` through the SDK's own install, which refuses on a bumped tree,
+while `npm -C .temper ci` still exits 0, so a tick worktree has no engine
+and its guard hook refuses every write.""" }
 rendered_lines = 13
-rendered_chars = 950
+rendered_chars = 949
 
 [[declaration.nested_member]]
 host = "rule:release"
@@ -2881,7 +2881,7 @@ import_hash = "4019742c3733202cb0552705bf71e0888748b5afa2498f55744c9eb8320f8146"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/release.ts"
-import_hash = "2716947b91f3c1a71835847e6568500e8b859b5851e97ea5e1854af9ba2f1bc7"
+import_hash = "5819d6e645712425f026a4bc78c3701fd0da765e15d84aaa9976dd1e9489b50a"
 
 [[declaration.module]]
 member = "root"
