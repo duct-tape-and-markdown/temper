@@ -1,0 +1,24 @@
+{
+  "tag": "CASCADE-TENETS-CITED-KIND",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      {
+        "path": "tests/it/vocabulary_consumers.rs",
+        "description": "new Cascade fixture: tenets as a consumer-declared `tenet` kind composed in a host; invariant `why`s cite them by mention, no `serves` to tenets"
+      }
+    ]
+  },
+  "summary": "Demonstrate Cascade's tenets as a consumer-declared cited kind: mentions render from the tenet, no requirement.count, a dangling mention refuses",
+  "per": {
+    "path": "specs/model/contract.md",
+    "section": "requirement — a shipped kind, not a primitive"
+  },
+  "acceptance": "The fixture emits and checks with no requirement.count finding; the topic renders each citation from its tenet; an uncomposed tenet's mention refuses emit naming it.",
+  "pins": [
+    "a cascade invariant citing a composed tenet by mention emits and the topic renders the citation from the tenet",
+    "cascade standards with tenets as a cited kind report no requirement count finding for any tenet",
+    "an invariant citing a tenet that is not composed refuses emit naming the dangling mention"
+  ],
+  "notes": "All three held in the probe recorded in 75a6e2af's body, hence pins only. Cascade source: Jwcjwc12/cascade b7b9303 .temper/standards/standard.ts (read-only). Engine adds nothing; consumer kind + mention resolution carry the edge."
+}
