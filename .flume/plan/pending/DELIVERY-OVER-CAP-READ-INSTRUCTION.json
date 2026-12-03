@@ -1,19 +1,36 @@
 {
   "tag": "DELIVERY-OVER-CAP-READ-INSTRUCTION",
-  "gate": { "kind": "blockedBy", "tags": ["SHELL-TOUCH-DELIVERY-VERB"] },
+  "gate": {
+    "kind": "open"
+  },
+  "dependsOnForks": [],
+  "kind": "work",
   "files": {
+    "new": [],
     "edit": [
-      { "path": "src/deliver.rs", "description": "bodies attach in rule order within the cap; one that would cross it attaches as a Read instruction and is held" },
-      { "path": "tests/it/deliver.rs", "description": "cap cases" }
-    ]
+      {
+        "path": "src/deliver.rs",
+        "description": "bodies attach in rule order within the cap; one that would cross it attaches as a Read instruction and is held"
+      },
+      {
+        "path": "tests/it/deliver.rs",
+        "description": "cap cases"
+      }
+    ],
+    "retire": []
   },
   "summary": "A delivered rule that would push the attached value past Claude Code's additionalContext cap attaches as one line telling the agent to Read its file",
-  "per": { "path": "specs/distribution.md", "section": "The placements and their enforcement modes" },
+  "per": {
+    "path": "specs/distribution.md",
+    "section": "The placements and their enforcement modes"
+  },
   "acceptance": "the \"Per shell touch\" What-attaches clause's cap ruling holds; no delivered value exceeds the cap; cargo gates green",
   "tests": [
     "bodies attach whole in rule order while the attached value stays within the additional context cap",
     "a rule that would cross the additional context cap attaches as a read instruction naming its file",
     "a rule attached as a read instruction is held afterwards"
   ],
+  "pins": [],
+  "laneTests": [],
   "notes": "The cap is reporter::ADDITIONAL_CONTEXT_CAP (10,000 chars); read it, never re-spell it."
 }
