@@ -1,0 +1,22 @@
+{
+  "tag": "EMBEDDED-VALUE-MENTION-SPELLS-ITS-ADDRESS-ONCE",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/prose.ts", "description": "mentionOf gains an embedded-value form: given the host member and an embedded value, it returns the Mentionable whose address is nestedAddress(memberAddress(host), value.kind, value.key)" },
+      { "path": "sdk/src/index.ts", "description": "export surface, only if the new form needs a new exported type" },
+      { "path": "sdk/test/mention.test.ts", "description": "keep the existing mention tests compiling against the widened signature" },
+      { "path": "tests/it/vocabulary_consumers.rs", "description": "the cascade_tenets fixture's `cite` spells its tenet mention through mentionOf instead of the literal `memory:CLAUDE/tenet/tenet-${number}`" },
+      { "path": "CHANGELOG.md", "description": "one unreleased bullet for the widened mentionOf" }
+    ]
+  },
+  "summary": "Fold the hand-spelled nested address a consumer writes to mention an embedded value: mentionOf spells it from the host member and the value",
+  "per": { "path": "specs/model/authoring.md", "section": "The SDK" },
+  "acceptance": "The cascade_tenets fixture in tests/it/vocabulary_consumers.rs carries no `memory:CLAUDE/tenet/` literal and builds its tenet mentions with mentionOf; its existing pins stay green; cargo and SDK gates are green.",
+  "notes": "Third noting of debt family hand-spelled-address (d2d92234 1st, 58ddc5fc 2nd, this drain 3rd), so it files once as a shape fold: no tests[] or pins[]. The SDK-internal sites the earlier notings named already route through nestedAddress (declarations.ts:1599); the consumer site is the one left.",
+  "interface": {
+    "changes": "mentionOf accepts a host member plus one of its embedded values and returns that value's Mentionable, address and display included",
+    "hides": "the nested address grammar host/kind/key, which a consumer citing an embedded value spells by hand today",
+    "rejected": "exporting nestedAddress for consumers to compose themselves: it still makes the author assemble the address and pick the host's address form (root-hosted or not), which is the knowledge mentionOf already owns"
+  }
+}
