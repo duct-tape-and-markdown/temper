@@ -602,3 +602,47 @@ test("a typed playbook in a harness admitting nothing refuses: typed nodes need 
   const book = playbook({ name: "area", description: "Use in the area.", facts: doc(orient("about", "Area.")), topics: [{ name: "t", when: "w", prose: text`# T` }] });
   assert.throws(() => emit(harness({ members: [...book.members] })), /does not nest within host kind `rule`/);
 });
+
+/** A standard holding one directive keyed `key` beneath an invariant keyed `invariant`. */
+function keyed(invariant: string, key: string): ReturnType<typeof standard> {
+  return standard({
+    invariants: [invariantOf({ key: invariant, title: `Holds ${invariant}`, rule: "It holds.", tell: "it breaks.", held: "none" })],
+    after: [direct(key, "Do the thing.")],
+  });
+}
+
+test("two standards whose nodes share a key refuse at compose naming both topics", () => {
+  assert.throws(
+    () =>
+      areaBook([
+        { name: "first", when: "w", prose: keyed("one", "1") },
+        { name: "second", when: "w", prose: keyed("two", "1") },
+      ]),
+    /playbook `area`: directive `1` is keyed by topic `first` and topic `second`/,
+  );
+});
+
+test("a standard whose node shares a key with the area's facts refuses at compose naming the topic", () => {
+  assert.throws(
+    () =>
+      playbook({
+        name: "area",
+        description: "Use in the area.",
+        facts: doc(orient("about", "The area."), direct("1", "Keep it tidy.")),
+        topics: [{ name: "tidy", when: "w", prose: keyed("tidy", "1") }],
+      }),
+    /playbook `area`: directive `1` is keyed by the area's facts and topic `tidy`/,
+  );
+});
+
+test("a standard's node keeps its authored key at the area's rule address", () => {
+  const book = areaBook([shipping, { name: "first", when: "w", prose: keyed("one", "1") }, { name: "second", when: "w", prose: keyed("two", "2") }]);
+  const prose = book.rule.prose;
+  assert.equal(prose?.kind, "blocks");
+  const keys = prose!.kind === "blocks" ? prose!.values.map((v) => ("leaves" in v ? `${v.kind}/${v.key}` : "")) : [];
+  for (const authored of ["invariant/one", "directive/1", "invariant/two", "directive/2"]) {
+    assert.ok(keys.includes(authored), `${authored} in ${keys.join(", ")}`);
+  }
+  // Both standards' nodes emit under the rule, each at its authored key.
+  assert.doesNotThrow(() => emit(harness({ members: [...book.members], admit: admission() })));
+});
