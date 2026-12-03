@@ -1,23 +1,40 @@
 {
   "tag": "PLAYBOOK-STANDARDS-ONLY-EMITS-NO-SKILL",
-  "gate": { "kind": "blockedBy", "tags": ["PLAYBOOK-STANDARD-RENDERS-IN-RULE"] },
+  "gate": {
+    "kind": "open"
+  },
+  "dependsOnForks": [],
+  "kind": "work",
   "files": {
+    "new": [],
     "edit": [
-      { "path": "sdk/src/playbook.ts", "description": "every topic a standard: no skill, no pointer; Playbook.skill optional; a precondition refuses there" },
-      { "path": "sdk/test/playbook.test.ts", "description": "standards-only cases" }
-    ]
+      {
+        "path": "sdk/src/playbook.ts",
+        "description": "every topic a standard: no skill, no pointer; Playbook.skill optional; a precondition refuses there"
+      },
+      {
+        "path": "sdk/test/playbook.test.ts",
+        "description": "standards-only cases"
+      }
+    ],
+    "retire": []
   },
   "summary": "A playbook whose every topic is a standard emits its rule alone: no skill and no pointer",
-  "per": { "path": "specs/distribution.md", "section": "What ships — three channels" },
+  "per": {
+    "path": "specs/distribution.md",
+    "section": "What ships — three channels"
+  },
   "acceptance": "playbook() with only standard topics returns a rule and no skill, the rule carries no pointer line, and a precondition on it refuses; sdk gate green.",
   "tests": [
     "a playbook whose every topic is a standard emits its rule alone with no skill and no pointer",
     "a playbook whose every topic is a standard refuses a precondition attachment, having no skill to require"
   ],
+  "pins": [],
+  "laneTests": [],
+  "notes": "8a66df5e: 'a playbook whose every topic is a standard emits no skill and no pointer'. The precondition refusal derives from its existing need for a model-invocable skill. Whether description stays required there is build's call; say so in the commit.",
   "interface": {
     "changes": "Playbook.skill is optional (absent for a standards-only playbook); members omits it",
     "hides": "nothing new: the caller already spreads members",
     "rejected": "an empty-router skill for a standards-only playbook: the spec says it emits no skill"
-  },
-  "notes": "8a66df5e: 'a playbook whose every topic is a standard emits no skill and no pointer'. The precondition refusal derives from its existing need for a model-invocable skill. Whether description stays required there is build's call; say so in the commit."
+  }
 }
