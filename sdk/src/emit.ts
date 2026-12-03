@@ -34,6 +34,8 @@ import {
   compileDeclarations,
   declaredAddresses,
   declaredAtLocusKinds,
+  declaredInPlaceKinds,
+  declaredKinds,
   declaredRequirements,
   encodeSeam,
   mergedRegistrationRows,
@@ -90,6 +92,10 @@ export interface ResolveOptions {
    * a mention and an embedded value's edge target alike.
    */
   readonly deferrableKinds?: ReadonlySet<string>;
+  /** Every kind the program declares — what a nested address beneath a deferrable host must name to defer. */
+  readonly declaredKinds?: ReadonlySet<string>;
+  /** The kinds whose document is read in place under a declared layout — what a nested address defers beneath. */
+  readonly inPlaceKinds?: ReadonlySet<string>;
   /**
    * The program's composed members by address — what an embedded value's edge field
    * resolves against to derive its target facts. Top-level members index at their
@@ -105,11 +111,13 @@ export interface ResolveOptions {
   readonly composed?: ComposedValues;
 }
 
-/** The {@link MentionScope} a set of {@link ResolveOptions} names — its two sets, each defaulting to empty. */
+/** The {@link MentionScope} a set of {@link ResolveOptions} names — its sets, each defaulting to empty. */
 function scopeOf(options: ResolveOptions): MentionScope {
   return {
     mentionable: options.mentionable ?? new Set<string>(),
     deferrableKinds: options.deferrableKinds ?? new Set<string>(),
+    declaredKinds: options.declaredKinds ?? new Set<string>(),
+    inPlaceKinds: options.inPlaceKinds ?? new Set<string>(),
   };
 }
 
@@ -410,7 +418,7 @@ function edgeTargetFacts(
   const facts: Record<string, EdgeTargetFacts> = {};
   const lists: Record<string, EdgeTargetFacts[]> = {};
   const deferred = new Map<string, string>();
-  const { deferrableKinds } = scopeOf(options);
+  const scope = scopeOf(options);
   const context = `member \`${host.name}\`: embedded value \`${value.key}\` of kind \`${value.kind}\``;
   // One address, one edge: the same resolution a single field and each element of a
   // `many` field take, so a list element resolves, defers or refuses exactly as one does.
@@ -422,7 +430,7 @@ function edgeTargetFacts(
       // Judged on `lookup`: a one-element `to` set makes a bare name and its `kind:name`
       // spelling one address, so both defer alike; a bare name in a wider set stays bare,
       // names no discoverable member, and refuses.
-      if (defersToGate(lookup, deferrableKinds)) return reference;
+      if (defersToGate(lookup, scope)) return reference;
       throw new Error(
         `${reference}, which resolves to no composed member — an edge target's facts are ` +
           `derived, never fabricated (specs/model/pipeline.md, "Emit", the "Refusing" bullet).`,
@@ -1244,6 +1252,8 @@ export function emit(program: Harness): EmitResult {
   const resolve: ResolveOptions = {
     mentionable: declaredAddresses(harness),
     deferrableKinds: declaredAtLocusKinds(harness),
+    declaredKinds: declaredKinds(harness),
+    inPlaceKinds: declaredInPlaceKinds(harness),
     members: tableOnce(),
     composed,
   };

@@ -16,7 +16,13 @@
 
 import type { EmbeddedMemberValue, LeafValue, Member } from "./kind.js";
 import { isRootHosted, registrationOf, templatesOf } from "./kind.js";
-import { memberAddress, nestedAddress, parseHostAddress } from "./member-address.js";
+import {
+  memberAddress,
+  nestedAddress,
+  parseHostAddress,
+  parseLeafAddress,
+  parseNestedAddress,
+} from "./member-address.js";
 
 /** A declared value a mention may name — the target of the one-way citation edge. */
 export interface Mentionable {
@@ -136,24 +142,51 @@ export interface MentionScope {
   readonly mentionable: ReadonlySet<string>;
   /** The discoverable (`at`-locus) kinds the program declares — the deferral signal. */
   readonly deferrableKinds: ReadonlySet<string>;
+  /** Every kind the program declares — what each nested segment beneath a deferrable host must name. */
+  readonly declaredKinds: ReadonlySet<string>;
+  /** The kinds whose document is read in place under a declared layout — the hosts a nested address defers beneath. */
+  readonly inPlaceKinds: ReadonlySet<string>;
 }
 
 /**
  * Whether an unresolved address **defers to the gate** rather than refusing at emit: a
  * host address ({@link parseHostAddress}) whose kind is one the program declares at a
  * discovery locus (an `at`-locus kind) may name a member discovered on disk, so `check`
- * owns the verdict. Anything the grammar's reader answers `undefined` for — a segmented
- * embedded address, a bare requirement name, a name-less `kind:` — names no discoverable
- * member, and stays a dangling refusal however deferrable its head reads.
+ * owns the verdict. A member or leaf address beneath a document read in place (a host
+ * whose kind declares a layout) defers too when every kind it names is declared: the
+ * document hides only its keys from emit, while a misspelled kind is still the program's
+ * own error. Anything else — a key missing from a composed body, a root-hosted address, a
+ * bare requirement name, a name-less `kind:`, a leaf headed by a bare member id — names
+ * no discoverable member and stays a dangling refusal.
  *
- * The predicate reads an address, never the reference that carries it: refusal reaches
- * exactly as far as the program's own universe (`pipeline.md`, "Emit", the "Refusing"
- * bullet), so a mention ({@link checkMentions}) and an embedded value's edge target
- * (`emit.ts`'s `edgeTargetFacts`) draw the same boundary at the same place.
+ * The predicate reads an address, never the reference that carries it, so a mention
+ * ({@link checkMentions}) and an embedded value's edge target (`emit.ts`'s
+ * `edgeTargetFacts`) draw the same boundary at the same place.
  */
-export function defersToGate(address: string, deferrableKinds: ReadonlySet<string>): boolean {
+export function defersToGate(address: string, scope: DeferralScope): boolean {
   const host = parseHostAddress(address);
-  return host !== undefined && deferrableKinds.has(host.kind);
+  if (host !== undefined) return scope.deferrableKinds.has(host.kind);
+  const leaf = parseLeafAddress(address);
+  return nestedDefers(leaf === undefined ? address : nestedAddress(leaf.member, leaf.kind, leaf.key), scope);
+}
+
+/** The part of a {@link MentionScope} {@link defersToGate} reads — every set but the resolving one. */
+export type DeferralScope = Omit<MentionScope, "mentionable">;
+
+/** Whether a member address beneath a host defers: every kind it names declared, one of its hosts read in place. */
+function nestedDefers(address: string, scope: DeferralScope): boolean {
+  const kinds = chainKinds(address);
+  if (kinds === undefined || !kinds.every((kind) => scope.declaredKinds.has(kind))) return false;
+  return kinds.slice(0, -1).some((kind) => scope.inPlaceKinds.has(kind));
+}
+
+/** Every kind a member address beneath a host names, outermost host first, or `undefined` when it is none. */
+function chainKinds(address: string): string[] | undefined {
+  const nested = parseNestedAddress(address);
+  if (nested === undefined) return undefined;
+  const host = parseHostAddress(nested.host);
+  const outer = host === undefined ? chainKinds(nested.host) : [host.kind];
+  return outer === undefined ? undefined : [...outer, nested.kind];
 }
 
 /**
@@ -168,7 +201,7 @@ export function defersToGate(address: string, deferrableKinds: ReadonlySet<strin
 export function checkMentions(mentions: readonly Mention[], scope: MentionScope, context: string): void {
   for (const mention of mentions) {
     const { address } = mention.target;
-    if (!scope.mentionable.has(address) && !defersToGate(address, scope.deferrableKinds)) {
+    if (!scope.mentionable.has(address) && !defersToGate(address, scope)) {
       throw new Error(
         `${context}: mention of \`${address}\` resolves to no declared value — ` +
           `a mention cannot dangle (specs/model/contract.md).`,
