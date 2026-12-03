@@ -29,7 +29,8 @@ fork, so exactly one question.
   Every `emit` of a program ensures the same file through the same writer,
   appending only the lines it lacks, because a workspace no install
   created (a program written by hand) has the same per-machine files.
-  `emit --frozen` writes nothing, this file included,
+  A dry run writes nothing, this file included; `--frozen` only refuses
+  network access, so a frozen emit writes it as any emit does,
   converts each
   discovered artifact into a member module — every schema-declared field a
   typed property, prose module-side and byte-faithful — then runs the first
