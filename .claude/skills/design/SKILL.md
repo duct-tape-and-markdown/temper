@@ -5,8 +5,6 @@ description: "How a design lands in this repository's spec corpus: deriving befo
 ---
 # design
 
-- When a ruling, a new surface or a runtime claim is about to land in specs/: read [disciplines](disciplines.md).
-
 - When starting a design that may add a verb, kind, pattern, hook or skill: read [check-the-neighbors](check-the-neighbors.md).
 
 - When a design pass opens a deeper layer you are about to follow: read [park-a-thread](park-a-thread.md).

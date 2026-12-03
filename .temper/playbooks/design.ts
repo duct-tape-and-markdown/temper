@@ -8,7 +8,6 @@ import {
   procedureAddress,
   sectionOf,
   standard,
-  summaryOf,
 } from "@dtmd/temper/patterns";
 import { skill_blindReview } from "../skills/blind-review.ts";
 
@@ -65,9 +64,9 @@ const disciplines = [
 ] as const;
 
 /**
- * How design lands in the corpus, as one playbook. The rule carries the disciplines'
- * summary and loads when a session reads a spec, which a ruling always does before it edits
- * one; the disciplines are a standard topic, each procedure a topic the skill routes to.
+ * How design lands in the corpus, as one playbook. The rule carries the disciplines whole
+ * and loads when a session reads a spec, which a ruling always does before it edits one;
+ * each procedure is a topic the skill routes to.
  */
 export const playbook_design = playbook({
   name: "design",
@@ -80,10 +79,9 @@ export const playbook_design = playbook({
       "Design",
       orient(
         "about",
-        `How a design lands in \`specs/\`. Each line is a discipline the corpus has paid
-for; the design skill holds the disciplines whole and the procedure that restores each.`,
+        `How a design lands in \`specs/\`. Each discipline below is one the corpus has paid
+for; the design skill holds the procedure that restores each.`,
       ),
-      summaryOf("disciplines", disciplines),
     ),
   ),
   // Editing a spec needs the design skill in context first: the rule above
