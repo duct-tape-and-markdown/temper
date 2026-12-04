@@ -1,20 +1,43 @@
 {
   "tag": "REACHABLE-NESTED-RULE-GLOBS-MATCH-FROM-ITS-HOME",
-  "gate": { "kind": "blockedBy", "tags": ["DELIVER-NESTED-RULE-GLOBS-MATCH-FROM-ITS-HOME"] },
+  "gate": {
+    "kind": "open"
+  },
+  "dependsOnForks": [],
+  "kind": "work",
   "files": {
+    "new": [],
     "edit": [
-      { "path": "src/glob.rs", "description": "reuse the home-relative matcher (seam)" },
-      { "path": "src/graph.rs", "description": "dead_registration's paths-match arm and registration_globs judge a member's globs from its home" },
-      { "path": "src/gate.rs", "description": "hand each member's home (kind::member_home) to the reachable judge and the scoped repo_file_set walk" },
-      { "path": "tests/it/load_moment_guard.rs", "description": "nested-rule reachable cases" }
-    ]
+      {
+        "path": "src/glob.rs",
+        "description": "reuse the home-relative matcher (seam)"
+      },
+      {
+        "path": "src/graph.rs",
+        "description": "dead_registration's paths-match arm and registration_globs judge a member's globs from its home"
+      },
+      {
+        "path": "src/gate.rs",
+        "description": "hand each member's home (kind::member_home) to the reachable judge and the scoped repo_file_set walk"
+      },
+      {
+        "path": "tests/it/load_moment_guard.rs",
+        "description": "nested-rule reachable cases"
+      }
+    ],
+    "retire": []
   },
   "summary": "check's reachable judge decides a nested rule's paths-match channel dead or live by matching its globs from its own subdirectory",
-  "per": { "path": "specs/builtins.md", "section": "The shipped kinds" },
+  "per": {
+    "path": "specs/builtins.md",
+    "section": "The shipped kinds"
+  },
   "acceptance": "A nested rule whose globs match a file only beneath its subdirectory is live; one whose globs match only a root path outside it is reported unreachable; root rules and the walk-count pins unchanged; cargo gates green.",
   "tests": [
     "a nested rule whose globs match a file beneath its subdirectory is reachable",
     "a nested rule whose globs match only a root path outside its subdirectory is unreachable"
   ],
+  "pins": [],
+  "laneTests": [],
   "notes": "Verified at 861f493e: dead_registration matches declared_globs against root-relative repo_files, and registration_globs scopes the repo_file_set walk to root-relative literal bases, so a nested rule's home-relative glob walks the wrong prefix. Test file is a prediction."
 }
