@@ -1,7 +1,10 @@
 {
   "tag": "EMIT-NAMES-A-DROPPED-FINGERPRINT",
   "gate": {
-    "kind": "open"
+    "kind": "blockedBy",
+    "tags": [
+      "DOGFOOD-COPY-CARRIES-CLAIMED-FILES"
+    ]
   },
   "dependsOnForks": [],
   "kind": "work",
