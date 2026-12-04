@@ -304,7 +304,20 @@ toolchain; the plugin a stranger installs is the one that gates this repo
   judges the pending write. After a shell tool (`PostToolUse`), whose writes
   no payload names, it judges what it binds against the tree the call left;
   a write already made cannot be denied, so there **block** refuses the
-  call's result in-band and names the restore. A pass prints nothing. What
+  call's result in-band and names the restore. A pass prints nothing. A
+  finding the guard has put in a session's context is not put there again
+  while it stands. After a shell tool the guard judges the whole tree, so a
+  finding standing before the call would otherwise return on every call
+  that leaves it standing, though no such call raised it. A finding is
+  known by its clause, member and path; it speaks again when it clears
+  and returns, or once the context compacts, keyed by session and agent
+  and kept as the delivery keeps what an agent holds (**Per shell touch**,
+  below). So **warn** surfaces a finding once, **block** refuses only the
+  call whose result first carries it, and **note** records as before. A
+  standing finding stays the session-start report's and `check`'s to
+  carry. Whether the reader can act on it is the reader's to judge: the
+  guard knows nothing of a session's fence, and a remedy it cannot follow
+  costs one mention, not one per call. What
   the guard binds is the contract's call, and the mode decides only what
   happens: a write of a document the program never declared, at a governed
   locus, binds only where a `locus-declared` clause is bound. The guard is
