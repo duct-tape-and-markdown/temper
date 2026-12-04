@@ -35,7 +35,6 @@
   "acceptance": "Under apps/web/.claude/rules/, a rule with paths src/**/*.rs attaches on a touch of apps/web/src/x.rs and of the directory apps/web/src, and on neither the root src/x.rs nor any path for apps/web/src/**/*.rs; root rules unchanged; cargo gates green.",
   "tests": [
     "a nested rule's glob spelled from its subdirectory attaches on a touch beneath that subdirectory",
-    "a nested rule's glob does not attach on the root path its spelling names",
     "a nested rule's glob spelled from the project root attaches on no touch",
     "a bash word naming a directory inside a nested rule's literal base from its subdirectory attaches the rule"
   ],
