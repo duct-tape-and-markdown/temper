@@ -1238,6 +1238,58 @@ pub struct EmitReport {
     /// Every projected artifact, across every kind the payload names, plus any
     /// ownerless projection the prior lock still named.
     pub entries: Vec<EmitEntry>,
+    /// Every input row the prior lock fingerprinted that this emit writes no row for.
+    pub dropped_inputs: Vec<DroppedInput>,
+}
+
+/// An input the prior lock fingerprinted and this emit no longer does: the member that
+/// declared it, its path, and, when a path claim still names the path, the member whose
+/// `input()` declaration would restore the fingerprint. Reported, never refused: a
+/// claim taking over a file's fingerprint is a legitimate upgrade, so the drop is only
+/// made visible on the emit that makes it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DroppedInput {
+    /// The member the prior lock's input row named.
+    pub member: String,
+    /// The input's path, relative to the harness root.
+    pub source_path: HarnessRelativePath,
+    /// The member still claiming the path by path alone, whose `inputs` would restore
+    /// the fingerprint; `None` when nothing in the program names the path any more.
+    pub restored_by: Option<String>,
+}
+
+/// The prior lock's input rows this emit's `current` rows no longer carry, each keyed
+/// by member and path, paired with the path claim that still names it (the dropping
+/// member's own claim first, else any member's).
+fn dropped_inputs(
+    prior: &[LayoutImportRow],
+    current: &[LayoutImportRow],
+    claims: &[PathClaimRow],
+) -> Vec<DroppedInput> {
+    let kept: BTreeSet<(&str, &HarnessRelativePath)> = current
+        .iter()
+        .map(|row| (row.member.as_str(), &row.source_path))
+        .collect();
+    let mut dropped: Vec<DroppedInput> = Vec::new();
+    for row in prior {
+        if kept.contains(&(row.member.as_str(), &row.source_path)) {
+            continue;
+        }
+        let naming = || claims.iter().filter(|c| c.source_path == row.source_path);
+        let restored_by = naming()
+            .find(|claim| claim.member == row.member)
+            .or_else(|| naming().next())
+            .map(|claim| claim.member.clone());
+        let entry = DroppedInput {
+            member: row.member.clone(),
+            source_path: row.source_path.clone(),
+            restored_by,
+        };
+        if !dropped.contains(&entry) {
+            dropped.push(entry);
+        }
+    }
+    dropped
 }
 
 /// The engine's pinned seam version — the JSON pipe rides it in lockstep with the
@@ -2664,11 +2716,12 @@ pub fn emit(
         )?);
     }
     let mut claim_rows = resolve_tool_files(&payload.declarations.nested_members, &harness_root)?;
-    claim_rows.extend(resolve_claims(
+    let holder_claims = resolve_claims(
         &payload.declarations.path_claims,
         &input_rows,
         &harness_root,
-    )?);
+    )?;
+    claim_rows.extend(holder_claims.iter().cloned());
     let module_rows = resolve_modules(&payload.declarations.modules, &harness_root)?;
 
     let mut projections = Vec::with_capacity(payload.members.len());
@@ -3004,6 +3057,12 @@ pub fn emit(
     // A lock that exists but will not parse is tolerated as empty: emit heals a corrupt
     // lock by rewriting it, so the pass that would fix it must not abort on it.
     let lock_doc = read_lock_document(workspace_dir).unwrap_or_default();
+    // A lock whose input rows will not lift fingerprinted nothing this emit can name.
+    let dropped_inputs = dropped_inputs(
+        &inputs_from_doc(&lock_doc).unwrap_or_default(),
+        &input_rows,
+        &holder_claims,
+    );
 
     // Classify every prior projection the payload no longer owns without touching
     // disk. Both sides are `HarnessRelativePath`, so a `./`-prefixed row off an older
@@ -3246,7 +3305,10 @@ pub fn emit(
         )?;
     }
 
-    Ok(EmitReport { entries })
+    Ok(EmitReport {
+        entries,
+        dropped_inputs,
+    })
 }
 
 /// Write every clause row's [`id`](ClauseRow::id) — its address — over the whole
@@ -4923,6 +4985,19 @@ pub fn render_emit(report: &EmitReport) -> String {
             entry.kind,
             entry.name
         ));
+    }
+    for dropped in &report.dropped_inputs {
+        out.push_str(&format!(
+            "{:<13}  {}  {}\n",
+            "dropped-input", dropped.member, dropped.source_path
+        ));
+        if let Some(claimant) = &dropped.restored_by {
+            out.push_str(&format!(
+                "{:<13}  a check on {claimant} still claims `{}`; declare it in {claimant}'s `inputs` with `input()` to restore its fingerprint\n",
+                "",
+                dropped.source_path
+            ));
+        }
     }
     out.push_str(&format!(
         "\n{emitted} emitted, {overwritten} overwritten, {unchanged} unchanged, {reaped} reaped, {orphan_drift} orphan-drift, {member_reaped} member-reaped\n"

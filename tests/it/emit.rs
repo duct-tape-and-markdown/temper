@@ -23,7 +23,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use temper::drift::{
-    self, Declarations, EmitOptions, EmitOutcome, InputRow, KindFactRow, MemberSourceRow,
+    self, ClaimRow, Declarations, EmitOptions, EmitOutcome, InputRow, KindFactRow, MemberSourceRow,
     NestedMemberRow, Payload, PayloadMember, RegistrationRow, SettingsRow,
 };
 use temper::json_manifest;
@@ -2088,6 +2088,129 @@ fn a_declared_input_rides_the_seam_into_the_lock_and_double_emit_reproduces_it()
         lock_after_first,
         fs::read(into.join("lock.toml")).unwrap(),
         "double emit reproduces the input row byte-for-byte"
+    );
+}
+
+/// A rule payload over `snapshot/handler.py`, declared as an input of `rule:rust` when
+/// `as_input`, and claimed by path alone by the rule's check holder when `as_claim`.
+fn handler_payload(harness: &Path, as_input: bool, as_claim: bool) -> Payload {
+    let handler = harness
+        .join("snapshot/handler.py")
+        .to_string_lossy()
+        .into_owned();
+    Payload {
+        version: drift::SEAM_VERSION,
+        declarations: Declarations {
+            kinds: vec![common::rule_kind_facts(None, &[])],
+            inputs: as_input
+                .then(|| InputRow {
+                    member: "rule:rust".to_string(),
+                    source_path: handler.clone(),
+                })
+                .into_iter()
+                .collect(),
+            path_claims: as_claim
+                .then(|| ClaimRow {
+                    member: "rule:rust".to_string(),
+                    source_path: handler.clone(),
+                })
+                .into_iter()
+                .collect(),
+            ..Default::default()
+        },
+        members: vec![common::rule_member("rust", None, RUST_BODY)],
+    }
+}
+
+fn handler_workspace(label: &str) -> (PathBuf, PathBuf) {
+    let (harness, into) = workspace(label);
+    fs::create_dir_all(harness.join("snapshot")).unwrap();
+    fs::write(
+        harness.join("snapshot/handler.py"),
+        "def handle():\n    pass\n",
+    )
+    .unwrap();
+    (harness, into)
+}
+
+#[test]
+fn an_emit_that_drops_a_prior_lock_s_input_row_names_its_member_and_path() {
+    let (harness, into) = handler_workspace("dropped-input");
+    let first = drift::emit(
+        &handler_payload(&harness, true, false),
+        &into,
+        EmitOptions::default(),
+    )
+    .unwrap();
+    assert!(
+        first.dropped_inputs.is_empty(),
+        "a first emit drops nothing"
+    );
+    assert_eq!(drift::inputs(&into).unwrap().len(), 1);
+
+    let report = drift::emit(
+        &handler_payload(&harness, false, false),
+        &into,
+        EmitOptions::default(),
+    )
+    .unwrap();
+    assert_eq!(report.dropped_inputs.len(), 1);
+    let dropped = &report.dropped_inputs[0];
+    assert_eq!(dropped.member, "rule:rust");
+    assert_eq!(dropped.source_path.as_ref() as &str, "snapshot/handler.py");
+    assert_eq!(dropped.restored_by, None, "nothing still names the path");
+    let rendered = drift::render_emit(&report);
+    assert!(
+        rendered.contains("dropped-input  rule:rust  snapshot/handler.py"),
+        "{rendered}"
+    );
+    assert!(!rendered.contains("restore"), "{rendered}");
+
+    // The drop is the lock's to carry: the next emit, over a lock without the row,
+    // reports nothing.
+    assert!(drift::inputs(&into).unwrap().is_empty());
+    let again = drift::emit(
+        &handler_payload(&harness, false, false),
+        &into,
+        EmitOptions::default(),
+    )
+    .unwrap();
+    assert!(again.dropped_inputs.is_empty());
+}
+
+#[test]
+fn an_emit_that_drops_a_check_holder_file_s_fingerprint_names_the_input_that_restores_it() {
+    let (harness, into) = handler_workspace("dropped-holder-fingerprint");
+    drift::emit(
+        &handler_payload(&harness, true, true),
+        &into,
+        EmitOptions::default(),
+    )
+    .unwrap();
+    assert_eq!(drift::inputs(&into).unwrap().len(), 1);
+
+    // The member stops declaring the input while its check holder still claims the file.
+    let report = drift::emit(
+        &handler_payload(&harness, false, true),
+        &into,
+        EmitOptions::default(),
+    )
+    .unwrap();
+    assert_eq!(report.dropped_inputs.len(), 1);
+    let dropped = &report.dropped_inputs[0];
+    assert_eq!(dropped.member, "rule:rust");
+    assert_eq!(dropped.source_path.as_ref() as &str, "snapshot/handler.py");
+    assert_eq!(dropped.restored_by.as_deref(), Some("rule:rust"));
+    let rendered = drift::render_emit(&report);
+    assert!(
+        rendered.contains("dropped-input  rule:rust  snapshot/handler.py"),
+        "{rendered}"
+    );
+    assert!(
+        rendered.contains(
+            "declare it in rule:rust's `inputs` with `input()` to restore its fingerprint"
+        ),
+        "{rendered}"
     );
 }
 
