@@ -1,0 +1,21 @@
+{
+  "tag": "NESTED-SKILL-LISTING-GATED-BY-ITS-SUBDIRECTORY",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/gate.rs", "description": "the per-member homes (read_beneath_homes) carry a nested skill's home too, not only on-read-beneath kinds' — the one placement both reach judges read" },
+      { "path": "src/kind.rs", "description": "member_home folds a .claude/skills/<name>/ placement to the directory holding its .claude/, as it does rules/" },
+      { "path": "src/graph.rs", "description": "dead_registration never kills a homed member's paths-listing channel by its globs; registration_globs drops a homed member's paths-listing globs from the scoped walk" },
+      { "path": "src/read.rs", "description": "narrate_channel's paths-listing and description-trigger sentences name the subdirectory, never the globs, for a nested skill" },
+      { "path": "tests/it/read_verbs.rs", "description": "explain cases over a nested skill" }
+    ]
+  },
+  "summary": "check and explain judge a nested skill's listing by its subdirectory alone, never by its paths globs",
+  "per": { "path": "specs/builtins.md", "section": "The shipped kinds" },
+  "acceptance": "Under apps/web/.claude/skills/, a skill whose paths are src/**/*.rs or zzz/** is explained as listed once a file beneath apps/web/ is read, never dead and never by its globs; root skills unchanged; cargo gates green.",
+  "tests": [
+    "explain narrates a nested skill's listing as opening on a read beneath its subdirectory whatever its paths say",
+    "explain never reports a nested skill's paths listing channel dead when its globs match no file"
+  ],
+  "notes": "Skill registers paths-listing without on-read-beneath, so gate::read_beneath_homes gives it no home today and graph::dead_registration matches its globs root-relative. check's reach verdict is unchanged in practice (user-invoked keeps a skill live), so the observable defect is explain's narration and the scoped walk. Generalize by channel/placement, not a skill-name branch."
+}

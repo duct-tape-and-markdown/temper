@@ -1,0 +1,20 @@
+{
+  "tag": "MENTION-REACHABLE-READS-A-NESTED-MEMBERS-SUBDIRECTORY",
+  "gate": { "kind": "blockedBy", "tags": ["NESTED-SKILL-LISTING-GATED-BY-ITS-SUBDIRECTORY"] },
+  "files": {
+    "edit": [
+      { "path": "src/graph.rs", "description": "mention_reachable takes the per-member homes: a nested skill target's gate is its subdirectory, never its gate_field globs; a nested rule source's scope globs match from its home" },
+      { "path": "src/gate.rs", "description": "the mention_reachable call passes the homes the reach judge already builds" },
+      { "path": "tests/it/rule_contract.rs", "description": "nested-skill target and nested-rule source cases through check" }
+    ]
+  },
+  "summary": "mention-reachable and trigger-agrees read a nested skill target's gate as its subdirectory and a nested rule source's scope from its subdirectory",
+  "per": { "path": "specs/builtins.md", "section": "The shipped kinds" },
+  "acceptance": "An unscoped root rule mentioning a nested skill under apps/web/ fires mention-reachable even when the skill declares no paths; a rule scoped beneath apps/web/ mentioning it is silent whatever the skill's paths say; a nested rule's scope is judged from its subdirectory; root members unchanged; cargo gates green.",
+  "tests": [
+    "an unscoped rule mentioning a nested skill that declares no paths draws a mention reachable finding",
+    "a rule scoped beneath a nested skill's subdirectory mentioning it is silent whatever the skill's paths say",
+    "a nested rule's scope is judged from its subdirectory against a root skill's gate"
+  ],
+  "notes": "graph::mention_reachable reads declared_globs on both sides root-relative and ignores placement. The nested-rule source half is 863ea20d's ruling ('anything judging its reach' matches from the subdirectory), missed by that tick's derive; it shares this function, so it rides here. blockedBy the listing entry so the nested skill's home lands in one place."
+}
