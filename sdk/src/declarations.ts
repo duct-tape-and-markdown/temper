@@ -63,6 +63,7 @@ import { playbookArea } from "./playbook.js";
 import type {
   AreaRow,
   AssemblyFactRow,
+  ClaimRow,
   ClauseRow,
   CollectionAddressRow,
   Declarations,
@@ -984,6 +985,7 @@ function guidanceRules(harness: Harness): Member[] {
       requires: {},
       needs: [],
       inputs: [],
+      pathClaims: [],
     };
     SYNTHESIZED_RULES.add(member);
     return member;
@@ -1266,6 +1268,22 @@ function inputRows(harness: Harness): InputRow[] {
     const address = memberAddress(member, isRootHosted);
     for (const declared of member.inputs) {
       rows.push({ member: address, source_path: fileURLToPath(new URL(declared.path, declared.moduleUrl)) });
+    }
+  }
+  return rows;
+}
+
+/**
+ * The `path_claims` rows — every member's path claims, in member-then-authored order, each
+ * path resolved against its stating module exactly as an input's is. The engine records
+ * where the file is and never its bytes.
+ */
+function pathClaimRows(harness: Harness): ClaimRow[] {
+  const rows: ClaimRow[] = [];
+  for (const member of harness.members) {
+    const address = memberAddress(member, isRootHosted);
+    for (const claimed of member.pathClaims) {
+      rows.push({ member: address, source_path: fileURLToPath(new URL(claimed.path, claimed.moduleUrl)) });
     }
   }
   return rows;
@@ -1945,6 +1963,7 @@ export function compileDeclarations(
     runs: runsRows(harness),
     includes: includeRows(harness),
     inputs: inputRows(harness),
+    path_claims: pathClaimRows(harness),
     modules: moduleRows(modules),
     typecheck: typecheckRow(harness),
     nested_members: nestedMemberRows(harness, admissions, mentionScope(harness), placements, extents, composed),

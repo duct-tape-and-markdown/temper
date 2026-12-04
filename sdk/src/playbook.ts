@@ -81,8 +81,8 @@ export interface TopicBody {
   readonly form: "procedure" | "standard";
   /** The topic's body, given the topic's name. */
   readonly compose: (topic: string) => Blocks;
-  /** The files its invariants' checks fingerprint; the member it renders in declares them. */
-  readonly inputs: readonly Input[];
+  /** The files its invariants' checks claim by path; the member it renders in carries them. */
+  readonly pathClaims: readonly Input[];
 }
 
 /**
@@ -103,14 +103,14 @@ export function procedure(init: {
   return {
     form: "procedure",
     compose: (topic) => doc(sectionOf(title, ...(before ?? []), procedureOf({ key: topic, ...rest }))),
-    inputs: [],
+    pathClaims: [],
   };
 }
 
 /**
  * Compose a standard: the nodes that lead into it, its invariants, then the nodes that
  * follow them (the directives an invariant's rule entails) ahead of the last invariant's
- * standards, each invariant carrying its check's input onto the area's rule, where the
+ * standards, each invariant carrying its check's path claim onto the area's rule, where the
  * standard renders. Under a `title`, the invariants nest one level beneath it.
  */
 export function standard(init: {
@@ -128,7 +128,7 @@ export function standard(init: {
   return {
     form: "standard",
     compose: () => (init.title === undefined ? doc(...children) : doc(sectionOf(init.title, ...children))),
-    inputs: init.invariants.flatMap((node) => node.inputs),
+    pathClaims: init.invariants.flatMap((node) => node.pathClaims),
   };
 }
 
@@ -703,7 +703,7 @@ export function playbook(init: PlaybookInit): Playbook {
           name: topic.name,
           host: routing,
           ...claims(undefined),
-          inputs: [...topic.prose.inputs],
+          pathClaims: [...topic.prose.pathClaims],
           prose: topic.prose.compose(topic.name),
         })
       : supportingDoc({ name: topic.name, host: routing, ...claims(undefined), prose: topic.prose }),
@@ -712,13 +712,13 @@ export function playbook(init: PlaybookInit): Playbook {
   const pointing =
     !hasSkill ? undefined : pointer({ invocation, skill: mentionOf(routing), forms: formsOf(routed) });
   const bound = hostedKeys(name, init.facts, standards);
-  const inputs = standards.flatMap((topic) => topic.prose.inputs);
+  const pathClaims = standards.flatMap((topic) => topic.prose.pathClaims);
   const standing = rule({
     name: id,
     ...claims(init.satisfies?.rule),
     ...requires(),
     ...needs(fence),
-    ...(inputs.length === 0 ? {} : { inputs }),
+    ...(pathClaims.length === 0 ? {} : { pathClaims }),
     ...(paths === undefined ? {} : { paths }),
     ...(placement.rule === undefined ? {} : { location: placement.rule }),
     prose:

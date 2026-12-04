@@ -463,10 +463,11 @@ test("a playbook's standard renders its invariants in the area's rule and emits 
   );
 });
 
-test("a standard's check inputs are declared on the area's rule", () => {
+test("a standard's check files are claimed by path on the area's rule, never declared as its inputs", () => {
   const book = areaBook([shipping, pinned]);
-  assert.deepEqual(book.rule.inputs, [pin]);
-  assert.ok(book.topics.every((t) => t.inputs.length === 0));
+  assert.deepEqual(book.rule.pathClaims, [pin]);
+  assert.deepEqual(book.rule.inputs, []);
+  assert.ok(book.topics.every((t) => t.inputs.length === 0 && t.pathClaims.length === 0));
 });
 
 test("a playbook's router routes only to its procedure and prose topics", () => {

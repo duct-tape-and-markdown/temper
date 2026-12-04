@@ -78,7 +78,7 @@ test("an invariants tell and held by render as separate paragraphs", () => {
   assert.equal(out, "# Held\n\nThe rule.\n\n**Tell:** the tell.\n\n**Held by:** the read.\n");
 });
 
-test("a check holder is an edge to the tool that executes the judgment, and its file an input the host fingerprints", () => {
+test("a check holder is an edge to the tool that executes the judgment, and its file a path the host claims", () => {
   const pin = input(import.meta.url, "./vocabulary.test.js");
   const pinned = invariantOf({
     key: "pinned",
@@ -89,7 +89,7 @@ test("a check holder is an edge to the tool that executes the judgment, and its 
   });
   assert.equal(pinned.value.leaves.held, "check");
   assert.equal(pinned.value.leaves.check, "root/tool/cargo");
-  assert.deepEqual(pinned.inputs, [pin]);
+  assert.deepEqual(pinned.pathClaims, [pin]);
   const none = invariantOf({ key: "free", title: "Free", rule: "Free.", tell: "x.", held: "none" });
   assert.equal(none.value.leaves.held, "none");
   assert.equal(none.value.leaves.check, undefined);
@@ -338,6 +338,16 @@ const ladderHarness = (principle: ReturnType<typeof invariantOf>, extra: readonl
   return harness({ members: [cargo, standing], admit: admission() });
 };
 
+test("a member carrying a check holder's file lowers it to a path-claim row, never an input row", () => {
+  const { principle } = ladder();
+  const standing = rule({ name: "posture", pathClaims: [...principle.pathClaims], prose: doc(sectionOf("Posture", principle)) });
+  const declarations = emit(harness({ members: [cargo, standing], admit: admission() })).declarations;
+  assert.deepEqual(declarations.inputs, []);
+  assert.equal(declarations.path_claims.length, 1);
+  assert.equal(declarations.path_claims[0]!.member, "rule:posture");
+  assert.match(declarations.path_claims[0]!.source_path, /vocabulary\.test\.js$/);
+});
+
 test("an invariant held through its standards composes them a heading beneath it and draws a through edge to each", () => {
   const { principle } = ladder();
   const h = ladderHarness(principle);
@@ -350,7 +360,7 @@ test("an invariant held through its standards composes them a heading beneath it
   assert.equal(row.leaves.held, "standards");
   assert.equal(row.leaves.remainder, "the read for the rest.");
   assert.ok(row.placed_edges?.includes("through"), "the render places the through edges");
-  assert.equal(principle.inputs.length, 1, "a standard's check input rides on the principle");
+  assert.equal(principle.pathClaims.length, 1, "a standard's check file rides on the principle");
 });
 
 test("a standard named by value but composed twice refuses at emit as ambiguous", () => {

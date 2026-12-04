@@ -224,6 +224,7 @@ fn rich_declarations() -> Declarations {
         runs: Vec::new(),
         includes: Vec::new(),
         inputs: Vec::new(),
+        path_claims: Vec::new(),
         modules: Vec::new(),
         typecheck: None,
         nested_members: Vec::new(),

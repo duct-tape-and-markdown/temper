@@ -2663,7 +2663,12 @@ pub fn emit(
             &harness_root,
         )?);
     }
-    let claim_rows = resolve_tool_files(&payload.declarations.nested_members, &harness_root)?;
+    let mut claim_rows = resolve_tool_files(&payload.declarations.nested_members, &harness_root)?;
+    claim_rows.extend(resolve_claims(
+        &payload.declarations.path_claims,
+        &input_rows,
+        &harness_root,
+    )?);
     let module_rows = resolve_modules(&payload.declarations.modules, &harness_root)?;
 
     let mut projections = Vec::with_capacity(payload.members.len());
@@ -4312,6 +4317,34 @@ fn resolve_tool_files(
             Some(resolve_path_claim(&member, file, harness_root))
         })
         .collect()
+}
+
+/// Resolve the members' declared path claims into their lock rows, each SDK-resolved
+/// absolute path re-expressed against `harness_root` as an input's is. A claim the same
+/// member also declares as an input is dropped: the input's fingerprint already holds the
+/// file, so a second row would only report its absence twice. Repeats collapse to one row.
+///
+/// # Errors
+/// Returns [`DriftError::DanglingImport`] when a claimed file does not exist,
+/// [`DriftError::UnrootedSourcePath`] when it sits outside the harness root, or
+/// [`DriftError::Read`] when its presence cannot be read.
+fn resolve_claims(
+    rows: &[ClaimRow],
+    inputs: &[LayoutImportRow],
+    harness_root: &Path,
+) -> Result<Vec<PathClaimRow>, DriftError> {
+    let mut resolved: Vec<PathClaimRow> = Vec::with_capacity(rows.len());
+    for claim in rows {
+        let relative = harness_relative(&claim.member, &claim.source_path, harness_root)?;
+        let row = resolve_path_claim(&claim.member, &relative, harness_root)?;
+        let fingerprinted = inputs
+            .iter()
+            .any(|input| input.member == row.member && input.source_path == row.source_path);
+        if !fingerprinted && !resolved.contains(&row) {
+            resolved.push(row);
+        }
+    }
+    Ok(resolved)
 }
 
 /// Resolve `member`'s claim on the harness-relative `path` into its lock row, refusing a
@@ -6354,6 +6387,11 @@ pub struct Declarations {
     /// this family empty.
     #[serde(default)]
     pub inputs: Vec<InputRow>,
+    /// The members' path claims — files a member claims by path alone, an invariant
+    /// check's file among them. Seam-inbound like `inputs`: `emit` resolves each into the
+    /// lock's `claim` family ([`PathClaimRow`]), so a lock round-trip reads this empty.
+    #[serde(default)]
+    pub path_claims: Vec<ClaimRow>,
     /// The real, absolute path of every local module the program's own run loaded — any
     /// `file:` module whose real path sits under no `node_modules` directory, since an
     /// installed package is its package lockfile's to pin. Seam-inbound like `inputs`:
@@ -7076,6 +7114,17 @@ pub struct InputRow {
     pub source_path: String,
 }
 
+/// One **path claim** the SDK declares — a file the member claims by path alone, and the
+/// member claiming it. Seam-inbound only: `emit` resolves it ([`resolve_path_claim`]) into
+/// the lock's [`PathClaimRow`], recording where the file is and never its bytes.
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq, ts_rs::TS)]
+pub struct ClaimRow {
+    /// The claiming member's own `kind:name` address.
+    pub member: String,
+    /// The claimed file's SDK-resolved absolute path.
+    pub source_path: String,
+}
+
 /// The program's declared **typecheck** — the `tool` that runs its compiler and the
 /// project file the compiler checks. `emit` lowers the project to a root-owned `input`
 /// source dependency and records the row itself in the lock, the project spelled
@@ -7572,6 +7621,8 @@ pub(crate) fn declarations_from_doc(doc: &DocumentMut) -> Result<Declarations, L
         // source dependency at emit, never written into this declaration table, so a lock
         // round-trip reads none.
         inputs: Vec::new(),
+        // Path claims ride the lock's own `claim` family, never this seam-inbound one.
+        path_claims: Vec::new(),
         // Loaded modules are seam-inbound only, lowered to the `module` source dependency.
         modules: Vec::new(),
         typecheck: typecheck_from_table(table)?,

@@ -6,6 +6,7 @@ export type { AssemblyFactRow } from "./AssemblyFactRow.js";
 export type { BoundRow } from "./BoundRow.js";
 export type { CedeRow } from "./CedeRow.js";
 export type { CharsetRow } from "./CharsetRow.js";
+export type { ClaimRow } from "./ClaimRow.js";
 export type { ClauseRow } from "./ClauseRow.js";
 export type { CollectionAddressRow } from "./CollectionAddressRow.js";
 export type { CollectionEntryRow } from "./CollectionEntryRow.js";

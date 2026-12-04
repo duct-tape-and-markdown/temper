@@ -653,6 +653,11 @@ export interface Member {
   readonly needs: readonly Capability[];
   /** The files this member's claims rest on — fingerprinted, never moved. */
   readonly inputs: readonly Input[];
+  /**
+   * The files this member claims by path alone — an invariant check's file among them: emit
+   * refuses one absent and `check` reports one gone, but no byte is fingerprinted.
+   */
+  readonly pathClaims: readonly Input[];
   /** The member's own enforcement mode, outranking its kind's and the harness's. */
   readonly mode?: EnforcementMode;
   /**
@@ -695,7 +700,7 @@ function declaringModule(): string | undefined {
 }
 
 /** The framework keys of a member init — everything else is a typed field (flat). */
-const FRAMEWORK_KEYS = new Set(["name", "host", "location", "prose", "satisfies", "requires", "needs", "inputs", "mode", "residue"]);
+const FRAMEWORK_KEYS = new Set(["name", "host", "location", "prose", "satisfies", "requires", "needs", "inputs", "pathClaims", "mode", "residue"]);
 
 /**
  * The **reserved leaf key** a nested member's own span lands under —
@@ -766,6 +771,12 @@ export type MemberInit<T> = {
    * value takes no `MemberInit`, and its claims are its host's.
    */
   readonly inputs?: readonly Input[];
+  /**
+   * The files this member claims by path alone — the `pathClaims` of the invariants its body
+   * composes. Emit refuses one absent and `check` reports one gone; an edit to one moves
+   * nothing, so a file whose content is the claim is an {@link inputs} entry too.
+   */
+  readonly pathClaims?: readonly Input[];
   /** The enforcement mode the guard holds this member to, outranking its kind's and the harness's. */
   readonly mode?: EnforcementMode;
 } & T;
@@ -1063,6 +1074,7 @@ function defineKind<T extends object>(typed: KindFacts<T>, options: DefineOption
     requires: init.requires ?? {},
     needs: init.needs ?? [],
     inputs: init.inputs ?? [],
+    pathClaims: init.pathClaims ?? [],
     ...(init.mode === undefined ? {} : { mode: init.mode }),
     ...withDeclaringModule(),
   });

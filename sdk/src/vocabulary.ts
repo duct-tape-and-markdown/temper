@@ -251,9 +251,11 @@ export const routeTo = (when: Words, address: string, key: string): EmbeddedMemb
 
 /**
  * What holds an invariant: a **check** (the `tool` that executes the judgment, and `in`,
- * the file that carries it, an input the lock fingerprints so deleting it refuses at emit),
- * a **review** naming the reader whose judgment holds it, or `"none"`. The edge reaches the
- * runner, a member; the file is no member, so it rides as the input.
+ * the file that carries it, claimed by its path: emit refuses it absent and `check` reports
+ * it gone, but its bytes are fingerprinted nowhere), a **review** naming the reader whose
+ * judgment holds it, or `"none"`. The edge reaches the runner, a member; the file is no
+ * member, so it rides as the host member's path claim. Where the file's content is itself
+ * the claim, the member declares it as an `input()` too, and the lock fingerprints it.
  *
  * Or the **standards** it is held through: invariants at a lower altitude, each its own
  * holder, with `review` naming what they leave to a reader. A standard named by its node is
@@ -293,19 +295,19 @@ export interface InvariantInit {
 
 /**
  * An invariant node, the fields a summary reads off it (its title and rule), the
- * inputs its check — and every standard's beneath it — fingerprints on the host member,
+ * files its check — and every standard's beneath it — claims by path on the host member,
  * and the standards {@link doc} composes a heading beneath it.
  */
 export interface InvariantNode {
   readonly value: EmbeddedMemberValue;
   readonly title: string;
   readonly rule: string;
-  readonly inputs: readonly Input[];
+  readonly pathClaims: readonly Input[];
   readonly standards: readonly InvariantNode[];
 }
 
 /**
- * Compose an invariant node. A topic built by `standard()` carries its `inputs`; a body
+ * Compose an invariant node. A topic built by `standard()` carries its `pathClaims`; a body
  * composed by hand spreads them into the hosting member's.
  *
  * # Throws
@@ -347,7 +349,10 @@ export function invariantOf(init: InvariantInit): InvariantNode {
   if (typeof init.fix === "string") leaves.fix = init.fix;
   Object.assign(leaves, intentLeaf(init.serves));
   const beneath = standards.filter((standard): standard is InvariantNode => typeof standard !== "string");
-  const inputs = [...(held !== "none" && "check" in held ? [held.in] : []), ...beneath.flatMap((standard) => standard.inputs)];
+  const pathClaims = [
+    ...(held !== "none" && "check" in held ? [held.in] : []),
+    ...beneath.flatMap((standard) => standard.pathClaims),
+  ];
   const typed = leaves as Readonly<Record<keyof InvariantFields, LeafValue>>;
   const bare = embeddedMemberValue({ kind: invariant, key: init.key, leaves: typed });
   const node = init.fix === undefined || typeof init.fix === "string" ? bare : withValueEdge(bare, "fix", init.fix);
@@ -359,7 +364,7 @@ export function invariantOf(init: InvariantInit): InvariantNode {
           "through",
           standards.map((standard) => (typeof standard === "string" ? standard : standard.value)),
         );
-  return { value, title: init.title, rule: init.rule, inputs, standards: beneath };
+  return { value, title: init.title, rule: init.rule, pathClaims, standards: beneath };
 }
 
 /** What {@link factOf} takes. */
@@ -497,7 +502,7 @@ export interface Section {
   readonly children: readonly Child[];
 }
 
-/** What a document holds: a node (or a node with inputs), or a section of more. */
+/** What a document holds: a node (or a node with path claims), or a section of more. */
 export type Child = EmbeddedMemberValue | InvariantNode | FactNode | Section;
 
 /** A heading over `children`; its key is its title's slug unless given. */
