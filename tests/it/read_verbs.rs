@@ -3741,6 +3741,67 @@ fn a_nested_rule_loaded_on_a_root_read_its_globs_name_root_relative_reports_a_pr
     );
 }
 
+/// A harness carrying no lock, with a root rule `x`, a nested rule `apps:web:x` sharing
+/// its stem, and one tapped load of the nested rule's file.
+fn lockless_nested_rule_load(label: &str) -> std::path::PathBuf {
+    let harness = common::scaffold(label);
+    common::write_sibling(&harness, ".claude/rules/x.md", "# Root\n");
+    common::write_sibling(&harness, "apps/web/.claude/rules/x.md", "# Web\n");
+    common::write_sibling(&harness, "apps/web/src/main.ts", "");
+    assert!(!harness.join(".temper/temper.lock").exists());
+    tap::append(
+        &harness.join(temper::WORKSPACE_DIR),
+        &common::load_record(
+            "s1",
+            "apps/web/.claude/rules/x.md",
+            "nested_traversal",
+            Some("apps/web/src/main.ts"),
+        ),
+    )
+    .unwrap();
+    harness
+}
+
+#[test]
+fn a_tapped_load_of_a_nested_rule_with_no_lock_row_joins_its_nested_member_id() {
+    let harness = lockless_nested_rule_load("tapped-nested-rule-lockless-joins");
+    let web = common::explain_in(&harness, "apps:web:x");
+    assert!(
+        web.contains("`InstructionsLoaded` — 1 of 1"),
+        "the nested rule's tapped load joins its nested member id: {web}"
+    );
+}
+
+#[test]
+fn a_tapped_load_of_a_nested_rule_with_no_lock_row_does_not_join_the_root_rule_sharing_its_stem() {
+    let harness = lockless_nested_rule_load("tapped-nested-rule-lockless-root");
+    let root = common::explain_in(&harness, "x");
+    assert!(
+        root.contains("its local telemetry"),
+        "the root rule's field strand reads the log: {root}"
+    );
+    assert!(
+        !root.contains("`InstructionsLoaded` — 1 of 1"),
+        "the nested rule's load never credits the root rule sharing its stem: {root}"
+    );
+}
+
+#[test]
+fn a_tapped_load_of_a_root_subdirectory_rule_with_no_lock_row_joins_its_placed_member_id() {
+    let harness = common::scaffold("tapped-subdir-rule-lockless");
+    common::write_sibling(&harness, ".claude/rules/sub/x.md", "# Sub\n");
+    tap::append(
+        &harness.join(temper::WORKSPACE_DIR),
+        &common::load_record("s1", ".claude/rules/sub/x.md", "session_start", None),
+    )
+    .unwrap();
+    let sub = common::explain_in(&harness, "sub:x");
+    assert!(
+        sub.contains("`InstructionsLoaded` — 1 of 1"),
+        "the subdirectory rule's tapped load keeps its placement: {sub}"
+    );
+}
+
 /// The `rust` rule held back by `src/**`, under a kind citing `cite`.
 fn path_scoped_rust(cite: Option<&str>) -> LoadCondition {
     LoadCondition {

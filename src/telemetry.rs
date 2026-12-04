@@ -34,10 +34,11 @@ pub type LoadConditions = BTreeMap<String, LoadCondition>;
 type EventStats = (usize, BTreeSet<String>, BTreeSet<String>, BTreeSet<String>);
 
 /// Extract a member ID from an InstructionsLoaded record's repo-relative file path, both
-/// sides of the join derived by the one path→id folder the crate owns. The lock's
-/// path-to-id map carries ids [`fold_file_id`] already folded (`.claude/subdir/CLAUDE.md`
-/// → `subdir:CLAUDE`), so a hit is that derivation read back; a miss re-runs it against
-/// the identity's own parent — the one fold base carrying no placement, so the fold
+/// sides of the join derived by the one path→id folder the crate owns. The path-to-id map
+/// carries every discovered unit's and emitted lock row's id, already folded from the
+/// harness root (`apps/web/.claude/rules/x.md` → `apps:web:x`), so a hit is that
+/// derivation read back; a miss — a path no member was read from — re-runs it against
+/// the identity's own parent, the one fold base carrying no placement, so the fold
 /// degrades to the documented bare stem (`.claude/rules/rust.md` → `rust`). The raw
 /// identity stands only where the fold raises a [`crate::extract::UnitIdFault`]: a source
 /// with no filename stem at all. A path outside the project root ([`is_off_root`]) joins

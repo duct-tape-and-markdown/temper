@@ -3705,12 +3705,27 @@ pub fn explain_target(
     // producer yet, so the set is empty.
     let citations: Vec<Citation> = Vec::new();
 
-    // Build the path-to-id map from the lock's emit-owned entries, used to normalize
-    // InstructionsLoaded record identities from paths to member IDs.
-    let path_to_id: BTreeMap<String, String> = drift::emit_owned_targets_from_doc(&lock_doc)
-        .into_iter()
-        .map(|entry| (entry.path.to_string(), entry.name))
+    // The path-to-id map InstructionsLoaded records join through: every discovered unit's
+    // source under the id its kind's grammar folded from the harness root, so a member the
+    // lock carries no row for (a nested or subdirectory rule never emitted) keeps its
+    // placement; the lock's emit-owned rows win where both name a path.
+    let mut path_to_id: BTreeMap<String, String> = builtin_units_and_features
+        .values()
+        .chain(custom_units_and_features.iter().map(|(_, uaf)| uaf))
+        .flat_map(|uaf| &uaf.units)
+        .filter_map(|unit| {
+            let path = unit
+                .source_path
+                .strip_prefix(harness_root)
+                .unwrap_or(&unit.source_path);
+            Some((path.to_str()?.to_string(), unit.id.clone()))
+        })
         .collect();
+    path_to_id.extend(
+        drift::emit_owned_targets_from_doc(&lock_doc)
+            .into_iter()
+            .map(|entry| (entry.path.to_string(), entry.name)),
+    );
 
     // The floor under the committed rows is what a bare-kind narration rests on: `emit`
     // writes a `kind` row only for a kind the harness has a member of, so the committed
