@@ -764,6 +764,8 @@ fn edge_host(from: &Node, embedded_hosts: &BTreeMap<Node, Node>) -> Option<Node>
 /// from its home, so they are judged prefixed with it; and a target whose `gate_field` is
 /// its kind's `paths-listing` field, homed below the root, is gated by its home alone
 /// (`<home>/**`), whatever that field says — it joins the listing on any read beneath it.
+/// A homed target that registers `on-read-beneath` and declares no `gate_field` globs is
+/// gated by its home the same way.
 #[must_use]
 pub fn mention_reachable(
     selections: &[Selection],
@@ -813,18 +815,23 @@ pub fn mention_reachable(
                         continue;
                     };
                     let target_home = homes.get(&edge.to).filter(|home| !home.is_empty());
-                    let listed_by_home = target_home.is_some()
-                        && registrations.get(edge.to.0.as_str()).is_some_and(|channels| {
-                            channels.iter().any(|channel| {
-                                matches!(channel, Registration::PathsListing { field } if field == gate_field)
-                            })
-                        });
+                    let channels = registrations
+                        .get(edge.to.0.as_str())
+                        .map_or(&[][..], Vec::as_slice);
+                    let listed_by_home = channels.iter().any(|channel| {
+                        matches!(channel, Registration::PathsListing { field } if field == gate_field)
+                    });
+                    let declared = declared_globs(target, gate_field);
+                    // An unscoped member that loads on a read beneath a subdirectory home is
+                    // still gated: by that home, never ungated.
+                    let loaded_by_home =
+                        declared.is_empty() && channels.contains(&Registration::OnReadBeneath);
                     let (gate, gate_name) = match target_home {
-                        Some(home) if listed_by_home => {
+                        Some(home) if listed_by_home || loaded_by_home => {
                             (vec![format!("{home}/**")], "subdirectory".to_string())
                         }
                         _ => (
-                            homed_globs(target_home, declared_globs(target, gate_field)),
+                            homed_globs(target_home, declared),
                             format!("`{gate_field}`"),
                         ),
                     };

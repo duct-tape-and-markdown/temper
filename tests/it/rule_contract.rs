@@ -640,6 +640,43 @@ fn an_unscoped_rule_mentioning_a_nested_skill_that_declares_no_paths_draws_a_men
     assert!(run.ok, "advisory ⇒ zero, got:\n{}", run.output);
 }
 
+/// A nested rule with no `paths` still loads only once a file beneath its subdirectory is
+/// read, so an unscoped root rule's mention of it is gated by that subdirectory.
+#[test]
+fn an_unscoped_rule_mentioning_a_nested_rule_that_declares_no_paths_draws_a_mention_reachable_finding()
+ {
+    let root = common::tmpdir("rule-mr-nested-rule-unscoped");
+    common::write_sibling(&root, ".claude/rules/style.md", &common::scoped_rule(None));
+    common::write_sibling(
+        &root,
+        "apps/web/.claude/rules/local.md",
+        &common::scoped_rule(None),
+    );
+    common::write_lock(
+        &root,
+        Declarations {
+            mentions: vec![common::mention("rule:style", "rule:apps:web:local")],
+            ..Declarations::default()
+        },
+        Vec::new(),
+    );
+    let run = common::check_in(&root, &[], Some("github"));
+    assert_checked(&run, &["rule (2"]);
+    assert!(
+        !run.output.contains("resolves to no member"),
+        "the mention must resolve before its verdict counts, got:\n{}",
+        run.output
+    );
+    let reachable = mention_reachable_findings(&run);
+    assert_eq!(reachable.len(), 1, "got:\n{}", run.output);
+    assert!(
+        reachable[0].contains("apps/web/**") && reachable[0].contains("subdirectory"),
+        "the gate named is the nested rule's subdirectory, got:\n{}",
+        run.output
+    );
+    assert!(run.ok, "advisory ⇒ zero, got:\n{}", run.output);
+}
+
 /// A nested skill's `paths` gate nothing: a rule scoped to its subdirectory mentions it
 /// exactly where it is listed, even when its globs name an area no read beneath that
 /// subdirectory could match.
