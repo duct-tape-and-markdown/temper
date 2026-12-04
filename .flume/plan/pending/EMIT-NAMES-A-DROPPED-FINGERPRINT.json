@@ -1,18 +1,35 @@
 {
   "tag": "EMIT-NAMES-A-DROPPED-FINGERPRINT",
-  "gate": { "kind": "blockedBy", "tags": ["HOLDER-CHECK-FILE-CLAIMS-ITS-PATH"] },
+  "gate": {
+    "kind": "open"
+  },
+  "dependsOnForks": [],
+  "kind": "work",
   "files": {
+    "new": [],
     "edit": [
-      { "path": "src/drift.rs", "description": "emit compares the prior lock's input rows with the new ones; each dropped row is an EmitReport entry naming member and path, and, where an invariant's check still claims the path, the input declaration that restores it; render_emit prints it" },
-      { "path": "tests/it/emit.rs", "description": "the new cases" }
-    ]
+      {
+        "path": "src/drift.rs",
+        "description": "emit compares the prior lock's input rows with the new ones; each dropped row is an EmitReport entry naming member and path, and, where an invariant's check still claims the path, the input declaration that restores it; render_emit prints it"
+      },
+      {
+        "path": "tests/it/emit.rs",
+        "description": "the new cases"
+      }
+    ],
+    "retire": []
   },
   "summary": "An emit that writes no row for an input the prior lock fingerprinted names that member and path, and the input that restores a holder file's fingerprint",
-  "per": { "path": "specs/model/pipeline.md", "section": "The lock" },
+  "per": {
+    "path": "specs/model/pipeline.md",
+    "section": "The lock"
+  },
   "acceptance": "Emit over a prior lock with an input row the program no longer declares reports the member and path; for a path a check holder still claims it names the restoring input declaration; cargo gates green",
   "tests": [
     "an emit that drops a prior lock's input row names its member and path",
     "an emit that drops a check holder file's fingerprint names the input that restores it"
   ],
+  "pins": [],
+  "laneTests": [],
   "notes": "Report-only, never a refusal: the drop is the upgrade the two claims rulings intend. Widening EmitOutcome (if build takes that shape) names its other consumers: render_emit, install.rs's emit rendering (:5025-5035) and every exhaustive match over it."
 }
