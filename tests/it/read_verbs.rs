@@ -2202,22 +2202,26 @@ fn a_nested_instructions_loaded_record_joins_to_its_placement_folded_member_id()
 }
 
 #[test]
-fn an_unmapped_instructions_loaded_record_joins_to_its_flat_member_by_bare_stem() {
-    // The miss side of the same join: a flat rule whose repo-relative path the lock's
-    // path-to-id map does not carry. Folding the identity against its own parent carries
-    // no placement, so it degrades to the bare stem `rust` and joins to the member.
-    let rules = [feature("rust", &[])];
+fn an_instructionsloaded_record_whose_path_no_discovered_member_or_lock_row_names_joins_no_member()
+{
+    // A root rule `x` the map carries, beside a load of a nested rule sharing its stem
+    // that no member was read from (gitignored, say): only the mapped load credits `x`.
+    let rules = [feature("x", &[])];
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::from([("rule", &rules[..])]);
     let roster: BTreeMap<String, Requirement> = BTreeMap::new();
-
-    let readout = tap_readout(&[common::tap_record(
-        TAP_RECORD_VERSION,
-        TapEvent::InstructionsLoaded,
-        ".claude/rules/rust.md",
-    )]);
-
-    // Deliberately empty: this is the fallback path, with nothing to look the path up in.
-    let path_to_id: BTreeMap<String, String> = BTreeMap::new();
+    let readout = tap_readout(&[
+        common::tap_record(
+            TAP_RECORD_VERSION,
+            TapEvent::InstructionsLoaded,
+            ".claude/rules/x.md",
+        ),
+        common::tap_record(
+            TAP_RECORD_VERSION,
+            TapEvent::InstructionsLoaded,
+            "apps/web/.claude/rules/x.md",
+        ),
+    ]);
+    let path_to_id = BTreeMap::from([(".claude/rules/x.md".to_string(), "x".to_string())]);
 
     let out = common::Explain {
         roster: &roster,
@@ -2227,14 +2231,14 @@ fn an_unmapped_instructions_loaded_record_joins_to_its_flat_member_by_bare_stem(
         path_to_id: &path_to_id,
         ..Default::default()
     }
-    .run("rust");
-    assert!(
-        out.contains("its local telemetry"),
-        "the flat member's field strand narrates telemetry: {out}"
-    );
+    .run("x");
     assert!(
         out.contains("`InstructionsLoaded` — 1 of 1"),
-        "the unmapped record folds to the bare stem and joins, counted non-vacuously: {out}"
+        "only the mapped load joins, in the count and the denominator: {out}"
+    );
+    assert!(
+        !out.contains("outside the project root"),
+        "an unmapped in-tree load is not narrated as off-root: {out}"
     );
 }
 
