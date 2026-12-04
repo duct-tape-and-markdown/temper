@@ -31,5 +31,10 @@
   ],
   "pins": [],
   "laneTests": [],
-  "notes": "Report-only, never a refusal: the drop is the upgrade the two claims rulings intend. Widening EmitOutcome (if build takes that shape) names its other consumers: render_emit, install.rs's emit rendering (:5025-5035) and every exhaustive match over it."
+  "notes": "Report-only, never a refusal: the drop is the upgrade the two claims rulings intend. Widening EmitOutcome (if build takes that shape) names its other consumers: render_emit, install.rs's emit rendering (:5025-5035) and every exhaustive match over it.",
+  "observedFiles": [
+    ".flume/plan/notes/EMIT-NAMES-A-DROPPED-FINGERPRINT.md",
+    "src/drift.rs",
+    "tests/it/emit.rs"
+  ]
 }
