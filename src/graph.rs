@@ -759,6 +759,11 @@ fn edge_host(from: &Node, embedded_hosts: &BTreeMap<Node, Node>) -> Option<Node>
 /// edges its fields *and* its embedded members declare, so a body-carried consult is the
 /// host's citation to scope. `embedded_hosts` is the caller's `(embedded-kind, key)` →
 /// `(host-kind, host-id)` index, read for a source spelled without its host.
+///
+/// Both sides read placement off `homes`: a member homed below the root matches its globs
+/// from its home, so they are judged prefixed with it; and a target whose `gate_field` is
+/// its kind's `paths-listing` field, homed below the root, is gated by its home alone
+/// (`<home>/**`), whatever that field says — it joins the listing on any read beneath it.
 #[must_use]
 pub fn mention_reachable(
     selections: &[Selection],
@@ -766,6 +771,8 @@ pub fn mention_reachable(
     mention_edges: &[ResolvedEdge],
     by_kind: &BTreeMap<&str, &[Features]>,
     embedded_hosts: &BTreeMap<Node, Node>,
+    registrations: &BTreeMap<&str, Vec<Registration>>,
+    homes: &BTreeMap<Node, String>,
 ) -> Vec<Diagnostic> {
     if !any_clause_of(selections, |predicate| {
         matches!(
@@ -805,11 +812,29 @@ pub fn mention_reachable(
                     let Some(target) = member_at(&edge.to, by_kind) else {
                         continue;
                     };
-                    let gate = declared_globs(target, gate_field);
+                    let target_home = homes.get(&edge.to).filter(|home| !home.is_empty());
+                    let listed_by_home = target_home.is_some()
+                        && registrations.get(edge.to.0.as_str()).is_some_and(|channels| {
+                            channels.iter().any(|channel| {
+                                matches!(channel, Registration::PathsListing { field } if field == gate_field)
+                            })
+                        });
+                    let (gate, gate_name) = match target_home {
+                        Some(home) if listed_by_home => {
+                            (vec![format!("{home}/**")], "subdirectory".to_string())
+                        }
+                        _ => (
+                            homed_globs(target_home, declared_globs(target, gate_field)),
+                            format!("`{gate_field}`"),
+                        ),
+                    };
                     if gate.is_empty() {
                         continue;
                     }
-                    let scope = declared_globs(features, scope_field);
+                    let scope = homed_globs(
+                        homes.get(&source).filter(|home| !home.is_empty()),
+                        declared_globs(features, scope_field),
+                    );
                     let mentioned = render_node(&edge.to);
                     let message = if converse {
                         // An unscoped source is the forward half's diagnosis.
@@ -820,7 +845,7 @@ pub fn mention_reachable(
                             continue;
                         };
                         format!(
-                            "`{mentioned}`'s `{gate_field}` glob `{uncovered}` is not in \
+                            "`{mentioned}`'s {gate_name} glob `{uncovered}` is not in \
                              `{}`'s `{scope_field}` ({}), so the two triggers of one area \
                              disagree: the member it mentions can be invoked where `{}` \
                              never loads",
@@ -831,7 +856,7 @@ pub fn mention_reachable(
                     } else if scope.is_empty() {
                         format!(
                             "`{}` is unscoped, but its mention of `{mentioned}` is actionable only \
-                             inside that member's `{gate_field}` gate ({}): scope \
+                             inside that member's {gate_name} gate ({}): scope \
                              `{}`'s `{scope_field}` to the gate, or ungate the target",
                             features.id,
                             quoted(&gate),
@@ -840,7 +865,7 @@ pub fn mention_reachable(
                     } else if let Some(uncovered) = uncontained(&scope, &gate) {
                         format!(
                             "`{}`'s `{scope_field}` glob `{uncovered}` is not in the \
-                             `{gate_field}` gate of the member it mentions, `{mentioned}` ({}), so \
+                             {gate_name} gate of the member it mentions, `{mentioned}` ({}), so \
                              the mention can fire where that member cannot be invoked",
                             features.id,
                             quoted(&gate),
@@ -854,6 +879,18 @@ pub fn mention_reachable(
         }
     }
     diagnostics
+}
+
+/// `globs` spelled from the harness root: each prefixed with `home` where the member is
+/// homed below it.
+fn homed_globs(home: Option<&String>, globs: Vec<String>) -> Vec<String> {
+    match home {
+        Some(home) => globs
+            .into_iter()
+            .map(|glob| format!("{home}/{glob}"))
+            .collect(),
+        None => globs,
+    }
 }
 
 /// The member a resolved node addresses, or `None` when the corpus composes none of

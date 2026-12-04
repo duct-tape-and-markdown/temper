@@ -572,3 +572,123 @@ fn the_rule_builtin_is_admissible() {
         "the rule built-in should be admissible, got: {diagnostics:?}",
     );
 }
+
+/// A harness of one rule and one skill at the given loci, the lock carrying only
+/// `mention` from the rule to the skill — the nested counterpart of [`bare_harness_run`].
+fn placed_harness_run(
+    slug: &str,
+    (rule_path, rule_paths): (&str, Option<&str>),
+    (skill_dir, skill_paths): (&str, Option<&str>),
+    mention: (&str, &str),
+) -> common::CheckRun {
+    let root = common::tmpdir(slug);
+    common::write_sibling(&root, rule_path, &common::scoped_rule(rule_paths));
+    common::write_sibling(
+        &root,
+        &format!("{skill_dir}/SKILL.md"),
+        &common::gated_skill("standards", skill_paths),
+    );
+    common::write_lock(
+        &root,
+        Declarations {
+            mentions: vec![common::mention(mention.0, mention.1)],
+            ..Declarations::default()
+        },
+        Vec::new(),
+    );
+    common::check_in(&root, &[], Some("github"))
+}
+
+/// The run's `mention-reachable` findings, whatever field label the clause carries.
+fn mention_reachable_findings(run: &common::CheckRun) -> Vec<String> {
+    run.findings()
+        .into_iter()
+        .filter(|line| line.contains(".mention-reachable."))
+        .collect()
+}
+
+/// The mention resolved, so a silent verdict ranged over a real edge.
+fn assert_mention_resolved(run: &common::CheckRun) {
+    assert_checked(run, &["rule (1", "skill (1"]);
+    assert!(
+        !run.output.contains("resolves to no member"),
+        "the mention must resolve before its verdict counts, got:\n{}",
+        run.output
+    );
+}
+
+/// A nested skill is listed once any file beneath its subdirectory is read, so it is
+/// gated even with no `paths`, and an unscoped root rule's mention of it can fire where
+/// it cannot be invoked.
+#[test]
+fn an_unscoped_rule_mentioning_a_nested_skill_that_declares_no_paths_draws_a_mention_reachable_finding()
+ {
+    let run = placed_harness_run(
+        "rule-mr-nested-skill-unscoped",
+        (".claude/rules/style.md", None),
+        ("apps/web/.claude/skills/standards", None),
+        ("rule:style", "skill:apps:web:standards"),
+    );
+    assert_mention_resolved(&run);
+    let reachable = mention_reachable_findings(&run);
+    assert_eq!(reachable.len(), 1, "got:\n{}", run.output);
+    assert!(
+        reachable[0].contains("apps/web/**"),
+        "the gate named is the skill's subdirectory, got:\n{}",
+        run.output
+    );
+    assert!(run.ok, "advisory ⇒ zero, got:\n{}", run.output);
+}
+
+/// A nested skill's `paths` gate nothing: a rule scoped to its subdirectory mentions it
+/// exactly where it is listed, even when its globs name an area no read beneath that
+/// subdirectory could match.
+#[test]
+fn a_rule_scoped_beneath_a_nested_skills_subdirectory_mentioning_it_is_silent_whatever_the_skills_paths_say()
+ {
+    let run = placed_harness_run(
+        "rule-mr-nested-skill-scoped",
+        (".claude/rules/style.md", Some("apps/web/**")),
+        ("apps/web/.claude/skills/standards", Some("zzz/**")),
+        ("rule:style", "skill:apps:web:standards"),
+    );
+    assert_mention_resolved(&run);
+    assert!(
+        !run.output.contains("mention-reachable") && !run.output.contains("trigger-agrees"),
+        "the scope and the subdirectory gate agree, got:\n{}",
+        run.output
+    );
+}
+
+/// A nested rule's `paths` match from its subdirectory: `src/**` under `apps/web/` is
+/// `apps/web/src/**`, inside a root skill gated there and outside one gated to `src/**`.
+#[test]
+fn a_nested_rules_scope_is_judged_from_its_subdirectory_against_a_root_skills_gate() {
+    let inside = placed_harness_run(
+        "rule-mr-nested-rule-inside",
+        ("apps/web/.claude/rules/style.md", Some("src/**")),
+        (".claude/skills/standards", Some("apps/web/src/**")),
+        ("rule:apps:web:style", "skill:standards"),
+    );
+    assert_mention_resolved(&inside);
+    assert!(
+        !inside.output.contains("mention-reachable") && !inside.output.contains("trigger-agrees"),
+        "`src/**` beneath `apps/web/` is the skill's gate, got:\n{}",
+        inside.output
+    );
+
+    let outside = placed_harness_run(
+        "rule-mr-nested-rule-outside",
+        ("apps/web/.claude/rules/style.md", Some("src/**")),
+        (".claude/skills/standards", Some("src/**")),
+        ("rule:apps:web:style", "skill:standards"),
+    );
+    assert_mention_resolved(&outside);
+    let reachable = mention_reachable_findings(&outside);
+    assert_eq!(reachable.len(), 1, "got:\n{}", outside.output);
+    assert!(
+        reachable[0].contains("apps/web/src/**"),
+        "the scope is named from the root, got:\n{}",
+        outside.output
+    );
+}

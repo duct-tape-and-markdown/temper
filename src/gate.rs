@@ -1459,6 +1459,8 @@ fn gate_counted(
         // The citation-scoping index, read off each embedded member's own address — the
         // one grammar reader, which maps a `(kind, key)` two hosts carry to neither.
         &graph::embedded_hosts_by_key(&by_kind),
+        &registrations,
+        &placements.homes,
     ));
 
     // The requirement-coverage tier: the fill and dangling checks, judged under the
