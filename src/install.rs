@@ -414,23 +414,39 @@ pub fn render_gate_handler(
     Some(())
 }
 
-/// Render a delivery hook's handler into `handler`: its command at `binary`, the anchored,
-/// probed rendering a gate command takes ([`render_gate_command`]), firing `deliver .`.
-/// The delivery row names its verb by its own key, whatever event it rides.
+/// Render a delivery hook's handler into `handler`: its command at `binary`, an observer's
+/// rendering ([`render_observer_command`]) firing `deliver .`. The delivery row names its
+/// verb by its own key, whatever event it rides.
 pub fn render_delivery_handler(binary: &str, handler: &mut serde_json::Map<String, JsonValue>) {
     handler.insert(
         "command".to_string(),
-        JsonValue::String(render_gate_command(GateVerb::Deliver, binary)),
+        JsonValue::String(render_observer_command(GateVerb::Deliver, binary)),
     );
 }
 
-/// The command a telemetry declaration's tap hook runs with `binary` as temper — the same
-/// anchored, probed rendering a gate command takes ([`render_gate_command`]), firing
-/// `tap .` at the project root the anchor entered. `emit` renders each tap handler through
-/// this from the tool its declaration reaches, so the tap's bytes have the one home a
-/// gate command's do (`specs/model/pipeline.md`, "Telemetry").
+/// The command a telemetry declaration's tap hook runs with `binary` as temper — an
+/// observer's rendering ([`render_observer_command`]) firing `tap .` at the project root
+/// the anchor entered. `emit` renders each tap handler through this from the tool its
+/// declaration reaches.
 pub fn tap_hook_command(binary: &str) -> String {
-    render_gate_command(GateVerb::Tap, binary)
+    render_observer_command(GateVerb::Tap, binary)
+}
+
+/// The exec-form command an observing hook (the tap, the delivery) firing `verb` runs with
+/// `binary` as temper: a gate command's anchor and probe, but every failure — a missing
+/// binary, or the engine's own non-zero exit, a stale engine's usage error (exit 2)
+/// included — exits 1. Exit 2 blocks on `Stop` and erases the prompt on
+/// `UserPromptSubmit`, so an observer that took it over its own failure would gate; exit 1
+/// is a non-blocking error whose stderr still reaches the transcript
+/// (`code.claude.com/docs/en/hooks`, "Exit code output", retrieved 2026-11-27). No
+/// stale-engine check: the gate hooks beside it name that remedy.
+fn render_observer_command(verb: GateVerb, binary: &str) -> String {
+    let word = crate::shell::shell_word(binary);
+    format!(
+        "{} && {{ {word} {} || exit 1; }}",
+        probed(binary, INSTALL_HINT, 1),
+        verb.args()
+    )
 }
 
 /// The binary `command` runs as temper and which engine rendering it is, when it is

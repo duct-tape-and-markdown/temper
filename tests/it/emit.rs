@@ -1233,10 +1233,7 @@ fn an_emitted_delivery_hook_runs_temper_deliver_at_the_project() {
         handler("Bash|Grep"),
         serde_json::json!({
             "type": "command",
-            "command": format!(
-                "cd \"${{CLAUDE_PROJECT_DIR:-.}}\" || exit 1; command -v ./.temper/node_modules/.bin/temper >/dev/null 2>&1 || {{ echo \"./.temper/node_modules/.bin/temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 2; }} && {}",
-                common::gate_run("./.temper/node_modules/.bin/temper", "deliver .")
-            )
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 1; command -v ./.temper/node_modules/.bin/temper >/dev/null 2>&1 || { echo \"./.temper/node_modules/.bin/temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 1; } && { ./.temper/node_modules/.bin/temper deliver . || exit 1; }"
         })
     );
     let guard = handler("Bash");
@@ -1265,10 +1262,7 @@ fn a_tap_hook_command_is_anchored_at_the_project() {
 
     assert_eq!(
         projected_tap_command(&harness),
-        format!(
-            "cd \"${{CLAUDE_PROJECT_DIR:-.}}\" || exit 1; command -v ./.temper/node_modules/.bin/temper >/dev/null 2>&1 || {{ echo \"./.temper/node_modules/.bin/temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 2; }} && {}",
-            common::gate_run("./.temper/node_modules/.bin/temper", "tap .")
-        )
+        "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 1; command -v ./.temper/node_modules/.bin/temper >/dev/null 2>&1 || { echo \"./.temper/node_modules/.bin/temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 1; } && { ./.temper/node_modules/.bin/temper tap . || exit 1; }"
     );
 }
 
@@ -1285,10 +1279,7 @@ fn a_tap_runs_the_command_of_its_declarations_tool() {
     .unwrap();
     assert_eq!(
         projected_tap_command(&harness),
-        format!(
-            "cd \"${{CLAUDE_PROJECT_DIR:-.}}\" || exit 1; command -v ./bin/temper >/dev/null 2>&1 || {{ echo \"./bin/temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 2; }} && {}",
-            common::gate_run("./bin/temper", "tap .")
-        )
+        "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 1; command -v ./bin/temper >/dev/null 2>&1 || { echo \"./bin/temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 1; } && { ./bin/temper tap . || exit 1; }"
     );
 
     let (harness, into) = tool_workspace("tap-hook-system-tool");

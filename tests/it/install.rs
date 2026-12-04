@@ -253,18 +253,38 @@ fn a_rendered_gate_command_with_the_project_dir_unset_runs_where_it_is_invoked()
     }
 }
 
-/// Every command a gate or tap hook renders, at a binary no shell can find — a bare name
-/// off an empty PATH, a relative path and a quoted path absent from the tree — each run
-/// through `sh -c` as Claude Code runs a hook; yields the command and its output.
+/// Every gate hook's command at `binary`.
 #[cfg(unix)]
-fn rendered_commands_with_the_binary_absent(label: &str) -> Vec<(String, std::process::Output)> {
+fn gate_commands(binary: &str) -> Vec<String> {
+    GATE_EVENTS
+        .iter()
+        .map(|(event, _)| install::gate_hook_command(event, binary).unwrap())
+        .collect()
+}
+
+/// The tap's and the delivery's commands at `binary`.
+#[cfg(unix)]
+fn observer_commands(binary: &str) -> Vec<String> {
+    let mut handler = serde_json::Map::new();
+    install::render_delivery_handler(binary, &mut handler);
+    vec![
+        install::tap_hook_command(binary),
+        handler["command"].as_str().unwrap().to_owned(),
+    ]
+}
+
+/// Every command `render` yields at a binary no shell can find — a bare name off an empty
+/// PATH, a relative path and a quoted path absent from the tree — each run through `sh -c`
+/// as Claude Code runs a hook; yields the command and its output.
+#[cfg(unix)]
+fn rendered_commands_with_the_binary_absent(
+    label: &str,
+    render: fn(&str) -> Vec<String>,
+) -> Vec<(String, std::process::Output)> {
     let root = tempfile::Builder::new().prefix(label).tempdir().unwrap();
     let mut commands = Vec::new();
     for binary in ["temper", "./bin/temper", "/nowhere/my tools/it's temper"] {
-        for (event, _) in GATE_EVENTS {
-            commands.push(install::gate_hook_command(event, binary).unwrap());
-        }
-        commands.push(install::tap_hook_command(binary));
+        commands.extend(render(binary));
     }
     commands
         .into_iter()
@@ -286,7 +306,9 @@ fn rendered_commands_with_the_binary_absent(label: &str) -> Vec<(String, std::pr
 #[cfg(unix)]
 #[test]
 fn a_rendered_gate_command_whose_binary_cannot_be_found_exits_2() {
-    for (command, output) in rendered_commands_with_the_binary_absent("gate-absent-exit") {
+    let rendered = rendered_commands_with_the_binary_absent("gate-absent-exit", gate_commands);
+    assert!(!rendered.is_empty());
+    for (command, output) in rendered {
         assert_eq!(
             output.status.code(),
             Some(2),
@@ -297,8 +319,40 @@ fn a_rendered_gate_command_whose_binary_cannot_be_found_exits_2() {
 
 #[cfg(unix)]
 #[test]
+fn a_tap_hook_over_a_missing_binary_does_not_exit_2() {
+    let rendered = rendered_commands_with_the_binary_absent("tap-absent-exit", |binary| {
+        vec![install::tap_hook_command(binary)]
+    });
+    assert_eq!(rendered.len(), 3);
+    for (command, output) in rendered {
+        assert_eq!(output.status.code(), Some(1), "non-blocking: {command}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_delivery_hook_over_a_missing_binary_does_not_exit_2() {
+    let rendered = rendered_commands_with_the_binary_absent("deliver-absent-exit", |binary| {
+        let mut handler = serde_json::Map::new();
+        install::render_delivery_handler(binary, &mut handler);
+        vec![handler["command"].as_str().unwrap().to_owned()]
+    });
+    assert_eq!(rendered.len(), 3);
+    for (command, output) in rendered {
+        assert_eq!(output.status.code(), Some(1), "non-blocking: {command}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
 fn a_rendered_gate_command_whose_binary_cannot_be_found_names_how_to_install_temper_on_stderr() {
-    for (command, output) in rendered_commands_with_the_binary_absent("gate-absent-hint") {
+    let rendered = rendered_commands_with_the_binary_absent("gate-absent-hint", |binary| {
+        let mut commands = gate_commands(binary);
+        commands.extend(observer_commands(binary));
+        commands
+    });
+    assert_eq!(rendered.len(), 15);
+    for (command, output) in rendered {
         let stderr = String::from_utf8_lossy(&output.stderr);
         assert!(
             stderr.contains("command not found; install temper with npm install -g @dtmd/temper"),
@@ -379,23 +433,63 @@ fn a_guard_hook_whose_engine_fails_at_a_version_other_than_the_lock_records_exit
 
 #[cfg(unix)]
 #[test]
-fn a_delivery_hook_whose_engine_fails_at_a_version_other_than_the_lock_records_names_both_versions_and_the_install()
+fn a_session_start_hook_whose_engine_fails_at_a_version_other_than_the_lock_records_names_both_versions_and_the_install()
  {
     // An unreleased lock names its release line: its build metadata is no part of the
     // version the engine is compared at.
     let root = stale_engine_project(
-        "stale-engine-deliver",
+        "stale-engine-session-start",
         "0.0.34+unreleased.573bfa09febe",
         "0.0.28",
         2,
     );
-    let (code, stderr) = run_hook(&stale_engine_delivery_command(), &root);
+    let command = install::gate_hook_command("SessionStart", STALE_ENGINE_BIN).unwrap();
+    let (code, stderr) = run_hook(&command, &root);
     assert_eq!(code, Some(2), "{stderr}");
     assert!(
         stderr.contains("this engine is 0.0.28, but the lock records engine 0.0.34;"),
         "{stderr}"
     );
     assert!(stderr.contains("npm -C .temper install"), "{stderr}");
+}
+
+/// Runs `command` over a stale engine that fails its verb with a usage error at exit 2,
+/// as clap does on an unrecognized subcommand; asserts the run reached the engine and
+/// exited non-blocking.
+#[cfg(unix)]
+fn assert_observer_over_a_stale_engine_does_not_exit_2(label: &str, command: &str, verb: &str) {
+    let root = stale_engine_project(label, "0.0.36", "0.0.35", 2);
+    let (code, stderr) = run_hook(command, &root);
+    assert_eq!(
+        fs::read_to_string(root.join("calls.log")).unwrap(),
+        format!("{verb} .\n"),
+        "the engine ran, unprobed"
+    );
+    assert_eq!(code, Some(1), "non-blocking: {stderr}");
+    assert!(
+        stderr.starts_with("error: unrecognized subcommand"),
+        "{stderr}"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn a_tap_hook_over_a_stale_engine_does_not_exit_2() {
+    assert_observer_over_a_stale_engine_does_not_exit_2(
+        "stale-engine-tap",
+        &install::tap_hook_command(STALE_ENGINE_BIN),
+        "tap",
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn a_delivery_hook_over_a_stale_engine_does_not_exit_2() {
+    assert_observer_over_a_stale_engine_does_not_exit_2(
+        "stale-engine-deliver",
+        &stale_engine_delivery_command(),
+        "deliver",
+    );
 }
 
 #[cfg(unix)]
@@ -406,8 +500,6 @@ fn a_gate_hook_whose_engine_fails_at_the_lock_s_version_passes_the_engine_s_own_
     for command in [
         install::gate_hook_command("PreToolUse", STALE_ENGINE_BIN).unwrap(),
         install::gate_hook_command("SessionStart", STALE_ENGINE_BIN).unwrap(),
-        stale_engine_delivery_command(),
-        install::tap_hook_command(STALE_ENGINE_BIN),
     ] {
         let (code, stderr) = run_hook(&command, &root);
         assert_eq!(code, Some(3), "the engine's own status: {stderr}");
@@ -563,24 +655,7 @@ fn assert_rerun_converges(label: &str, retire: fn(&str) -> String) {
         assert!(held.contains(&quoted), "{event} is projected");
         held = held.replace(&quoted, &serde_json::to_string(&retire(&command)).unwrap());
     }
-    fs::write(&settings_path, &held).unwrap();
-    // An older engine's emit fingerprinted the groups it rendered, so the lock's
-    // registration rows carry the retired groups' hashes, not today's.
-    let lock_path = temper_dir.join("lock.toml");
-    let mut lock = fs::read_to_string(&lock_path).unwrap();
-    let entry_hash = |group: &serde_json::Value| common::sha256_hex(group.to_string().as_bytes());
-    let (projected, held): (serde_json::Value, serde_json::Value) = (
-        serde_json::from_str(&projected).unwrap(),
-        serde_json::from_str(&held).unwrap(),
-    );
-    for (event, groups) in projected["hooks"].as_object().unwrap() {
-        for (index, group) in groups.as_array().unwrap().iter().enumerate() {
-            let (from, to) = (entry_hash(group), entry_hash(&held["hooks"][event][index]));
-            assert!(lock.contains(&from), "{event} is fingerprinted");
-            lock = lock.replace(&from, &to);
-        }
-    }
-    fs::write(&lock_path, lock).unwrap();
+    seat_older_emit(&root, &projected, &held);
     install::run(&root, &discovery, Represent::Yes, false).unwrap();
     let json: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(&settings_path).unwrap()).unwrap();
@@ -603,6 +678,78 @@ fn assert_rerun_converges(label: &str, retire: fn(&str) -> String) {
             "{event}: today's rendering"
         );
     }
+    assert!(gate_installed(&root).is_empty());
+}
+
+/// Writes `held` over the represented harness at `root`'s settings, whose projection was
+/// `projected`, as an older engine's emit would have left it: an older emit fingerprinted
+/// the groups it rendered, so the lock's registration rows carry `held`'s groups' hashes,
+/// not today's.
+fn seat_older_emit(root: &Path, projected: &str, held: &str) {
+    fs::write(root.join(".claude").join("settings.json"), held).unwrap();
+    let lock_path = root.join(".temper").join("lock.toml");
+    let mut lock = fs::read_to_string(&lock_path).unwrap();
+    let entry_hash = |group: &serde_json::Value| common::sha256_hex(group.to_string().as_bytes());
+    let (projected, held): (serde_json::Value, serde_json::Value) = (
+        serde_json::from_str(projected).unwrap(),
+        serde_json::from_str(held).unwrap(),
+    );
+    // Two events holding one group share one hash, so each is replaced once.
+    let mut rehashed = std::collections::BTreeMap::new();
+    for (event, groups) in projected["hooks"].as_object().unwrap() {
+        for (index, group) in groups.as_array().unwrap().iter().enumerate() {
+            let from = entry_hash(group);
+            assert!(lock.contains(&from), "{event} is fingerprinted");
+            rehashed.insert(from, entry_hash(&held["hooks"][event][index]));
+        }
+    }
+    for (from, to) in rehashed {
+        lock = lock.replace(&from, &to);
+    }
+    fs::write(&lock_path, lock).unwrap();
+}
+
+/// `command` as the 0.0.35 engine rendered an observer's (the tap's, the delivery's): a
+/// gate command's exit-2 probe and stale-engine check, at `binary` firing `args`.
+fn exit_two_observer_rendering(binary: &str, args: &str) -> String {
+    format!(
+        "cd \"${{CLAUDE_PROJECT_DIR:-.}}\" || exit 1; command -v {binary} >/dev/null 2>&1 || {{ echo \"{binary}: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 2; }} && {}",
+        common::gate_run(binary, args)
+    )
+}
+
+#[test]
+fn a_re_run_converges_an_exit_2_tap_or_delivery_rendering_to_the_current_one() {
+    common::ensure_sdk_built();
+    let root = write_harness("observer-exit-two", false);
+    let temper_dir = root.join(".temper");
+    fs::create_dir_all(&temper_dir).unwrap();
+    common::vendor_install_workspace(&temper_dir);
+    let discovery = install::discover(&root).unwrap();
+    install::run(&root, &discovery, Represent::Yes, false).unwrap();
+    let settings_path = root.join(".claude").join("settings.json");
+    let projected = fs::read_to_string(&settings_path).unwrap();
+
+    let binary = "./.temper/node_modules/.bin/temper";
+    let mut handler = serde_json::Map::new();
+    install::render_delivery_handler(binary, &mut handler);
+    let current = handler["command"].as_str().unwrap().to_owned();
+    let quoted = serde_json::to_string(&current).unwrap();
+    assert!(projected.contains(&quoted), "the delivery is projected");
+    let exit_two = exit_two_observer_rendering(binary, "deliver .");
+    let held = projected.replace(&quoted, &serde_json::to_string(&exit_two).unwrap());
+    seat_older_emit(&root, &projected, &held);
+
+    install::run(&root, &discovery, Represent::Yes, false).unwrap();
+    let after = fs::read_to_string(&settings_path).unwrap();
+    assert!(
+        after.contains(&quoted),
+        "today's delivery rendering: {after}"
+    );
+    assert!(
+        !after.contains("deliver . && exit 0;"),
+        "no exit-2 delivery rendering stays: {after}"
+    );
     assert!(gate_installed(&root).is_empty());
 }
 
@@ -3469,7 +3616,7 @@ fn a_represented_install_s_emitted_settings_run_temper_deliver_on_each_delivery_
     let mut expected = serde_json::Map::new();
     temper::install::render_delivery_handler("./.temper/node_modules/.bin/temper", &mut expected);
     let command = expected["command"].as_str().unwrap();
-    assert!(command.contains("temper deliver . && exit 0;"), "{command}");
+    assert!(command.contains("temper deliver . || exit 1;"), "{command}");
     for (event, matcher) in [
         ("PostToolUse", Some("Bash|Grep")),
         ("InstructionsLoaded", None),
