@@ -3383,6 +3383,7 @@ fn judged_field_strand(member: &str, moment: LoadMoment, records: &[TapRecord]) 
     let condition = LoadCondition {
         moment,
         globs: Vec::new(),
+        home: String::new(),
         kind: "rule".to_string(),
         cite: None,
     };
@@ -3682,11 +3683,70 @@ fn a_tap_log_naming_a_missing_launch_load_leaves_the_check_verdict_unchanged() {
     );
 }
 
+/// `explain`'s narration of the nested rule `apps/web/.claude/rules/x.md`, scoped to
+/// `src/**/*.rs`, over one tapped load of it on a read of `trigger`.
+fn nested_rule_loaded_on(label: &str, trigger: &str) -> String {
+    let root = common::tmpdir(label);
+    std::fs::create_dir_all(root.join("apps/web/src")).unwrap();
+    std::fs::write(root.join("apps/web/src/x.rs"), "").unwrap();
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::write(root.join("src/x.rs"), "").unwrap();
+    // Emitted, so the lock's path-to-id row joins the tapped path to the nested id.
+    common::write_lock(
+        &root,
+        drift::Declarations {
+            kinds: vec![common::builtin_kind_row("rule")],
+            ..Default::default()
+        },
+        vec![drift::PayloadMember {
+            location: Some("apps/web/.claude/rules/x.md".to_string()),
+            ..common::rule_member("apps:web:x", Some(&["src/**/*.rs"]), "Use cargo.\n")
+        }],
+    );
+    assert!(root.join("apps/web/.claude/rules/x.md").is_file());
+    tap::append(
+        &root.join(temper::WORKSPACE_DIR),
+        &common::load_record(
+            "s1",
+            "apps/web/.claude/rules/x.md",
+            "path_glob_match",
+            Some(trigger),
+        ),
+    )
+    .unwrap();
+    let narration = common::explain_in(&root, "apps:web:x");
+    assert!(
+        narration.contains("triggered by a read of"),
+        "the nested rule's load is judged: {narration}"
+    );
+    narration
+}
+
+#[test]
+fn a_nested_rule_loaded_on_a_read_beneath_its_subdirectory_that_its_globs_match_from_there_reports_no_provider_face_disagreement()
+ {
+    let narration = nested_rule_loaded_on("provider-face-nested-rule-beneath", "apps/web/src/x.rs");
+    assert!(!narration.contains("Provider face"), "{narration}");
+}
+
+#[test]
+fn a_nested_rule_loaded_on_a_root_read_its_globs_name_root_relative_reports_a_provider_face_disagreement()
+ {
+    let narration = nested_rule_loaded_on("provider-face-nested-rule-root", "src/x.rs");
+    assert!(
+        narration.contains(
+            "loaded it on a read of `src/x.rs`, which its globs (`src/**/*.rs`) do not match"
+        ),
+        "{narration}"
+    );
+}
+
 /// The `rust` rule held back by `src/**`, under a kind citing `cite`.
 fn path_scoped_rust(cite: Option<&str>) -> LoadCondition {
     LoadCondition {
         moment: LoadMoment::OnDemand,
         globs: vec!["src/**".to_string()],
+        home: String::new(),
         kind: "rule".to_string(),
         cite: cite.map(str::to_string),
     }

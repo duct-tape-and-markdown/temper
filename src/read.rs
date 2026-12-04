@@ -2962,7 +2962,7 @@ fn listings_by_kind<'a>(
 
 /// Each member's declared load condition, by id — [`gate::member_load_moment`] over its
 /// kind's channels at its placement (the derivation the `loads` guard reads), the globs
-/// its path-matching channels declare, and the fact its kind cites. A member several kinds
+/// its path-matching channels declare with the home they match from, and the fact its kind cites. A member several kinds
 /// carry takes the condition of its latest moment; one no channel loads is absent.
 fn member_load_conditions(
     by_kind: &BTreeMap<&str, &[Features]>,
@@ -3012,6 +3012,7 @@ fn member_load_conditions(
                 telemetry::LoadCondition {
                     moment,
                     globs,
+                    home: placement.home.unwrap_or_default().to_string(),
                     kind: kind.to_string(),
                     cite: cite.clone(),
                 },

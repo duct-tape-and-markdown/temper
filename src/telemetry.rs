@@ -18,6 +18,9 @@ pub struct LoadCondition {
     pub moment: LoadMoment,
     /// The globs its path-matching channel declares; empty where no glob holds it back.
     pub globs: Vec<String>,
+    /// The directory its globs match from, project-relative: empty for the root, a nested
+    /// member's own subdirectory otherwise.
+    pub home: String,
     /// The kind whose load model the condition is read from.
     pub kind: String,
     /// The fact that kind cites for its load model, where it cites one.
@@ -454,10 +457,18 @@ fn provider_face(
         .join(", ");
     // A glob `globset` cannot compile is treated as matching, so an unreadable pattern
     // never manufactures a disagreement.
+    let unreadable = condition
+        .globs
+        .iter()
+        .any(|glob| crate::glob::compile_glob(glob).is_none());
     let admits = |path: &str| {
-        condition.globs.iter().any(|glob| {
-            crate::glob::compile_glob(glob).is_none_or(|matcher| matcher.is_match(path))
-        })
+        unreadable
+            || crate::glob::globs_reach_from(
+                Path::new(&condition.home),
+                &condition.globs,
+                Path::new(path),
+                false,
+            )
     };
     // Distinct (session, disagreement) pairs, `BTreeSet` for stable output.
     let mut findings: BTreeSet<(&str, String)> = BTreeSet::new();
