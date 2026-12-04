@@ -1,0 +1,32 @@
+{
+  "tag": "DELIVER-LITERAL-GLOB-BASE-IS-ITSELF",
+  "gate": {
+    "kind": "open"
+  },
+  "files": {
+    "edit": [
+      {
+        "path": "src/glob.rs",
+        "description": "literal_base: a wildcard-free glob's base is the glob itself, not its parent"
+      },
+      {
+        "path": "src/deliver.rs",
+        "description": "touches reads literal_base"
+      },
+      {
+        "path": "tests/it/deliver.rs",
+        "description": "the wider-directory case"
+      }
+    ]
+  },
+  "summary": "A directory word delivers a rule whose wildcard-free glob names only a file inside it, since literal_base drops a literal last segment",
+  "per": {
+    "path": "specs/distribution.md",
+    "section": "The placements and their enforcement modes"
+  },
+  "acceptance": "Per shell touch, Touched: a directory wider than a rule's literal base touches no rule, so `sdk` does not touch a rule scoped to `sdk/package.json`, while it still touches one scoped to `sdk/**/*.ts`; cargo gates green.",
+  "tests": [
+    "a directory word wider than a wildcard-free glob touches no rule"
+  ],
+  "notes": "Observed `cd sdk && \u2026` attaching release.md and public-prose.md. glob.rs literal_base takes segments[..len-1] always; deliver.rs touches is its only caller."
+}
