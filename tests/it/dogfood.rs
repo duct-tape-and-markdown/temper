@@ -39,20 +39,24 @@ fn emitted() -> &'static Path {
         let harness = common::tmpdir("dogfood-emit");
         let into = harness.join(".temper");
         common::copy_tree(&checkout().join(".temper"), &into);
-        // The program's declared inputs reach past `.temper/` (an invariant's holder is a
-        // test or source file in the checkout), so the copy carries each one the committed
-        // lock records, or emit refuses them as dangling.
+        // The program's declared inputs and claimed holder files reach past `.temper/` (an
+        // invariant's holder is a test or source file in the checkout), so the copy carries
+        // each one the committed lock records, or emit refuses them as dangling.
         let lock: toml_edit::DocumentMut = fs::read_to_string(checkout().join(".temper/lock.toml"))
             .unwrap()
             .parse()
             .unwrap();
-        let inputs = lock["declaration"]["input"].as_array_of_tables().unwrap();
+        let files: Vec<&str> = ["input", "claim"]
+            .into_iter()
+            .filter_map(|table| lock["declaration"].get(table)?.as_array_of_tables())
+            .flat_map(|rows| rows.iter())
+            .map(|row| row["source_path"].as_str().unwrap())
+            .collect();
         assert!(
-            !inputs.is_empty(),
-            "the dogfood declares holder inputs to carry"
+            !files.is_empty(),
+            "the dogfood declares holder files to carry"
         );
-        for input in inputs {
-            let path = input["source_path"].as_str().unwrap();
+        for path in files {
             let to = harness.join(path);
             fs::create_dir_all(to.parent().unwrap()).unwrap();
             fs::copy(checkout().join(path), &to).unwrap();
