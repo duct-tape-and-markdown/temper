@@ -16,3 +16,9 @@ derive window is 38b1e3f1, d5dd907f, e4532e07, bf05098c — the four the reverte
 tick judged.
 
 Rejected: resetting to HEAD (29d73772) would skip those four spec commits.
+
+Meanwhile (2026-12-04, derive tick at 73f1d995): the four commits' entries are
+filed without touching the cursor (FILE-TOOL-CLAIMS-ITS-PATH,
+HOLDER-CHECK-FILE-CLAIMS-ITS-PATH, EMIT-NAMES-A-DROPPED-FINGERPRINT; 38b1e3f1
+needs none). Once the cursor is reset to 25065224, the next derive tick judges
+that window already filed and advances to bf05098c.
