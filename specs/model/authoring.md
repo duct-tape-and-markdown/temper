@@ -68,14 +68,15 @@ closure that its claims rest on, fingerprinted by the lock like an include's
 target and moved nowhere — no bytes reach the projection. An input's grain
 is the whole file: a line range false-fires on every edit above it, and a
 range found by matching content is mining. A committed file temper does not
-write joins the roster this way: a member whose record temper writes,
-declaring the file as its input.
+write joins the roster by a member's claim on it: an input, whose bytes the
+lock fingerprints, where the claim rests on what the file says, or a
+`{ file }` tool, which claims the path alone.
 
 A **command** the harness runs is one typed reference, a member of the
 shipped `tool` kind (`../builtins.md`), stated once and pointed at by what
 runs it: a package's bin (`{ package, bin }`, its version the lockfile's,
 its path the anchored `.bin` the program's package manager lays out), a
-committed file (`{ file }`, a source joining the roster as an input), or a
+committed file (`{ file }`, claiming its path and never its bytes), or a
 system tool (`{ system }`, claiming presence and no version). Its runners (a
 gate hook, a tap, the typecheck, a script verifier) reach it by declared
 edges, and a command nothing runs is an advisory finding. the program's
