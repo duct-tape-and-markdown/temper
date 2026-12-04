@@ -9,6 +9,48 @@ breaking changes. Releases are small and frequent.
 
 ## [Unreleased]
 
+## [0.0.35] — 2026-12-04
+
+### Upgrading from 0.0.34
+
+Each line is what a 0.0.34 setup may see first, then what to do.
+
+- **Re-emit rewrites every hook command** in `settings.json`: each now
+  carries the stale-engine check below. Commit the change; `install` and
+  `emit` converge the 0.0.34 rendering in place.
+- **`check` and `explain` may judge a nested member differently.** A rule,
+  skill or mention under a subdirectory's own `.claude/` is now judged from
+  that subdirectory, as Claude Code loads it. A finding that read a nested
+  rule's globs from the project root may move or clear.
+
+### Changed
+
+- **A hook whose engine is older than the lock names the fix.** When a
+  gate hook fails and the installed engine differs from the one the lock
+  records, it exits 2 naming both versions and `npm -C .temper install`,
+  instead of a bare usage error such as `unrecognized subcommand`. A
+  working call runs the engine exactly once, as before.
+- **The tap and delivery hooks never exit 2.** On a missing or stale
+  engine they exit 1, so a failing observer can no longer refuse a stop or
+  erase a prompt; the gate hooks beside them name the remedy.
+- **A nested rule's `paths` match from its own subdirectory** in
+  `deliver`, `check` and `explain`, and a nested rule is delivered only
+  for touches under that subdirectory.
+- **A nested skill is listed by its subdirectory alone**: `check` treats
+  it as reachable once any file under that subdirectory is read, whatever
+  its `paths` say. A nested mention target is gated the same way.
+
+### Fixed
+
+- **`deliver` no longer re-attaches rules the agent already holds** after
+  several rules load at once. Concurrent loads lost each other's entries;
+  each update now holds a per-session lock.
+- **A directory word no longer delivers a rule scoped to a file in it.**
+  `cd sdk && …` delivered a rule scoped only to `sdk/package.json`; a glob
+  with no wildcard is now its own base.
+- **`explain` joins a tapped load to the right member** for a nested rule,
+  and a load no member names joins none instead of a wrong one.
+
 ## [0.0.34] — 2026-12-03
 
 ### Upgrading from 0.0.33
