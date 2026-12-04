@@ -1,0 +1,44 @@
+{
+  "tag": "TAP-AND-DELIVERY-NEVER-EXIT-TWO",
+  "gate": {
+    "kind": "open"
+  },
+  "files": {
+    "edit": [
+      {
+        "path": "src/install.rs",
+        "description": "tap_hook_command and render_delivery_handler stop sharing render_gate_command's exit-2 probe and stale-engine check; today's exit-2 tap/deliver bytes join the retired renderings so a re-run converges"
+      },
+      {
+        "path": "tests/it/install.rs",
+        "description": "the stale-engine and missing-binary cases over the tap and delivery commands"
+      },
+      {
+        "path": "tests/it/emit.rs",
+        "description": "tap and delivery rendering expectations"
+      },
+      {
+        "path": "examples/base-harness/.claude/settings.json",
+        "description": "re-emitted delivery commands"
+      },
+      {
+        "path": "examples/base-harness/.temper/lock.toml",
+        "description": "re-emitted fingerprints"
+      }
+    ]
+  },
+  "summary": "Render the tap and delivery hook commands with no exit 2 on a missing or stale engine; only the gate hooks keep the loud refusal",
+  "per": {
+    "path": "specs/distribution.md",
+    "section": "The placements and their enforcement modes"
+  },
+  "acceptance": "Over a missing binary or an engine whose release differs from the lock's, the tap and delivery commands exit non-2; session-start and guard still exit 2 naming the install; a re-run converges the 0.0.35 exit-2 tap/deliver renderings; cargo gates green.",
+  "tests": [
+    "a tap hook over a stale engine does not exit 2",
+    "a delivery hook over a stale engine does not exit 2",
+    "a tap hook over a missing binary does not exit 2",
+    "a delivery hook over a missing binary does not exit 2",
+    "a re-run converges an exit-2 tap or delivery rendering to the current one"
+  ],
+  "notes": "Spec 302f20de amends the fail-loud paragraph under this heading (gate hooks only; observers never exit 2); pipeline.md 'Telemetry' already holds the tap to exit zero. feaa8d22 routed Tap and Deliver through render_gate_command, so both inherited probed(.., 2) and stale_engine_check. drift.rs:1523/1607 call these renderers; signatures should not move."
+}
