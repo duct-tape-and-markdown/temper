@@ -291,6 +291,35 @@ fn a_grep_over_a_directory_wider_than_a_rule_s_base_attaches_nothing() {
 }
 
 #[test]
+fn a_subdirectory_s_own_rule_does_not_attach_for_a_path_outside_that_subdirectory_its_globs_match()
+{
+    const NESTED_BODY: &str = "# Web conventions\n\nNested rule body.\n";
+    let project = Project::new("deliver-nested-rule");
+    common::write_sibling(
+        &project.root,
+        "apps/web/.claude/rules/web.md",
+        &format!("---\npaths:\n  - \"**/*.rs\"\n---\n{NESTED_BODY}"),
+    );
+    common::write_sibling(&project.root, "apps/web/src/main.rs", "fn main() {}\n");
+
+    // The root path matches the nested rule's globs, but lies outside its subdirectory:
+    // only the root rule attaches.
+    let (ok, context) = project.deliver(&project.grep("src/lib.rs", None));
+    assert!(ok);
+    let context = assert_attaches_rust_rule(context.as_deref());
+    assert!(
+        !context.contains(NESTED_BODY),
+        "a nested rule never attaches outside its subdirectory: {context}"
+    );
+
+    // A path beneath the subdirectory still reaches it.
+    let (ok, context) = project.deliver(&project.grep("apps/web/src/main.rs", None));
+    assert!(ok);
+    let context = context.expect("the nested rule attaches inside its subdirectory");
+    assert!(context.contains(NESTED_BODY), "{context}");
+}
+
+#[test]
 fn a_delivery_whose_payload_does_not_parse_attaches_nothing_and_exits_zero() {
     let project = Project::new("deliver-garbage");
     for payload in ["not json", "{\"hook_event_name\":\"PostToolUse\"}", ""] {
