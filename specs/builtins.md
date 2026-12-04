@@ -52,7 +52,16 @@ temper's own `dial` and `requirement`. The file members:
   name is prefixed by its subdirectory's segments, each joined with `:`
   (`apps:web:deploy`). A skill's own `paths` gate its listing, never its
   body: the skill joins the listing once a matching file is read, and loads
-  only when invoked. After compaction a recently read supporting document
+  only when invoked. A nested skill's listing is gated by its subdirectory
+  alone: it joins the listing once any file beneath the directory that holds
+  its `.claude/` is read, whatever its `paths` say, and its `paths` gate
+  nothing (probed against Claude Code 2.1.336, 2026-12-04: under
+  `apps/web/.claude/skills/`, globs `src/**/*.rs`, `apps/web/src/**/*.rs`
+  and `zzz/**` each list on a read of `apps/web/src/x.rs`, `src/**/*.rs`
+  also on `apps/web/docs/a.md`, and none on the root's `src/x.rs`; the
+  listing reads "applies when working on files under apps/web/"). A judge of
+  a nested skill's reach reads its subdirectory, never its globs.
+  After compaction a recently read supporting document
   returns verbatim beside the summary, and an older one as a reference to
   re-read (probed against Claude Code 2.1.332, 2026-11-26;
   github.com/anthropics/claude-code/issues/91689; the docs are silent). The
