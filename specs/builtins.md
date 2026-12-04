@@ -110,6 +110,13 @@ temper's own `dial` and `requirement`. The file members:
   loads when a matching file is read, never on a search hit: a Grep or Glob
   match on its paths loads nothing (probed against Claude Code 2.1.332,
   2026-11-26; the docs are silent).
+  A nested rule's `paths` match against the directory that holds its
+  `.claude/`, never the project root: under `apps/web/.claude/rules/`,
+  `src/**/*.rs` loads on a read of `apps/web/src/x.rs` and not of the root's
+  `src/x.rs`, and `apps/web/src/**/*.rs` loads on neither (probed against
+  Claude Code 2.1.336, 2026-12-04, an `InstructionsLoaded` hook as the
+  record; the docs are silent). Anything that judges a nested rule's reach
+  matches its globs from that directory.
 - **memory** — a `CLAUDE.md`-family file, loaded whole at launch, with no
   frontmatter: the entire file is prose. `CLAUDE.local.md`, loaded beside
   the `CLAUDE.md` of its directory and treated the same way
