@@ -32,3 +32,11 @@ Where the fix belongs: serialize the held file's read-modify-write. One way
 is an exclusive lock on the store (`std::fs::File::lock`, stable since
 Rust 1.89). Another is an append-only record that the next read folds. A
 pin needs parallel `InstructionsLoaded` firings against one session.
+
+## Second instance, temper's own session
+
+The race reproduced in an interactive temper session, abf3f099. After its
+compaction, four files reloaded between 2026-12-04T03:27:54.602083Z and
+.602209Z: CLAUDE.md, collaboration.md, the user CLAUDE.md and
+CLAUDE.local.md. The tap recorded all four. The session's held file
+afterwards listed only `CLAUDE.local.md`, the last of the four by timestamp.
