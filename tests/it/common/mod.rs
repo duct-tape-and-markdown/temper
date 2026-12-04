@@ -271,7 +271,7 @@ function __typecheckedHarness(init) {{
 }
 
 /// `lock_text` without the rows [`typechecked`]'s splice adds — the fixture tool's
-/// root-hosted member, its declaring source, its root runs edge and its file's input, the
+/// root-hosted member, its declaring source, its root runs edge and its file's claim, the
 /// project's root input, and the typecheck row naming them — for a
 /// compare against a lock the splice never touched. A family left empty goes whole.
 pub fn without_fixture_typecheck_rows(lock_text: &str) -> String {
@@ -292,7 +292,7 @@ pub fn without_fixture_typecheck_rows(lock_text: &str) -> String {
     }
     let fixture_key = FIXTURE_TSC_ADDRESS.rsplit('/').next().unwrap();
     type Spliced<'a> = &'a dyn Fn(&Table) -> bool;
-    let families: [(&str, Spliced); 4] = [
+    let families: [(&str, Spliced); 5] = [
         ("member_source", &|row| {
             row["member"].as_str() == Some(FIXTURE_TSC_ADDRESS)
         }),
@@ -305,10 +305,11 @@ pub fn without_fixture_typecheck_rows(lock_text: &str) -> String {
                 && row["key"].as_str() == Some(fixture_key)
         }),
         ("input", &|row| {
-            let member = row["member"].as_str();
-            member == Some(FIXTURE_TSC_ADDRESS)
-                || (member == Some("root")
-                    && row["source_path"].as_str() == Some(".temper/tsconfig.json"))
+            row["member"].as_str() == Some("root")
+                && row["source_path"].as_str() == Some(".temper/tsconfig.json")
+        }),
+        ("claim", &|row| {
+            row["member"].as_str() == Some(FIXTURE_TSC_ADDRESS)
         }),
     ];
     for (family, spliced) in families {

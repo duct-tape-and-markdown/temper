@@ -761,7 +761,7 @@ function toolMember(init: ToolInit = TEMPER_TOOL): Member {
     }
   }
   // An installed file is per machine and uncommitted (pnpm's `.bin` shim embeds the
-  // checkout's absolute path), so its fingerprint holds only in the emitting checkout.
+  // checkout's absolute path), so the repository never carries it.
   if ("file" in variant && variant.file.split(/[\\/]/).includes("node_modules")) {
     throw new Error(
       `tool: \`${variant.file}\` runs through a \`node_modules\` directory, which a package manager installs per machine — ` +

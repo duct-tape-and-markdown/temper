@@ -977,6 +977,7 @@ pub(crate) fn write_rollup(
     write_source_deps(&mut doc, INCLUDE_FAMILY, source_deps.includes);
     write_source_deps(&mut doc, INPUT_FAMILY, source_deps.inputs);
     write_source_deps(&mut doc, MODULE_FAMILY, source_deps.modules);
+    write_path_claims(&mut doc, source_deps.claims);
     write_layout_prose(&mut doc, layout_prose);
     write_layout_sources(&mut doc, layout_sources);
 
@@ -2662,10 +2663,7 @@ pub fn emit(
             &harness_root,
         )?);
     }
-    input_rows.extend(resolve_tool_files(
-        &payload.declarations.nested_members,
-        &harness_root,
-    )?);
+    let claim_rows = resolve_tool_files(&payload.declarations.nested_members, &harness_root)?;
     let module_rows = resolve_modules(&payload.declarations.modules, &harness_root)?;
 
     let mut projections = Vec::with_capacity(payload.members.len());
@@ -3236,6 +3234,7 @@ pub fn emit(
                 includes: &include_rows,
                 inputs: &input_rows,
                 modules: &module_rows,
+                claims: &claim_rows,
             },
             &layout_prose_rows,
             &layout_source_rows,
@@ -4290,39 +4289,69 @@ use crate::tool::{
     TOOL_SYSTEM_LEAF,
 };
 
-/// Fingerprint each root-hosted `{ file }` tool's script as the tool's declared `input`:
-/// the path is stated once, on the tool, and the file joins the roster through it —
-/// claimed by its tool, and its moved bytes the input's drift. The path is the harness
-/// root's, where the command that runs it resolves it, so it reads as a harness-relative
-/// path and never against a stating module. A tool naming a file that is not there
-/// refuses exactly as any dangling input does.
+/// Claim each root-hosted `{ file }` tool's script by its path: the file joins the roster
+/// through its tool, and its bytes are fingerprinted nowhere, so an edit that leaves the
+/// command where it was leaves the lock fresh. The path is the harness root's, where the
+/// command that runs it resolves it, never a stating module's.
 ///
 /// # Errors
 /// Returns [`DriftError::DanglingImport`] when a tool's file does not exist, or
-/// [`DriftError::Read`] when it exists but cannot be read.
+/// [`DriftError::Read`] when its presence cannot be read.
 fn resolve_tool_files(
     rows: &[NestedMemberRow],
     harness_root: &Path,
-) -> Result<Vec<LayoutImportRow>, DriftError> {
-    let no_members = BTreeMap::new();
-    let mut resolved = Vec::new();
-    for row in rows {
-        if row.kind != TOOL_KIND || row.host != contract::ROOT_OWNER {
-            continue;
-        }
-        let Some(file) = row
-            .leaves
-            .get(TOOL_FILE_LEAF)
-            .and_then(crate::extract::Leaf::text)
-        else {
-            continue;
-        };
-        let member = crate::member_address::nested_address(&row.host, &row.kind, &row.key);
-        let (input, _bytes) =
-            resolve_source_dependency(&member, file, Path::new("."), harness_root, &no_members)?;
-        resolved.push(input);
+) -> Result<Vec<PathClaimRow>, DriftError> {
+    rows.iter()
+        .filter(|row| row.kind == TOOL_KIND && row.host == contract::ROOT_OWNER)
+        .filter_map(|row| {
+            let file = row
+                .leaves
+                .get(TOOL_FILE_LEAF)
+                .and_then(crate::extract::Leaf::text)?;
+            let member = crate::member_address::nested_address(&row.host, &row.kind, &row.key);
+            Some(resolve_path_claim(&member, file, harness_root))
+        })
+        .collect()
+}
+
+/// Resolve `member`'s claim on the harness-relative `path` into its lock row, refusing a
+/// path with no file behind it: a claim records where the file is, never what it says.
+///
+/// # Errors
+/// Returns [`DriftError::DanglingImport`] when no file is at the path, or
+/// [`DriftError::Read`] when its presence cannot be read.
+fn resolve_path_claim(
+    member: &str,
+    path: &str,
+    harness_root: &Path,
+) -> Result<PathClaimRow, DriftError> {
+    let resolved = crate::path::normalize_path(Path::new(path));
+    let disk_path = harness_root.join(&resolved);
+    match claimed_file_present(&disk_path) {
+        Ok(true) => Ok(PathClaimRow {
+            member: member.to_string(),
+            source_path: HarnessRelativePath::from_path(&resolved),
+        }),
+        Ok(false) => Err(DriftError::DanglingImport {
+            member: member.to_string(),
+            import: path.to_string(),
+            path: disk_path,
+        }),
+        Err(source) => Err(DriftError::Read {
+            path: disk_path,
+            source,
+        }),
     }
-    Ok(resolved)
+}
+
+/// Whether a regular file stands at `path` — the one presence test a path claim is
+/// resolved at emit and judged at `check` by, so the two never disagree on what counts.
+fn claimed_file_present(path: &Path) -> std::io::Result<bool> {
+    match std::fs::metadata(path) {
+        Ok(meta) => Ok(meta.is_file()),
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(err) => Err(err),
+    }
 }
 
 /// Fingerprint every local module the program's run loaded that its repository tracks
@@ -5444,9 +5473,9 @@ pub struct LayoutImportRow {
     pub import_hash: String,
 }
 
-/// The four source-dependency families one emit pass derived, gathered for the lock
-/// write ([`write_rollup`]). Named rather than positional: every family is the same
-/// `LayoutImportRow` slice, so three adjacent parameters would swap silently.
+/// The source-dependency families one emit pass derived, gathered for the lock write
+/// ([`write_rollup`]). Named rather than positional: the fingerprinted families are the
+/// same `LayoutImportRow` slice, so adjacent parameters would swap silently.
 pub(crate) struct SourceDeps<'a> {
     /// The layout sources' `import` regions.
     pub(crate) layout_imports: &'a [LayoutImportRow],
@@ -5456,6 +5485,95 @@ pub(crate) struct SourceDeps<'a> {
     pub(crate) inputs: &'a [LayoutImportRow],
     /// The local modules the program's run loaded, owned by the root member.
     pub(crate) modules: &'a [LayoutImportRow],
+    /// The committed files members claim by path alone.
+    pub(crate) claims: &'a [PathClaimRow],
+}
+
+/// One member's claim on a committed file by its path alone: the file joins the roster
+/// through the member, and the lock records where it is and never its bytes, so an edit
+/// to it moves nothing and only its absence is a finding. A member whose claim rests on
+/// what the file says declares it as an input instead, which the lock fingerprints.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PathClaimRow {
+    /// The claiming member's whole address.
+    pub member: String,
+    /// The claimed file's path, relative to the harness root.
+    pub source_path: HarnessRelativePath,
+}
+
+/// The lock family path claims ride under.
+const PATH_CLAIM_FAMILY: &str = "claim";
+
+/// Write the path claims into a lock document's `[declaration]` table as
+/// `[[declaration.claim]]`, in emit order; an empty set writes nothing.
+fn write_path_claims(doc: &mut DocumentMut, rows: &[PathClaimRow]) {
+    if rows.is_empty() {
+        return;
+    }
+    let Some(table) = declaration_table_mut(doc) else {
+        return;
+    };
+    let mut array = ArrayOfTables::new();
+    for row in rows {
+        let mut entry = Table::new();
+        entry["member"] = value(row.member.clone());
+        entry["source_path"] = value(String::from(row.source_path.clone()));
+        array.push(entry);
+    }
+    table.insert(PATH_CLAIM_FAMILY, Item::ArrayOfTables(array));
+}
+
+/// Every path-claim row from an already-parsed lock document — the committed files that
+/// joined the roster by a member's claim on their path.
+///
+/// # Errors
+///
+/// Returns a [`DriftError::LockRow`] if a present row is malformed.
+pub fn path_claims_from_doc(doc: &DocumentMut) -> Result<Vec<PathClaimRow>, DriftError> {
+    let Some(table) = doc.get(DECLARATION_TABLE).and_then(Item::as_table_like) else {
+        return Ok(Vec::new());
+    };
+    Ok(family(table, PATH_CLAIM_FAMILY, |row| {
+        Ok(PathClaimRow {
+            member: req_str(row, "member")?,
+            source_path: HarnessRelativePath::new(req_str(row, "source_path")?),
+        })
+    })?)
+}
+
+/// The `check` findings for path claims whose file has gone: one per claim, indicting the
+/// claiming member under `clause`. A claim records no bytes, so presence is all it judges.
+///
+/// # Errors
+///
+/// Returns a [`DriftError`] if a present row is malformed or a claimed path's presence
+/// cannot be read.
+fn gone_path_claims_from_doc(
+    doc: &DocumentMut,
+    harness_root: &Path,
+    clause: &contract::Clause,
+) -> Result<Vec<MemberFinding>, DriftError> {
+    let mut findings = Vec::new();
+    for row in path_claims_from_doc(doc)? {
+        let disk_path = harness_root.join(&row.source_path);
+        let present = claimed_file_present(&disk_path).map_err(|source| DriftError::Read {
+            path: disk_path,
+            source,
+        })?;
+        if present {
+            continue;
+        }
+        let message = format!(
+            "claimed file `{}` (claimed by `{}`) is gone — restore it, or point the member's \
+             claim at where it now is and re-emit",
+            row.source_path, row.member
+        );
+        findings.push(MemberFinding {
+            finding: crate::check::Diagnostic::from_clause(clause, &*row.source_path, message),
+            member: row.member,
+        });
+    }
+    Ok(findings)
 }
 
 /// The root lock key naming the engine version that wrote the file. Root-level, not a
@@ -5875,12 +5993,13 @@ fn source_dep_stale_members_from_doc(
 }
 
 /// Every source-dependency drift finding over an already-parsed lock — fingerprinted
-/// layout imports, prose includes, declared inputs and program modules, in that order —
-/// each paired with the member its row records as the referencer.
+/// layout imports, prose includes, declared inputs and program modules, then path claims
+/// whose file has gone — each paired with the member its row records as the referencer.
 ///
 /// # Errors
 ///
-/// Returns a [`DriftError`] if a present row in any of the four families is malformed.
+/// Returns a [`DriftError`] if a present row in any family is malformed, or a claimed
+/// path's presence cannot be read.
 pub fn source_dependency_stale_members_from_doc(
     doc: &DocumentMut,
     harness_root: &Path,
@@ -5902,6 +6021,7 @@ pub fn source_dependency_stale_members_from_doc(
             clause,
         )?);
     }
+    findings.extend(gone_path_claims_from_doc(doc, harness_root, clause)?);
     Ok(findings)
 }
 
@@ -9428,6 +9548,7 @@ mod tests {
                 includes: &import,
                 inputs: &import,
                 modules: &import,
+                claims: &[],
             },
             &[LayoutProseRow {
                 member: "spec:intent".to_string(),

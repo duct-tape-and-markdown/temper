@@ -2111,7 +2111,8 @@ fn manifest_path(kind: &CustomKind) -> Option<HarnessRelativePath> {
 ///   the `emit_hash` the lock recorded;
 /// - the **source-dependency** half of the same clause
 ///   ([`drift::source_dependency_stale_members_from_doc`], the door `check` takes), re-hashing each
-///   fingerprinted layout import, prose include and declared input;
+///   fingerprinted layout import, prose include and declared input, and asking each path
+///   claim whether its file is still there;
 /// - the **locus** half of its `locus-declared` clause
 ///   ([`drift::undeclared_locus_members`]), asking the lock's emit-owned paths
 ///   about every document sitting at a governed locus `loci` names;

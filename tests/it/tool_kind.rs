@@ -123,8 +123,9 @@ fn a_hook_handler_reaches_the_file_tool_it_runs() {
         "the lock carries the handler's edge to its tool: {lock}"
     );
     assert!(
-        lock.contains("source_path = \".claude/hooks/check.sh\""),
-        "the tool's file is a fingerprinted input: {lock}"
+        lock.contains("[[declaration.claim]]")
+            && lock.contains("source_path = \".claude/hooks/check.sh\""),
+        "the tool claims its file's path: {lock}"
     );
 
     let run = common::check_in(&harness, &["."], Some("github"));
@@ -160,7 +161,95 @@ fn a_file_tool_naming_a_missing_script_refuses_at_emit() {
     let (_harness, into) = common::wire_sdk_harness("tool-hook-missing", HOOK_SCRIPT_PROGRAM);
     assert!(
         drift::emit_program(&into, EmitOptions::default()).is_err(),
-        "a `{{ file }}` tool's script is a declared input, so a missing one refuses"
+        "a `{{ file }}` tool claims a path, so a missing script refuses"
+    );
+}
+
+/// The lock a hook-script program emits over a present `.claude/hooks/check.sh`, with the
+/// harness it was emitted into.
+fn emit_hook_script(label: &str) -> (PathBuf, String) {
+    common::ensure_sdk_built();
+    let (harness, into) = common::wire_sdk_harness(label, HOOK_SCRIPT_PROGRAM);
+    common::write_sibling(&harness, ".claude/hooks/check.sh", "#!/bin/sh\nexit 0\n");
+    drift::emit_program(&into, EmitOptions::default()).unwrap();
+    let lock = std::fs::read_to_string(into.join("lock.toml")).unwrap();
+    (harness, lock)
+}
+
+#[test]
+fn a_file_tool_s_script_carries_no_input_row_in_the_lock() {
+    let (_harness, lock) = emit_hook_script("tool-script-no-input");
+    let doc: toml_edit::DocumentMut = lock.parse().unwrap();
+    let claims = drift::path_claims_from_doc(&doc).unwrap();
+    assert!(
+        claims
+            .iter()
+            .any(|claim| &*claim.source_path == ".claude/hooks/check.sh"
+                && claim.member == "root/tool/check.sh"),
+        "the tool's claim is on the lock: {lock}"
+    );
+    assert!(
+        drift::inputs_from_doc(&doc)
+            .unwrap()
+            .iter()
+            .all(|input| &*input.source_path != ".claude/hooks/check.sh"),
+        "the script is fingerprinted as no input: {lock}"
+    );
+    assert!(
+        !lock
+            .split("[[")
+            .any(|row| row.contains(".claude/hooks/check.sh") && row.contains("import_hash")),
+        "no row fingerprints the script's bytes: {lock}"
+    );
+}
+
+#[test]
+fn an_edit_to_a_file_tool_s_script_leaves_check_without_a_stale_finding() {
+    let (harness, _lock) = emit_hook_script("tool-script-edited");
+    let clean = common::check_in(&harness, &["."], Some("github"));
+    assert!(
+        common::findings_for(&clean.findings(), "root.fresh").is_empty(),
+        "the freshly emitted harness is fresh: {}",
+        clean.output
+    );
+    common::write_sibling(
+        &harness,
+        ".claude/hooks/check.sh",
+        "#!/bin/sh\necho edited\n",
+    );
+
+    let run = common::check_in(&harness, &["."], Some("github"));
+    let findings = run.findings();
+    assert!(
+        common::findings_for(&findings, "root.fresh")
+            .iter()
+            .all(|line| !line.contains("check.sh")),
+        "an edit to the script moves no fingerprint: {}",
+        run.output
+    );
+    assert!(
+        common::findings_for(&findings, "tool.degree").is_empty(),
+        "the tool is still judged, and still run: {}",
+        run.output
+    );
+}
+
+#[test]
+fn check_reports_a_file_tool_whose_script_has_gone() {
+    let (harness, _lock) = emit_hook_script("tool-script-gone");
+    std::fs::remove_file(harness.join(".claude/hooks/check.sh")).unwrap();
+
+    let run = common::check_in(&harness, &["."], Some("github"));
+    let findings = run.findings();
+    let fresh = common::findings_for(&findings, "root.fresh");
+    assert!(
+        fresh
+            .iter()
+            .any(|line| line.contains(".claude/hooks/check.sh")
+                && line.contains("root/tool/check.sh")
+                && line.contains("is gone")),
+        "a claimed script that has gone is a finding naming its claimant: {}",
+        run.output
     );
 }
 
@@ -209,7 +298,7 @@ fn the_settings_status_line_reaches_the_file_tool_it_runs() {
         common::findings_for(&findings, "coverage.unclaimed-entry")
             .iter()
             .all(|line| !line.contains("statusline.sh")),
-        "the script is the tool's input, so it is claimed: {}",
+        "the tool claims the script, so it is claimed: {}",
         run.output
     );
 }

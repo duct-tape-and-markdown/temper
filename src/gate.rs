@@ -1579,16 +1579,21 @@ fn gate_counted(
             .or_default() += unrepresented;
     }
     // A file is claimed by whatever reaches it from the roster: a memory import's target
-    // by its importer, and a declared input — a `{ file }` tool's script among them — by
-    // the member declaring it, since that is how a committed file temper does not write
-    // joins the roster.
+    // by its importer, a declared input by the member declaring it, and a path claim by
+    // its claimant, since that is how a committed file temper does not write joins the
+    // roster.
     let mut claimed_files: BTreeSet<std::path::PathBuf> =
         import_reached_files.keys().cloned().collect();
-    claimed_files.extend(
-        drift::inputs_from_doc(&lock_doc)?
-            .into_iter()
-            .map(|input| crate::path::normalize_path(&harness_root.join(&*input.source_path))),
-    );
+    let claimed_paths = drift::inputs_from_doc(&lock_doc)?
+        .into_iter()
+        .map(|input| input.source_path)
+        .chain(
+            drift::path_claims_from_doc(&lock_doc)?
+                .into_iter()
+                .map(|claim| claim.source_path),
+        );
+    claimed_files
+        .extend(claimed_paths.map(|path| crate::path::normalize_path(&harness_root.join(&*path))));
     let checked = coverage_note::checked_total(&member_counts, &nested_member_counts);
     diagnostics.extend(coverage_note::check(
         discovery,
@@ -1664,8 +1669,9 @@ fn gate_counted(
 
     // The source-dependency half of the same `fresh` clause: a fingerprinted
     // layout-import, composed-prose include, declared-input or program-module target whose
-    // bytes no longer match the lock — the target moved and `emit` has not re-run. All
-    // read the pre-parsed lock document, so another family costs no read and no parse.
+    // bytes no longer match the lock — the target moved and `emit` has not re-run — and a
+    // path claim whose file has gone. All read the pre-parsed lock document, so another
+    // family costs no read and no parse.
     if let Some(clause) = fresh_clause {
         diagnostics.extend(fresh_findings(
             drift::source_dependency_stale_members_from_doc(
