@@ -42,7 +42,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      # The toolchain the loop's gates run on this repository's build host. A
+      # newer clippy adds lints the ship never saw, so CI would refuse code the
+      # ship passed. Move this pin with the host's toolchain.
+      - uses: dtolnay/rust-toolchain@1.96.0
         with:
           components: rustfmt, clippy
       - uses: pnpm/action-setup@v4
