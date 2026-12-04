@@ -33,3 +33,40 @@ jobs:
           cargo run --quiet -- check --reporter github
           cargo run --quiet -- emit --frozen
           git diff --exit-code
+
+  # The build gates the loop's ship runs, read from `.flume/declaration.ts` by
+  # `scripts/gates.mjs` rather than copied, so CI and the loop cannot drift. A
+  # commit that reaches main without a ship (a hand-landed fix, an operator
+  # re-emit) is tested here and nowhere else.
+  loop-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The toolchain the loop's gates run on this repository's build host. A
+      # newer clippy adds lints the ship never saw, so CI would refuse code the
+      # ship passed. Move this pin with the host's toolchain.
+      - uses: dtolnay/rust-toolchain@1.96.0
+        with:
+          components: rustfmt, clippy
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install the flume declaration's package and build the SDK
+        run: |
+          pnpm install --frozen-lockfile
+          npm --prefix sdk ci
+          npm --prefix sdk run build
+          npm --prefix .temper ci
+      - name: Run every build gate the declaration lists
+        run: |
+          mapfile -t gates < <(node scripts/gates.mjs)
+          [ "${#gates[@]}" -gt 0 ] || { echo "no build gates read from .flume/declaration.ts"; exit 1; }
+          failed=()
+          for gate in "${gates[@]}"; do
+            echo "::group::$gate"
+            bash -c "$gate" || failed+=("$gate")
+            echo "::endgroup::"
+          done
+          for gate in "${failed[@]}"; do echo "::error::gate failed: $gate"; done
+          [ "${#failed[@]}" -eq 0 ]
