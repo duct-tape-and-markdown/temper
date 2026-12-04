@@ -1233,7 +1233,10 @@ fn an_emitted_delivery_hook_runs_temper_deliver_at_the_project() {
         handler("Bash|Grep"),
         serde_json::json!({
             "type": "command",
-            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 1; command -v ./.temper/node_modules/.bin/temper >/dev/null 2>&1 || { echo \"./.temper/node_modules/.bin/temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 2; } && ./.temper/node_modules/.bin/temper deliver ."
+            "command": format!(
+                "cd \"${{CLAUDE_PROJECT_DIR:-.}}\" || exit 1; command -v ./.temper/node_modules/.bin/temper >/dev/null 2>&1 || {{ echo \"./.temper/node_modules/.bin/temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 2; }} && {}",
+                common::gate_run("./.temper/node_modules/.bin/temper", "deliver .")
+            )
         })
     );
     let guard = handler("Bash");
@@ -1241,7 +1244,7 @@ fn an_emitted_delivery_hook_runs_temper_deliver_at_the_project() {
         guard["command"]
             .as_str()
             .unwrap()
-            .ends_with("temper guard ."),
+            .contains("temper guard . && exit 0;"),
         "{guard}"
     );
     assert_eq!(guard["onFailure"], "block");
@@ -1262,7 +1265,10 @@ fn a_tap_hook_command_is_anchored_at_the_project() {
 
     assert_eq!(
         projected_tap_command(&harness),
-        "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 1; command -v ./.temper/node_modules/.bin/temper >/dev/null 2>&1 || { echo \"./.temper/node_modules/.bin/temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 2; } && ./.temper/node_modules/.bin/temper tap ."
+        format!(
+            "cd \"${{CLAUDE_PROJECT_DIR:-.}}\" || exit 1; command -v ./.temper/node_modules/.bin/temper >/dev/null 2>&1 || {{ echo \"./.temper/node_modules/.bin/temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 2; }} && {}",
+            common::gate_run("./.temper/node_modules/.bin/temper", "tap .")
+        )
     );
 }
 
@@ -1279,7 +1285,10 @@ fn a_tap_runs_the_command_of_its_declarations_tool() {
     .unwrap();
     assert_eq!(
         projected_tap_command(&harness),
-        "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 1; command -v ./bin/temper >/dev/null 2>&1 || { echo \"./bin/temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 2; } && ./bin/temper tap ."
+        format!(
+            "cd \"${{CLAUDE_PROJECT_DIR:-.}}\" || exit 1; command -v ./bin/temper >/dev/null 2>&1 || {{ echo \"./bin/temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 2; }} && {}",
+            common::gate_run("./bin/temper", "tap .")
+        )
     );
 
     let (harness, into) = tool_workspace("tap-hook-system-tool");
@@ -1435,12 +1444,18 @@ fn a_gate_hook_runs_the_command_of_the_tool_it_reaches() {
     // Every gate hook probes, names and runs the script its tool states — resolved at the
     // project root as itself rather than looked up on the PATH.
     let (manifest, [session_start, guard, post_guard]) = projected_gate_commands(&harness);
-    let probe = "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 1; command -v ./bin/temper >/dev/null 2>&1 || { echo \"./bin/temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 2; } && ./bin/temper";
+    let probe = "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 1; command -v ./bin/temper >/dev/null 2>&1 || { echo \"./bin/temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 2; } && ";
     assert_eq!(
         session_start,
-        format!("{probe} check . --reporter session-start")
+        format!(
+            "{probe}{}",
+            common::gate_run("./bin/temper", "check . --reporter session-start")
+        )
     );
-    assert_eq!(guard, format!("{probe} guard ."));
+    assert_eq!(
+        guard,
+        format!("{probe}{}", common::gate_run("./bin/temper", "guard ."))
+    );
     assert_eq!(post_guard, guard, "both guard edges run the one command");
 
     // The seam's reserved key is consumed, never projected.
@@ -1488,7 +1503,7 @@ fn a_gate_hook_declaring_no_tool_runs_the_temper_package_bins_anchored_path() {
         temper::install::gate_hook_command("SessionStart", DEFAULT_PROGRAM).unwrap();
     assert_eq!(session_start, expected_session_start);
     assert!(
-        session_start.contains("&& ./.temper/node_modules/.bin/temper check ."),
+        session_start.contains("&& { ./.temper/node_modules/.bin/temper check ."),
         "{session_start}"
     );
     let expected_guard = temper::install::gate_hook_command("PreToolUse", DEFAULT_PROGRAM).unwrap();

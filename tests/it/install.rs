@@ -307,10 +307,150 @@ fn a_rendered_gate_command_whose_binary_cannot_be_found_names_how_to_install_tem
     }
 }
 
-/// `current` as the retired engine rendering spelled it: the same probe and verb, but the
-/// missing-binary branch exits 127 and names no install command.
+/// The represented bin a stale-engine case runs, project-root-relative.
+#[cfg(unix)]
+const STALE_ENGINE_BIN: &str = "./.temper/node_modules/.bin/temper";
+
+/// A project whose lock records engine `locked` and whose bin is a stand-in engine
+/// reporting `temper <version>` to `-V`, failing every other call with `exit` and a usage
+/// error on stderr, and logging each call's arguments to `calls.log`.
+#[cfg(unix)]
+fn stale_engine_project(label: &str, locked: &str, version: &str, exit: u8) -> PathBuf {
+    use std::os::unix::fs::PermissionsExt;
+    let root = common::tmpdir(label).canonicalize().unwrap();
+    let bin = root.join(STALE_ENGINE_BIN);
+    fs::create_dir_all(bin.parent().unwrap()).unwrap();
+    fs::write(
+        root.join(".temper").join("lock.toml"),
+        format!("engine = \"{locked}\"\n\n[[memory]]\nname = \"CLAUDE\"\n"),
+    )
+    .unwrap();
+    fs::write(
+        &bin,
+        format!(
+            "#!/bin/sh\necho \"$*\" >> calls.log\nif [ \"$1\" = -V ]; then echo \"temper {version}\"; exit 0; fi\necho \"error: unrecognized subcommand '$1'\" >&2\nexit {exit}\n"
+        ),
+    )
+    .unwrap();
+    fs::set_permissions(&bin, fs::Permissions::from_mode(0o755)).unwrap();
+    root
+}
+
+/// The delivery hook's command at the stale-engine bin, as emit renders it.
+#[cfg(unix)]
+fn stale_engine_delivery_command() -> String {
+    let mut handler = serde_json::Map::new();
+    install::render_delivery_handler(STALE_ENGINE_BIN, &mut handler);
+    handler["command"].as_str().unwrap().to_owned()
+}
+
+/// Runs `command` through `sh -c` from `root`'s `sub/`, anchored at `root`; yields the exit
+/// code and stderr.
+#[cfg(unix)]
+fn run_hook(command: &str, root: &Path) -> (Option<i32>, String) {
+    let cwd = root.join("sub");
+    fs::create_dir_all(&cwd).unwrap();
+    let output = Command::new("/bin/sh")
+        .arg("-c")
+        .arg(command)
+        .current_dir(&cwd)
+        .env("CLAUDE_PROJECT_DIR", root)
+        .stdin(std::process::Stdio::null())
+        .output()
+        .unwrap();
+    (
+        output.status.code(),
+        String::from_utf8_lossy(&output.stderr).into_owned(),
+    )
+}
+
+#[cfg(unix)]
+#[test]
+fn a_guard_hook_whose_engine_fails_at_a_version_other_than_the_lock_records_exits_2_naming_both_versions_and_the_install()
+ {
+    let root = stale_engine_project("stale-engine-guard", "0.0.34", "0.0.28", 1);
+    let command = install::gate_hook_command("PreToolUse", STALE_ENGINE_BIN).unwrap();
+    let (code, stderr) = run_hook(&command, &root);
+    assert_eq!(code, Some(2), "the blocking exit: {stderr}");
+    for needle in ["0.0.28", "0.0.34", "npm -C .temper install"] {
+        assert!(stderr.contains(needle), "names `{needle}`: {stderr}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_delivery_hook_whose_engine_fails_at_a_version_other_than_the_lock_records_names_both_versions_and_the_install()
+ {
+    // An unreleased lock names its release line: its build metadata is no part of the
+    // version the engine is compared at.
+    let root = stale_engine_project(
+        "stale-engine-deliver",
+        "0.0.34+unreleased.573bfa09febe",
+        "0.0.28",
+        2,
+    );
+    let (code, stderr) = run_hook(&stale_engine_delivery_command(), &root);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(
+        stderr.contains("this engine is 0.0.28, but the lock records engine 0.0.34;"),
+        "{stderr}"
+    );
+    assert!(stderr.contains("npm -C .temper install"), "{stderr}");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_gate_hook_whose_engine_fails_at_the_lock_s_version_passes_the_engine_s_own_failure_through() {
+    // The lock is an unreleased build of the engine's own release: no skew.
+    let root = stale_engine_project("stale-engine-agrees", "0.0.34+unreleased.abc", "0.0.34", 3);
+    for command in [
+        install::gate_hook_command("PreToolUse", STALE_ENGINE_BIN).unwrap(),
+        install::gate_hook_command("SessionStart", STALE_ENGINE_BIN).unwrap(),
+        stale_engine_delivery_command(),
+        install::tap_hook_command(STALE_ENGINE_BIN),
+    ] {
+        let (code, stderr) = run_hook(&command, &root);
+        assert_eq!(code, Some(3), "the engine's own status: {stderr}");
+        assert!(
+            stderr.starts_with("error: unrecognized subcommand"),
+            "{stderr}"
+        );
+        assert!(!stderr.contains("npm -C .temper install"), "{stderr}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_gate_hook_whose_engine_succeeds_runs_no_version_probe() {
+    let root = stale_engine_project("stale-engine-working", "0.0.34", "0.0.28", 0);
+    let (code, stderr) = run_hook(
+        &install::gate_hook_command("PreToolUse", STALE_ENGINE_BIN).unwrap(),
+        &root,
+    );
+    assert_eq!(code, Some(0), "{stderr}");
+    assert_eq!(
+        fs::read_to_string(root.join("calls.log")).unwrap(),
+        "guard .\n",
+        "the engine runs once, unprobed"
+    );
+}
+
+/// `current` as the prior engine rendering spelled it: the same probe, but the verb runs
+/// bare, with no stale-engine check behind a failing exit.
+fn prior_rendering(current: &str) -> String {
+    let (probe, run) = current
+        .split_once(" && { ")
+        .expect("today's rendering runs the verb in a group");
+    let (verb, _) = run
+        .split_once(" && exit 0;")
+        .expect("today's rendering exits 0 on the verb's success");
+    format!("{probe} && {verb}")
+}
+
+/// `current` as the retired engine rendering spelled it: the prior rendering's probe and
+/// verb, but the missing-binary branch exits 127 and names no install command.
 fn retired_rendering(current: &str) -> String {
-    let retired = current
+    let retired = prior_rendering(current)
         .replace(
             "; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness",
             "",
@@ -359,6 +499,11 @@ fn re_running_install_over_the_retired_gate_rendering_leaves_one_group_per_gate_
 }
 
 #[test]
+fn a_re_run_converges_a_gate_hook_at_the_prior_rendering_to_the_stale_engine_rendering() {
+    assert_rerun_converges("gate-prior", prior_rendering);
+}
+
+#[test]
 fn re_running_install_over_the_unanchored_gate_rendering_leaves_one_group_per_gate_address_at_todays_rendering()
  {
     assert_rerun_converges("gate-unanchored", unanchored_rendering);
@@ -374,7 +519,7 @@ fn assert_rerun_converges(label: &str, retire: fn(&str) -> String) {
     // the retired command in place instead of seating a second group beside it.
     let root = write_harness(&format!("{label}-unrepresented"), false);
     let settings_path = root.join(".claude").join("settings.json");
-    let near_miss = retired.replace("exit 127", "exit 1");
+    let near_miss = retired.replace(" >&2; exit ", " >&2; exit 1");
     assert_ne!(near_miss, retired);
     fs::write(
         &settings_path,
@@ -795,17 +940,21 @@ fn the_gate_commands_render_from_a_binary_and_the_default_is_todays_command() {
     // A path renders as written, in the probe, the refusal and the run alike.
     assert_eq!(
         gate_hook_command("PreToolUse", "./node_modules/.bin/temper").as_deref(),
-        Some(
-            "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 1; command -v ./node_modules/.bin/temper >/dev/null 2>&1 || { echo \"./node_modules/.bin/temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 2; } && ./node_modules/.bin/temper guard ."
-        )
+        Some(format!(
+            "cd \"${{CLAUDE_PROJECT_DIR:-.}}\" || exit 1; command -v ./node_modules/.bin/temper >/dev/null 2>&1 || {{ echo \"./node_modules/.bin/temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 2; }} && {}",
+            common::gate_run("./node_modules/.bin/temper", "guard .")
+        ))
+        .as_deref()
     );
 
     // A binary the shell would split or expand is one quoted word everywhere it appears.
     assert_eq!(
         gate_hook_command("SessionStart", "/opt/my tools/it's/temper").as_deref(),
-        Some(
-            "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 1; command -v '/opt/my tools/it'\\''s/temper' >/dev/null 2>&1 || { echo '/opt/my tools/it'\\''s/temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness' >&2; exit 2; } && '/opt/my tools/it'\\''s/temper' check . --reporter session-start"
-        )
+        Some(format!(
+            "cd \"${{CLAUDE_PROJECT_DIR:-.}}\" || exit 1; command -v '/opt/my tools/it'\\''s/temper' >/dev/null 2>&1 || {{ echo '/opt/my tools/it'\\''s/temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness' >&2; exit 2; }} && {}",
+            common::gate_run("'/opt/my tools/it'\\''s/temper'", "check . --reporter session-start")
+        ))
+        .as_deref()
     );
 
     // An event temper's gate does not ride renders no command at all.
@@ -3320,7 +3469,7 @@ fn a_represented_install_s_emitted_settings_run_temper_deliver_on_each_delivery_
     let mut expected = serde_json::Map::new();
     temper::install::render_delivery_handler("./.temper/node_modules/.bin/temper", &mut expected);
     let command = expected["command"].as_str().unwrap();
-    assert!(command.ends_with("temper deliver ."), "{command}");
+    assert!(command.contains("temper deliver . && exit 0;"), "{command}");
     for (event, matcher) in [
         ("PostToolUse", Some("Bash|Grep")),
         ("InstructionsLoaded", None),

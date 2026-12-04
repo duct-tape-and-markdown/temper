@@ -157,7 +157,7 @@ fn sdk_dev_dependency_range(package: &str) -> String {
 /// Guarded by a PATH-resolvability check: if `temper` is not found on PATH,
 /// exits 2, the blocking exit, naming the missing binary and how to install temper, per the
 /// fail-loud invariant.
-pub const SESSION_START_COMMAND: &str = "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 1; command -v temper >/dev/null 2>&1 || { echo \"temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 2; } && temper check . --reporter session-start";
+pub const SESSION_START_COMMAND: &str = "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 1; command -v temper >/dev/null 2>&1 || { echo \"temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 2; } && { temper check . --reporter session-start && exit 0; s=$?; v=$(temper -V 2>/dev/null); v=${v##* }; l=$(sed -n '/^engine = \"/{s/^engine = \"\\([^\"+]*\\).*/\\1/p;q;}' .temper/lock.toml 2>/dev/null); [ -n \"$v\" ] && [ -n \"$l\" ] && [ \"$v\" != \"$l\" ] && { echo \"temper: this engine is $v, but the lock records engine $l; level them with npm -C .temper install, after the SDK's own install where .temper links it\" >&2; exit 2; }; exit $s; }";
 
 /// The placement kind and its display labels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -220,7 +220,7 @@ pub(crate) const GUARD_MATCHER: &str = "Write|Edit|MultiEdit";
 /// fail-loud invariant.
 ///
 /// Public so the guard-hook acceptance can drive the exact wired command.
-pub const GUARD_COMMAND: &str = "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 1; command -v temper >/dev/null 2>&1 || { echo \"temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 2; } && temper guard .";
+pub const GUARD_COMMAND: &str = "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 1; command -v temper >/dev/null 2>&1 || { echo \"temper: command not found; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness\" >&2; exit 2; } && { temper guard . && exit 0; s=$?; v=$(temper -V 2>/dev/null); v=${v##* }; l=$(sed -n '/^engine = \"/{s/^engine = \"\\([^\"+]*\\).*/\\1/p;q;}' .temper/lock.toml 2>/dev/null); [ -n \"$v\" ] && [ -n \"$l\" ] && [ \"$v\" != \"$l\" ] && { echo \"temper: this engine is $v, but the lock records engine $l; level them with npm -C .temper install, after the SDK's own install where .temper links it\" >&2; exit 2; }; exit $s; }";
 
 /// The temper package's bin: the name an unrepresented harness's gate hook resolves on the
 /// PATH, and the bin a represented gate hook declaring no tool runs from the program's
@@ -298,7 +298,7 @@ const INSTALL_HINT: &str = "; install temper with npm install -g @dtmd/temper, o
 /// project anchor ([`PROJECT_ANCHOR`]), the resolvability probe (`command -v`, so a bare name resolves on the PATH and a path
 /// resolves as itself), the fail-loud exit 2 naming the binary it could not find and how to
 /// install temper ([`INSTALL_HINT`]), then
-/// the verb. The engine's one home for rendering a gate command: at
+/// the verb, behind the stale-engine check ([`stale_engine_check`]). The engine's one home for rendering a gate command: at
 /// [`DEFAULT_GATE_BINARY`] it is today's [`SESSION_START_COMMAND`] / [`GUARD_COMMAND`]
 /// byte for byte.
 ///
@@ -307,37 +307,67 @@ const INSTALL_HINT: &str = "; install temper with npm install -g @dtmd/temper, o
 /// (`code.claude.com/docs/en/hooks`, "Exit code output", retrieved 2026-11-27).
 fn render_gate_command(verb: GateVerb, binary: &str) -> String {
     let word = crate::shell::shell_word(binary);
+    format!(
+        "{} && {{ {word} {} && exit 0; s=$?; v=$({word} -V 2>/dev/null); {}",
+        probed(binary, INSTALL_HINT, 2),
+        verb.args(),
+        stale_engine_check()
+    )
+}
+
+/// The tail of a gate command, run only once the engine has exited non-zero with its
+/// status in `s` and its short version line (`temper -V`, `temper <release>`, which
+/// carries no commit) in `v`: when the release the lock's engine row records — its
+/// stamp's build metadata (`+unreleased…`) dropped, so an unreleased lock of one
+/// release line agrees with that release — differs from the engine's own, exit 2
+/// naming both and the install that levels them; otherwise pass the engine's own
+/// status through. A lock or version that cannot be read is no skew. The lock is read
+/// at the workspace [`INSTALL_HINT`] names, so the two cannot disagree.
+fn stale_engine_check() -> String {
+    let lock = format!("{}/{}", crate::WORKSPACE_DIR, crate::LOCK_FILENAME);
+    let key = crate::drift::ENGINE_KEY;
+    format!(
+        "v=${{v##* }}; l=$(sed -n '/^{key} = \"/{{s/^{key} = \"\\([^\"+]*\\).*/\\1/p;q;}}' {lock} 2>/dev/null); [ -n \"$v\" ] && [ -n \"$l\" ] && [ \"$v\" != \"$l\" ] && {{ echo \"temper: this engine is $v, but the lock records engine $l; {STALE_ENGINE_REMEDY}\" >&2; exit 2; }}; exit $s; }}"
+    )
+}
+
+/// How the stale-engine refusal names the install that levels the engine with the lock.
+/// Free of `"`, `$`, `` ` `` and `\\`, so it reads verbatim inside the refusal's double-quoted
+/// echo.
+const STALE_ENGINE_REMEDY: &str =
+    "level them with npm -C .temper install, after the SDK's own install where .temper links it";
+
+/// The anchored resolvability probe a gate command opens with: `binary` resolved by
+/// `command -v`, or an echo of `binary: command not found` plus `hint` and `exit`.
+fn probed(binary: &str, hint: &str, exit: u8) -> String {
+    let word = crate::shell::shell_word(binary);
     let missing = match &word {
-        std::borrow::Cow::Borrowed(_) => format!("\"{binary}: command not found{INSTALL_HINT}\""),
+        std::borrow::Cow::Borrowed(_) => format!("\"{binary}: command not found{hint}\""),
         std::borrow::Cow::Owned(_) => {
-            crate::shell::shell_word(&format!("{binary}: command not found{INSTALL_HINT}"))
-                .into_owned()
+            crate::shell::shell_word(&format!("{binary}: command not found{hint}")).into_owned()
         }
     };
     format!(
-        "{PROJECT_ANCHOR}command -v {word} >/dev/null 2>&1 || {{ echo {missing} >&2; exit 2; }} && {word} {}",
-        verb.args()
+        "{PROJECT_ANCHOR}command -v {word} >/dev/null 2>&1 || {{ echo {missing} >&2; exit {exit}; }}"
     )
 }
 
 /// The prior renderings of a gate command [`render_gate_command`] still recognizes, each
-/// exiting 127 with no install hint on a missing binary — a non-blocking exit, so that
-/// guard failed open: the 0.0.26 bytes, under [`PROJECT_ANCHOR`], and the 0.0.24 bytes
-/// before it, the same body with no anchor. Recognized exactly so a re-run converges
-/// either to today's rendering rather than seating a second gate beside it.
-fn retired_gate_renderings(verb: GateVerb, binary: &str) -> [String; 2] {
+/// running the verb bare, so an engine older than the lock failed with its own usage
+/// error: the 0.0.34 bytes, exiting 2 with [`INSTALL_HINT`] on a missing binary; the
+/// 0.0.26 bytes, under [`PROJECT_ANCHOR`] but exiting 127 with no hint — a non-blocking
+/// exit, so that guard failed open; and the 0.0.24 bytes before it, the same body with no
+/// anchor. Recognized exactly so a re-run converges each to today's rendering rather than
+/// seating a second gate beside it.
+fn retired_gate_renderings(verb: GateVerb, binary: &str) -> [String; 3] {
     let word = crate::shell::shell_word(binary);
-    let missing = match &word {
-        std::borrow::Cow::Borrowed(_) => format!("\"{binary}: command not found\""),
-        std::borrow::Cow::Owned(_) => {
-            crate::shell::shell_word(&format!("{binary}: command not found")).into_owned()
-        }
-    };
-    let unanchored = format!(
-        "command -v {word} >/dev/null 2>&1 || {{ echo {missing} >&2; exit 127; }} && {word} {}",
-        verb.args()
-    );
-    [format!("{PROJECT_ANCHOR}{unanchored}"), unanchored]
+    let run = |probe: String| format!("{probe} && {word} {}", verb.args());
+    let anchored = run(probed(binary, "", 127));
+    let unanchored = anchored
+        .strip_prefix(PROJECT_ANCHOR)
+        .unwrap_or(&anchored)
+        .to_owned();
+    [run(probed(binary, INSTALL_HINT, 2)), anchored, unanchored]
 }
 
 /// Which engine rendering a gate command is.

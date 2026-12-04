@@ -2291,3 +2291,13 @@ impl Explain<'_> {
         )
     }
 }
+
+/// What a rendered gate command runs once its probe finds `word`: `word args`, then, only
+/// on a non-zero exit, the stale-engine check comparing the engine's `-V` release with the
+/// lock's engine row. Spelled out byte for byte so a test pins the rendering, not the
+/// renderer.
+pub fn gate_run(word: &str, args: &str) -> String {
+    format!(
+        "{{ {word} {args} && exit 0; s=$?; v=$({word} -V 2>/dev/null); v=${{v##* }}; l=$(sed -n '/^engine = \"/{{s/^engine = \"\\([^\"+]*\\).*/\\1/p;q;}}' .temper/lock.toml 2>/dev/null); [ -n \"$v\" ] && [ -n \"$l\" ] && [ \"$v\" != \"$l\" ] && {{ echo \"temper: this engine is $v, but the lock records engine $l; level them with npm -C .temper install, after the SDK's own install where .temper links it\" >&2; exit 2; }}; exit $s; }}"
+    )
+}
