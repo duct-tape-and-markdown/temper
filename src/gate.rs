@@ -1398,11 +1398,25 @@ fn gate_counted(
     // `root_clause` door the judge itself opens, leaving the judge a pure function of
     // what it is handed.
     let registrations = registrations_by_kind(&overlaid_builtin_kinds, &custom_units_and_features);
+    let placements = graph::Placements {
+        gated: absence_gated(
+            harness_root,
+            &overlaid_builtin_kinds,
+            &builtin_units_and_features,
+            &custom_units_and_features,
+        ),
+        homes: read_beneath_homes(
+            harness_root,
+            &overlaid_builtin_kinds,
+            &builtin_units_and_features,
+            &custom_units_and_features,
+        ),
+    };
     let repo_files = if engine::root_clause(&selections, &contract::Predicate::Reachable).is_some()
     {
         compose::repo_file_set(
             harness_root,
-            &graph::registration_globs(&registrations, &by_kind),
+            &graph::registration_globs(&registrations, &by_kind, &placements.homes),
         )
     } else {
         Vec::new()
@@ -1422,12 +1436,7 @@ fn gate_counted(
         &registrations,
         &by_kind,
         &repo_files,
-        &absence_gated(
-            harness_root,
-            &overlaid_builtin_kinds,
-            &builtin_units_and_features,
-            &custom_units_and_features,
-        ),
+        &placements,
         resolved_edges,
         &directive_arcs,
     ));

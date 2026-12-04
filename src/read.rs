@@ -408,7 +408,7 @@ pub fn explain(
     mention_edges: &[ResolvedEdge],
     registrations: &BTreeMap<&str, Vec<Registration>>,
     repo_files: &[String],
-    gated: &graph::AbsenceGated,
+    placements: &graph::Placements,
     directive_edges: &[ResolvedEdge],
     citations: &[Citation],
     tap_records: &[TapRecord],
@@ -441,7 +441,7 @@ pub fn explain(
                 registrations,
                 &resolved,
                 repo_files,
-                gated,
+                placements,
                 directive_edges,
                 &member_index,
                 name,
@@ -1875,7 +1875,7 @@ fn impact_impl(
     registrations: &BTreeMap<&str, Vec<Registration>>,
     resolved_edges: &[ResolvedEdge],
     repo_files: &[String],
-    gated: &graph::AbsenceGated,
+    placements: &graph::Placements,
     directive_edges: &[ResolvedEdge],
     member_index: &BTreeMap<&str, Vec<(&str, &Features)>>,
     target: &str,
@@ -1906,7 +1906,7 @@ fn impact_impl(
             registrations,
             resolved_edges,
             repo_files,
-            gated,
+            placements,
             directive_edges,
         );
     }
@@ -2476,7 +2476,7 @@ fn impact_one_impl(
     registrations: &BTreeMap<&str, Vec<Registration>>,
     resolved_edges: &[ResolvedEdge],
     repo_files: &[String],
-    gated: &graph::AbsenceGated,
+    placements: &graph::Placements,
     directive_edges: &[ResolvedEdge],
 ) {
     let _ = writeln!(
@@ -2553,7 +2553,7 @@ fn impact_one_impl(
         registrations,
         by_kind,
         repo_files,
-        gated,
+        placements,
         resolved_edges,
         directive_edges,
     );
@@ -3263,7 +3263,12 @@ fn narrate_channel(
     placement: gate::Placement<'_>,
     listing: Option<(&Vec<String>, usize, Option<&str>)>,
 ) -> String {
-    if let Some(reason) = graph::dead_registration(channel, member, repo_files) {
+    if let Some(reason) = graph::dead_registration(
+        channel,
+        member,
+        Path::new(placement.home.unwrap_or_default()),
+        repo_files,
+    ) {
         return format!("{}: dead — {reason}.", channel_label(channel));
     }
     let gate::Placement { gate, home, .. } = placement;
@@ -3659,24 +3664,27 @@ pub fn explain_target(
     let registrations =
         crate::gate::registrations_by_kind(&overlaid_builtin_kinds, &custom_units_and_features);
 
-    // The whole file-set stays: `graph::reachability_orphaned` below reads it entire,
-    // through `live_members`, and the read verb binds no clause to gate the walk behind.
-    let repo_files = compose::repo_file_set(
-        harness_root,
-        &crate::graph::registration_globs(&registrations, &by_kind),
-    );
     let gate_states = crate::gate::absence_gate_states(
         harness_root,
         &overlaid_builtin_kinds,
         &builtin_units_and_features,
         &custom_units_and_features,
     );
-    let gated = crate::gate::shut_gates(&gate_states, &overlaid_builtin_kinds);
-    let homes = crate::gate::read_beneath_homes(
+    let placements = crate::graph::Placements {
+        gated: crate::gate::shut_gates(&gate_states, &overlaid_builtin_kinds),
+        homes: crate::gate::read_beneath_homes(
+            harness_root,
+            &overlaid_builtin_kinds,
+            &builtin_units_and_features,
+            &custom_units_and_features,
+        ),
+    };
+    let homes = &placements.homes;
+    // The whole file-set stays: `graph::reachability_orphaned` below reads it entire,
+    // through `live_members`, and the read verb binds no clause to gate the walk behind.
+    let repo_files = compose::repo_file_set(
         harness_root,
-        &overlaid_builtin_kinds,
-        &builtin_units_and_features,
-        &custom_units_and_features,
+        &crate::graph::registration_globs(&registrations, &by_kind, homes),
     );
     // The built-in defs, for the corpus-wide fact per kind the classing needs: which
     // kinds seed the directive traversal. The edge set this narrates
@@ -3716,7 +3724,7 @@ pub fn explain_target(
         &by_kind,
         &registrations,
         &gate_states,
-        &homes,
+        homes,
         &selections,
         &kind_facts,
     );
@@ -3731,7 +3739,7 @@ pub fn explain_target(
         &mention_edges,
         &registrations,
         &repo_files,
-        &gated,
+        &placements,
         &directive_edges,
         &citations,
         &readout.records,
@@ -3783,7 +3791,7 @@ pub fn explain_target(
             &registrations,
             &listings,
             &gate_states,
-            &homes,
+            homes,
             &selections,
             &repo_files,
         );

@@ -28,7 +28,7 @@ use temper::drift::{
 };
 use temper::extract::Features;
 use temper::frontmatter::Member;
-use temper::graph::AbsenceGated;
+use temper::graph::Placements;
 use temper::import;
 use temper::json_manifest::Manifest;
 use temper::kind::{CustomKind, Registration, Unit};
@@ -2223,7 +2223,10 @@ static NO_ROSTER: BTreeMap<String, Requirement> = BTreeMap::new();
 static NO_CONTRACTS: BTreeMap<String, Contract> = BTreeMap::new();
 static NO_MEMBERS: BTreeMap<&str, &[Features]> = BTreeMap::new();
 static NO_REGISTRATIONS: BTreeMap<&str, Vec<Registration>> = BTreeMap::new();
-static NO_GATES: AbsenceGated = BTreeMap::new();
+static NO_PLACEMENTS: Placements = Placements {
+    gated: BTreeMap::new(),
+    homes: BTreeMap::new(),
+};
 static NO_PATHS: BTreeMap<String, String> = BTreeMap::new();
 static NO_LOAD_CONDITIONS: LoadConditions = BTreeMap::new();
 
@@ -2238,7 +2241,7 @@ pub struct Explain<'a> {
     pub kind_facts: &'a [KindFactRow],
     pub by_kind: &'a BTreeMap<&'a str, &'a [Features]>,
     pub registrations: &'a BTreeMap<&'a str, Vec<Registration>>,
-    pub gated: &'a AbsenceGated,
+    pub placements: &'a Placements,
     pub tap_records: &'a [TapRecord],
     pub tap_older_version: usize,
     pub patterns: &'a [PatternRow],
@@ -2255,7 +2258,7 @@ impl Default for Explain<'_> {
             kind_facts: &[],
             by_kind: &NO_MEMBERS,
             registrations: &NO_REGISTRATIONS,
-            gated: &NO_GATES,
+            placements: &NO_PLACEMENTS,
             tap_records: &[],
             tap_older_version: 0,
             patterns: &[],
@@ -2279,7 +2282,7 @@ impl Explain<'_> {
             &[],
             self.registrations,
             &[],
-            self.gated,
+            self.placements,
             &[],
             &[],
             self.tap_records,
