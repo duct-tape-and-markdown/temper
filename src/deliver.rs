@@ -77,6 +77,7 @@ pub fn deliver(root: &Path, payload: &str) -> Option<String> {
     match classified.event {
         TapEvent::InstructionsLoaded => {
             let loaded = crate::tap::relativize(&classified.identity, &roots)?;
+            let _lock = lock_store(&store);
             let mut held = read_held(&store);
             let context = held.entry(firing.agent).or_default();
             context.owed.remove(&loaded);
@@ -85,6 +86,7 @@ pub fn deliver(root: &Path, payload: &str) -> Option<String> {
             None
         }
         TapEvent::Compaction => {
+            let _lock = lock_store(&store);
             let mut held = read_held(&store);
             if held.remove(&firing.agent).is_some() {
                 write_held(&store, &held);
@@ -142,6 +144,7 @@ fn project_path(root: &Path, roots: &[PathBuf], cwd: &Path, word: &str) -> Optio
 /// whole parts; whatever a call cannot fit stays owed to the next call. A rule is held
 /// once its last part attaches.
 fn attach(root: &Path, store: &Path, agent: &str, touched: &[(String, bool)]) -> Option<String> {
+    let _lock = lock_store(store);
     let mut held = read_held(store);
     if touched.is_empty()
         && held
@@ -325,6 +328,30 @@ fn store_path(session: &str) -> PathBuf {
         })
         .collect();
     std::env::temp_dir().join(format!("temper-deliver-{safe}.json"))
+}
+
+/// Take the session's exclusive lock on a sibling of `store`, held until the returned
+/// file drops, so one hook's read-modify-write of the held sets never interleaves with
+/// another's and loses its write. A lock that cannot be taken is reported and the
+/// delivery runs unserialized, a store failure like an unstored set.
+fn lock_store(store: &Path) -> Option<fs::File> {
+    let path = store.with_extension("lock");
+    let locked = fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(&path)
+        .and_then(|file| file.lock().map(|()| file));
+    match locked {
+        Ok(file) => Some(file),
+        Err(err) => {
+            eprintln!(
+                "temper deliver: could not lock the held set at `{}`: {err}",
+                path.display()
+            );
+            None
+        }
+    }
 }
 
 /// The session's held sets; an absent or unreadable file holds nothing.

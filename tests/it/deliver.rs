@@ -187,6 +187,69 @@ fn a_rule_the_delivery_attached_is_not_attached_again_in_the_same_agent_context(
 }
 
 #[test]
+fn parallel_instructions_loaded_firings_against_one_session_each_leave_their_rule_held() {
+    const RULES: usize = 16;
+    let project = Project::new("deliver-parallel-loads");
+    for i in 0..RULES {
+        common::write_sibling(
+            &project.root,
+            &format!(".claude/rules/area{i}.md"),
+            &format!("---\npaths:\n  - \"area{i}/**\"\n---\n# Area {i}\n"),
+        );
+        common::write_sibling(&project.root, &format!("area{i}/f.txt"), "x\n");
+    }
+
+    // Every process starts before any reads its payload, so the loads run as one burst.
+    let children: Vec<_> = (0..RULES)
+        .map(|_| {
+            Command::new(BIN)
+                .arg("deliver")
+                .arg(&project.root)
+                .env("TMPDIR", &project.temp)
+                .env("TMP", &project.temp)
+                .env("TEMP", &project.temp)
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped())
+                .spawn()
+                .unwrap()
+        })
+        .collect();
+    let children: Vec<_> = children
+        .into_iter()
+        .enumerate()
+        .map(|(i, mut child)| {
+            let payload = project.loaded(&format!(".claude/rules/area{i}.md"));
+            child
+                .stdin
+                .take()
+                .unwrap()
+                .write_all(payload.as_bytes())
+                .unwrap();
+            child
+        })
+        .collect();
+    for child in children {
+        assert!(child.wait_with_output().unwrap().status.success());
+    }
+
+    let words: Vec<String> = (0..RULES).map(|i| format!("area{i}/f.txt")).collect();
+    let (ok, context) = project.deliver(&project.bash(&format!("cat {}", words.join(" "))));
+    assert!(ok);
+    assert_eq!(context, None, "every rule a parallel load named is held");
+
+    // The burst's touch is a real one: a fresh session is attached every rule.
+    let (ok, fresh) = project.deliver(
+        &project
+            .bash(&format!("cat {}", words.join(" ")))
+            .replace("sess-deliver", "sess-fresh"),
+    );
+    assert!(ok);
+    let fresh = fresh.expect("an unheld session gets the rules");
+    assert_eq!(fresh.matches("# Area ").count(), RULES);
+}
+
+#[test]
 fn a_subagent_touching_a_rule_its_main_agent_holds_gets_the_rule_attached() {
     let project = Project::new("deliver-subagent");
     project.deliver(&project.loaded(".claude/rules/rust.md"));
