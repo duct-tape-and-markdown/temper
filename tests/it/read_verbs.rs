@@ -3149,6 +3149,81 @@ fn explain_states_a_skill_with_paths_joins_the_listing_on_a_read_of_a_match() {
     );
 }
 
+/// A scaffold carrying the nested skill `apps/web/.claude/skills/deploy/` whose `paths`
+/// are `globs`, a file beneath `apps/web/`, and a root skill scoped to `src/**/*.rs`.
+fn nested_skill_harness(name: &str, globs: &str) -> std::path::PathBuf {
+    let harness = common::scaffold(name);
+    common::write_sibling(
+        &harness,
+        "apps/web/.claude/skills/deploy/SKILL.md",
+        &format!(
+            "---\nname: deploy\ndescription: Use when deploying the web app.\npaths:\n  - {globs}\n---\n# deploy\n\nBody.\n"
+        ),
+    );
+    common::write_sibling(&harness, "apps/web/src/x.rs", "");
+    common::write_skill(
+        &harness,
+        "rooted",
+        "---\nname: rooted\ndescription: Use when editing Rust.\npaths:\n  - src/**/*.rs\n---\n# rooted\n\nBody.\n",
+    );
+    harness
+}
+
+#[test]
+fn explain_narrates_a_nested_skills_listing_as_opening_on_a_read_beneath_its_subdirectory_whatever_its_paths_say()
+ {
+    for (name, globs) in [
+        ("explain-nested-skill-rs", "src/**/*.rs"),
+        ("explain-nested-skill-zzz", "zzz/**"),
+    ] {
+        let harness = nested_skill_harness(name, globs);
+        let nested = common::explain_in(&harness, "apps:web:deploy");
+        assert!(
+            nested.contains(
+                "`paths-listing(paths)`: it joins the listing when Claude reads a file beneath `apps/web/`, whatever its `paths` say"
+            ),
+            "a nested skill lists on a read beneath its subdirectory ({globs}): {nested}"
+        );
+        assert!(
+            nested.contains(
+                "`description-trigger(description)`: its `description` is listed once Claude reads a file beneath `apps/web/`"
+            ),
+            "its description channel names the subdirectory ({globs}): {nested}"
+        );
+        assert!(
+            !nested.contains(&format!("`{globs}`")),
+            "a nested skill's listing never names its globs ({globs}): {nested}"
+        );
+
+        // A root skill's listing still opens on its globs, from the root.
+        let rooted = common::explain_in(&harness, "rooted");
+        assert!(
+            rooted.contains(
+                "`paths-listing(paths)`: dead — its `paths` globs match no file in the repository"
+            ),
+            "a root skill's globs still judge its listing from the root: {rooted}"
+        );
+    }
+}
+
+#[test]
+fn explain_never_reports_a_nested_skills_paths_listing_channel_dead_when_its_globs_match_no_file() {
+    let harness = nested_skill_harness("explain-nested-skill-never-dead", "zzz/**");
+    assert!(
+        !harness.join("zzz").exists() && harness.join("apps/web/src/x.rs").is_file(),
+        "the nested skill's globs match no file, and a file sits beneath its subdirectory"
+    );
+    let nested = common::explain_in(&harness, "apps:web:deploy");
+    assert!(
+        nested.contains("`paths-listing(paths)`:"),
+        "the nested skill's listing channel is narrated: {nested}"
+    );
+    assert!(
+        !nested.contains("dead"),
+        "a nested skill's listing is never dead by its globs: {nested}"
+    );
+}
+
 #[test]
 fn explain_on_a_model_invocable_skill_states_its_listing_cost_in_characters() {
     // The listing entry is the skill contract's own `listing` clause measure: the

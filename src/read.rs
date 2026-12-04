@@ -3321,7 +3321,11 @@ fn narrate_channel(
         }
         Registration::PathsListing { field } => {
             let globs = graph::declared_globs(member, field);
-            if globs.is_empty() {
+            if let Some(home) = home.filter(|home| !home.is_empty()) {
+                format!(
+                    "{label}: it joins the listing when Claude reads a file beneath `{home}/`, whatever its `{field}` say; until then nothing can invoke it, and its body still loads only on invocation."
+                )
+            } else if globs.is_empty() {
                 format!("{label}: it declares no `{field}`, so it is listed from session start.")
             } else {
                 format!(
@@ -3345,18 +3349,23 @@ fn narrate_channel(
                     "{label}: withheld — its `{marker}` is `true`, so its `{field}` is never listed and Claude cannot invoke it on its own."
                 ),
                 None => {
+                    let nested = home.filter(|home| !home.is_empty());
                     let gated_by = channels.iter().find_map(|sibling| match sibling {
                         Registration::PathsListing { field: gate }
-                            if !graph::declared_globs(member, gate).is_empty() =>
+                            if nested.is_some()
+                                || !graph::declared_globs(member, gate).is_empty() =>
                         {
                             Some(gate)
                         }
                         _ => None,
                     });
-                    let moment = gated_by.map_or_else(
-                        || "from session start".to_string(),
-                        |gate| format!("once its `{gate}` open"),
-                    );
+                    let moment = match (gated_by, nested) {
+                        (None, _) => "from session start".to_string(),
+                        (Some(_), Some(home)) => {
+                            format!("once Claude reads a file beneath `{home}/`")
+                        }
+                        (Some(gate), None) => format!("once its `{gate}` open"),
+                    };
                     format!(
                         "{label}: its `{field}` is listed {moment}, and its body loads when Claude matches a request to it."
                     )

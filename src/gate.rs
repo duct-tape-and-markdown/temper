@@ -278,9 +278,9 @@ fn kind_absence_gate_states(
 }
 
 /// The [home](kind::member_home) of every member whose kind registers
-/// [`OnReadBeneath`](kind::Registration::OnReadBeneath), harness-relative and `/`-joined
-/// — the empty string for the harness root. The placement that channel's load moment
-/// reads, paired with the discovered units exactly as [`absence_gate_states`] pairs them.
+/// [`OnReadBeneath`](kind::Registration::OnReadBeneath) or a
+/// [`PathsListing`](kind::Registration::PathsListing), harness-relative and `/`-joined
+/// — the empty string for the harness root. The placement those channels read, paired with the discovered units exactly as [`absence_gate_states`] pairs them.
 pub(crate) fn read_beneath_homes(
     harness_root: &Path,
     overlaid_builtin_kinds: &BTreeMap<String, CustomKind>,
@@ -301,17 +301,21 @@ pub(crate) fn read_beneath_homes(
         .collect()
 }
 
-/// [`read_beneath_homes`] over one kind's units, by unit id — empty where the kind does
-/// not register [`OnReadBeneath`](kind::Registration::OnReadBeneath).
+/// [`read_beneath_homes`] over one kind's units, by unit id — empty where the kind
+/// registers neither [`OnReadBeneath`](kind::Registration::OnReadBeneath) nor a
+/// [`PathsListing`](kind::Registration::PathsListing), whose nested member is listed once
+/// a file beneath its home is read.
 fn kind_read_beneath_homes(
     harness_root: &Path,
     kind: &CustomKind,
     uaf: &compose::KindUnitsAndFeatures,
 ) -> BTreeMap<String, String> {
-    if !kind
-        .registration
-        .contains(&kind::Registration::OnReadBeneath)
-    {
+    if !kind.registration.iter().any(|channel| {
+        matches!(
+            channel,
+            kind::Registration::OnReadBeneath | kind::Registration::PathsListing { .. }
+        )
+    }) {
         return BTreeMap::new();
     }
     uaf.units
@@ -328,8 +332,8 @@ fn kind_read_beneath_homes(
 }
 
 /// Where a member sits, as its load moment reads it: the absence gate its template
-/// carries, if any, its [home](kind::member_home) where its kind registers
-/// [`OnReadBeneath`](kind::Registration::OnReadBeneath), and the edge fields under which
+/// carries, if any, its [home](kind::member_home) where [`read_beneath_homes`] gives it
+/// one, and the edge fields under which
 /// a committed member selects it ([`selections`]).
 #[derive(Clone, Copy)]
 pub(crate) struct Placement<'a> {

@@ -1514,23 +1514,30 @@ pub struct AbsenceGate {
 }
 
 /// A member's **home** — the directory whose reads load it: its own directory, with a
-/// `.claude/` folder — and a `.claude/rules/` tree at any depth — folded into the
-/// directory holding it, so `.claude/CLAUDE.md`, `CLAUDE.md` and
-/// `.claude/rules/frontend/x.md` share the harness root's (the empty path), and
+/// `.claude/` folder — and a `.claude/rules/` tree at any depth, and a skill's
+/// `.claude/skills/<name>/` directory — folded into the directory holding it, so
+/// `.claude/CLAUDE.md`, `CLAUDE.md`, `.claude/rules/frontend/x.md` and
+/// `.claude/skills/deploy/SKILL.md` share the harness root's (the empty path), and
 /// `apps/web/.claude/rules/x.md` is homed at `apps/web`.
-/// [`None`] for a path with no parent. The one placement reading both the
-/// [absence gate](CustomKind::absence_gate) scope and the
-/// [`OnReadBeneath`](Registration::OnReadBeneath) channel take.
+/// [`None`] for a path with no parent. The one placement reading the
+/// [absence gate](CustomKind::absence_gate) scope, the
+/// [`OnReadBeneath`](Registration::OnReadBeneath) channel take, and a nested
+/// [`PathsListing`](Registration::PathsListing) member's listing.
 #[must_use]
 pub fn member_home(harness_relative: &str) -> Option<&Path> {
     let parent = Path::new(harness_relative).parent()?;
     let folded = parent.ancestors().find(|dir| {
         dir.file_name().is_some_and(|name| name == ".claude")
-            && parent
-                .strip_prefix(dir)
-                .ok()
-                .and_then(|rest| rest.components().next())
-                .is_none_or(|first| first.as_os_str() == "rules")
+            && parent.strip_prefix(dir).ok().is_some_and(|rest| {
+                let mut components = rest.components().map(|c| c.as_os_str());
+                match components.next() {
+                    None => true,
+                    Some(first) if first == "rules" => true,
+                    // A skill's own directory, never a document loose in `skills/`.
+                    Some(first) if first == "skills" => components.next().is_some(),
+                    Some(_) => false,
+                }
+            })
     });
     match folded {
         Some(claude) => claude.parent(),
@@ -3022,6 +3029,15 @@ Composed like `15-kinds.md` over `10-contracts.md`.\n\
         assert_eq!(
             home(".claude/hooks/CLAUDE.md").as_deref(),
             Some(".claude/hooks")
+        );
+        assert_eq!(home(".claude/skills/deploy/SKILL.md").as_deref(), Some(""));
+        assert_eq!(
+            home("apps/web/.claude/skills/deploy/SKILL.md").as_deref(),
+            Some("apps/web")
+        );
+        assert_eq!(
+            home(".claude/skills/CLAUDE.md").as_deref(),
+            Some(".claude/skills")
         );
     }
 }

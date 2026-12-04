@@ -1479,6 +1479,10 @@ pub(crate) fn registration_globs(
                 let home = homes
                     .get(&((*kind).to_string(), member.id.clone()))
                     .filter(|home| !home.is_empty());
+                // A homed member's listing opens on its home, never its globs.
+                if home.is_some() && matches!(channel, Registration::PathsListing { .. }) {
+                    continue;
+                }
                 globs.extend(declared_globs(member, field).into_iter().map(|glob| {
                     home.map_or_else(|| glob.clone(), |home| format!("{home}/{glob}"))
                 }));
@@ -1531,8 +1535,11 @@ fn dead_channel_set(
 /// a selection may come from a scope outside the tree), and `on-read` (whether a body
 /// references the member is its kind's `degree` clause) never do.
 ///
-/// A path channel's globs match from `home`, the directory the member is homed at (empty
-/// for the harness root), so a nested member's globs reach only files beneath it.
+/// A `paths-match` channel's globs match from `home`, the directory the member is homed at
+/// (empty for the harness root), so a nested member's globs reach only files beneath it.
+/// A `paths-listing` member homed below the root is listed on any read beneath its home,
+/// whatever its globs say, and the member itself is such a file, so that channel never
+/// dies there.
 pub(crate) fn dead_registration(
     registration: &Registration,
     member: &Features,
@@ -1548,6 +1555,7 @@ pub(crate) fn dead_registration(
         | Registration::Registry
         | Registration::Selected { .. }
         | Registration::OnRead => None,
+        Registration::PathsListing { .. } if !home.as_os_str().is_empty() => None,
         // The gate rides the member's declared enablement field, never a channel of its
         // own: only the documented `false` is dead. Any other value — the enablement the
         // harness writes, or a shape whose semantics no source documents — stays live, so
