@@ -395,11 +395,18 @@ dependency, and a copy installed beside the program would pin a version
 the judgment never runs at. A field that is absent or names another
 manager refuses by name, and a package the lockfile does not record, or no
 lockfile at all, is an advisory finding on the tool. A `{ file }` tool names
-a file the repository carries. A path through a `node_modules` directory
-names what a package manager installs, per machine and uncommitted (pnpm's
-`.bin` shim embeds the checkout's absolute path), so its fingerprint holds
-only in the checkout that emitted it. The tool constructor refuses it at
-compose, naming the package form, which owns the anchored `.bin` path. A command has no home
+a file the repository carries, and its claim is the path: emit refuses a
+path with no file, and `check` reports one that has since gone. Its bytes
+are fingerprinted nowhere. They are the repository's own code, held by its
+history and its own gates, as a package's are held by its lockfile, and a
+tool whose file the project edits would otherwise go stale on every edit
+that leaves the command where it was. A member whose claim rests on what
+the file says declares it as its input (`model/authoring.md`). A path
+through a `node_modules` directory names what a package manager installs,
+per machine and uncommitted (pnpm's `.bin` shim embeds the checkout's
+absolute path), so the repository never carries it. The tool constructor
+refuses it at compose, naming the package form, which owns the anchored
+`.bin` path. A command has no home
 beside its tool member, because runners reach a command through edges and
 edges need members. An unrepresented harness declares no tools, so it keeps each unclaimed
 entry's own finding (its remedy may work there), and where settings carry a
