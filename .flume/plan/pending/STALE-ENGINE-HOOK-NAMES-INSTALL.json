@@ -1,0 +1,23 @@
+{
+  "tag": "STALE-ENGINE-HOOK-NAMES-INSTALL",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/install.rs", "description": "render_gate_command: on a non-zero engine exit, compare the engine's version to the lock's engine stamp and, when they differ, name both and the install (exit 2); retired_gate_renderings recognizes today's bytes so a re-run converges" },
+      { "path": "tests/it/install.rs", "description": "the stale-engine cases and the convergence from the prior rendering; rendered-command literals" },
+      { "path": "tests/it/emit.rs", "description": "rendered-command literals move" }
+    ]
+  },
+  "summary": "A gate, tap or delivery hook whose engine fails at a version other than the lock's engine names both versions and the install that levels them",
+  "per": { "path": "specs/distribution.md", "section": "The placements and their enforcement modes" },
+  "acceptance": "A hook command emit renders, run over an engine that exits non-zero at a version other than the lock's engine row, exits 2 naming both versions and `npm -C .temper install`; a working call runs no extra probe; a re-run converges the prior rendering; cargo gates green.",
+  "tests": [
+    "a guard hook whose engine fails at a version other than the lock records exits 2 naming both versions and the install",
+    "a delivery hook whose engine fails at a version other than the lock records names both versions and the install",
+    "a re-run converges a gate hook at the prior rendering to the stale engine rendering"
+  ],
+  "pins": [
+    "a gate hook whose engine fails at the lock's version passes the engine's own failure through"
+  ],
+  "notes": "Observed: inbox 2026-12-03-stale-engine-hooks-fail-bare (0.0.28 engine vs 0.0.34 lock). The lock's row is `engine = \"<stamp>\"`, which may be an unreleased stamp (engine_stamp.rs); compare with what the engine reports for itself, so a long `--version` carrying a commit must not read as skew. Keep INSTALL_HINT's quoting discipline. The dogfood's settings.json re-emit is a session's, not build's."
+}
