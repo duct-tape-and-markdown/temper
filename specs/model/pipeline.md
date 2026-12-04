@@ -99,7 +99,13 @@ collision stays a malformed lock, refused loud. No upgrade is silent about
 scale: a reap wave that would delete every live projection while emitting
 nothing, or a re-read that drops a whole declared layer the lock still
 carries, refuses with the finding stated — a full teardown is an explicit
-flag the author spells, never a side effect.
+flag the author spells, never a side effect. Nor is an upgrade silent about
+a fingerprint: an emit that writes no row for an input the prior lock
+fingerprinted names that member and path in its report, and where an
+invariant's check still names the path, the input declaration on its
+member that restores the fingerprint. The two locks decide it, so it is
+stated on the emit that drops the row, and the lock's diff carries it to
+review.
 
 The gate and every read verb consume committed artifacts plus the lock family
 and nothing else: offline, no language runtime. A harness with no lock is

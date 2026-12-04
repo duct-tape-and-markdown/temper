@@ -130,11 +130,17 @@ program, riding the lock or embedded in the engine — none can drift.
    shows, and its holder: a **check**, a review, an explicit none, or the
    **standards** it is held through. A
    check is an edge to the tool that executes the judgment plus the file
-   that carries it, required and a declared input the lock fingerprints,
-   so a deleted holder refuses at emit. The edge reaches the runner and
-   the file rides as an input, since a file is no member an edge can
-   target; a contract can ask which invariants a tool holds, never which
-   a given file holds. An invariant read off a spec document's layout
+   that carries it, required and claimed by its path: emit refuses a
+   holder file that is not there, and `check` reports one that has since
+   gone. Its bytes are fingerprinted nowhere, because a check's file is
+   code the project edits and its own gates hold, and a fingerprint there
+   goes stale on every edit that leaves the check in place. Where the
+   file's content is itself the claim, as a lint rule or a configuration
+   the invariant rests on is, the member declares it as its input
+   (`model/authoring.md`), and an edit that weakens it reports. The edge
+   reaches the runner and the file rides as a path, since a file is no
+   member an edge can target; a contract can ask which invariants a tool
+   holds, never which a given file holds. An invariant read off a spec document's layout
    declares no input, so its check edge names the runner and its words
    name the test. An
    invariant held through its standards draws a many edge to each. A
