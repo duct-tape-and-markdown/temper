@@ -317,7 +317,12 @@ toolchain; the plugin a stranger installs is the one that gates this repo
   rule the call touched that the agent's context does not hold (`PostToolUse`
   `additionalContext` reaches the model in `-p`, bypass and default mode,
   probed on 2.1.335, 2026-12-03). It never blocks and never judges: a delivery
-  that fails attaches nothing, and the call's result stands.
+  that fails attaches nothing, and the call's result stands. A rule it
+  delivers can still load natively when a later `Read` matches it, because
+  Claude Code's own trigger does not consult the held set, so the agent then
+  holds two copies. That duplicate is the accepted price of reach: whether a
+  later `Read` will come is unknown when a touch is judged, and withholding
+  delivery on a shell read reopens the miss the delivery closes.
   - **Touched**: a word of the command, its quoting undone, names a path in
     the project that exists after the call and that a rule's `paths` glob
     matches, or names a directory inside a glob's literal base. A `Grep`
