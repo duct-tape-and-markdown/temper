@@ -2,6 +2,7 @@
 //! serving membership tests, discovery walks, coverage notes, and liveness checks.
 //! Foundation vocabulary with no harness dependencies.
 
+use std::path::Path;
 use std::rc::Rc;
 
 /// Compile `glob` into a `globset` matcher — the one glob-matching surface every
@@ -100,6 +101,30 @@ pub(crate) fn literal_base(glob: &str) -> String {
         })
         .collect::<Vec<_>>()
         .join("/")
+}
+
+/// Whether a member's path `globs`, spelled from its `home` directory, reach the
+/// repo-relative `path`: a file one glob matches, or a directory inside one glob's
+/// [literal base](literal_base). The globs match `path`'s spelling from `home`, so a path
+/// outside `home`, and `home` itself, reach nothing.
+#[must_use]
+pub(crate) fn globs_reach_from(home: &Path, globs: &[String], path: &Path, is_dir: bool) -> bool {
+    let Ok(relative) = path.strip_prefix(home) else {
+        return false;
+    };
+    if relative.as_os_str().is_empty() {
+        return false;
+    }
+    if is_dir {
+        return globs.iter().any(|glob| {
+            let base = literal_base(glob);
+            !base.is_empty() && relative.starts_with(&base)
+        });
+    }
+    let relative = relative.to_string_lossy().replace('\\', "/");
+    globs
+        .iter()
+        .any(|glob| compile_glob(glob).is_some_and(|matcher| matcher.is_match(&relative)))
 }
 
 thread_local! {

@@ -319,6 +319,77 @@ fn a_subdirectory_s_own_rule_does_not_attach_for_a_path_outside_that_subdirector
     assert!(context.contains(NESTED_BODY), "{context}");
 }
 
+const WEB_BODY: &str = "# Web conventions\n\nSpelled from its subdirectory.\n";
+
+/// A project whose `apps/web` subdirectory holds its own rule over `paths`, with a source
+/// file at `apps/web/src/x.rs` and one at the root's `src/x.rs`.
+fn nested_rule_project(label: &str, paths: &str) -> Project {
+    let project = Project::new(label);
+    common::write_sibling(
+        &project.root,
+        "apps/web/.claude/rules/web.md",
+        &format!("---\npaths:\n  - \"{paths}\"\n---\n{WEB_BODY}"),
+    );
+    common::write_sibling(&project.root, "apps/web/src/x.rs", "fn x() {}\n");
+    common::write_sibling(&project.root, "apps/web/src/deep/y.rs", "fn y() {}\n");
+    common::write_sibling(&project.root, "src/x.rs", "fn x() {}\n");
+    project
+}
+
+fn attaches_web(project: &Project, payload: &str) -> bool {
+    let (ok, context) = project.deliver(payload);
+    assert!(ok);
+    context.is_some_and(|context| context.contains(WEB_BODY))
+}
+
+#[test]
+fn a_nested_rule_s_glob_spelled_from_its_subdirectory_attaches_on_a_touch_beneath_that_subdirectory()
+ {
+    let project = nested_rule_project("deliver-nested-home", "src/**/*.rs");
+    assert!(attaches_web(
+        &project,
+        &project.grep("apps/web/src/x.rs", None)
+    ));
+}
+
+#[test]
+fn a_nested_rule_s_glob_does_not_attach_on_the_root_path_its_spelling_names() {
+    let project = nested_rule_project("deliver-nested-root-path", "src/**/*.rs");
+    let (ok, context) = project.deliver(&project.grep("src/x.rs", None));
+    assert!(ok);
+    // The root rule over the same spelling attaches, so the touch was judged.
+    let context = assert_attaches_rust_rule(context.as_deref());
+    assert!(!context.contains(WEB_BODY), "{context}");
+}
+
+#[test]
+fn a_nested_rule_s_glob_spelled_from_the_project_root_attaches_on_no_touch() {
+    let project = nested_rule_project("deliver-nested-root-spelling", "apps/web/src/**/*.rs");
+    for payload in [
+        project.grep("apps/web/src/x.rs", None),
+        project.grep("src/x.rs", None),
+        project.bash("cat apps/web/src/deep/y.rs"),
+        project.bash("find apps/web/src/deep -name '*.rs'"),
+    ] {
+        assert!(!attaches_web(&project, &payload), "{payload}");
+    }
+}
+
+#[test]
+fn a_bash_word_naming_a_directory_inside_a_nested_rule_s_literal_base_from_its_subdirectory_attaches_the_rule()
+ {
+    let project = nested_rule_project("deliver-nested-dir", "src/**/*.rs");
+    assert!(attaches_web(
+        &project,
+        &project.bash("find apps/web/src -name '*.rs' | wc -l")
+    ));
+    let project = nested_rule_project("deliver-nested-dir-deep", "src/**/*.rs");
+    assert!(attaches_web(
+        &project,
+        &project.bash("find apps/web/src/deep -name '*.rs'")
+    ));
+}
+
 #[test]
 fn a_delivery_whose_payload_does_not_parse_attaches_nothing_and_exits_zero() {
     let project = Project::new("deliver-garbage");

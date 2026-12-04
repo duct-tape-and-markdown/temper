@@ -1094,38 +1094,6 @@ fn globstar_span(base: &Path, source_file: &Path, pattern: &str) -> Vec<String> 
     spans.into_iter().map(str::to_string).collect()
 }
 
-/// The directories a leading `**` of `pattern` spans in `source_file`'s placement below
-/// `base`: the subdirectory whose own harness the document belongs to
-/// (`apps/web/.claude/rules/x.md` through `**/.claude/rules/**/*.md` spans `apps`, `web`).
-/// Empty for a pattern not opening on `**`, a source not under `base`, or a placement the
-/// pattern does not match. The shortest span wins, as in [`globstar_span`].
-pub(crate) fn leading_globstar_span(base: &Path, source_file: &Path, pattern: &str) -> Vec<String> {
-    let segments: Vec<&str> = pattern.split('/').collect();
-    let Some((&"**", rest)) = segments.split_first() else {
-        return Vec::new();
-    };
-    let Ok(relative) = source_file.strip_prefix(base) else {
-        return Vec::new();
-    };
-    let Some(components) = relative
-        .iter()
-        .map(OsStr::to_str)
-        .filter(|part| *part != Some("."))
-        .collect::<Option<Vec<&str>>>()
-    else {
-        return Vec::new();
-    };
-    (0..=components.len())
-        .find(|&taken| span_match(rest, &components[taken..], &mut Vec::new()))
-        .map(|taken| {
-            components[..taken]
-                .iter()
-                .map(|part| (*part).to_string())
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
 /// Whether `components` match the template `segments`, pushing the components each `**`
 /// spans onto `spans`. Backtracks over each `**`'s length, shortest first.
 fn span_match<'c>(segments: &[&str], components: &[&'c str], spans: &mut Vec<&'c str>) -> bool {
@@ -1452,27 +1420,6 @@ mod tests {
                 .unwrap_err()
                 .absent,
             AbsentId::NamedField("priority".to_string())
-        );
-    }
-
-    #[test]
-    fn a_leading_globstar_spans_only_the_subdirectory_above_the_literal_folders() {
-        let base = Path::new("/h");
-        let pattern = "**/.claude/rules/**/*.md";
-        assert_eq!(
-            leading_globstar_span(
-                base,
-                Path::new("/h/apps/web/.claude/rules/fe/x.md"),
-                pattern
-            ),
-            ["apps", "web"]
-        );
-        assert!(
-            leading_globstar_span(base, Path::new("/h/.claude/rules/x.md"), pattern).is_empty()
-        );
-        assert!(
-            leading_globstar_span(base, Path::new("/h/a/.claude/rules/x.md"), "specs/*.md")
-                .is_empty()
         );
     }
 

@@ -248,23 +248,11 @@ fn part_section(root: &Path, rule: &PathRule, path: &str, index: usize, parts: &
     )
 }
 
-/// Whether a touched project path beneath `rule`'s home reaches it: a file its globs match, or a
-/// directory inside one glob's literal base. The project root lies inside no base, so
-/// a search over a directory wider than a rule's area touches nothing.
+/// Whether a touched project path reaches `rule`, its globs read from the rule's home.
+/// The home lies inside no base, so a search over a directory wider than a rule's area
+/// touches nothing.
 fn touches(rule: &PathRule, path: &str, is_dir: bool) -> bool {
-    if path.is_empty() || !Path::new(path).starts_with(&rule.home) {
-        return false;
-    }
-    if is_dir {
-        let dir = Path::new(path);
-        return rule.globs.iter().any(|glob| {
-            let base = crate::glob::literal_base(glob);
-            !base.is_empty() && dir.starts_with(&base)
-        });
-    }
-    rule.globs
-        .iter()
-        .any(|glob| crate::glob::compile_glob(glob).is_some_and(|matcher| matcher.is_match(path)))
+    crate::glob::globs_reach_from(&rule.home, &rule.globs, Path::new(path), is_dir)
 }
 
 /// Every path-scoped rule under `root`: each member of a shipped kind registered to
@@ -297,21 +285,12 @@ fn path_rules(root: &Path) -> Vec<PathRule> {
             if globs.is_empty() {
                 continue;
             }
-            let home = kind.governs.as_ref().map_or_else(PathBuf::new, |governs| {
-                let base = root.join(&governs.root);
-                let span = kind
-                    .template_at(&base, &file)
-                    .map_or_else(Vec::new, |pattern| {
-                        crate::extract::leading_globstar_span(&base, &file, pattern)
-                    });
-                let mut home = base.clone();
-                home.extend(span);
-                home.strip_prefix(root)
-                    .map(Path::to_path_buf)
-                    .unwrap_or_default()
-            });
+            let path = relative.to_string_lossy().replace('\\', "/");
+            let home = crate::kind::member_home(&path)
+                .map(Path::to_path_buf)
+                .unwrap_or_default();
             rules.push(PathRule {
-                path: relative.to_string_lossy().replace('\\', "/"),
+                path,
                 home,
                 globs,
                 body: member.body,
