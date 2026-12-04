@@ -75,8 +75,8 @@ emit_hash = "6fbf50e05365df8109c0d48c0054263cd6b7e64c285af872850cae8c5517fa17"
 [[settings]]
 name = "settings"
 source_path = ".claude/settings.json"
-source_hash = "6a23f7dbbac7997f05cf6944372fe7626cc20c43954d43522b07ddef06da1c12"
-emit_hash = "6a23f7dbbac7997f05cf6944372fe7626cc20c43954d43522b07ddef06da1c12"
+source_hash = "6bcde49e88cee9fdf4afc05d71c83cadc61afc1924d480288965afca9192613b"
+emit_hash = "6bcde49e88cee9fdf4afc05d71c83cadc61afc1924d480288965afca9192613b"
 
 [[skill]]
 name = "blind-review"

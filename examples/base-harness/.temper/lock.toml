@@ -69,8 +69,8 @@ emit_hash = "6fbf50e05365df8109c0d48c0054263cd6b7e64c285af872850cae8c5517fa17"
 [[settings]]
 name = "settings"
 source_path = ".claude/settings.json"
-source_hash = "131b76260de0a70cd44e404a344ac50eeca8ddfa4a7e05eb76aae3d7947d089c"
-emit_hash = "131b76260de0a70cd44e404a344ac50eeca8ddfa4a7e05eb76aae3d7947d089c"
+source_hash = "d356d362858221c7ee737169d3c46f05a37c3f3154cd51714ad5ab1073ff4db8"
+emit_hash = "d356d362858221c7ee737169d3c46f05a37c3f3154cd51714ad5ab1073ff4db8"
 
 [[skill]]
 name = "corpus"

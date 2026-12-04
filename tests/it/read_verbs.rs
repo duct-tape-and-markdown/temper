@@ -2202,22 +2202,26 @@ fn a_nested_instructions_loaded_record_joins_to_its_placement_folded_member_id()
 }
 
 #[test]
-fn an_unmapped_instructions_loaded_record_joins_to_its_flat_member_by_bare_stem() {
-    // The miss side of the same join: a flat rule whose repo-relative path the lock's
-    // path-to-id map does not carry. Folding the identity against its own parent carries
-    // no placement, so it degrades to the bare stem `rust` and joins to the member.
-    let rules = [feature("rust", &[])];
+fn an_instructionsloaded_record_whose_path_no_discovered_member_or_lock_row_names_joins_no_member()
+{
+    // A root rule `x` the map carries, beside a load of a nested rule sharing its stem
+    // that no member was read from (gitignored, say): only the mapped load credits `x`.
+    let rules = [feature("x", &[])];
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::from([("rule", &rules[..])]);
     let roster: BTreeMap<String, Requirement> = BTreeMap::new();
-
-    let readout = tap_readout(&[common::tap_record(
-        TAP_RECORD_VERSION,
-        TapEvent::InstructionsLoaded,
-        ".claude/rules/rust.md",
-    )]);
-
-    // Deliberately empty: this is the fallback path, with nothing to look the path up in.
-    let path_to_id: BTreeMap<String, String> = BTreeMap::new();
+    let readout = tap_readout(&[
+        common::tap_record(
+            TAP_RECORD_VERSION,
+            TapEvent::InstructionsLoaded,
+            ".claude/rules/x.md",
+        ),
+        common::tap_record(
+            TAP_RECORD_VERSION,
+            TapEvent::InstructionsLoaded,
+            "apps/web/.claude/rules/x.md",
+        ),
+    ]);
+    let path_to_id = BTreeMap::from([(".claude/rules/x.md".to_string(), "x".to_string())]);
 
     let out = common::Explain {
         roster: &roster,
@@ -2227,14 +2231,14 @@ fn an_unmapped_instructions_loaded_record_joins_to_its_flat_member_by_bare_stem(
         path_to_id: &path_to_id,
         ..Default::default()
     }
-    .run("rust");
-    assert!(
-        out.contains("its local telemetry"),
-        "the flat member's field strand narrates telemetry: {out}"
-    );
+    .run("x");
     assert!(
         out.contains("`InstructionsLoaded` — 1 of 1"),
-        "the unmapped record folds to the bare stem and joins, counted non-vacuously: {out}"
+        "only the mapped load joins, in the count and the denominator: {out}"
+    );
+    assert!(
+        !out.contains("outside the project root"),
+        "an unmapped in-tree load is not narrated as off-root: {out}"
     );
 }
 
@@ -3149,6 +3153,81 @@ fn explain_states_a_skill_with_paths_joins_the_listing_on_a_read_of_a_match() {
     );
 }
 
+/// A scaffold carrying the nested skill `apps/web/.claude/skills/deploy/` whose `paths`
+/// are `globs`, a file beneath `apps/web/`, and a root skill scoped to `src/**/*.rs`.
+fn nested_skill_harness(name: &str, globs: &str) -> std::path::PathBuf {
+    let harness = common::scaffold(name);
+    common::write_sibling(
+        &harness,
+        "apps/web/.claude/skills/deploy/SKILL.md",
+        &format!(
+            "---\nname: deploy\ndescription: Use when deploying the web app.\npaths:\n  - {globs}\n---\n# deploy\n\nBody.\n"
+        ),
+    );
+    common::write_sibling(&harness, "apps/web/src/x.rs", "");
+    common::write_skill(
+        &harness,
+        "rooted",
+        "---\nname: rooted\ndescription: Use when editing Rust.\npaths:\n  - src/**/*.rs\n---\n# rooted\n\nBody.\n",
+    );
+    harness
+}
+
+#[test]
+fn explain_narrates_a_nested_skills_listing_as_opening_on_a_read_beneath_its_subdirectory_whatever_its_paths_say()
+ {
+    for (name, globs) in [
+        ("explain-nested-skill-rs", "src/**/*.rs"),
+        ("explain-nested-skill-zzz", "zzz/**"),
+    ] {
+        let harness = nested_skill_harness(name, globs);
+        let nested = common::explain_in(&harness, "apps:web:deploy");
+        assert!(
+            nested.contains(
+                "`paths-listing(paths)`: it joins the listing when Claude reads a file beneath `apps/web/`, whatever its `paths` say"
+            ),
+            "a nested skill lists on a read beneath its subdirectory ({globs}): {nested}"
+        );
+        assert!(
+            nested.contains(
+                "`description-trigger(description)`: its `description` is listed once Claude reads a file beneath `apps/web/`"
+            ),
+            "its description channel names the subdirectory ({globs}): {nested}"
+        );
+        assert!(
+            !nested.contains(&format!("`{globs}`")),
+            "a nested skill's listing never names its globs ({globs}): {nested}"
+        );
+
+        // A root skill's listing still opens on its globs, from the root.
+        let rooted = common::explain_in(&harness, "rooted");
+        assert!(
+            rooted.contains(
+                "`paths-listing(paths)`: dead — its `paths` globs match no file in the repository"
+            ),
+            "a root skill's globs still judge its listing from the root: {rooted}"
+        );
+    }
+}
+
+#[test]
+fn explain_never_reports_a_nested_skills_paths_listing_channel_dead_when_its_globs_match_no_file() {
+    let harness = nested_skill_harness("explain-nested-skill-never-dead", "zzz/**");
+    assert!(
+        !harness.join("zzz").exists() && harness.join("apps/web/src/x.rs").is_file(),
+        "the nested skill's globs match no file, and a file sits beneath its subdirectory"
+    );
+    let nested = common::explain_in(&harness, "apps:web:deploy");
+    assert!(
+        nested.contains("`paths-listing(paths)`:"),
+        "the nested skill's listing channel is narrated: {nested}"
+    );
+    assert!(
+        !nested.contains("dead"),
+        "a nested skill's listing is never dead by its globs: {nested}"
+    );
+}
+
 #[test]
 fn explain_on_a_model_invocable_skill_states_its_listing_cost_in_characters() {
     // The listing entry is the skill contract's own `listing` clause measure: the
@@ -3383,6 +3462,7 @@ fn judged_field_strand(member: &str, moment: LoadMoment, records: &[TapRecord]) 
     let condition = LoadCondition {
         moment,
         globs: Vec::new(),
+        home: String::new(),
         kind: "rule".to_string(),
         cite: None,
     };
@@ -3682,11 +3762,131 @@ fn a_tap_log_naming_a_missing_launch_load_leaves_the_check_verdict_unchanged() {
     );
 }
 
+/// `explain`'s narration of the nested rule `apps/web/.claude/rules/x.md`, scoped to
+/// `src/**/*.rs`, over one tapped load of it on a read of `trigger`.
+fn nested_rule_loaded_on(label: &str, trigger: &str) -> String {
+    let root = common::tmpdir(label);
+    std::fs::create_dir_all(root.join("apps/web/src")).unwrap();
+    std::fs::write(root.join("apps/web/src/x.rs"), "").unwrap();
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::write(root.join("src/x.rs"), "").unwrap();
+    // Emitted, so the lock's path-to-id row joins the tapped path to the nested id.
+    common::write_lock(
+        &root,
+        drift::Declarations {
+            kinds: vec![common::builtin_kind_row("rule")],
+            ..Default::default()
+        },
+        vec![drift::PayloadMember {
+            location: Some("apps/web/.claude/rules/x.md".to_string()),
+            ..common::rule_member("apps:web:x", Some(&["src/**/*.rs"]), "Use cargo.\n")
+        }],
+    );
+    assert!(root.join("apps/web/.claude/rules/x.md").is_file());
+    tap::append(
+        &root.join(temper::WORKSPACE_DIR),
+        &common::load_record(
+            "s1",
+            "apps/web/.claude/rules/x.md",
+            "path_glob_match",
+            Some(trigger),
+        ),
+    )
+    .unwrap();
+    let narration = common::explain_in(&root, "apps:web:x");
+    assert!(
+        narration.contains("triggered by a read of"),
+        "the nested rule's load is judged: {narration}"
+    );
+    narration
+}
+
+#[test]
+fn a_nested_rule_loaded_on_a_read_beneath_its_subdirectory_that_its_globs_match_from_there_reports_no_provider_face_disagreement()
+ {
+    let narration = nested_rule_loaded_on("provider-face-nested-rule-beneath", "apps/web/src/x.rs");
+    assert!(!narration.contains("Provider face"), "{narration}");
+}
+
+#[test]
+fn a_nested_rule_loaded_on_a_root_read_its_globs_name_root_relative_reports_a_provider_face_disagreement()
+ {
+    let narration = nested_rule_loaded_on("provider-face-nested-rule-root", "src/x.rs");
+    assert!(
+        narration.contains(
+            "loaded it on a read of `src/x.rs`, which its globs (`src/**/*.rs`) do not match"
+        ),
+        "{narration}"
+    );
+}
+
+/// A harness carrying no lock, with a root rule `x`, a nested rule `apps:web:x` sharing
+/// its stem, and one tapped load of the nested rule's file.
+fn lockless_nested_rule_load(label: &str) -> std::path::PathBuf {
+    let harness = common::scaffold(label);
+    common::write_sibling(&harness, ".claude/rules/x.md", "# Root\n");
+    common::write_sibling(&harness, "apps/web/.claude/rules/x.md", "# Web\n");
+    common::write_sibling(&harness, "apps/web/src/main.ts", "");
+    assert!(!harness.join(".temper/temper.lock").exists());
+    tap::append(
+        &harness.join(temper::WORKSPACE_DIR),
+        &common::load_record(
+            "s1",
+            "apps/web/.claude/rules/x.md",
+            "nested_traversal",
+            Some("apps/web/src/main.ts"),
+        ),
+    )
+    .unwrap();
+    harness
+}
+
+#[test]
+fn a_tapped_load_of_a_nested_rule_with_no_lock_row_joins_its_nested_member_id() {
+    let harness = lockless_nested_rule_load("tapped-nested-rule-lockless-joins");
+    let web = common::explain_in(&harness, "apps:web:x");
+    assert!(
+        web.contains("`InstructionsLoaded` — 1 of 1"),
+        "the nested rule's tapped load joins its nested member id: {web}"
+    );
+}
+
+#[test]
+fn a_tapped_load_of_a_nested_rule_with_no_lock_row_does_not_join_the_root_rule_sharing_its_stem() {
+    let harness = lockless_nested_rule_load("tapped-nested-rule-lockless-root");
+    let root = common::explain_in(&harness, "x");
+    assert!(
+        root.contains("its local telemetry"),
+        "the root rule's field strand reads the log: {root}"
+    );
+    assert!(
+        !root.contains("`InstructionsLoaded` — 1 of 1"),
+        "the nested rule's load never credits the root rule sharing its stem: {root}"
+    );
+}
+
+#[test]
+fn a_tapped_load_of_a_root_subdirectory_rule_with_no_lock_row_joins_its_placed_member_id() {
+    let harness = common::scaffold("tapped-subdir-rule-lockless");
+    common::write_sibling(&harness, ".claude/rules/sub/x.md", "# Sub\n");
+    tap::append(
+        &harness.join(temper::WORKSPACE_DIR),
+        &common::load_record("s1", ".claude/rules/sub/x.md", "session_start", None),
+    )
+    .unwrap();
+    let sub = common::explain_in(&harness, "sub:x");
+    assert!(
+        sub.contains("`InstructionsLoaded` — 1 of 1"),
+        "the subdirectory rule's tapped load keeps its placement: {sub}"
+    );
+}
+
 /// The `rust` rule held back by `src/**`, under a kind citing `cite`.
 fn path_scoped_rust(cite: Option<&str>) -> LoadCondition {
     LoadCondition {
         moment: LoadMoment::OnDemand,
         globs: vec!["src/**".to_string()],
+        home: String::new(),
         kind: "rule".to_string(),
         cite: cite.map(str::to_string),
     }

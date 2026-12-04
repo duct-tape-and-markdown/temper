@@ -559,3 +559,67 @@ fn a_loads_guard_over_an_output_style_or_a_supporting_doc_is_admissible() {
         "{findings:#?}"
     );
 }
+
+/// A harness holding one rule under `apps/web/.claude/rules/`, scoped to `src/**/*.rs`,
+/// beside a nested rule no file reaches, a lock binding the root `reachable` clause, and
+/// `file`: the `root.reachable` findings `check` reports over it.
+fn nested_rule_reach(label: &str, file: &str) -> Vec<String> {
+    let harness = common::tmpdir(label);
+    write_sibling(
+        &harness,
+        "apps/web/.claude/rules/style.md",
+        &common::scoped_rule(Some("src/**/*.rs")),
+    );
+    write_sibling(
+        &harness,
+        "apps/web/.claude/rules/stray.md",
+        &common::scoped_rule(Some("never/**/*.xyz")),
+    );
+    write_sibling(&harness, file, "");
+    common::write_lock(
+        &harness,
+        Declarations {
+            clauses: vec![common::clause("reachable", "advisory")],
+            ..Declarations::default()
+        },
+        Vec::new(),
+    );
+    let (findings, _) = check_harness(&harness);
+    let reported: Vec<String> = common::findings_for(&findings, "root.reachable")
+        .into_iter()
+        .cloned()
+        .collect();
+    assert!(
+        reported.iter().any(|finding| finding.contains("stray")),
+        "the judge ranges over the nested rules, so the one no file reaches is reported: {findings:#?}"
+    );
+    reported
+}
+
+#[test]
+fn a_nested_rule_whose_globs_match_a_file_beneath_its_subdirectory_is_reachable() {
+    let reported = nested_rule_reach("nested-rule-reach-beneath", "apps/web/src/x.rs");
+    assert!(
+        !reported.iter().any(|finding| finding.contains("style")),
+        "`src/**/*.rs` matches from `apps/web`, so `apps/web/src/x.rs` keeps the rule live: {reported:#?}"
+    );
+}
+
+#[test]
+fn a_nested_rule_whose_globs_match_only_a_root_path_outside_its_subdirectory_is_unreachable() {
+    let reported = nested_rule_reach("nested-rule-reach-root-only", "src/x.rs");
+    let style: Vec<&String> = reported
+        .iter()
+        .filter(|finding| finding.contains("style"))
+        .collect();
+    assert_eq!(
+        style.len(),
+        1,
+        "the root's `src/x.rs` lies outside `apps/web`, so the rule is dead: {reported:#?}"
+    );
+    assert!(
+        style[0].contains("beneath `apps/web`"),
+        "the reason names the directory its globs match from: {}",
+        style[0]
+    );
+}

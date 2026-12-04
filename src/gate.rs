@@ -278,9 +278,9 @@ fn kind_absence_gate_states(
 }
 
 /// The [home](kind::member_home) of every member whose kind registers
-/// [`OnReadBeneath`](kind::Registration::OnReadBeneath), harness-relative and `/`-joined
-/// — the empty string for the harness root. The placement that channel's load moment
-/// reads, paired with the discovered units exactly as [`absence_gate_states`] pairs them.
+/// [`OnReadBeneath`](kind::Registration::OnReadBeneath) or a
+/// [`PathsListing`](kind::Registration::PathsListing), harness-relative and `/`-joined
+/// — the empty string for the harness root. The placement those channels read, paired with the discovered units exactly as [`absence_gate_states`] pairs them.
 pub(crate) fn read_beneath_homes(
     harness_root: &Path,
     overlaid_builtin_kinds: &BTreeMap<String, CustomKind>,
@@ -301,17 +301,21 @@ pub(crate) fn read_beneath_homes(
         .collect()
 }
 
-/// [`read_beneath_homes`] over one kind's units, by unit id — empty where the kind does
-/// not register [`OnReadBeneath`](kind::Registration::OnReadBeneath).
+/// [`read_beneath_homes`] over one kind's units, by unit id — empty where the kind
+/// registers neither [`OnReadBeneath`](kind::Registration::OnReadBeneath) nor a
+/// [`PathsListing`](kind::Registration::PathsListing), whose nested member is listed once
+/// a file beneath its home is read.
 fn kind_read_beneath_homes(
     harness_root: &Path,
     kind: &CustomKind,
     uaf: &compose::KindUnitsAndFeatures,
 ) -> BTreeMap<String, String> {
-    if !kind
-        .registration
-        .contains(&kind::Registration::OnReadBeneath)
-    {
+    if !kind.registration.iter().any(|channel| {
+        matches!(
+            channel,
+            kind::Registration::OnReadBeneath | kind::Registration::PathsListing { .. }
+        )
+    }) {
         return BTreeMap::new();
     }
     uaf.units
@@ -328,8 +332,8 @@ fn kind_read_beneath_homes(
 }
 
 /// Where a member sits, as its load moment reads it: the absence gate its template
-/// carries, if any, its [home](kind::member_home) where its kind registers
-/// [`OnReadBeneath`](kind::Registration::OnReadBeneath), and the edge fields under which
+/// carries, if any, its [home](kind::member_home) where [`read_beneath_homes`] gives it
+/// one, and the edge fields under which
 /// a committed member selects it ([`selections`]).
 #[derive(Clone, Copy)]
 pub(crate) struct Placement<'a> {
@@ -1398,11 +1402,25 @@ fn gate_counted(
     // `root_clause` door the judge itself opens, leaving the judge a pure function of
     // what it is handed.
     let registrations = registrations_by_kind(&overlaid_builtin_kinds, &custom_units_and_features);
+    let placements = graph::Placements {
+        gated: absence_gated(
+            harness_root,
+            &overlaid_builtin_kinds,
+            &builtin_units_and_features,
+            &custom_units_and_features,
+        ),
+        homes: read_beneath_homes(
+            harness_root,
+            &overlaid_builtin_kinds,
+            &builtin_units_and_features,
+            &custom_units_and_features,
+        ),
+    };
     let repo_files = if engine::root_clause(&selections, &contract::Predicate::Reachable).is_some()
     {
         compose::repo_file_set(
             harness_root,
-            &graph::registration_globs(&registrations, &by_kind),
+            &graph::registration_globs(&registrations, &by_kind, &placements.homes),
         )
     } else {
         Vec::new()
@@ -1422,12 +1440,7 @@ fn gate_counted(
         &registrations,
         &by_kind,
         &repo_files,
-        &absence_gated(
-            harness_root,
-            &overlaid_builtin_kinds,
-            &builtin_units_and_features,
-            &custom_units_and_features,
-        ),
+        &placements,
         resolved_edges,
         &directive_arcs,
     ));
@@ -1446,6 +1459,8 @@ fn gate_counted(
         // The citation-scoping index, read off each embedded member's own address — the
         // one grammar reader, which maps a `(kind, key)` two hosts carry to neither.
         &graph::embedded_hosts_by_key(&by_kind),
+        &registrations,
+        &placements.homes,
     ));
 
     // The requirement-coverage tier: the fill and dangling checks, judged under the

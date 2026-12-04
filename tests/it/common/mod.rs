@@ -28,7 +28,7 @@ use temper::drift::{
 };
 use temper::extract::Features;
 use temper::frontmatter::Member;
-use temper::graph::AbsenceGated;
+use temper::graph::Placements;
 use temper::import;
 use temper::json_manifest::Manifest;
 use temper::kind::{CustomKind, Registration, Unit};
@@ -2223,7 +2223,10 @@ static NO_ROSTER: BTreeMap<String, Requirement> = BTreeMap::new();
 static NO_CONTRACTS: BTreeMap<String, Contract> = BTreeMap::new();
 static NO_MEMBERS: BTreeMap<&str, &[Features]> = BTreeMap::new();
 static NO_REGISTRATIONS: BTreeMap<&str, Vec<Registration>> = BTreeMap::new();
-static NO_GATES: AbsenceGated = BTreeMap::new();
+static NO_PLACEMENTS: Placements = Placements {
+    gated: BTreeMap::new(),
+    homes: BTreeMap::new(),
+};
 static NO_PATHS: BTreeMap<String, String> = BTreeMap::new();
 static NO_LOAD_CONDITIONS: LoadConditions = BTreeMap::new();
 
@@ -2238,7 +2241,7 @@ pub struct Explain<'a> {
     pub kind_facts: &'a [KindFactRow],
     pub by_kind: &'a BTreeMap<&'a str, &'a [Features]>,
     pub registrations: &'a BTreeMap<&'a str, Vec<Registration>>,
-    pub gated: &'a AbsenceGated,
+    pub placements: &'a Placements,
     pub tap_records: &'a [TapRecord],
     pub tap_older_version: usize,
     pub patterns: &'a [PatternRow],
@@ -2255,7 +2258,7 @@ impl Default for Explain<'_> {
             kind_facts: &[],
             by_kind: &NO_MEMBERS,
             registrations: &NO_REGISTRATIONS,
-            gated: &NO_GATES,
+            placements: &NO_PLACEMENTS,
             tap_records: &[],
             tap_older_version: 0,
             patterns: &[],
@@ -2279,7 +2282,7 @@ impl Explain<'_> {
             &[],
             self.registrations,
             &[],
-            self.gated,
+            self.placements,
             &[],
             &[],
             self.tap_records,
@@ -2290,4 +2293,14 @@ impl Explain<'_> {
             self.load_conditions,
         )
     }
+}
+
+/// What a rendered gate command runs once its probe finds `word`: `word args`, then, only
+/// on a non-zero exit, the stale-engine check comparing the engine's `-V` release with the
+/// lock's engine row. Spelled out byte for byte so a test pins the rendering, not the
+/// renderer.
+pub fn gate_run(word: &str, args: &str) -> String {
+    format!(
+        "{{ {word} {args} && exit 0; s=$?; v=$({word} -V 2>/dev/null); v=${{v##* }}; l=$(sed -n '/^engine = \"/{{s/^engine = \"\\([^\"+]*\\).*/\\1/p;q;}}' .temper/lock.toml 2>/dev/null); [ -n \"$v\" ] && [ -n \"$l\" ] && [ \"$v\" != \"$l\" ] && {{ echo \"temper: this engine is $v, but the lock records engine $l; level them with npm -C .temper install, after the SDK's own install where .temper links it\" >&2; exit 2; }}; exit $s; }}"
+    )
 }

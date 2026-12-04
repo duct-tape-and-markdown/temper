@@ -759,6 +759,13 @@ fn edge_host(from: &Node, embedded_hosts: &BTreeMap<Node, Node>) -> Option<Node>
 /// edges its fields *and* its embedded members declare, so a body-carried consult is the
 /// host's citation to scope. `embedded_hosts` is the caller's `(embedded-kind, key)` →
 /// `(host-kind, host-id)` index, read for a source spelled without its host.
+///
+/// Both sides read placement off `homes`: a member homed below the root matches its globs
+/// from its home, so they are judged prefixed with it; and a target whose `gate_field` is
+/// its kind's `paths-listing` field, homed below the root, is gated by its home alone
+/// (`<home>/**`), whatever that field says — it joins the listing on any read beneath it.
+/// A homed target that registers `on-read-beneath` and declares no `gate_field` globs is
+/// gated by its home the same way.
 #[must_use]
 pub fn mention_reachable(
     selections: &[Selection],
@@ -766,6 +773,8 @@ pub fn mention_reachable(
     mention_edges: &[ResolvedEdge],
     by_kind: &BTreeMap<&str, &[Features]>,
     embedded_hosts: &BTreeMap<Node, Node>,
+    registrations: &BTreeMap<&str, Vec<Registration>>,
+    homes: &BTreeMap<Node, String>,
 ) -> Vec<Diagnostic> {
     if !any_clause_of(selections, |predicate| {
         matches!(
@@ -805,11 +814,34 @@ pub fn mention_reachable(
                     let Some(target) = member_at(&edge.to, by_kind) else {
                         continue;
                     };
-                    let gate = declared_globs(target, gate_field);
+                    let target_home = homes.get(&edge.to).filter(|home| !home.is_empty());
+                    let channels = registrations
+                        .get(edge.to.0.as_str())
+                        .map_or(&[][..], Vec::as_slice);
+                    let listed_by_home = channels.iter().any(|channel| {
+                        matches!(channel, Registration::PathsListing { field } if field == gate_field)
+                    });
+                    let declared = declared_globs(target, gate_field);
+                    // An unscoped member that loads on a read beneath a subdirectory home is
+                    // still gated: by that home, never ungated.
+                    let loaded_by_home =
+                        declared.is_empty() && channels.contains(&Registration::OnReadBeneath);
+                    let (gate, gate_name) = match target_home {
+                        Some(home) if listed_by_home || loaded_by_home => {
+                            (vec![format!("{home}/**")], "subdirectory".to_string())
+                        }
+                        _ => (
+                            homed_globs(target_home, declared),
+                            format!("`{gate_field}`"),
+                        ),
+                    };
                     if gate.is_empty() {
                         continue;
                     }
-                    let scope = declared_globs(features, scope_field);
+                    let scope = homed_globs(
+                        homes.get(&source).filter(|home| !home.is_empty()),
+                        declared_globs(features, scope_field),
+                    );
                     let mentioned = render_node(&edge.to);
                     let message = if converse {
                         // An unscoped source is the forward half's diagnosis.
@@ -820,7 +852,7 @@ pub fn mention_reachable(
                             continue;
                         };
                         format!(
-                            "`{mentioned}`'s `{gate_field}` glob `{uncovered}` is not in \
+                            "`{mentioned}`'s {gate_name} glob `{uncovered}` is not in \
                              `{}`'s `{scope_field}` ({}), so the two triggers of one area \
                              disagree: the member it mentions can be invoked where `{}` \
                              never loads",
@@ -831,7 +863,7 @@ pub fn mention_reachable(
                     } else if scope.is_empty() {
                         format!(
                             "`{}` is unscoped, but its mention of `{mentioned}` is actionable only \
-                             inside that member's `{gate_field}` gate ({}): scope \
+                             inside that member's {gate_name} gate ({}): scope \
                              `{}`'s `{scope_field}` to the gate, or ungate the target",
                             features.id,
                             quoted(&gate),
@@ -840,7 +872,7 @@ pub fn mention_reachable(
                     } else if let Some(uncovered) = uncontained(&scope, &gate) {
                         format!(
                             "`{}`'s `{scope_field}` glob `{uncovered}` is not in the \
-                             `{gate_field}` gate of the member it mentions, `{mentioned}` ({}), so \
+                             {gate_name} gate of the member it mentions, `{mentioned}` ({}), so \
                              the mention can fire where that member cannot be invoked",
                             features.id,
                             quoted(&gate),
@@ -854,6 +886,18 @@ pub fn mention_reachable(
         }
     }
     diagnostics
+}
+
+/// `globs` spelled from the harness root: each prefixed with `home` where the member is
+/// homed below it.
+fn homed_globs(home: Option<&String>, globs: Vec<String>) -> Vec<String> {
+    match home {
+        Some(home) => globs
+            .into_iter()
+            .map(|glob| format!("{home}/{glob}"))
+            .collect(),
+        None => globs,
+    }
 }
 
 /// The member a resolved node addresses, or `None` when the corpus composes none of
@@ -1253,7 +1297,7 @@ pub fn reachable(
     registrations: &BTreeMap<&str, Vec<Registration>>,
     by_kind: &BTreeMap<&str, &[Features]>,
     repo_files: &[String],
-    gated: &AbsenceGated,
+    placements: &Placements,
     resolved: &[ResolvedEdge],
     directives: &[ResolvedEdge],
 ) -> Vec<Diagnostic> {
@@ -1265,7 +1309,7 @@ pub fn reachable(
     let edges = reachability_arcs(resolved, directives);
     // The reachability closure: every member reachable from the world — own registration
     // live, or reached along a directive edge from a live importer within the hop cap.
-    let live = live_members(registrations, by_kind, repo_files, gated, &edges);
+    let live = live_members(registrations, by_kind, repo_files, placements, &edges);
     let mut diagnostics = Vec::new();
     for (kind, members) in by_kind {
         for member in *members {
@@ -1273,7 +1317,8 @@ pub fn reachable(
             // it — conditional inheritance: a dead-own member imported by a reachable one
             // is live, so it stays silent.
             let node = ((*kind).to_string(), member.id.clone());
-            if let Some(reason) = own_dead_reason(registrations, kind, member, repo_files, gated)
+            if let Some(reason) =
+                own_dead_reason(registrations, kind, member, repo_files, placements)
                 && !live.contains(&node)
             {
                 diagnostics.push(unreachable(&world, kind, &member.id, &reason, clause));
@@ -1289,6 +1334,24 @@ pub fn reachable(
 /// and the disk are in hand (`gate::absence_gated`).
 pub type AbsenceGated = BTreeMap<Node, String>;
 
+/// What each member's position on disk decides about its reach, by node: the closed
+/// absence gates, and the home a nested member's path globs match from (`gate::read_beneath_homes`).
+/// A member absent from `homes` matches its globs from the harness root.
+#[derive(Debug, Default)]
+pub struct Placements {
+    /// The members whose absence gate is closed, with the reason.
+    pub gated: AbsenceGated,
+    /// Each member's home, harness-relative and `/`-joined; empty for the root.
+    pub homes: BTreeMap<Node, String>,
+}
+
+impl Placements {
+    /// The directory `node`'s path globs match from: its home, else the harness root.
+    fn home(&self, node: &Node) -> &Path {
+        Path::new(self.homes.get(node).map_or("", String::as_str))
+    }
+}
+
 /// Why a member's own registration edge from the world is dead, or [`None`] when it is
 /// live: a closed absence gate shuts every channel, and otherwise the member is dead
 /// only when its kind declares channels and [`dead_channel_set`] finds each one dead. A
@@ -1298,14 +1361,15 @@ fn own_dead_reason(
     kind: &str,
     member: &Features,
     repo_files: &[String],
-    gated: &AbsenceGated,
+    placements: &Placements,
 ) -> Option<String> {
-    if let Some(reason) = gated.get(&(kind.to_string(), member.id.clone())) {
+    let node = (kind.to_string(), member.id.clone());
+    if let Some(reason) = placements.gated.get(&node) {
         return Some(reason.clone());
     }
     registrations
         .get(kind)
-        .and_then(|channels| dead_channel_set(channels, member, repo_files))
+        .and_then(|channels| dead_channel_set(channels, member, placements.home(&node), repo_files))
 }
 
 /// The one arc set liveness propagates along: the resolved declared references chained
@@ -1339,12 +1403,12 @@ pub(crate) fn reachability_orphaned(
     registrations: &BTreeMap<&str, Vec<Registration>>,
     by_kind: &BTreeMap<&str, &[Features]>,
     repo_files: &[String],
-    gated: &AbsenceGated,
+    placements: &Placements,
     resolved: &[ResolvedEdge],
     directives: &[ResolvedEdge],
 ) -> Vec<Node> {
     let edges = reachability_arcs(resolved, directives);
-    let live_before = live_members(registrations, by_kind, repo_files, gated, &edges);
+    let live_before = live_members(registrations, by_kind, repo_files, placements, &edges);
 
     // The graph with `removed` excised: its kind loses the member, and every arc
     // touching it (in or out) goes with it. Owned so the reduced corpus outlives
@@ -1375,7 +1439,7 @@ pub(crate) fn reachability_orphaned(
         registrations,
         &reduced_by_kind,
         repo_files,
-        gated,
+        placements,
         &reduced_edges,
     );
 
@@ -1397,7 +1461,7 @@ fn live_members(
     registrations: &BTreeMap<&str, Vec<Registration>>,
     by_kind: &BTreeMap<&str, &[Features]>,
     repo_files: &[String],
-    gated: &AbsenceGated,
+    placements: &Placements,
     edges: &[ResolvedEdge],
 ) -> BTreeSet<Node> {
     LIVE_MEMBERS_COUNT.with(|c| c.set(c.get() + 1));
@@ -1408,7 +1472,7 @@ fn live_members(
     let mut live: BTreeSet<Node> = BTreeSet::new();
     for (kind, members) in by_kind {
         for member in *members {
-            if own_dead_reason(registrations, kind, member, repo_files, gated).is_none() {
+            if own_dead_reason(registrations, kind, member, repo_files, placements).is_none() {
                 live.insert(((*kind).to_string(), member.id.clone()));
             }
         }
@@ -1436,11 +1500,13 @@ fn live_members(
 }
 
 /// Every glob a `paths-match` or `paths-listing` channel declares across `by_kind`,
-/// deduplicated — the whole domain [`dead_registration`] tests repository files against,
-/// so a file set scoped to these globs decides every channel a whole-tree set would.
+/// deduplicated and spelled from the harness root — a member's glob is prefixed with the
+/// home in `homes` it matches from — so a file set scoped to these globs decides every
+/// channel [`dead_registration`] judges as a whole-tree set would.
 pub(crate) fn registration_globs(
     registrations: &BTreeMap<&str, Vec<Registration>>,
     by_kind: &BTreeMap<&str, &[Features]>,
+    homes: &BTreeMap<Node, String>,
 ) -> Vec<String> {
     let mut globs = BTreeSet::new();
     for (kind, channels) in registrations {
@@ -1454,7 +1520,16 @@ pub(crate) fn registration_globs(
                 continue;
             };
             for member in *members {
-                globs.extend(declared_globs(member, field));
+                let home = homes
+                    .get(&((*kind).to_string(), member.id.clone()))
+                    .filter(|home| !home.is_empty());
+                // A homed member's listing opens on its home, never its globs.
+                if home.is_some() && matches!(channel, Registration::PathsListing { .. }) {
+                    continue;
+                }
+                globs.extend(declared_globs(member, field).into_iter().map(|glob| {
+                    home.map_or_else(|| glob.clone(), |home| format!("{home}/{glob}"))
+                }));
             }
         }
     }
@@ -1470,6 +1545,7 @@ pub(crate) fn registration_globs(
 fn dead_channel_set(
     channels: &[Registration],
     member: &Features,
+    home: &Path,
     repo_files: &[String],
 ) -> Option<String> {
     // `on-read-beneath` beside another channel only registers the member — its placement
@@ -1487,7 +1563,7 @@ fn dead_channel_set(
     }
     let reasons: Vec<String> = deciding
         .iter()
-        .filter_map(|channel| dead_registration(channel, member, repo_files))
+        .filter_map(|channel| dead_registration(channel, member, home, repo_files))
         .collect();
     (reasons.len() == deciding.len()).then(|| reasons.join("; "))
 }
@@ -1502,9 +1578,16 @@ fn dead_channel_set(
 /// home), `event`, `connection`/`registry`/`selected` (no repo-decidable criterion —
 /// a selection may come from a scope outside the tree), and `on-read` (whether a body
 /// references the member is its kind's `degree` clause) never do.
+///
+/// A `paths-match` channel's globs match from `home`, the directory the member is homed at
+/// (empty for the harness root), so a nested member's globs reach only files beneath it.
+/// A `paths-listing` member homed below the root is listed on any read beneath its home,
+/// whatever its globs say, and the member itself is such a file, so that channel never
+/// dies there.
 pub(crate) fn dead_registration(
     registration: &Registration,
     member: &Features,
+    home: &Path,
     repo_files: &[String],
 ) -> Option<String> {
     match registration {
@@ -1516,6 +1599,7 @@ pub(crate) fn dead_registration(
         | Registration::Registry
         | Registration::Selected { .. }
         | Registration::OnRead => None,
+        Registration::PathsListing { .. } if !home.as_os_str().is_empty() => None,
         // The gate rides the member's declared enablement field, never a channel of its
         // own: only the documented `false` is dead. Any other value — the enablement the
         // harness writes, or a shape whose semantics no source documents — stays live, so
@@ -1542,17 +1626,24 @@ pub(crate) fn dead_registration(
             // A glob `globset` cannot compile is treated as matching, so the gate never
             // cries wolf on a `paths-match` pattern it failed to understand.
             let dead = !globs.is_empty()
-                && !globs.iter().any(|glob| {
-                    crate::glob::compile_glob(glob)
-                        .is_none_or(|matcher| repo_files.iter().any(|file| matcher.is_match(file)))
+                && globs
+                    .iter()
+                    .all(|glob| crate::glob::compile_glob(glob).is_some())
+                && !repo_files.iter().any(|file| {
+                    crate::glob::globs_reach_from(home, &globs, Path::new(file), false)
                 });
             let effect = if matches!(registration, Registration::PathsListing { .. }) {
                 "lists it"
             } else {
                 "activates it"
             };
+            let domain = if home.as_os_str().is_empty() {
+                "in the repository".to_string()
+            } else {
+                format!("beneath `{}`, where they match from", home.display())
+            };
             dead.then(|| {
-                format!("its `{field}` globs match no file in the repository, so the harness {effect} never")
+                format!("its `{field}` globs match no file {domain}, so the harness {effect} never")
  })
  }
  }
@@ -3576,8 +3667,18 @@ mod tests {
             ..crate::test_support::features("rust")
         };
 
-        assert!(dead_registration(&channel, &member, &["src/a/foo.rs".to_string()]).is_none());
-        assert!(dead_registration(&channel, &member, &["foo.md".to_string()]).is_some());
+        assert!(
+            dead_registration(
+                &channel,
+                &member,
+                Path::new(""),
+                &["src/a/foo.rs".to_string()]
+            )
+            .is_none()
+        );
+        assert!(
+            dead_registration(&channel, &member, Path::new(""), &["foo.md".to_string()]).is_some()
+        );
     }
 
     #[test]

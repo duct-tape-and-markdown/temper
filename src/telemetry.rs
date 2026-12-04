@@ -8,7 +8,7 @@ use std::path::{Component, Path};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::contract::LoadMoment;
-use crate::extract::{Features, fold_file_id};
+use crate::extract::Features;
 use crate::tap::{Population, TapEvent, TapRecord};
 
 /// A member's declared load condition — what the field strand judges its loads against.
@@ -18,6 +18,9 @@ pub struct LoadCondition {
     pub moment: LoadMoment,
     /// The globs its path-matching channel declares; empty where no glob holds it back.
     pub globs: Vec<String>,
+    /// The directory its globs match from, project-relative: empty for the root, a nested
+    /// member's own subdirectory otherwise.
+    pub home: String,
     /// The kind whose load model the condition is read from.
     pub kind: String,
     /// The fact that kind cites for its load model, where it cites one.
@@ -30,28 +33,16 @@ pub type LoadConditions = BTreeMap<String, LoadCondition>;
 /// Event statistics for requirement-grain telemetry: (count, distinct_members, distinct_sessions, satisfiers_with_records)
 type EventStats = (usize, BTreeSet<String>, BTreeSet<String>, BTreeSet<String>);
 
-/// Extract a member ID from an InstructionsLoaded record's repo-relative file path, both
-/// sides of the join derived by the one path→id folder the crate owns. The lock's
-/// path-to-id map carries ids [`fold_file_id`] already folded (`.claude/subdir/CLAUDE.md`
-/// → `subdir:CLAUDE`), so a hit is that derivation read back; a miss re-runs it against
-/// the identity's own parent — the one fold base carrying no placement, so the fold
-/// degrades to the documented bare stem (`.claude/rules/rust.md` → `rust`). The raw
-/// identity stands only where the fold raises a [`crate::extract::UnitIdFault`]: a source
-/// with no filename stem at all. A path outside the project root ([`is_off_root`]) joins
-/// no member: [`None`], never a stem folded by basename.
+/// The member id an InstructionsLoaded record's repo-relative path joins, read back from
+/// the path-to-id map: every discovered unit's and emitted lock row's path under the id
+/// folded from the harness root. A path the map does not carry joins no member ([`None`]),
+/// in-tree or off-root ([`is_off_root`]) alike: a join never runs through a fold of the
+/// path itself, which would credit whatever member shares its stem.
 fn normalize_instructions_loaded_identity(
     identity: &str,
     path_to_id: &BTreeMap<String, String>,
 ) -> Option<String> {
-    if let Some(id) = path_to_id.get(identity) {
-        return Some(id.clone());
-    }
-    if is_off_root(identity) {
-        return None;
-    }
-    let path = Path::new(identity);
-    let base = path.parent().unwrap_or(path);
-    Some(fold_file_id(base, path).unwrap_or_else(|_| identity.to_string()))
+    path_to_id.get(identity).cloned()
 }
 
 /// Whether a load's path lies outside the project root — a scope temper does not read.
@@ -67,7 +58,7 @@ fn is_off_root(identity: &str) -> bool {
 
 /// Normalize a record's identity for member-index lookup: InstructionsLoaded records
 /// use path-to-id normalization, a compaction names no member, and the rest use the
-/// identity as-is. [`None`] for a load outside the project root or a compaction.
+/// identity as-is. [`None`] for a load whose path no member declares, or a compaction.
 fn normalized_record_identity(
     record: &TapRecord,
     path_to_id: &BTreeMap<String, String>,
@@ -237,7 +228,7 @@ pub fn field(
         // Normalize InstructionsLoaded identities from repo-relative paths to member IDs
         // before comparing against the member_index (which is keyed by member ID).
         let Some(normalized_identity) = normalized_record_identity(record, path_to_id) else {
-            if record.event == TapEvent::InstructionsLoaded {
+            if record.event == TapEvent::InstructionsLoaded && is_off_root(&record.identity) {
                 outside_project += 1;
             }
             continue;
@@ -454,10 +445,18 @@ fn provider_face(
         .join(", ");
     // A glob `globset` cannot compile is treated as matching, so an unreadable pattern
     // never manufactures a disagreement.
+    let unreadable = condition
+        .globs
+        .iter()
+        .any(|glob| crate::glob::compile_glob(glob).is_none());
     let admits = |path: &str| {
-        condition.globs.iter().any(|glob| {
-            crate::glob::compile_glob(glob).is_none_or(|matcher| matcher.is_match(path))
-        })
+        unreadable
+            || crate::glob::globs_reach_from(
+                Path::new(&condition.home),
+                &condition.globs,
+                Path::new(path),
+                false,
+            )
     };
     // Distinct (session, disagreement) pairs, `BTreeSet` for stable output.
     let mut findings: BTreeSet<(&str, String)> = BTreeSet::new();

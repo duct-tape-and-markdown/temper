@@ -187,6 +187,69 @@ fn a_rule_the_delivery_attached_is_not_attached_again_in_the_same_agent_context(
 }
 
 #[test]
+fn parallel_instructions_loaded_firings_against_one_session_each_leave_their_rule_held() {
+    const RULES: usize = 16;
+    let project = Project::new("deliver-parallel-loads");
+    for i in 0..RULES {
+        common::write_sibling(
+            &project.root,
+            &format!(".claude/rules/area{i}.md"),
+            &format!("---\npaths:\n  - \"area{i}/**\"\n---\n# Area {i}\n"),
+        );
+        common::write_sibling(&project.root, &format!("area{i}/f.txt"), "x\n");
+    }
+
+    // Every process starts before any reads its payload, so the loads run as one burst.
+    let children: Vec<_> = (0..RULES)
+        .map(|_| {
+            Command::new(BIN)
+                .arg("deliver")
+                .arg(&project.root)
+                .env("TMPDIR", &project.temp)
+                .env("TMP", &project.temp)
+                .env("TEMP", &project.temp)
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped())
+                .spawn()
+                .unwrap()
+        })
+        .collect();
+    let children: Vec<_> = children
+        .into_iter()
+        .enumerate()
+        .map(|(i, mut child)| {
+            let payload = project.loaded(&format!(".claude/rules/area{i}.md"));
+            child
+                .stdin
+                .take()
+                .unwrap()
+                .write_all(payload.as_bytes())
+                .unwrap();
+            child
+        })
+        .collect();
+    for child in children {
+        assert!(child.wait_with_output().unwrap().status.success());
+    }
+
+    let words: Vec<String> = (0..RULES).map(|i| format!("area{i}/f.txt")).collect();
+    let (ok, context) = project.deliver(&project.bash(&format!("cat {}", words.join(" "))));
+    assert!(ok);
+    assert_eq!(context, None, "every rule a parallel load named is held");
+
+    // The burst's touch is a real one: a fresh session is attached every rule.
+    let (ok, fresh) = project.deliver(
+        &project
+            .bash(&format!("cat {}", words.join(" ")))
+            .replace("sess-deliver", "sess-fresh"),
+    );
+    assert!(ok);
+    let fresh = fresh.expect("an unheld session gets the rules");
+    assert_eq!(fresh.matches("# Area ").count(), RULES);
+}
+
+#[test]
 fn a_subagent_touching_a_rule_its_main_agent_holds_gets_the_rule_attached() {
     let project = Project::new("deliver-subagent");
     project.deliver(&project.loaded(".claude/rules/rust.md"));
@@ -225,6 +288,106 @@ fn a_grep_over_a_directory_wider_than_a_rule_s_base_attaches_nothing() {
     let (ok, context) = project.deliver(&project.grep("src", None));
     assert!(ok);
     assert_attaches_rust_rule(context.as_deref());
+}
+
+#[test]
+fn a_subdirectory_s_own_rule_does_not_attach_for_a_path_outside_that_subdirectory_its_globs_match()
+{
+    const NESTED_BODY: &str = "# Web conventions\n\nNested rule body.\n";
+    let project = Project::new("deliver-nested-rule");
+    common::write_sibling(
+        &project.root,
+        "apps/web/.claude/rules/web.md",
+        &format!("---\npaths:\n  - \"**/*.rs\"\n---\n{NESTED_BODY}"),
+    );
+    common::write_sibling(&project.root, "apps/web/src/main.rs", "fn main() {}\n");
+
+    // The root path matches the nested rule's globs, but lies outside its subdirectory:
+    // only the root rule attaches.
+    let (ok, context) = project.deliver(&project.grep("src/lib.rs", None));
+    assert!(ok);
+    let context = assert_attaches_rust_rule(context.as_deref());
+    assert!(
+        !context.contains(NESTED_BODY),
+        "a nested rule never attaches outside its subdirectory: {context}"
+    );
+
+    // A path beneath the subdirectory still reaches it.
+    let (ok, context) = project.deliver(&project.grep("apps/web/src/main.rs", None));
+    assert!(ok);
+    let context = context.expect("the nested rule attaches inside its subdirectory");
+    assert!(context.contains(NESTED_BODY), "{context}");
+}
+
+const WEB_BODY: &str = "# Web conventions\n\nSpelled from its subdirectory.\n";
+
+/// A project whose `apps/web` subdirectory holds its own rule over `paths`, with a source
+/// file at `apps/web/src/x.rs` and one at the root's `src/x.rs`.
+fn nested_rule_project(label: &str, paths: &str) -> Project {
+    let project = Project::new(label);
+    common::write_sibling(
+        &project.root,
+        "apps/web/.claude/rules/web.md",
+        &format!("---\npaths:\n  - \"{paths}\"\n---\n{WEB_BODY}"),
+    );
+    common::write_sibling(&project.root, "apps/web/src/x.rs", "fn x() {}\n");
+    common::write_sibling(&project.root, "apps/web/src/deep/y.rs", "fn y() {}\n");
+    common::write_sibling(&project.root, "src/x.rs", "fn x() {}\n");
+    project
+}
+
+fn attaches_web(project: &Project, payload: &str) -> bool {
+    let (ok, context) = project.deliver(payload);
+    assert!(ok);
+    context.is_some_and(|context| context.contains(WEB_BODY))
+}
+
+#[test]
+fn a_nested_rule_s_glob_spelled_from_its_subdirectory_attaches_on_a_touch_beneath_that_subdirectory()
+ {
+    let project = nested_rule_project("deliver-nested-home", "src/**/*.rs");
+    assert!(attaches_web(
+        &project,
+        &project.grep("apps/web/src/x.rs", None)
+    ));
+}
+
+#[test]
+fn a_nested_rule_s_glob_does_not_attach_on_the_root_path_its_spelling_names() {
+    let project = nested_rule_project("deliver-nested-root-path", "src/**/*.rs");
+    let (ok, context) = project.deliver(&project.grep("src/x.rs", None));
+    assert!(ok);
+    // The root rule over the same spelling attaches, so the touch was judged.
+    let context = assert_attaches_rust_rule(context.as_deref());
+    assert!(!context.contains(WEB_BODY), "{context}");
+}
+
+#[test]
+fn a_nested_rule_s_glob_spelled_from_the_project_root_attaches_on_no_touch() {
+    let project = nested_rule_project("deliver-nested-root-spelling", "apps/web/src/**/*.rs");
+    for payload in [
+        project.grep("apps/web/src/x.rs", None),
+        project.grep("src/x.rs", None),
+        project.bash("cat apps/web/src/deep/y.rs"),
+        project.bash("find apps/web/src/deep -name '*.rs'"),
+    ] {
+        assert!(!attaches_web(&project, &payload), "{payload}");
+    }
+}
+
+#[test]
+fn a_bash_word_naming_a_directory_inside_a_nested_rule_s_literal_base_from_its_subdirectory_attaches_the_rule()
+ {
+    let project = nested_rule_project("deliver-nested-dir", "src/**/*.rs");
+    assert!(attaches_web(
+        &project,
+        &project.bash("find apps/web/src -name '*.rs' | wc -l")
+    ));
+    let project = nested_rule_project("deliver-nested-dir-deep", "src/**/*.rs");
+    assert!(attaches_web(
+        &project,
+        &project.bash("find apps/web/src/deep -name '*.rs'")
+    ));
 }
 
 #[test]
@@ -268,6 +431,36 @@ fn a_bash_word_naming_a_directory_inside_a_rule_s_literal_base_attaches_the_rule
     let (ok, context) = project.deliver(&project.bash("find \"src/nested\" -name '*.rs' | wc -l"));
     assert!(ok);
     assert_attaches_rust_rule(context.as_deref());
+}
+
+#[test]
+fn a_directory_word_wider_than_a_wildcard_free_glob_touches_no_rule() {
+    let project = Project::new("deliver-literal-base");
+    common::write_sibling(
+        &project.root,
+        ".claude/rules/release.md",
+        "---\npaths:\n  - \"sdk/package.json\"\n---\n# Release\n\nBump every version home.\n",
+    );
+    common::write_sibling(
+        &project.root,
+        ".claude/rules/sdk.md",
+        "---\npaths:\n  - \"sdk/**/*.ts\"\n---\n# SDK\n\nStrict tsc.\n",
+    );
+    common::write_sibling(&project.root, "sdk/package.json", "{}\n");
+    common::write_sibling(&project.root, "sdk/src/index.ts", "export {};\n");
+    let (ok, context) = project.deliver(&project.bash("cd sdk && ls"));
+    assert!(ok);
+    let context = context.expect("`sdk` lies inside the `sdk/**/*.ts` rule's base");
+    assert!(context.contains("Strict tsc."), "{context}");
+    assert!(
+        !context.contains("Bump every version home."),
+        "`sdk` is wider than `sdk/package.json`: {context}"
+    );
+    // The file the wildcard-free glob names still touches its rule.
+    let (ok, context) = project.deliver(&project.bash("cat sdk/package.json"));
+    assert!(ok);
+    let context = context.expect("the named file touches its rule");
+    assert!(context.contains("Bump every version home."), "{context}");
 }
 
 #[test]

@@ -31,6 +31,10 @@ struct Firing {
 /// One path-scoped rule on disk: its repo-relative path, its globs and its body.
 struct PathRule {
     path: String,
+    /// The project directory whose own harness holds the rule: empty at the root, the
+    /// subdirectory for a nested rule, which the runtime loads only once Claude works
+    /// there, so a path outside it never reaches the rule.
+    home: PathBuf,
     globs: Vec<String>,
     body: String,
 }
@@ -77,6 +81,7 @@ pub fn deliver(root: &Path, payload: &str) -> Option<String> {
     match classified.event {
         TapEvent::InstructionsLoaded => {
             let loaded = crate::tap::relativize(&classified.identity, &roots)?;
+            let _lock = lock_store(&store);
             let mut held = read_held(&store);
             let context = held.entry(firing.agent).or_default();
             context.owed.remove(&loaded);
@@ -85,6 +90,7 @@ pub fn deliver(root: &Path, payload: &str) -> Option<String> {
             None
         }
         TapEvent::Compaction => {
+            let _lock = lock_store(&store);
             let mut held = read_held(&store);
             if held.remove(&firing.agent).is_some() {
                 write_held(&store, &held);
@@ -142,6 +148,7 @@ fn project_path(root: &Path, roots: &[PathBuf], cwd: &Path, word: &str) -> Optio
 /// whole parts; whatever a call cannot fit stays owed to the next call. A rule is held
 /// once its last part attaches.
 fn attach(root: &Path, store: &Path, agent: &str, touched: &[(String, bool)]) -> Option<String> {
+    let _lock = lock_store(store);
     let mut held = read_held(store);
     if touched.is_empty()
         && held
@@ -241,23 +248,11 @@ fn part_section(root: &Path, rule: &PathRule, path: &str, index: usize, parts: &
     )
 }
 
-/// Whether a touched project path reaches `rule`: a file its globs match, or a
-/// directory inside one glob's literal base. The project root lies inside no base, so
-/// a search over a directory wider than a rule's area touches nothing.
+/// Whether a touched project path reaches `rule`, its globs read from the rule's home.
+/// The home lies inside no base, so a search over a directory wider than a rule's area
+/// touches nothing.
 fn touches(rule: &PathRule, path: &str, is_dir: bool) -> bool {
-    if path.is_empty() {
-        return false;
-    }
-    if is_dir {
-        let dir = Path::new(path);
-        return rule.globs.iter().any(|glob| {
-            let base = crate::glob::literal_base(glob);
-            !base.is_empty() && dir.starts_with(&base)
-        });
-    }
-    rule.globs
-        .iter()
-        .any(|glob| crate::glob::compile_glob(glob).is_some_and(|matcher| matcher.is_match(path)))
+    crate::glob::globs_reach_from(&rule.home, &rule.globs, Path::new(path), is_dir)
 }
 
 /// Every path-scoped rule under `root`: each member of a shipped kind registered to
@@ -290,8 +285,13 @@ fn path_rules(root: &Path) -> Vec<PathRule> {
             if globs.is_empty() {
                 continue;
             }
+            let path = relative.to_string_lossy().replace('\\', "/");
+            let home = crate::kind::member_home(&path)
+                .map(Path::to_path_buf)
+                .unwrap_or_default();
             rules.push(PathRule {
-                path: relative.to_string_lossy().replace('\\', "/"),
+                path,
+                home,
                 globs,
                 body: member.body,
             });
@@ -325,6 +325,30 @@ fn store_path(session: &str) -> PathBuf {
         })
         .collect();
     std::env::temp_dir().join(format!("temper-deliver-{safe}.json"))
+}
+
+/// Take the session's exclusive lock on a sibling of `store`, held until the returned
+/// file drops, so one hook's read-modify-write of the held sets never interleaves with
+/// another's and loses its write. A lock that cannot be taken is reported and the
+/// delivery runs unserialized, a store failure like an unstored set.
+fn lock_store(store: &Path) -> Option<fs::File> {
+    let path = store.with_extension("lock");
+    let locked = fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(&path)
+        .and_then(|file| file.lock().map(|()| file));
+    match locked {
+        Ok(file) => Some(file),
+        Err(err) => {
+            eprintln!(
+                "temper deliver: could not lock the held set at `{}`: {err}",
+                path.display()
+            );
+            None
+        }
+    }
 }
 
 /// The session's held sets; an absent or unreadable file holds nothing.

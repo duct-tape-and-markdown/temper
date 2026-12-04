@@ -408,7 +408,7 @@ pub fn explain(
     mention_edges: &[ResolvedEdge],
     registrations: &BTreeMap<&str, Vec<Registration>>,
     repo_files: &[String],
-    gated: &graph::AbsenceGated,
+    placements: &graph::Placements,
     directive_edges: &[ResolvedEdge],
     citations: &[Citation],
     tap_records: &[TapRecord],
@@ -441,7 +441,7 @@ pub fn explain(
                 registrations,
                 &resolved,
                 repo_files,
-                gated,
+                placements,
                 directive_edges,
                 &member_index,
                 name,
@@ -1875,7 +1875,7 @@ fn impact_impl(
     registrations: &BTreeMap<&str, Vec<Registration>>,
     resolved_edges: &[ResolvedEdge],
     repo_files: &[String],
-    gated: &graph::AbsenceGated,
+    placements: &graph::Placements,
     directive_edges: &[ResolvedEdge],
     member_index: &BTreeMap<&str, Vec<(&str, &Features)>>,
     target: &str,
@@ -1906,7 +1906,7 @@ fn impact_impl(
             registrations,
             resolved_edges,
             repo_files,
-            gated,
+            placements,
             directive_edges,
         );
     }
@@ -2476,7 +2476,7 @@ fn impact_one_impl(
     registrations: &BTreeMap<&str, Vec<Registration>>,
     resolved_edges: &[ResolvedEdge],
     repo_files: &[String],
-    gated: &graph::AbsenceGated,
+    placements: &graph::Placements,
     directive_edges: &[ResolvedEdge],
 ) {
     let _ = writeln!(
@@ -2553,7 +2553,7 @@ fn impact_one_impl(
         registrations,
         by_kind,
         repo_files,
-        gated,
+        placements,
         resolved_edges,
         directive_edges,
     );
@@ -2962,7 +2962,7 @@ fn listings_by_kind<'a>(
 
 /// Each member's declared load condition, by id — [`gate::member_load_moment`] over its
 /// kind's channels at its placement (the derivation the `loads` guard reads), the globs
-/// its path-matching channels declare, and the fact its kind cites. A member several kinds
+/// its path-matching channels declare with the home they match from, and the fact its kind cites. A member several kinds
 /// carry takes the condition of its latest moment; one no channel loads is absent.
 fn member_load_conditions(
     by_kind: &BTreeMap<&str, &[Features]>,
@@ -3012,6 +3012,7 @@ fn member_load_conditions(
                 telemetry::LoadCondition {
                     moment,
                     globs,
+                    home: placement.home.unwrap_or_default().to_string(),
                     kind: kind.to_string(),
                     cite: cite.clone(),
                 },
@@ -3262,7 +3263,12 @@ fn narrate_channel(
     placement: gate::Placement<'_>,
     listing: Option<(&Vec<String>, usize, Option<&str>)>,
 ) -> String {
-    if let Some(reason) = graph::dead_registration(channel, member, repo_files) {
+    if let Some(reason) = graph::dead_registration(
+        channel,
+        member,
+        Path::new(placement.home.unwrap_or_default()),
+        repo_files,
+    ) {
         return format!("{}: dead — {reason}.", channel_label(channel));
     }
     let gate::Placement { gate, home, .. } = placement;
@@ -3315,7 +3321,11 @@ fn narrate_channel(
         }
         Registration::PathsListing { field } => {
             let globs = graph::declared_globs(member, field);
-            if globs.is_empty() {
+            if let Some(home) = home.filter(|home| !home.is_empty()) {
+                format!(
+                    "{label}: it joins the listing when Claude reads a file beneath `{home}/`, whatever its `{field}` say; until then nothing can invoke it, and its body still loads only on invocation."
+                )
+            } else if globs.is_empty() {
                 format!("{label}: it declares no `{field}`, so it is listed from session start.")
             } else {
                 format!(
@@ -3339,18 +3349,23 @@ fn narrate_channel(
                     "{label}: withheld — its `{marker}` is `true`, so its `{field}` is never listed and Claude cannot invoke it on its own."
                 ),
                 None => {
+                    let nested = home.filter(|home| !home.is_empty());
                     let gated_by = channels.iter().find_map(|sibling| match sibling {
                         Registration::PathsListing { field: gate }
-                            if !graph::declared_globs(member, gate).is_empty() =>
+                            if nested.is_some()
+                                || !graph::declared_globs(member, gate).is_empty() =>
                         {
                             Some(gate)
                         }
                         _ => None,
                     });
-                    let moment = gated_by.map_or_else(
-                        || "from session start".to_string(),
-                        |gate| format!("once its `{gate}` open"),
-                    );
+                    let moment = match (gated_by, nested) {
+                        (None, _) => "from session start".to_string(),
+                        (Some(_), Some(home)) => {
+                            format!("once Claude reads a file beneath `{home}/`")
+                        }
+                        (Some(gate), None) => format!("once its `{gate}` open"),
+                    };
                     format!(
                         "{label}: its `{field}` is listed {moment}, and its body loads when Claude matches a request to it."
                     )
@@ -3658,24 +3673,27 @@ pub fn explain_target(
     let registrations =
         crate::gate::registrations_by_kind(&overlaid_builtin_kinds, &custom_units_and_features);
 
-    // The whole file-set stays: `graph::reachability_orphaned` below reads it entire,
-    // through `live_members`, and the read verb binds no clause to gate the walk behind.
-    let repo_files = compose::repo_file_set(
-        harness_root,
-        &crate::graph::registration_globs(&registrations, &by_kind),
-    );
     let gate_states = crate::gate::absence_gate_states(
         harness_root,
         &overlaid_builtin_kinds,
         &builtin_units_and_features,
         &custom_units_and_features,
     );
-    let gated = crate::gate::shut_gates(&gate_states, &overlaid_builtin_kinds);
-    let homes = crate::gate::read_beneath_homes(
+    let placements = crate::graph::Placements {
+        gated: crate::gate::shut_gates(&gate_states, &overlaid_builtin_kinds),
+        homes: crate::gate::read_beneath_homes(
+            harness_root,
+            &overlaid_builtin_kinds,
+            &builtin_units_and_features,
+            &custom_units_and_features,
+        ),
+    };
+    let homes = &placements.homes;
+    // The whole file-set stays: `graph::reachability_orphaned` below reads it entire,
+    // through `live_members`, and the read verb binds no clause to gate the walk behind.
+    let repo_files = compose::repo_file_set(
         harness_root,
-        &overlaid_builtin_kinds,
-        &builtin_units_and_features,
-        &custom_units_and_features,
+        &crate::graph::registration_globs(&registrations, &by_kind, homes),
     );
     // The built-in defs, for the corpus-wide fact per kind the classing needs: which
     // kinds seed the directive traversal. The edge set this narrates
@@ -3696,12 +3714,27 @@ pub fn explain_target(
     // producer yet, so the set is empty.
     let citations: Vec<Citation> = Vec::new();
 
-    // Build the path-to-id map from the lock's emit-owned entries, used to normalize
-    // InstructionsLoaded record identities from paths to member IDs.
-    let path_to_id: BTreeMap<String, String> = drift::emit_owned_targets_from_doc(&lock_doc)
-        .into_iter()
-        .map(|entry| (entry.path.to_string(), entry.name))
+    // The path-to-id map InstructionsLoaded records join through: every discovered unit's
+    // source under the id its kind's grammar folded from the harness root, so a member the
+    // lock carries no row for (a nested or subdirectory rule never emitted) keeps its
+    // placement; the lock's emit-owned rows win where both name a path.
+    let mut path_to_id: BTreeMap<String, String> = builtin_units_and_features
+        .values()
+        .chain(custom_units_and_features.iter().map(|(_, uaf)| uaf))
+        .flat_map(|uaf| &uaf.units)
+        .filter_map(|unit| {
+            let path = unit
+                .source_path
+                .strip_prefix(harness_root)
+                .unwrap_or(&unit.source_path);
+            Some((path.to_str()?.to_string(), unit.id.clone()))
+        })
         .collect();
+    path_to_id.extend(
+        drift::emit_owned_targets_from_doc(&lock_doc)
+            .into_iter()
+            .map(|entry| (entry.path.to_string(), entry.name)),
+    );
 
     // The floor under the committed rows is what a bare-kind narration rests on: `emit`
     // writes a `kind` row only for a kind the harness has a member of, so the committed
@@ -3715,7 +3748,7 @@ pub fn explain_target(
         &by_kind,
         &registrations,
         &gate_states,
-        &homes,
+        homes,
         &selections,
         &kind_facts,
     );
@@ -3730,7 +3763,7 @@ pub fn explain_target(
         &mention_edges,
         &registrations,
         &repo_files,
-        &gated,
+        &placements,
         &directive_edges,
         &citations,
         &readout.records,
@@ -3782,7 +3815,7 @@ pub fn explain_target(
             &registrations,
             &listings,
             &gate_states,
-            &homes,
+            homes,
             &selections,
             &repo_files,
         );
