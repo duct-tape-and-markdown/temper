@@ -87,20 +87,17 @@ pub(crate) fn is_placement_template(glob: &str) -> bool {
 }
 
 /// The literal base of `glob`: its leading `/`-separated segments that carry no pattern
-/// syntax, short of the final segment, which names the matched files rather than a
-/// directory holding them (`src/**/*.rs` → `src`, `docs/README.md` → `docs`). Empty when
-/// the glob opens with a pattern (`**/*.rs`). A leading `./` is not part of the base.
+/// syntax (`src/**/*.rs` → `src`). A wildcard-free glob is its own base
+/// (`docs/README.md` → `docs/README.md`), so the directory holding the one path it names
+/// lies outside it. Empty when the glob opens with a pattern (`**/*.rs`). A leading `./`
+/// is not part of the base.
 #[must_use]
 pub(crate) fn literal_base(glob: &str) -> String {
     let body = glob.trim_start_matches("./");
-    let segments: Vec<&str> = body.split('/').collect();
-    let directories = &segments[..segments.len().saturating_sub(1)];
-    directories
-        .iter()
+    body.split('/')
         .take_while(|segment| {
             !segment.is_empty() && !segment.contains(['*', '?', '[', ']', '{', '}', '\\', '!'])
         })
-        .copied()
         .collect::<Vec<_>>()
         .join("/")
 }
@@ -134,10 +131,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_glob_s_literal_base_is_its_leading_pattern_free_directories() {
+    fn a_glob_s_literal_base_is_its_leading_pattern_free_segments() {
         assert_eq!(literal_base("src/**/*.rs"), "src");
         assert_eq!(literal_base("./src/cli/*.rs"), "src/cli");
-        assert_eq!(literal_base("docs/README.md"), "docs");
+        assert_eq!(literal_base("docs/README.md"), "docs/README.md");
         assert_eq!(literal_base("src/{a,b}/*.rs"), "src");
         assert_eq!(literal_base("**/*.rs"), "");
         assert_eq!(literal_base("*.md"), "");

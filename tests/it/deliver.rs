@@ -334,6 +334,36 @@ fn a_bash_word_naming_a_directory_inside_a_rule_s_literal_base_attaches_the_rule
 }
 
 #[test]
+fn a_directory_word_wider_than_a_wildcard_free_glob_touches_no_rule() {
+    let project = Project::new("deliver-literal-base");
+    common::write_sibling(
+        &project.root,
+        ".claude/rules/release.md",
+        "---\npaths:\n  - \"sdk/package.json\"\n---\n# Release\n\nBump every version home.\n",
+    );
+    common::write_sibling(
+        &project.root,
+        ".claude/rules/sdk.md",
+        "---\npaths:\n  - \"sdk/**/*.ts\"\n---\n# SDK\n\nStrict tsc.\n",
+    );
+    common::write_sibling(&project.root, "sdk/package.json", "{}\n");
+    common::write_sibling(&project.root, "sdk/src/index.ts", "export {};\n");
+    let (ok, context) = project.deliver(&project.bash("cd sdk && ls"));
+    assert!(ok);
+    let context = context.expect("`sdk` lies inside the `sdk/**/*.ts` rule's base");
+    assert!(context.contains("Strict tsc."), "{context}");
+    assert!(
+        !context.contains("Bump every version home."),
+        "`sdk` is wider than `sdk/package.json`: {context}"
+    );
+    // The file the wildcard-free glob names still touches its rule.
+    let (ok, context) = project.deliver(&project.bash("cat sdk/package.json"));
+    assert!(ok);
+    let context = context.expect("the named file touches its rule");
+    assert!(context.contains("Bump every version home."), "{context}");
+}
+
+#[test]
 fn a_bash_word_naming_a_path_absent_after_the_call_touches_nothing() {
     let project = Project::new("deliver-bash-absent");
     // The call removed the file it names; the delivery sees the tree it left.
