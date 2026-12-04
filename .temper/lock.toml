@@ -2861,36 +2861,6 @@ tool = "root/tool/tsc"
 project = ".temper/tsconfig.json"
 
 [[declaration.input]]
-member = "rule:engineering"
-source_path = "src/drift.rs"
-import_hash = "959bad6cc986f5456c3d8ef02f5ac8d6373c6e6d2a9f5179733466d9846dd5a0"
-
-[[declaration.input]]
-member = "rule:engineering"
-source_path = "tests/it/gauntlet.rs"
-import_hash = "6790b44f6b25867cf1a3d4095b97f580b5b44f3cc8cb1b21bb2ed39f49dbd614"
-
-[[declaration.input]]
-member = "rule:engineering"
-source_path = "tests/it/check_cost.rs"
-import_hash = "00ddfb5736f135d102a5dd07a374aba1186c2d4b04f8301b3a8ef7e53ac2496b"
-
-[[declaration.input]]
-member = "rule:engineering"
-source_path = ".flume/runner.mjs"
-import_hash = "6106f5134a1b88f8b01215e132a243954eec84d80040e464e74ef1dd1122535a"
-
-[[declaration.input]]
-member = "rule:engineering"
-source_path = "tests/it/builtin_lock_frozen.rs"
-import_hash = "cdcc29d8dc03b6d4e3f976a3143090c7bc0dff2aebac1c64aa4781454ba5c6a2"
-
-[[declaration.input]]
-member = "rule:engineering"
-source_path = "tests/it/flat_tree.rs"
-import_hash = "ae5ae7e115801981659a34b05096adcbea4b87e6adc578645d1e277a98822eea"
-
-[[declaration.input]]
 member = "root"
 source_path = ".temper/tsconfig.json"
 import_hash = "3513a2dd05c72537a95430096150cb3880a14abcfae52295ebdc64ce3306cc37"
@@ -2959,3 +2929,27 @@ import_hash = "2ffa73990b803169891bdb0e8e4c395d594d84a53d08037c91582e6d0a674ca1"
 member = "root"
 source_path = ".temper/skills/capture-friction.ts"
 import_hash = "77d57f590606a607f6713d3d656be328e5f301af6752de8fd3840941f57c38ad"
+
+[[declaration.claim]]
+member = "rule:engineering"
+source_path = "src/drift.rs"
+
+[[declaration.claim]]
+member = "rule:engineering"
+source_path = "tests/it/gauntlet.rs"
+
+[[declaration.claim]]
+member = "rule:engineering"
+source_path = "tests/it/check_cost.rs"
+
+[[declaration.claim]]
+member = "rule:engineering"
+source_path = ".flume/runner.mjs"
+
+[[declaration.claim]]
+member = "rule:engineering"
+source_path = "tests/it/builtin_lock_frozen.rs"
+
+[[declaration.claim]]
+member = "rule:engineering"
+source_path = "tests/it/flat_tree.rs"
