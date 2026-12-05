@@ -69,6 +69,7 @@
     "path": ".claude/rules/engineering.md",
     "section": "An export earns its consumer"
   },
+  "home": "the engine and the SDK",
   "acceptance": "Each named item is module-private (Rust) or unexported (TS). No other behavior changes. cargo gates and pnpm --dir sdk test are green, and dead code a narrowing exposes is deleted rather than allowed.",
   "notes": "3rd noting since ZERO-CONSUMER-EXPORTS-NARROW (a07231d0, 0a30a195, sweep): shape fold, no tests/pins. Whole-word rg over src/ tests/ benches/ at 7dd6cb95: bytes.rs:154 dial.rs:24 drift.rs:6044 engine_stamp.rs:24 gate.rs:199,433,545,630 import.rs:917,1050 install.rs:960,1788,2744,2879,3277,3461 kind.rs:640,1064,1093,1500 tool.rs:52,54,141,232,249,318 builtin_kind.rs:78 admissibility.rs:56,61; the TS sites have no importer. Types in consumed signatures stay public."
 }

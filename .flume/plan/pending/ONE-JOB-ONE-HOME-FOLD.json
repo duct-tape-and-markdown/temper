@@ -21,6 +21,7 @@
   },
   "summary": "Fold the one-job-one-home residue: a re-spelled satisfies join, two home-prefix spellings, a native path spelling beside HarnessRelativePath, and per-file test writers",
   "per": { "path": ".claude/rules/engineering.md", "section": "One job, one home" },
+  "home": "the engine",
   "acceptance": "each named job has one home and every named site calls it; behavior and snapshots unchanged on this host; net-negative lines; cargo gates green",
   "notes": "3rd noting of one-job-one-home (692fa671, a860b324, this drain): shape fold, no tests/pins. Sites verified at 09862e95; src/ sdk/ tests/ unchanged through e2e1e53e. The tap/read spelling is a no-op on Linux; on Windows it puts tap identities and path_to_id keys in the lock's /-spelling."
 }

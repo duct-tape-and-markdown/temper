@@ -12,7 +12,7 @@
     "loop": "CARGO_BUILD_JOBS=4 flume loop"
   },
   "devDependencies": {
-    "@dtmd/flume": "^0.24.0",
+    "@dtmd/flume": "^0.25.0",
     "@types/node": "^22.0.0",
     "typescript": "^5.6.0"
   }

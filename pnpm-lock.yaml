@@ -9,8 +9,8 @@ importers:
   .:
     devDependencies:
       '@dtmd/flume':
-        specifier: ^0.24.0
-        version: 0.24.0
+        specifier: ^0.25.0
+        version: 0.25.0
       '@types/node':
         specifier: ^22.0.0
         version: 22.20.0
@@ -20,8 +20,8 @@ importers:
 
 packages:
 
-  '@dtmd/flume@0.24.0':
-    resolution: {integrity: sha512-jYCkLNxOqMM8RqLyumIpUHzoWE+38SFolBLgmGg+qa6p0g1pGfjg6Cgi/91zG6KxT0GPWaF8tj7/TY3twXfCRA==}
+  '@dtmd/flume@0.25.0':
+    resolution: {integrity: sha512-ngRAujW+7GqhjYotwP0qIjWJkirKERDOJdQxwNWuxWx6lDMgW+4kzpi9NcgcMiy8msVkcQn5aX1J1Z3vqj7raw==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -212,7 +212,7 @@ packages:
 
 snapshots:
 
-  '@dtmd/flume@0.24.0':
+  '@dtmd/flume@0.25.0':
     dependencies:
       tsx: 4.22.4
       zod: 4.4.3
