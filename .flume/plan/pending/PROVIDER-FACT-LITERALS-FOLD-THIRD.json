@@ -8,7 +8,7 @@
       { "path": "src/read.rs", "description": "runtime_match_strand's settings/settings-local/agent arms and permission_path_lines' \"permissions\" key (:3178) read the face" },
       { "path": "src/coverage_note.rs", "description": "SETTINGS_KINDS and settings_run_a_command read the face" },
       { "path": "src/drift.rs", "description": "tap_rendered_handlers' command key reads the face" },
-      { "path": "src/kind.rs", "description": "member_home's .claude literal reads builtin_kind::CLAUDE_ROOT" }
+      { "path": "src/kind.rs", "description": "member_home's .claude, rules and skills literals (:1530-1537) read builtin_kind::CLAUDE_ROOT and the face" }
     ]
   },
   "summary": "Fold the remaining uncited Claude Code literals outside builtin/builtin_kind into the provider face",
