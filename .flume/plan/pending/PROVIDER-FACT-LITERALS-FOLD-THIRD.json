@@ -13,6 +13,7 @@
   },
   "summary": "Fold the remaining uncited Claude Code literals outside builtin/builtin_kind into the provider face",
   "per": { "path": ".claude/rules/engineering.md", "section": "The provider face is data" },
+  "home": "the provider face",
   "acceptance": "No named site spells its Claude Code fact by hand; each reads it from builtin_kind/builtin. Behavior and snapshots unchanged; cargo gates green.",
   "notes": "3rd noting since PROVIDER-FACT-LITERALS-FOLD-AGAIN (05e339a0, e1083aa0, this tick), so it files as a shape fold claiming no property. Verified at 6b327748: install.rs:384,1436,1489,2822,3812,3835-3838,4211,4289,4307,4365; read.rs:3152-3153; coverage_note.rs:40,271-273; drift.rs:1517; kind.rs:1528. Cited single homes (kind.rs HOOK_HANDLER_KEY, collection_key; bundle.rs:245; coverage_note.rs:300) stay."
 }
