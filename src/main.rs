@@ -165,9 +165,9 @@ enum Command {
     /// pending write, bound when it targets a `.claude/` projection or a governed locus
     /// the lock declares no member at (`block` denies it, exit 2); a `PostToolUse`
     /// payload follows a shell tool whose writes it names no path for, so the guard
-    /// judges the tree the call left for projection drift and `block` refuses the call's
-    /// result in-band, naming the restore — a write already made cannot be denied. The
-    /// mode is read live from the harness's lock —
+    /// judges the tree the call left and surfaces each finding the session's agent was
+    /// not yet told, `block` framing it as an error that names the restore — it stops
+    /// nothing, since the call has already run. The mode is read live from the harness's lock —
     /// temper never escalates on its own determination, and an unrepresented
     /// harness (no lock) reads the default `warn`. Both edges are wired by
     /// `temper install`. A pass prints nothing.
@@ -463,9 +463,9 @@ fn main() -> miette::Result<ExitCode> {
                     )
                 })?;
 
-            // The shell edge cannot deny a write already made, so `block` refuses the
-            // call's *result* in-band and names the restore: that arm exits zero at every
-            // mode, the refusal being the payload rather than the exit code.
+            // The shell edge cannot deny a write already made: `block` there is the
+            // finding framed as an error beside the call's result, never in place of it,
+            // so that arm exits zero at every mode and speaks through the payload.
             let (edge, decision) = install::run_guard(&path, &payload)?;
             if edge == install::GuardEdge::PostToolUse {
                 match decision.verdict {

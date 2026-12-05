@@ -3984,7 +3984,7 @@ fn drifted_pair_harness(label: &str, mode: &str, member_mode: &str) -> PathBuf {
 #[test]
 fn a_shell_edge_finding_on_a_member_declaring_block_refuses_the_result_under_a_warn_root() {
     let root = drifted_pair_harness("member-mode-shell-block", "warn", "block");
-    let (code, output) = common::run_guard(&root, common::POST_TOOL_USE_BASH_PAYLOAD);
+    let (code, output) = common::run_guard(&root, &common::post_tool_use_bash_payload(&root));
     assert_eq!(
         code,
         Some(0),
@@ -4007,7 +4007,7 @@ fn a_shell_edge_finding_on_a_member_declaring_block_refuses_the_result_under_a_w
     // A member declaring `note` under a `block` root is recorded only: the root's
     // sibling refuses, and the noted member is named nowhere in-band.
     let root = drifted_pair_harness("member-mode-shell-note", "block", "note");
-    let (code, output) = common::run_guard(&root, common::POST_TOOL_USE_BASH_PAYLOAD);
+    let (code, output) = common::run_guard(&root, &common::post_tool_use_bash_payload(&root));
     assert_eq!(code, Some(0), "got: {output}");
     let reason = common::post_edge_refusal(&output);
     assert!(reason.contains(SIBLING_WRITE_PATH), "got: {reason}");
@@ -6239,7 +6239,7 @@ fn the_guard_raises_no_locus_finding_for_a_declared_layout_document() {
         "the premise: `check` calls the declared layout document declared, got: {findings:?}"
     );
 
-    let (code, output) = common::run_guard(&harness, common::POST_TOOL_USE_BASH_PAYLOAD);
+    let (code, output) = common::run_guard(&harness, &common::post_tool_use_bash_payload(&harness));
     assert_eq!(code, Some(0));
     assert!(
         output.is_empty(),
@@ -6260,7 +6260,7 @@ fn the_guard_raises_no_locus_finding_for_a_declared_layout_document() {
 /// locus, flagging `specs/guide.md` at the post edge and in a pending write while no
 /// declaration row names it.
 fn assert_the_guard_flags_the_undeclared_guide(harness: &Path) {
-    let (code, output) = common::run_guard(harness, common::POST_TOOL_USE_BASH_PAYLOAD);
+    let (code, output) = common::run_guard(harness, &common::post_tool_use_bash_payload(harness));
     assert_eq!(code, Some(0), "warn allows the call, got: {output}");
     let in_band = common::guard_in_band(&output, "PostToolUse");
     assert_check_raises_the_guard_s_layout_finding(harness, &in_band, "specs/guide.md");
@@ -6310,7 +6310,7 @@ fn the_guard_s_locus_walk_honours_ignore_rules() {
         "the premise: `check` never discovers the ignored document, got: {findings:?}"
     );
 
-    let (code, output) = common::run_guard(&harness, common::POST_TOOL_USE_BASH_PAYLOAD);
+    let (code, output) = common::run_guard(&harness, &common::post_tool_use_bash_payload(&harness));
     assert_eq!(code, Some(0));
     let in_band = common::guard_in_band(&output, "PostToolUse");
     assert!(
@@ -6339,7 +6339,7 @@ fn the_guard_s_post_edge_reports_a_stale_layout_import() {
         "the premise: `check` calls the moved import stale, got: {findings:?}"
     );
 
-    let (code, output) = common::run_guard(&harness, common::POST_TOOL_USE_BASH_PAYLOAD);
+    let (code, output) = common::run_guard(&harness, &common::post_tool_use_bash_payload(&harness));
     assert_eq!(code, Some(0));
     let in_band = common::guard_in_band(&output, "PostToolUse");
     assert!(
@@ -6413,7 +6413,7 @@ fn the_guard_raises_an_undeclared_layout_member_at_the_post_edge() {
     )
     .unwrap();
 
-    let (code, output) = common::run_guard(&harness, common::POST_TOOL_USE_BASH_PAYLOAD);
+    let (code, output) = common::run_guard(&harness, &common::post_tool_use_bash_payload(&harness));
     assert_eq!(code, Some(0), "warn allows the call, got: {output}");
     let in_band = common::guard_in_band(&output, "PostToolUse");
     assert_check_raises_the_guard_s_layout_finding(&harness, &in_band, "docs/charters/stray.md");
@@ -6505,7 +6505,7 @@ const NESTED_STRAY: &str = "docs/guides/operate/stray.md";
 #[test]
 fn the_guard_names_an_undeclared_nested_layout_child_at_the_post_edge() {
     let harness = nested_layout_child_harness("guard-nested-layout-post");
-    let (code, output) = common::run_guard(&harness, common::POST_TOOL_USE_BASH_PAYLOAD);
+    let (code, output) = common::run_guard(&harness, &common::post_tool_use_bash_payload(&harness));
     assert_eq!(code, Some(0));
     assert!(
         output.is_empty(),
@@ -6523,6 +6523,9 @@ fn the_guard_names_an_undeclared_nested_layout_child_at_the_post_edge() {
         &declarations,
         &[],
         &temper::compose::modes_from_declarations(&declarations).unwrap(),
+        // In-process, under the test's own temp root: a store the spawned guard below
+        // never reads, so its told set stays empty.
+        &serde_json::from_str(&common::post_tool_use_bash_payload(&harness)).unwrap(),
     )
     .unwrap()
     .message;
@@ -6534,7 +6537,7 @@ fn the_guard_names_an_undeclared_nested_layout_child_at_the_post_edge() {
         "the hosts are read through one tree index per call, never one per kind or host"
     );
 
-    let (code, output) = common::run_guard(&harness, common::POST_TOOL_USE_BASH_PAYLOAD);
+    let (code, output) = common::run_guard(&harness, &common::post_tool_use_bash_payload(&harness));
     assert_eq!(code, Some(0), "warn allows the call, got: {output}");
     let in_band = common::guard_in_band(&output, "PostToolUse");
     assert_check_raises_the_guard_s_layout_finding(&harness, &in_band, NESTED_STRAY);

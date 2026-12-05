@@ -1612,7 +1612,7 @@ fn guard_at_the_shell_edge_builds_one_tree_index_per_run_whatever_its_locus_coun
         Vec::new(),
     );
     let payload: serde_json::Value =
-        serde_json::from_str(common::POST_TOOL_USE_BASH_PAYLOAD).unwrap();
+        serde_json::from_str(&common::post_tool_use_bash_payload(&harness)).unwrap();
 
     let before = import::index_pass_count();
     let (edge, decision) = install::run_guard(&harness, &payload).unwrap();
@@ -1993,10 +1993,8 @@ fn guard_at_the_pre_write_edge_parses_the_lock_once() {
 #[test]
 fn guard_at_the_shell_edge_parses_the_lock_once() {
     let harness = guard_lock_parse_harness("guard-post-lock-parse");
-    let shell_call = "{\"session_id\":\"s\",\"hook_event_name\":\"PostToolUse\",\
-         \"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"true\"},\
-         \"tool_response\":{\"stdout\":\"\",\"stderr\":\"\",\"interrupted\":false}}";
-    let (decision, parses) = guard_lock_parses(&harness, shell_call);
+    let shell_call = common::post_tool_use_bash_payload(&harness);
+    let (decision, parses) = guard_lock_parses(&harness, &shell_call);
     assert!(
         decision.message.contains(".claude/rules/rust.md"),
         "the shell edge must name the stray rule, got: {}",
@@ -2300,13 +2298,7 @@ fn guard_opens_each_file_at_most_once_per_run() {
         ),
         (
             install::GuardEdge::PostToolUse,
-            serde_json::json!({
-                "session_id": "s",
-                "hook_event_name": "PostToolUse",
-                "tool_name": "Bash",
-                "tool_input": {"command": "true"},
-                "tool_response": {"stdout": "", "stderr": "", "interrupted": false},
-            }),
+            serde_json::from_str(&common::post_tool_use_bash_payload(&harness)).unwrap(),
         ),
     ];
     for (expected, payload) in payloads {

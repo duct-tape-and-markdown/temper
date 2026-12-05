@@ -16,7 +16,7 @@
 //!   writes to stdout when the declared enforcement mode is `warn`, at either edge of
 //!   the call;
 //! - [`post_tool_use_block`] — the same guard's `block` at the **post** edge, where the
-//!   write has already landed and only the call's *result* is left to refuse.
+//!   write has already landed, so it frames the finding as an error and stops nothing.
 //!
 //! [`session_start`] and [`tool_use`] share one envelope ([`envelope`]) under a
 //! [`HookEvent`] parameter, because Claude Code accepts only the firing event's own name
@@ -127,15 +127,15 @@ pub fn tool_use(event: HookEvent, finding: &str) -> String {
 /// Render a guard finding into the `PostToolUse` refusal — the payload the guard writes
 /// to stdout under the `block` enforcement mode at the **post** edge of a tool call,
 /// where the write the finding indicts has already landed. A write already made cannot
-/// be denied, so `block` here refuses the *call's result* and the `reason` names the
-/// restore.
+/// be denied, and this stops nothing: the `reason` frames the finding as an error and
+/// names the restore.
 ///
 /// Two external facts shape it (code.claude.com/docs/en/hooks, "JSON output" and
-/// "PostToolUse decision control", retrieved 2026-09-25):
+/// "PostToolUse decision control", retrieved 2026-12-03, Claude Code 2.1.336):
 ///
 /// - `PostToolUse` takes its decision from the **top-level** `decision`/`reason` pair,
-///   not the `hookSpecificOutput` envelope [`tool_use`] rides: `"block"` adds `reason`
-///   next to the tool result, which is the strongest in-band refusal this event offers.
+///   not the `hookSpecificOutput` envelope [`tool_use`] rides: `"block"` shows `reason`
+///   beside the tool result, never in place of it.
 /// - Exit 0 plus this object is the intended shape — the docs' own instruction is to
 ///   pick one signal per hook, exit codes or JSON, so the guard exits zero here and lets
 ///   the object refuse. Exit 2 would block whether or not the JSON parsed, and its

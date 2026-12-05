@@ -1079,10 +1079,14 @@ fn run_guard_spawned_in(
     payload: &str,
 ) -> (Option<i32>, String) {
     use std::io::Write;
+    // The told set's store lands under the run's sweepable parent, not the temp root.
     let mut child = Command::new(env!("CARGO_BIN_EXE_temper"))
         .arg("guard")
         .arg(root_arg)
         .current_dir(cwd)
+        .env("TMPDIR", run_parent())
+        .env("TMP", run_parent())
+        .env("TEMP", run_parent())
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
@@ -1972,14 +1976,14 @@ pub fn root_reachable_binding() -> Vec<temper::engine::Selection<'static>> {
     )]
 }
 
-/// The reason a `block`-mode post-edge run refused the call's result with — the top-level
+/// The reason a `block`-mode post-edge run framed its findings as an error with — the top-level
 /// `decision`/`reason` pair this event decides through, not the envelope a `warn` rides.
 pub fn post_edge_refusal(output: &str) -> String {
     let payload: serde_json::Value = serde_json::from_str(output.trim())
         .unwrap_or_else(|err| panic!("block must emit the refusal: {err}, got: {output}"));
     assert_eq!(
         payload["decision"], "block",
-        "the call's result is refused in-band, got: {output}"
+        "block speaks through the top-level decision, got: {output}"
     );
     payload["reason"]
         .as_str()
@@ -2038,10 +2042,50 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
 /// name, the tool, and a `tool_response` that names no path the guard could have bound
 /// before the fact (code.claude.com/docs/en/hooks, "PostToolUse input", retrieved
 /// 2026-09-25). The shell edge's whole input: its subject is the tree the call left.
-pub const POST_TOOL_USE_BASH_PAYLOAD: &str = "{\"session_id\":\"s\",\
-     \"hook_event_name\":\"PostToolUse\",\"tool_name\":\"Bash\",\
-     \"tool_input\":{\"command\":\"true\"},\
-     \"tool_response\":{\"stdout\":\"\",\"stderr\":\"\",\"interrupted\":false}}";
+///
+/// Its session is `root`'s own, since the guard tells a session a finding once and tests
+/// run in parallel: a session shared across harnesses would carry one's told set into
+/// another's.
+pub fn post_tool_use_bash_payload(root: &Path) -> String {
+    serde_json::json!({
+        "session_id": root.to_string_lossy(),
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {"command": "true"},
+        "tool_response": {"stdout": "", "stderr": "", "interrupted": false},
+    })
+    .to_string()
+}
+
+/// The `PostCompact` payload for [`post_tool_use_bash_payload`]'s session over `root`.
+pub fn post_compact_payload(root: &Path) -> String {
+    serde_json::json!({
+        "session_id": root.to_string_lossy(),
+        "hook_event_name": "PostCompact",
+        "trigger": "auto",
+        "compact_summary": "",
+    })
+    .to_string()
+}
+
+/// Run `temper deliver <root>` with `payload` on stdin under the temp directory the guard
+/// runners use, so it reaches the store the guard's told set is kept in.
+pub fn run_deliver(root: &Path, payload: &str) -> Option<i32> {
+    use std::io::Write;
+    let mut child = Command::new(env!("CARGO_BIN_EXE_temper"))
+        .arg("deliver")
+        .arg(root)
+        .env("TMPDIR", run_parent())
+        .env("TMP", run_parent())
+        .env("TEMP", run_parent())
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .unwrap();
+    let _ = child.stdin.take().unwrap().write_all(payload.as_bytes());
+    child.wait().unwrap().code()
+}
 
 /// The lock's rollup rows for `kind` under `into` — the `[[<kind>]]` array of tables, as
 /// `(name, source_path, emit_hash)` triples. Empty when the family is absent.

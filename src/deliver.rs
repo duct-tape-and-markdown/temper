@@ -39,14 +39,17 @@ struct PathRule {
     body: String,
 }
 
-/// What one agent's context holds: the rules it holds whole, and the rules the delivery
-/// began or was due to attach but could not fit, each with what it still owes.
+/// What one agent's context holds: the rules it holds whole, the rules the delivery
+/// began or was due to attach but could not fit, each with what it still owes, and the
+/// guard findings it has been told ([`tell_once`]).
 #[derive(Default, Serialize, Deserialize)]
 struct Context {
     #[serde(default)]
     held: BTreeSet<String>,
     #[serde(default)]
     owed: BTreeMap<String, Owed>,
+    #[serde(default)]
+    told: BTreeSet<String>,
 }
 
 /// A rule's remaining debt: the next part to attach, and the path whose touch incurred it.
@@ -126,6 +129,32 @@ pub fn deliver(root: &Path, payload: &str) -> Option<String> {
         }
         TapEvent::ToolUse | TapEvent::SkillInvoked | TapEvent::UserPromptExpansion => None,
     }
+}
+
+/// The keys of `standing` the context `payload` fired in has not yet been told, recording
+/// `standing` as what it now holds told: a key that left `standing` leaves the told set,
+/// so a finding that clears and returns is told again, and a `PostCompact` clears it with
+/// the rest of the context. A store that cannot be read tells everything again.
+pub(crate) fn tell_once(payload: &JsonValue, standing: &BTreeSet<String>) -> BTreeSet<String> {
+    let store = store_path(&builtin_kind::hook_payload_session_id(payload));
+    let agent = builtin_kind::hook_payload_agent_id(payload).unwrap_or_default();
+    let _lock = lock_store(&store);
+    let mut held = read_held(&store);
+    let told = held.get(&agent).map(|context| &context.told);
+    if told.is_none_or(BTreeSet::is_empty) && standing.is_empty() {
+        return BTreeSet::new();
+    }
+    let untold: BTreeSet<String> = standing
+        .iter()
+        .filter(|key| told.is_none_or(|told| !told.contains(*key)))
+        .cloned()
+        .collect();
+    let context = held.entry(agent).or_default();
+    if &context.told != standing {
+        context.told.clone_from(standing);
+        write_held(&store, &held);
+    }
+    untold
 }
 
 /// A path word resolved against `cwd`, as it lies in the project after the call: its

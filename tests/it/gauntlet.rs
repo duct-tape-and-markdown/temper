@@ -527,7 +527,7 @@ fn emitted_member_set_matches_independent_discovery() {
 /// each `  <rule>: <message>` line under a section preamble — empty for a pass, which
 /// prints nothing. Read at `warn`, the gauntlet's declared mode.
 fn shell_edge_findings(harness: &Path) -> Vec<(String, String)> {
-    let (code, output) = common::run_guard(harness, SHELL_CALL);
+    let (code, output) = common::run_guard(harness, &common::post_tool_use_bash_payload(harness));
     assert_eq!(
         code,
         Some(0),
@@ -549,12 +549,6 @@ fn check_raises(check: &[String], rule: &str, needle: &str) -> bool {
         .iter()
         .any(|line| line.contains(needle))
 }
-
-/// The `PostToolUse` payload after a Bash call (code.claude.com/docs/en/hooks,
-/// "PostToolUse input", retrieved 2026-09-25): no field names what the call wrote.
-const SHELL_CALL: &str = "{\"session_id\":\"s\",\"hook_event_name\":\"PostToolUse\",\
-     \"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"true\"},\
-     \"tool_response\":{\"stdout\":\"\",\"stderr\":\"\",\"interrupted\":false}}";
 
 /// The guard is `check` at a narrower trigger (`specs/distribution.md`, "The placements
 /// and their enforcement modes"): every finding it raises at either edge is one `check`

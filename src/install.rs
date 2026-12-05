@@ -48,7 +48,7 @@
 //! cannot complete is a hard [`InstallError`] / propagated [`miette::Report`], never
 //! a silent skip.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::LazyLock;
@@ -665,7 +665,7 @@ fn guard_manifest_unparseable_message() -> &'static str {
 /// before the fact and the tree it left is the whole subject. The per-row drift findings
 /// ([`shell_edge_findings`]) follow it, one per line, each already naming the projection
 /// that moved and the member that owns it. It states the restore rather than a limit: the
-/// write has landed, so there is nothing left to refuse but the call's result.
+/// write has landed, so there is nothing left to refuse.
 ///
 /// It states the **tree's condition**, never the call's authorship: the edge enumerates
 /// the lock's declared set rather than reading a path off the payload, so a projection it
@@ -1874,8 +1874,15 @@ pub fn run_guard(
     let disc = import::Discovery::new(harness_root);
 
     if guard_edge(payload) == GuardEdge::PostToolUse {
-        let decision =
-            shell_edge_findings(&disc, &workspace_dir, &doc, &declarations, &loci, &modes)?;
+        let decision = shell_edge_findings(
+            &disc,
+            &workspace_dir,
+            &doc,
+            &declarations,
+            &loci,
+            &modes,
+            payload,
+        )?;
         return Ok((GuardEdge::PostToolUse, decision));
     }
 
@@ -2122,8 +2129,10 @@ fn manifest_path(kind: &CustomKind) -> Option<HarnessRelativePath> {
 ///   addresses it ([`crate::compose::governed_member_address`]).
 ///
 /// Each finding is decided at its own member's mode — its kind's for a stranger at a file
-/// locus — the way the pending-write edge decides its one ([`guard`]); the call is refused
-/// where any finding's mode is `block`. [`GuardVerdict::Allow`] where every half is
+/// locus — the way the pending-write edge decides its one ([`guard`]); the verdict is
+/// `block` where any surfaced finding's mode is. A `warn` or `block` finding surfaces only
+/// when the session's agent `payload` names was not yet told it
+/// ([`crate::deliver::tell_once`]). [`GuardVerdict::Allow`] where every half is
 /// silent, and a half whose clause the root contract does not bind is silent. One judge in one vocabulary per
 /// half, so the boundary and the gate cannot disagree about either fact. Clauses are
 /// located the way [`crate::compose::root_contract`]'s rows-or-default rule locates every
@@ -2152,6 +2161,7 @@ pub fn shell_edge_findings(
     declarations: &drift::Declarations,
     loci: &[GuardedLocus],
     modes: &EnforcementModes,
+    payload: &JsonValue,
 ) -> miette::Result<GuardDecision> {
     let root = crate::compose::root_contract(&declarations.clauses, &declarations.assembly)?;
     let clause = |predicate| root.clauses.iter().find(|c| c.predicate == predicate);
@@ -2171,6 +2181,7 @@ pub fn shell_edge_findings(
                 modes.for_member(&member.member),
                 ShellEdgeFinding {
                     half,
+                    member: member.member,
                     finding: member.finding,
                 },
             )
@@ -2211,6 +2222,7 @@ pub fn shell_edge_findings(
                             mode,
                             ShellEdgeFinding {
                                 half: ShellEdgeHalf::Locus,
+                                member: String::new(),
                                 finding,
                             },
                         )
@@ -2219,6 +2231,17 @@ pub fn shell_edge_findings(
         }
     }
 
+    // The tree is judged whole, so a finding standing before the call stands after it
+    // too; only one the context has not been told surfaces in-band. A `note` finding is
+    // never told, so it is no key.
+    let surfaced = |mode: &EnforcementMode| *mode != EnforcementMode::Note;
+    let standing: BTreeSet<String> = findings
+        .iter()
+        .filter(|(mode, _)| surfaced(mode))
+        .map(|(_, finding)| finding.told_key())
+        .collect();
+    let untold = crate::deliver::tell_once(payload, &standing);
+    findings.retain(|(mode, finding)| !surfaced(mode) || untold.contains(&finding.told_key()));
     Ok(decide_by_mode(findings, render_shell_edge_report))
 }
 
@@ -2233,10 +2256,23 @@ enum ShellEdgeHalf {
     Locus,
 }
 
-/// One shell edge finding and the section it reports under.
+/// One shell edge finding, the section it reports under, and the address of the member
+/// it indicts (empty for a stranger at a file locus, which names no member).
 struct ShellEdgeFinding {
     half: ShellEdgeHalf,
+    member: String,
     finding: Diagnostic,
+}
+
+impl ShellEdgeFinding {
+    /// What the finding is known by while it stands: its clause, member and path. The
+    /// message is no part of it, since a drifted projection's message moves with its bytes.
+    fn told_key(&self) -> String {
+        format!(
+            "{}\u{1f}{}\u{1f}{}",
+            self.finding.rule, self.member, self.finding.artifact
+        )
+    }
 }
 
 /// The guard's decision over `findings`, each sent where its own mode sends it: a `note`

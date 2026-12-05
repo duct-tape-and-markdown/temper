@@ -765,7 +765,7 @@ fn guard_asks_the_root_contract_before_it_binds_a_governed_locus() {
 /// The guard's **shell** edge: a `PostToolUse` payload follows a call whose writes it
 /// names no path for, so the subject is the tree the call left and the judge is the
 /// projection half of the root `fresh` clause — `check`'s own. A write already made cannot
-/// be denied, so every mode exits zero here and `block` refuses the call's result in-band.
+/// be denied, so every mode exits zero here and `block` frames the finding as an error.
 #[test]
 fn guard_judges_the_tree_a_shell_call_left_at_the_post_edge() {
     for mode in ["warn", "block", "note"] {
@@ -778,7 +778,8 @@ fn guard_judges_the_tree_a_shell_call_left_at_the_post_edge() {
             UNMATCHABLE,
             None,
         );
-        let (code, output) = common::run_guard(&drifted, common::POST_TOOL_USE_BASH_PAYLOAD);
+        let (code, output) =
+            common::run_guard(&drifted, &common::post_tool_use_bash_payload(&drifted));
         assert_eq!(
             code,
             Some(0),
@@ -822,7 +823,7 @@ fn guard_judges_the_tree_a_shell_call_left_at_the_post_edge() {
             &common::sha256_hex(PROJECTION.as_bytes()),
             None,
         );
-        let (code, output) = common::run_guard(&clean, common::POST_TOOL_USE_BASH_PAYLOAD);
+        let (code, output) = common::run_guard(&clean, &common::post_tool_use_bash_payload(&clean));
         assert_eq!(code, Some(0), "a clean tree allows the call, got: {output}");
         assert!(
             output.is_empty(),
@@ -854,7 +855,7 @@ fn the_post_edge_binds_a_document_a_shell_call_left_at_a_governed_locus() {
         )
         .unwrap();
 
-        let (code, output) = common::run_guard(&root, common::POST_TOOL_USE_BASH_PAYLOAD);
+        let (code, output) = common::run_guard(&root, &common::post_tool_use_bash_payload(&root));
         assert_eq!(
             code,
             Some(0),
@@ -911,7 +912,7 @@ fn the_post_edge_binds_a_document_a_shell_call_left_at_a_governed_locus() {
         "---\nname: stray\n---\n\n# Stray\n",
     )
     .unwrap();
-    let (code, output) = common::run_guard(&both, common::POST_TOOL_USE_BASH_PAYLOAD);
+    let (code, output) = common::run_guard(&both, &common::post_tool_use_bash_payload(&both));
     assert_eq!(code, Some(0), "got: {output}");
     let context = common::guard_in_band(&output, "PostToolUse");
     assert!(
@@ -940,7 +941,7 @@ fn the_post_edge_binds_a_document_a_shell_call_left_at_a_governed_locus() {
 /// The locus half is opt-in at the post edge exactly as it is at the pending-write edge: a
 /// lock whose real kind-less rows bind no `locus-declared` clause makes `check` silent
 /// about a stray, so the guard must be silent too — at `block`, the mode that would
-/// otherwise refuse the call's result.
+/// otherwise frame the finding as an error.
 #[test]
 fn the_post_edge_stays_silent_where_no_locus_declared_clause_binds() {
     // One real clause row answers the root contract, so the shipped default no longer
@@ -960,7 +961,7 @@ fn the_post_edge_stays_silent_where_no_locus_declared_clause_binds() {
     )
     .unwrap();
 
-    let (code, output) = common::run_guard(&root, common::POST_TOOL_USE_BASH_PAYLOAD);
+    let (code, output) = common::run_guard(&root, &common::post_tool_use_bash_payload(&root));
     assert_eq!(code, Some(0), "got: {output}");
     assert!(
         output.is_empty(),
@@ -972,7 +973,7 @@ fn the_post_edge_stays_silent_where_no_locus_declared_clause_binds() {
 /// The post edge asks the root contract the same way the governed-locus binding does: a
 /// lock whose real kind-less rows bind no `fresh` clause makes `check` silent about a
 /// drifted projection, so the guard must be silent too — at `block`, the mode that would
-/// otherwise refuse the call's result.
+/// otherwise frame the finding as an error.
 #[test]
 fn the_post_edge_stays_silent_where_no_fresh_clause_binds() {
     // One real clause row answers the root contract, so the shipped default no longer
@@ -987,13 +988,192 @@ fn the_post_edge_stays_silent_where_no_fresh_clause_binds() {
         }),
     );
 
-    let (code, output) = common::run_guard(&root, common::POST_TOOL_USE_BASH_PAYLOAD);
+    let (code, output) = common::run_guard(&root, &common::post_tool_use_bash_payload(&root));
     assert_eq!(code, Some(0), "got: {output}");
     assert!(
         output.is_empty(),
         "no clause, no finding — the drift `check` stays silent about is not refused \
          here either, got: {output}"
     );
+}
+
+/// One shell call over `root` in the main agent, or in the subagent `agent` names.
+fn shell_call(root: &Path, agent: Option<&str>) -> (Option<i32>, String) {
+    let mut payload: serde_json::Value =
+        serde_json::from_str(&common::post_tool_use_bash_payload(root)).unwrap();
+    if let Some(agent) = agent {
+        payload["agent_id"] = agent.into();
+    }
+    common::run_guard(root, &payload.to_string())
+}
+
+/// Leave a document no lock row names at the `rule` kind's governed locus.
+fn write_stray(root: &Path) {
+    fs::write(
+        root.join(".claude").join("rules").join("stray.md"),
+        "---\nname: stray\n---\n\n# Stray\n",
+    )
+    .unwrap();
+}
+
+#[test]
+fn a_warn_finding_standing_after_a_shell_call_is_not_surfaced_again_by_the_next_shell_call_that_leaves_it_standing()
+ {
+    let root = post_edge_harness("guard-told-warn", "warn", UNMATCHABLE, None);
+    let (code, output) = shell_call(&root, None);
+    assert_eq!(code, Some(0), "got: {output}");
+    let context = common::guard_in_band(&output, "PostToolUse");
+    assert!(
+        context.contains(".claude/rules/rust.md"),
+        "the first call surfaces the drift, got: {context}"
+    );
+
+    let (code, output) = shell_call(&root, None);
+    assert_eq!(code, Some(0), "got: {output}");
+    assert!(
+        output.is_empty(),
+        "a call that leaves the told finding standing says nothing, got: {output}"
+    );
+}
+
+#[test]
+fn a_block_finding_standing_after_a_shell_call_is_not_refused_again_by_the_next_shell_call_that_leaves_it_standing()
+ {
+    let root = post_edge_harness("guard-told-block", "block", UNMATCHABLE, None);
+    let (code, output) = shell_call(&root, None);
+    assert_eq!(code, Some(0), "got: {output}");
+    let reason = common::post_edge_refusal(&output);
+    assert!(
+        reason.contains(".claude/rules/rust.md"),
+        "the first call frames the drift as an error, got: {reason}"
+    );
+
+    let (code, output) = shell_call(&root, None);
+    assert_eq!(code, Some(0), "got: {output}");
+    assert!(
+        output.is_empty(),
+        "a call that leaves the told finding standing refuses nothing again, got: {output}"
+    );
+}
+
+#[test]
+fn a_shell_call_surfaces_only_the_finding_it_newly_raises_beside_one_already_told() {
+    let root = post_edge_harness("guard-told-new-beside", "warn", UNMATCHABLE, None);
+    let (_, output) = shell_call(&root, None);
+    assert!(
+        common::guard_in_band(&output, "PostToolUse").contains(".claude/rules/rust.md"),
+        "the drift is told first, got: {output}"
+    );
+
+    write_stray(&root);
+    let (code, output) = shell_call(&root, None);
+    assert_eq!(code, Some(0), "got: {output}");
+    let context = common::guard_in_band(&output, "PostToolUse");
+    assert!(
+        context.contains(".claude/rules/stray.md"),
+        "the new stray surfaces, got: {context}"
+    );
+    assert!(
+        !context.contains(".claude/rules/rust.md") && !context.contains("projection drift"),
+        "the told drift beside it does not, got: {context}"
+    );
+}
+
+#[test]
+fn a_finding_that_clears_and_returns_is_surfaced_again_after_a_shell_call() {
+    let root = post_edge_harness(
+        "guard-told-clears",
+        "warn",
+        &common::sha256_hex(PROJECTION.as_bytes()),
+        None,
+    );
+    write_stray(&root);
+    let (_, output) = shell_call(&root, None);
+    assert!(
+        common::guard_in_band(&output, "PostToolUse").contains(".claude/rules/stray.md"),
+        "the stray is told first, got: {output}"
+    );
+    let (_, output) = shell_call(&root, None);
+    assert!(
+        output.is_empty(),
+        "and not again while it stands, got: {output}"
+    );
+
+    fs::remove_file(root.join(".claude/rules/stray.md")).unwrap();
+    let (code, output) = shell_call(&root, None);
+    assert_eq!(code, Some(0), "got: {output}");
+    assert!(output.is_empty(), "the cleared tree passes, got: {output}");
+
+    write_stray(&root);
+    let (code, output) = shell_call(&root, None);
+    assert_eq!(code, Some(0), "got: {output}");
+    assert!(
+        common::guard_in_band(&output, "PostToolUse").contains(".claude/rules/stray.md"),
+        "the returned stray speaks again, got: {output}"
+    );
+}
+
+#[test]
+fn a_standing_finding_is_surfaced_again_after_a_shell_call_once_the_context_compacts() {
+    let root = post_edge_harness("guard-told-compact", "warn", UNMATCHABLE, None);
+    let (_, output) = shell_call(&root, None);
+    assert!(!output.is_empty(), "the drift is told first");
+    let (_, output) = shell_call(&root, None);
+    assert!(output.is_empty(), "and not again, got: {output}");
+
+    assert_eq!(
+        common::run_deliver(&root, &common::post_compact_payload(&root)),
+        Some(0)
+    );
+    let (code, output) = shell_call(&root, None);
+    assert_eq!(code, Some(0), "got: {output}");
+    assert!(
+        common::guard_in_band(&output, "PostToolUse").contains(".claude/rules/rust.md"),
+        "the compacted context is told the standing drift again, got: {output}"
+    );
+}
+
+#[test]
+fn a_standing_finding_told_to_the_main_agent_is_surfaced_to_a_subagent() {
+    let root = post_edge_harness("guard-told-subagent", "warn", UNMATCHABLE, None);
+    let (_, output) = shell_call(&root, None);
+    assert!(!output.is_empty(), "the main agent is told the drift");
+
+    let (code, output) = shell_call(&root, Some("sub-1"));
+    assert_eq!(code, Some(0), "got: {output}");
+    assert!(
+        common::guard_in_band(&output, "PostToolUse").contains(".claude/rules/rust.md"),
+        "the subagent's own context is told it, got: {output}"
+    );
+    let (_, output) = shell_call(&root, Some("sub-1"));
+    assert!(output.is_empty(), "and only once, got: {output}");
+}
+
+#[test]
+fn a_pre_write_block_refuses_every_failing_write_each_time_with_its_reason() {
+    let root = post_edge_harness(
+        "guard-pre-refuses-each",
+        "block",
+        &common::sha256_hex(PROJECTION.as_bytes()),
+        None,
+    );
+    write_stray(&root);
+    // The session's agent is told the stray after a shell call first.
+    let (_, output) = shell_call(&root, None);
+    assert!(!output.is_empty(), "the shell edge tells the stray");
+
+    let mut pending: serde_json::Value =
+        serde_json::from_str(&common::guard_write_payload(".claude/rules/stray.md")).unwrap();
+    pending["session_id"] = root.to_string_lossy().into_owned().into();
+    pending["hook_event_name"] = "PreToolUse".into();
+    for attempt in 1..=2 {
+        let (code, stderr) = common::run_guard(&root, &pending.to_string());
+        assert_eq!(code, Some(2), "attempt {attempt} is refused, got: {stderr}");
+        assert!(
+            stderr.contains("temper-governed locus"),
+            "attempt {attempt} names its reason, got: {stderr}"
+        );
+    }
 }
 
 /// The bytes the post-edge fixture's one projection carries on disk.

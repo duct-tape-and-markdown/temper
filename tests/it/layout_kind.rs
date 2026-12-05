@@ -1790,10 +1790,8 @@ fn the_guard_edges_leave_a_layout_entry_edit_to_check() {
     // The pre edge over the very edit, and the shell edge after it: neither judges the
     // contract over a layout source's entries — that is check's.
     let pre = common::guard_edit_payload("specs/intent.md", SECOND_ENTRY_TEST, "");
-    let post = "{\"session_id\":\"s\",\"hook_event_name\":\"PostToolUse\",\
-                \"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"true\"},\
-                \"tool_response\":{\"stdout\":\"\",\"stderr\":\"\",\"interrupted\":false}}";
-    for payload in [pre.as_str(), post] {
+    let post = common::post_tool_use_bash_payload(&root);
+    for payload in [pre.as_str(), post.as_str()] {
         let (code, output) = common::run_guard(&root, payload);
         assert_eq!(code, Some(0), "the guard lets the edit through: {output}");
         assert!(
