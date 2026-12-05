@@ -9,6 +9,61 @@ breaking changes. Releases are small and frequent.
 
 ## [Unreleased]
 
+## [0.0.36] — 2026-12-05
+
+### Upgrading from 0.0.35
+
+Each line is what a 0.0.35 setup may see first, then what to do.
+
+- **The first emit lists `dropped-input` lines.** A `{ file }` tool's
+  script and an invariant check's `in` file are now claimed by their path,
+  and the lock no longer stores a hash of their contents. The emit that drops
+  each hash names it, and where an invariant still names the file it says
+  which member's `inputs` restores the hash:
+
+  ```
+  dropped-input  rule:engineering  src/drift.rs
+                 a check on rule:engineering still claims `src/drift.rs`; declare it in rule:engineering's `inputs` with `input()` to restore its fingerprint
+  ```
+
+  Read each line. Where the file's content is itself the claim, such as a
+  lint rule or a configuration file the invariant rests on, add
+  `input(import.meta.url, "<path>")` to that member's `inputs` and emit
+  again. Where the file is ordinary code or tests, do nothing: an edit to it
+  no longer turns the lock stale.
+- **The lock gains `[[declaration.claim]]` rows** in place of those
+  `[[declaration.input]]` rows. Commit the re-emitted lock.
+- **A hand-composed body that spreads `node.inputs` no longer compiles.**
+  See Breaking.
+
+### Breaking
+
+- **`InvariantNode.inputs` and `TopicBody.inputs` are now `pathClaims`.** A
+  host composed by hand that spread a node's `inputs` onto its member spreads
+  `node.pathClaims` instead. `standard()` and `playbook()` carry it for you.
+  See [`docs/MIGRATING-0.0.36.md`](docs/MIGRATING-0.0.36.md).
+
+### Changed
+
+- **A `{ file }` tool and an invariant check's `in` file claim their path,
+  never their bytes.** Emit refuses one that is not there, and `check`
+  reports one that has since gone. A member whose claim rests on the file's
+  content declares it with `input()`, which keeps the hash.
+- **The shell-edge guard tells a session a finding once while it stands.**
+  After a `Bash` call the guard judged the whole tree, so a finding already
+  standing came back on every later call. It now surfaces a `warn` or
+  `block` finding once per session and agent, and again when the finding
+  clears and returns, after a compaction, or to a subagent. `block` after a
+  shell tool frames the finding as an error beside the call's result: Claude
+  Code runs `PostToolUse` hooks after the tool, so it stops nothing. The
+  pre-write guard still refuses every failing write, each time with its
+  reason.
+
+### Added
+
+- **`emit` names each fingerprint it drops** (`dropped-input`), with the
+  `input()` that restores it where an invariant still names the file.
+
 ## [0.0.35] — 2026-12-04
 
 ### Upgrading from 0.0.34
