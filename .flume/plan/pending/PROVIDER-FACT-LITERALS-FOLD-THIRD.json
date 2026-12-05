@@ -1,18 +1,42 @@
 {
   "tag": "PROVIDER-FACT-LITERALS-FOLD-THIRD",
-  "gate": { "kind": "parked", "reason": "Held out of the depth arena release, which ships its own rulings only (desk, 2026-12-03). Reopen to open after that release PR merges." },
+  "gate": {
+    "kind": "parked",
+    "reason": "Held out of the depth arena release, which ships its own rulings only (desk, 2026-12-03). Reopen to open after that release PR merges."
+  },
   "files": {
     "edit": [
-      { "path": "src/builtin_kind.rs", "description": "the face gains whatever constants the sites below need (settings kind names, handler command key, .claude/settings.json path)" },
-      { "path": "src/install.rs", "description": "precondition_decision, member_dir, plan_lift, settings_path, ownerless_settings_keys, hoist_settings_residue, GATE_HOOK_KIND, render_gate_handler, group_runs_session_start_check, handler_rendering read the face; the SessionStart/PreToolUse event literals (GATE_HOOKS :488/:494, :1394, :3538, :3577, :3598-3614, :3651) too" },
-      { "path": "src/read.rs", "description": "runtime_match_strand's settings/settings-local/agent arms and permission_path_lines' \"permissions\" key (:3178) read the face" },
-      { "path": "src/coverage_note.rs", "description": "SETTINGS_KINDS and settings_run_a_command read the face" },
-      { "path": "src/drift.rs", "description": "tap_rendered_handlers' command key reads the face" },
-      { "path": "src/kind.rs", "description": "member_home's .claude, rules and skills literals (:1530-1537) read builtin_kind::CLAUDE_ROOT and the face" }
+      {
+        "path": "src/builtin_kind.rs",
+        "description": "the face gains whatever constants the sites below need (settings kind names, handler command key, .claude/settings.json path)"
+      },
+      {
+        "path": "src/install.rs",
+        "description": "precondition_decision, member_dir, plan_lift, settings_path, ownerless_settings_keys, hoist_settings_residue, GATE_HOOK_KIND, render_gate_handler, group_runs_session_start_check, handler_rendering read the face; the SessionStart/PreToolUse event literals (GATE_HOOKS :488/:494, :1394, :3538, :3577, :3598-3614, :3651) too"
+      },
+      {
+        "path": "src/read.rs",
+        "description": "runtime_match_strand's settings/settings-local/agent arms and permission_path_lines' \"permissions\" key (:3178) read the face"
+      },
+      {
+        "path": "src/coverage_note.rs",
+        "description": "SETTINGS_KINDS and settings_run_a_command read the face"
+      },
+      {
+        "path": "src/drift.rs",
+        "description": "tap_rendered_handlers' command key reads the face"
+      },
+      {
+        "path": "src/kind.rs",
+        "description": "member_home's .claude, rules and skills literals (:1528-1540) read builtin_kind::CLAUDE_ROOT and the face"
+      }
     ]
   },
   "summary": "Fold the remaining uncited Claude Code literals outside builtin/builtin_kind into the provider face",
-  "per": { "path": ".claude/rules/engineering.md", "section": "The provider face is data" },
+  "per": {
+    "path": ".claude/rules/engineering.md",
+    "section": "The provider face is data"
+  },
   "home": "the provider face",
   "acceptance": "No named site spells its Claude Code fact by hand; each reads it from builtin_kind/builtin. Behavior and snapshots unchanged; cargo gates green.",
   "notes": "3rd noting since PROVIDER-FACT-LITERALS-FOLD-AGAIN (05e339a0, e1083aa0, this tick), so it files as a shape fold claiming no property. Verified at 6b327748: install.rs:384,1436,1489,2822,3812,3835-3838,4211,4289,4307,4365; read.rs:3152-3153; coverage_note.rs:40,271-273; drift.rs:1517; kind.rs:1528. Cited single homes (kind.rs HOOK_HANDLER_KEY, collection_key; bundle.rs:245; coverage_note.rs:300) stay."

@@ -6,22 +6,58 @@
   },
   "files": {
     "edit": [
-      { "path": "src/coverage.rs", "description": "fill_count (:33) counts through roster::is_satisfier instead of re-spelling its satisfies join" },
-      { "path": "src/roster.rs", "description": "is_satisfier (:29) is the one join; seam only" },
-      { "path": "src/graph.rs", "description": "registration_globs (:1506) prefixes a homed glob through homed_globs (:893), not an inline format!" },
-      { "path": "src/tap.rs", "description": "relativize (:416) spells its result through HarnessRelativePath, not Path::to_str" },
-      { "path": "src/read.rs", "description": "explain_target's path_to_id keys (:3721-3731) spell through HarnessRelativePath, as the lock rows beside them do" },
-      { "path": "src/deliver.rs", "description": "consumer of tap::relativize (:83, :141); seam only" },
-      { "path": "tests/it/common/mod.rs", "description": "gains the one write_agent" },
-      { "path": "tests/it/agent_kind.rs", "description": "write_agent (:37) folds into common" },
-      { "path": "tests/it/layer_join.rs", "description": "write_agent (:609) folds into common" },
-      { "path": "tests/it/kind_extension.rs", "description": "write_skill (:458) writes SKILL.md through common::write_skill" },
-      { "path": "tests/it/coverage_note.rs", "description": "write_skill (:31) writes through common::write_skill" }
+      {
+        "path": "src/coverage.rs",
+        "description": "fill_count (:33) counts through roster::is_satisfier instead of re-spelling its satisfies join"
+      },
+      {
+        "path": "src/roster.rs",
+        "description": "is_satisfier (:29) is the one join; seam only"
+      },
+      {
+        "path": "src/graph.rs",
+        "description": "registration_globs (:1506) prefixes a homed glob through homed_globs (:893), not an inline format!"
+      },
+      {
+        "path": "src/tap.rs",
+        "description": "relativize (:416) spells its result through HarnessRelativePath, not Path::to_str"
+      },
+      {
+        "path": "src/read.rs",
+        "description": "explain_target's path_to_id keys (:3721-3731) spell through HarnessRelativePath, as the lock rows beside them do"
+      },
+      {
+        "path": "src/deliver.rs",
+        "description": "consumer of tap::relativize (:83, :141); path_rules spells its rule path by hand (:317), through HarnessRelativePath instead"
+      },
+      {
+        "path": "tests/it/common/mod.rs",
+        "description": "gains the one write_agent"
+      },
+      {
+        "path": "tests/it/agent_kind.rs",
+        "description": "write_agent (:37) folds into common"
+      },
+      {
+        "path": "tests/it/layer_join.rs",
+        "description": "write_agent (:609) folds into common"
+      },
+      {
+        "path": "tests/it/kind_extension.rs",
+        "description": "write_skill (:458) writes SKILL.md through common::write_skill"
+      },
+      {
+        "path": "tests/it/coverage_note.rs",
+        "description": "write_skill (:31) writes through common::write_skill"
+      }
     ]
   },
   "summary": "Fold the one-job-one-home residue: a re-spelled satisfies join, two home-prefix spellings, a native path spelling beside HarnessRelativePath, and per-file test writers",
-  "per": { "path": ".claude/rules/engineering.md", "section": "One job, one home" },
+  "per": {
+    "path": ".claude/rules/engineering.md",
+    "section": "One job, one home"
+  },
   "home": "the engine",
   "acceptance": "each named job has one home and every named site calls it; behavior and snapshots unchanged on this host; net-negative lines; cargo gates green",
-  "notes": "3rd noting of one-job-one-home (692fa671, a860b324, this drain): shape fold, no tests/pins. Sites verified at 09862e95; src/ sdk/ tests/ unchanged through e2e1e53e. The tap/read spelling is a no-op on Linux; on Windows it puts tap identities and path_to_id keys in the lock's /-spelling."
+  "notes": "3rd noting of one-job-one-home (692fa671, a860b324, this drain): shape fold, no tests/pins. Sites verified at 1baa85dc. The tap/read spelling is a no-op on Linux; on Windows it puts tap identities and path_to_id keys in the lock's /-spelling."
 }

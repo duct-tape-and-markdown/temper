@@ -68,7 +68,7 @@
       },
       {
         "path": "src/drift.rs",
-        "description": ":8784 and :8808 'the retired fence fold'"
+        "description": ":8784 and :8808 'the retired fence fold'; :1257 DroppedInput.restored_by says None means nothing names the path, but a root { file } tool's claim is never read for it"
       },
       {
         "path": "src/install.rs",
@@ -80,7 +80,7 @@
       },
       {
         "path": "src/reporter.rs",
-        "description": ":51 ADDITIONAL_CONTEXT_CAP doc scopes the cap to a SessionStart hook; deliver uses it for PostToolUse"
+        "description": ":51 ADDITIONAL_CONTEXT_CAP doc scopes the cap to a SessionStart hook; deliver uses it for PostToolUse. :71, :127 and :142 still call the post edge's block a refusal, which stops nothing"
       }
     ]
   },
