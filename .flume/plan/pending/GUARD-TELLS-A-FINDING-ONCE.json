@@ -1,0 +1,32 @@
+{
+  "tag": "GUARD-TELLS-A-FINDING-ONCE",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/install.rs", "description": "shell_edge_findings/decide_by_mode surface only findings the session/agent was not yet told, keyed by clause, member and path; a cleared finding leaves the told set" },
+      { "path": "src/deliver.rs", "description": "the per-session, per-agent store the told set is kept in, so the PostCompact clear reaches it" },
+      { "path": "src/main.rs", "description": "Guard's post-edge dispatch; its doc stops saying block refuses the call's result" },
+      { "path": "src/reporter.rs", "description": "post_tool_use_block doc: block beside the result stops nothing" },
+      { "path": "tests/it/common/mod.rs", "description": "POST_TOOL_USE_BASH_PAYLOAD's shared session \"s\" must not carry told sets across harnesses" },
+      { "path": "tests/it/cli.rs", "description": "the told-once cases beside the shell-edge tests" },
+      { "path": "tests/it/install.rs", "description": "post-edge guard tests run under the per-harness session" },
+      { "path": "tests/it/locus_template.rs", "description": "post-edge guard tests run under the per-harness session" },
+      { "path": "tests/it/check_cost.rs", "description": "post-edge guard tests run under the per-harness session" }
+    ]
+  },
+  "summary": "After a shell tool the guard surfaces a standing finding once per session and agent, again only after it clears and returns or the context compacts",
+  "per": { "path": "specs/distribution.md", "section": "The placements and their enforcement modes" },
+  "acceptance": "Per-shell-call repeats of a standing finding stop under warn and block; a cleared-and-returned or post-compaction finding speaks again; pre-write refusals unchanged; cargo gates green",
+  "tests": [
+    "a warn finding standing after a shell call is not surfaced again by the next shell call that leaves it standing",
+    "a block finding standing after a shell call is not refused again by the next shell call that leaves it standing",
+    "a shell call surfaces only the finding it newly raises beside one already told",
+    "a finding that clears and returns is surfaced again after a shell call",
+    "a standing finding is surfaced again after a shell call once the context compacts",
+    "a standing finding told to the main agent is surfaced to a subagent"
+  ],
+  "pins": [
+    "a pre-write block refuses every failing write each time with its reason"
+  ],
+  "notes": "Derived from 2145dd5c and f440bb2a. Scope is the shell edge; the pre-write edge never consults the told set. One store: keep the told set in deliver's per-session, per-agent store so its PostCompact clear applies (one job, one home). Tests share session \"s\" in parallel, so give each harness its own session id. The block wire shape (decision: block) stays."
+}
