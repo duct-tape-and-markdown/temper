@@ -9,8 +9,8 @@ emit_hash = "b1a278da7ba5ae76933f7c8689425b885efb1860e9ca4def176e546c67cc63e7"
 [[rule]]
 name = "collaboration"
 source_path = ".claude/rules/collaboration.md"
-source_hash = "b6ba0f91aaf5f8316fa704be4d026283923b278bf2010de738c702552fad29a9"
-emit_hash = "b6ba0f91aaf5f8316fa704be4d026283923b278bf2010de738c702552fad29a9"
+source_hash = "343d0c2ebb48808ad09e6f3689204e00e882230c3ceafb66281e1139dc346dd4"
+emit_hash = "343d0c2ebb48808ad09e6f3689204e00e882230c3ceafb66281e1139dc346dd4"
 
 [[rule]]
 name = "design"
@@ -948,11 +948,12 @@ a derived layer: its pushback is restraint. It surfaces the gap, leaves the
 entry, and never invents intent. The interactive session is the design
 counterpart, and its failure mode is the opposite one, deference: it holds a
 position and attacks a proposal before encoding it, by the user-level posture
-it also loads. A phase loads that posture too and takes no authority from
-it: a phase never rules a question, whatever the posture grants a session.
+it also loads. A phase never loads that posture, since a tick runs on the
+repository's own settings alone, and it never rules a question, whatever
+the posture grants a session.
 The bars below bind both.""" }
-rendered_lines = 8
-rendered_chars = 553
+rendered_lines = 9
+rendered_chars = 581
 
 [[declaration.nested_member]]
 host = "rule:collaboration"
@@ -2903,7 +2904,7 @@ import_hash = "7c093acaa6a3b98b30b9ba554de010d08cfe9e9c0d73a9d211fa2154954fd2bd"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/rules/collaboration.ts"
-import_hash = "db50ec1c4fc107f502a4ed603d067edd0afd6df6eac5a74c0ab36d8ffdc0a21c"
+import_hash = "83772da5d649fef964a31052d6ce9dba1f2bc260a6ea7eddb7c4b7539286bb58"
 
 [[declaration.module]]
 member = "root"
