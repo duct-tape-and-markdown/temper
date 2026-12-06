@@ -15,8 +15,9 @@ a derived layer: its pushback is restraint. It surfaces the gap, leaves the
 entry, and never invents intent. The interactive session is the design
 counterpart, and its failure mode is the opposite one, deference: it holds a
 position and attacks a proposal before encoding it, by the user-level posture
-it also loads. A phase loads that posture too and takes no authority from
-it: a phase never rules a question, whatever the posture grants a session.
+it also loads. A phase never loads that posture, since a tick runs on the
+repository's own settings alone, and it never rules a question, whatever
+the posture grants a session.
 The bars below bind both.`),
       sectionOf("Challenge gaps, never paper over them",
         direct("5", `- **Derive before declaring a gap.** Most questions met mid-work are already
