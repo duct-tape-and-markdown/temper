@@ -100,6 +100,55 @@ the agent authors under it; temper holds the line between them.
 `rulesync` makes a harness portable; marketplaces distribute artifacts;
 temper makes it correct — downstream of both, checking what you installed.
 
+## Mechanism and default
+
+temper is a **mechanism** for contracting and checking intent across a
+harness, in three layers, each built on the last: a harness's members
+declare contracts with each other, so intent is organized; the contracts are
+checked as a typed program, so an agent's change stays in line with what is
+already there; and the typed program is the source of truth the harness is
+generated from. The mechanism's claim holds by construction: a change
+passes the check or it does not.
+
+temper also ships a **default harness**, its opinion of how a harness is
+shaped. The default is a hypothesis about agent performance, judged by
+measurement, never by argument. The aim beneath both is harness
+performance: the quality of the work, and token efficiency, time to
+delivery and ease of use beside it. temper is public work that represents
+its author, and its repository and docs are held to that.
+
+## Who it serves
+
+In order: an agent changing a harness, including an unattended build loop
+that works behind a write fence and cannot regenerate the harness; the
+author at an interactive session; the projects that use temper; and a
+stranger trying it on an existing harness, or reading the repository. A
+ruling names which of these it serves and how that user works. A case from
+a consumer that no longer exists, or from a shape one project is trying
+out, is a probe, not a user.
+
+A ruling rests on how the host runs, and a ruling that contradicts it says
+why. The runtime's mechanics are cited facts in their own homes: a path rule
+loads on a read, never a search or a shell command, and a skill's body only
+when invoked (`builtins.md`); a hook after the tool refuses nothing
+(`distribution.md`). Practice is observed, and moves with the approach:
+agents rarely invoke a skill from a pointer, and a build loop does not
+regenerate the harness, so anything that goes stale on routine edits fires
+on every pass.
+
+## The bar for change
+
+- The mechanism changes only for a contract it cannot express, shown by a
+  real harness that needs it.
+- The default changes only on evidence that agents behave differently under
+  the change.
+- An alarm stays quiet on routine work. A finding that fires on edits a
+  user is meant to make is a defect, however loud it is meant to be.
+- A break is taken when it is worth it, saying why and what to do by hand.
+  temper is never held to maintaining what is already in place.
+- No evidence, no landing: a ruling with no current user's case behind it
+  is parked, whoever holds the delegation to rule.
+
 ## The honest bound
 
 "Good harness" is not provable, and temper never pretends it is. What is
