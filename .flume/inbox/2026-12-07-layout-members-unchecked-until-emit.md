@@ -21,5 +21,8 @@ A second observation from the same harness: an edge field declared with
 `enclosingSatisfies: true` gave layout-read members no edge from the host's
 `satisfies` list (a degree `min: 1` on the field still failed); only an
 explicit field section did. Either the flag does not reach layout members
-or its meaning differs from its name; `explain requirement:` also listed
-only the host as a satisfier, not the members' edges.
+or its meaning differs from its name. And a layout edge field to
+`requirement`, even one named `satisfies`, never counts as a satisfies link:
+with the host's list removed, `requirement.count` reported each requirement
+unfilled. So an adopter must state coverage twice, on the host and on each
+member, and no clause holds that the two agree.
