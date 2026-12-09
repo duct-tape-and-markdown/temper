@@ -72,7 +72,7 @@ seam, and the engine consumes only declared data, offline, no Node.
 ## Documentation
 
 - [CLI reference](https://github.com/duct-tape-and-markdown/temper/blob/main/docs/cli.md),
-  the seven verbs
+  every verb
 - [How it works](https://github.com/duct-tape-and-markdown/temper/blob/main/docs/how-it-works.md),
   the model in plain words
 - [Why it exists](https://github.com/duct-tape-and-markdown/temper/blob/main/specs/intent.md)

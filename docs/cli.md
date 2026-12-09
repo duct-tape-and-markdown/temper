@@ -1,13 +1,14 @@
 # The command line
 
-temper ships one binary with seven verbs. One of them gates, one of them
-reads, and the rest set up or compile the surface those two work over. The
-surface is pre-1.0 and still moving; `temper <verb> --help` is always current
-for your installed version, and the operational definition of each verb lives
-in the spec corpus: [`specs/model/pipeline.md`](../specs/model/pipeline.md)
-for the pipeline verbs and
-[`specs/model/contract.md`](../specs/model/contract.md) for the gate and the
-read side.
+temper ships one binary with nine verbs. One of them gates, one of them
+reads, four set up or compile the surface those two work over, and three are
+hook bodies Claude Code runs. The surface is pre-1.0 and still moving;
+`temper <verb> --help` is always current for your installed version, and the
+operational definition of each verb lives in the spec corpus:
+[`specs/model/pipeline.md`](../specs/model/pipeline.md) for the pipeline
+verbs, [`specs/model/contract.md`](../specs/model/contract.md) for the gate
+and the read side, and [`specs/distribution.md`](../specs/distribution.md)
+for the hook bodies.
 
 ## check
 
@@ -87,6 +88,23 @@ in-band, `block` refuses and names the restore. A pass prints nothing. The
 mode is read live from the harness's lock; temper never escalates on its
 own, and a harness with no lock reads the default `warn`. You rarely run
 this by hand: `install` wires it on both hooks.
+
+## deliver
+
+A hook body, like `guard`. Claude Code loads a path-scoped rule when the
+agent reads a file the rule covers, but not when a search or a shell command
+touches that file. `deliver` closes that gap: it reads the hook payload on
+stdin and attaches, as `additionalContext`, each path-scoped rule the call
+touched that the agent's context does not already hold. It never blocks: it
+always exits zero, and a payload it cannot read attaches nothing.
+
+## tap
+
+A hook body that records. It reads a hook payload on stdin and appends one
+record to a per-machine, uncommitted event log under the harness's
+workspace: the event, the member or path it names, the load reason, and the
+session id. It never records prose. It is advisory and always exits zero,
+and a payload that names no recognized event records nothing.
 
 ## install
 

@@ -88,17 +88,27 @@ same contract as any file.
 | Command | Description |
 | --- | --- |
 | `temper check` | Gate the harness against the active contract |
-| `temper explain <name>` | Narrate one member or requirement: what fills it, what references it, its blast radius |
+| `temper explain [name]` | Narrate one member or requirement: what fills it, what references it, its blast radius. With no name, list what the harness declares |
 | `temper emit [workspace]` | Compile the authored surface (default `.temper/`) into the projected files and the lock |
 | `temper schema` | Emit the active contract as an editor JSON Schema |
 | `temper guard` | `PreToolUse` hook body that protects projected files from hand edits |
 | `temper deliver` | `PostToolUse` hook body that attaches a path rule a search touched but did not load |
+| `temper tap` | Hook body that appends one record per harness event (which member loaded, and why) to a local, uncommitted log |
 | `temper install` | Wire the gate into a project |
 | `temper bundle` | Compose the surface into a Claude Code plugin plus a `marketplace.json` |
 
 See [`docs/cli.md`](docs/cli.md) for the full reference,
 [`docs/how-it-works.md`](docs/how-it-works.md) for the model in plain words,
 and [`specs/intent.md`](specs/intent.md) for why the project exists.
+
+## Worked examples
+
+- This repository's own harness is a temper program. It is authored in
+  [`.temper/`](.temper/), and `temper check .` gates it.
+  [`docs/example-config.md`](docs/example-config.md) walks through it.
+- [`examples/base-harness`](examples/base-harness/) is a small standalone
+  project whose Claude Code files and documentation are one program, built
+  from the default patterns the SDK ships (`@dtmd/temper/patterns`).
 
 ## CI and editors
 
