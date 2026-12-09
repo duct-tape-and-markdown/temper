@@ -1,7 +1,7 @@
 {
   "name": "@dtmd/temper",
   "version": "0.0.36",
-  "description": "The temper authoring face — a harness as typed modules: harness(), kind<T>(), clause values, requirements, capabilities, and file()/text/span()/blocks(). Emit compiles to the declaration rows the engine reads, a byte-faithful projection, and the lock.",
+  "description": "A type system for the documents that program agents: the temper CLI, and the typed SDK for authoring a Claude Code harness as a program.",
   "license": "(MIT OR Apache-2.0)",
   "repository": {
     "type": "git",
