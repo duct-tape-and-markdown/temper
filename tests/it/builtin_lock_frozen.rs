@@ -6,8 +6,8 @@
 //! A memberless harness binds every built-in kind to every built-in default contract via
 //! `expect` (`sdk/src/assembly.ts`: `expect` keys clauses to a kind value with no
 //! member needed), the identical construction `src/builtin_lock.toml`'s own header
-//! says produced it. `dial` is the one kind bound off the SDK's *root* rather than its
-//! provider subpath — temper's own kind, not Claude Code's — and it is bound here like
+//! says produced it. `dial` and `requirement` are bound off the SDK's *root* rather than
+//! its provider subpath — temper's own kinds, not Claude Code's — and are bound here like
 //! any other, since what the embedded lock carries is the whole shipped std-lib.
 //! Agreement is mechanical: this test is the CI job the fail-loud
 //! invariant describes, never a human re-reading two files side by side.

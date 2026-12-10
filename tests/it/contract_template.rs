@@ -216,7 +216,7 @@ fn skill_builtin_encodes_only_decidable_clauses() {
     );
 }
 
-/// Both shipped built-in packages are themselves admissible — they pass the second
+/// Every shipped built-in package is itself admissible — they pass the second
 /// green. Every embedded package carries only closed-vocabulary clauses
 /// and no vacuous list clause, so `engine::admissibility` returns no findings.
 #[test]

@@ -36,7 +36,8 @@ use crate::common;
 /// A member carrying a kind, an id, the provenance `source_path` the classing joins on,
 /// and its `at-import` target occurrences in document order — its kind **declaring** the
 /// directive primitive, so it is a traversal *seed*: the classing reaches its occurrences
-/// with no importer of its own. `memory` is that kind among the built-ins.
+/// with no importer of its own. `memory` and `memory-local` are those kinds among the
+/// built-ins.
 fn member(kind: &str, id: &str, source_path: &str, directives: &[&str]) -> DirectiveMember {
     DirectiveMember {
         kind: kind.to_string(),
@@ -523,8 +524,8 @@ fn a_target_outside_the_harness_root_is_unbacked_by_stat() {
 }
 
 /// Write a repo-root `CLAUDE.md` whose body carries `import_line` on its own line — a
-/// `memory` member, the one built-in kind composing the `at-import` directive
-/// primitive.
+/// `memory` member, one of the two built-in kinds (with `memory-local`) composing the
+/// `at-import` directive primitive.
 fn write_memory(root: &std::path::Path, rel: &str, import_line: &str) {
     let path = root.join(rel);
     if let Some(parent) = path.parent() {

@@ -74,11 +74,9 @@
 # is its whole matcher group, so `hook` carries the group's event clause and nothing more.
 # `tool` is embedded too, hosted by the root member rather than a kind's `templates`: it
 # registers nothing, and its one clause is the graph fact that a tool no runner reaches is
-# a command nothing runs. `requirement` is root-hosted the same way and carries no clause row:
-# its shipped fill default rides each requirement's own row (its `required` column), a clause
-# over that requirement's selection rather than over the kind's population.
+# a command nothing runs. `requirement` is root-hosted the same way.
 #
-# `command`, `installed-plugin`, `known-marketplace`, `mcp` and `requirement` are the
+# `command`, `installed-plugin`, `known-marketplace` and `mcp` are the
 # kinds here contributing a kind fact and no clause row at all: each default contract is
 # empty, so only the other kinds' contracts carry clauses. A command's frontmatter is wholly
 # optional, so it documents no requirement to gate. No
