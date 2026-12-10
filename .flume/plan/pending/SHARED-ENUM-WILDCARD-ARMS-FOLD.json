@@ -1,6 +1,6 @@
 {
   "tag": "SHARED-ENUM-WILDCARD-ARMS-FOLD",
-  "gate": { "kind": "parked", "reason": "Held out of the depth arena release, which ships its own rulings only (desk, 2026-12-03). Reopen to open after that release PR merges." },
+  "gate": { "kind": "open" },
   "files": {
     "edit": [
       { "path": "src/tap.rs", "description": ":286 raw_path and :643 presence decide over TapEvent with `_`" },

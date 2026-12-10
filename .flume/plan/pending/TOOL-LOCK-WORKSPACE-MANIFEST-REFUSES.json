@@ -1,6 +1,6 @@
 {
   "tag": "TOOL-LOCK-WORKSPACE-MANIFEST-REFUSES",
-  "gate": { "kind": "parked", "reason": "Held out of the depth arena release, which ships its own rulings only (desk, 2026-12-03). Reopen to open after that release PR merges." },
+  "gate": { "kind": "open" },
   "files": {
     "edit": [
       { "path": "src/tool.rs", "description": "workspace_globs refuses (ToolLockError::Malformed) a consulted ancestor manifest it cannot read, instead of treating it as no workspace" },
