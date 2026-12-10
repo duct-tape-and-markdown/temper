@@ -23,11 +23,11 @@ A second home for one job is the defect a design most often ships.
 
 ## A paused thread is parked
 
-A design that opens a deeper layer parks the paused thread in the working-context ledger, naming what it still owes, before following the new one.
+A design that opens a deeper layer parks the paused thread on the working-context board, naming what it still owes, before following the new one.
 
-**Tell:** a ruling that lands a deeper layer while the thread above it owes points no ledger entry names
+**Tell:** a ruling that lands a deeper layer while the thread above it owes points no board entry names
 
-**Held by:** the read of the ledger at session open
+**Held by:** the read of the board at session open
 
 **Fix:** [park-a-thread](../skills/design/park-a-thread.md).
 

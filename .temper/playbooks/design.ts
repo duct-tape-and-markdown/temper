@@ -29,9 +29,9 @@ const disciplines = [
   invariantOf({
     key: "paused-thread-parked",
     title: "A paused thread is parked",
-    rule: "A design that opens a deeper layer parks the paused thread in the working-context ledger, naming what it still owes, before following the new one.",
-    tell: "a ruling that lands a deeper layer while the thread above it owes points no ledger entry names",
-    held: { review: "the read of the ledger at session open" },
+    rule: "A design that opens a deeper layer parks the paused thread on the working-context board, naming what it still owes, before following the new one.",
+    tell: "a ruling that lands a deeper layer while the thread above it owes points no board entry names",
+    held: { review: "the read of the board at session open" },
     fix: procedureAddress("design", "park-a-thread"),
     serves,
   }),
@@ -135,10 +135,10 @@ missing layer under it, and following that layer is the right move. Keep the
 way back.`,
           ),
         ],
-        outcome: "the paused thread has a ledger entry naming what it owes, and lands with every owed point.",
+        outcome: "the paused thread has a board entry naming what it owes, and lands with every owed point.",
         steps: [
           `Before following the new layer, add an entry under "Parked" in
-   the working-context ledger (outside this repo; \`CLAUDE.local.md\` names where): the paused thread's decision or spec section, what it
+   the working-context board (outside this repo; \`CLAUDE.local.md\` names where): the paused thread's decision or spec section, what it
    still owes (named points, not "finish it"), and the condition that resumes
    it.`,
           `Follow the new layer.`,
@@ -146,7 +146,7 @@ way back.`,
    it names, and carry every owed point into the ruling (\`land-a-ruling.md\`).
    Delete the entry when the thread lands.`,
         ],
-        check: "no ledger entry names a thread whose ruling has landed.",
+        check: "no board entry names a thread whose ruling has landed.",
       }),
     },
     {
@@ -165,7 +165,7 @@ way back.`,
    you are about to commit; a point the text omits never ships.`,
           `Write the ruling into the spec section it governs, in the present tense: the
    rule, the failure it prevents, and any rejected alternative that still
-   binds. The story stays out of the spec. A ruling that changes a parked thread updates its ledger entry.`,
+   binds. The story stays out of the spec. A ruling that changes a parked thread updates its board entry.`,
           `Delete the question file in the same commit, between plan ticks (check
    \`pnpm flume status\` and the loop log for a running plan slice).`,
           `Run \`cargo run -- check .\`, commit one ruling as \`specs: …\` with the why

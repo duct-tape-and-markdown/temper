@@ -42,7 +42,8 @@ harness — this one — so we feel what an adopter feels before they do. \`CLAU
 and the \`.claude/\` member files are **projections** of \`.temper/\` sources; edit
 the owning module or document and re-run \`temper emit\`, never the generated file
 (a direct edit is drift the guard blocks). Fresh clone, before the first emit:
-\`pnpm -C sdk install && pnpm -C sdk build\`, then \`npm -C .temper install\`.`),
+\`npm -C sdk ci && npm -C sdk run build\` (the SDK is npm-locked), then
+\`npm -C .temper install\`.`),
         direct("10", `The dogfood **consumes** the product and adapts to it; it never drives the
 product's design. Friction it surfaces that a real adopter would also hit is
 signal — route it to \`.flume/inbox/\`. Friction that exists only because the
@@ -135,13 +136,13 @@ Gates (\`cargo fmt\`, \`cargo clippy -D warnings\`, \`cargo test\`) validate eve
   discipline with it — it is already in context, so it is not restated here.`),
       ),
       sectionOf("Working context",
-        direct("31", `The session ledger (parked threads, queued human halves) and the board live outside this public repo, in a private
-working-context repo. A machine-local \`CLAUDE.local.md\` (ignored by git)
-names where. Read the board and ledger at session open to pick the session's
-one focus. Operational and personal material goes there, never into this
-repo. Interactive sessions maintain it; no autonomous phase reads or writes
-it. It orients and never governs: a rule a session or tick must follow lives
-in this repo's harness.`),
+        direct("31", `The board (where the work stands, what is next, parked threads, queued human
+halves) lives outside this public repo, in a private working-context repo. A
+machine-local \`CLAUDE.local.md\` (ignored by git) names where. Read the board
+at session open to pick the session's one focus. Operational and personal
+material goes there, never into this repo. Interactive sessions maintain it;
+no autonomous phase reads or writes it. It orients and never governs: a rule
+a session or tick must follow lives in this repo's harness.`),
       ),
     ),
   ),
