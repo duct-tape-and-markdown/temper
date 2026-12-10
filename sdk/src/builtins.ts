@@ -964,6 +964,9 @@ export interface Hook {
   readonly hooks: readonly Handler[];
 }
 
+/** The Claude Code harness root directory. */
+export const CLAUDE_ROOT = ".claude";
+
 /**
  * The manifest Claude Code's harness-level settings reside in — the file the assembly's
  * residual settings keys fold into as opaque residue, the same manifest the `hook` kind's
@@ -1028,7 +1031,7 @@ export function hookCollectionKey(name: string): string {
  */
 const hookGroup: KindDefinition<Hook> = kind<Hook>({
   name: "hook",
-  locus: { kind: "at", root: ".claude", glob: SETTINGS_MANIFEST },
+  locus: { kind: "at", root: CLAUDE_ROOT, glob: SETTINGS_MANIFEST },
   unitShape: "file",
   registration: [{ via: "event", field: "event" }],
   shape: "fields",
@@ -1433,7 +1436,7 @@ export interface KnownMarketplace {
  */
 export const knownMarketplace: KindDefinition<KnownMarketplace> = kind<KnownMarketplace>({
   name: "known-marketplace",
-  locus: { kind: "at", root: ".claude", glob: SETTINGS_MANIFEST },
+  locus: { kind: "at", root: CLAUDE_ROOT, glob: SETTINGS_MANIFEST },
   unitShape: "file",
   registration: [{ via: "registry" }],
   shape: "fields",
@@ -1461,7 +1464,7 @@ export const knownMarketplaceDefaultContract: readonly Clause[] = [];
  */
 export const installedPlugin: KindDefinition<InstalledPlugin> = kind<InstalledPlugin>({
   name: "installed-plugin",
-  locus: { kind: "at", root: ".claude", glob: SETTINGS_MANIFEST },
+  locus: { kind: "at", root: CLAUDE_ROOT, glob: SETTINGS_MANIFEST },
   unitShape: "file",
   registration: [{ via: "enablement", field: "enabled" }],
   shape: "fields",
@@ -2308,7 +2311,7 @@ export interface SettingsLocal {
  */
 export const settingsLocal: KindDefinition<SettingsLocal> = kind<SettingsLocal>({
   name: "settings-local",
-  locus: { kind: "at", root: ".claude", glob: "settings.local.json", commitment: "local" },
+  locus: { kind: "at", root: CLAUDE_ROOT, glob: "settings.local.json", commitment: "local" },
   format: "json-document",
   unitShape: "file",
   registration: [],
@@ -2461,7 +2464,7 @@ export interface Settings {
  */
 export const settings: KindDefinition<Settings> = kind<Settings>({
   name: "settings",
-  locus: { kind: "at", root: ".claude", glob: "settings.json" },
+  locus: { kind: "at", root: CLAUDE_ROOT, glob: "settings.json" },
   format: "json-document",
   unitShape: "file",
   registration: [],

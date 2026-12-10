@@ -15,7 +15,7 @@
  * precondition.
  */
 
-import { GUARD_MATCHER, gateHook, rule, skill, supportingDoc } from "./builtins.js";
+import { CLAUDE_ROOT, GUARD_MATCHER, gateHook, rule, skill, supportingDoc } from "./builtins.js";
 import type { KindFacts, Member } from "./kind.js";
 import { isRootHosted, templatesOf } from "./kind.js";
 import { placementInUnit } from "./emit.js";
@@ -387,18 +387,18 @@ interface Placement {
  * members with its directory's segments and declares where each lands under it.
  *
  * # Throws
- * If the nested directory is no plain relative path, or names a `.claude` folder.
+ * If the nested directory is no plain relative path, or names the Claude Code root folder.
  */
 function placementOf(name: string, trigger: PlaybookTrigger | undefined): Placement {
   if (trigger === undefined || !("nested" in trigger)) return { prefix: "" };
   const segments = trigger.nested.split("/");
   const plain = segments.every(
-    (segment) => segment !== "" && segment !== "." && segment !== ".." && segment !== ".claude" && !/[\\:*?]/.test(segment),
+    (segment) => segment !== "" && segment !== "." && segment !== ".." && segment !== CLAUDE_ROOT && !/[\\:*?]/.test(segment),
   );
   if (!plain) {
     throw new Error(
       `playbook \`${name}\`: nested directory \`${trigger.nested}\` is no plain relative path — ` +
-        "name the subdirectory from the harness root, `/`-joined, with no `.`, `..`, `.claude`, `:` or glob segment.",
+        `name the subdirectory from the harness root, \`/\`-joined, with no \`.\`, \`..\`, \`${CLAUDE_ROOT}\`, \`:\` or glob segment.`,
     );
   }
   const dir = segments.join("/");
