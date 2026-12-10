@@ -1057,61 +1057,53 @@ fn narrate_counsel(out: &mut String, counsel: &KindCounsel<'_>) {
 /// Narrate every clause in force over a kind by the address its findings report under,
 /// with its severity and whether temper ships it: a clause structurally equal to one in
 /// the shipped default contract of the kind or a base it inherits from is built-in, and
-/// any other — composed, re-severitied, or the program's own — is authored.
+/// any other — composed, re-severitied, or the program's own — is authored. Then each
+/// shipped clause the declared contract leaves out, so a dropped default reads as dropped.
 fn narrate_clauses_in_force(
     out: &mut String,
     name: &str,
     clauses: &[crate::contract::Clause],
     kind_facts: &[drift::KindFactRow],
 ) {
+    let shipped = compose::shipped_clauses(name, kind_facts);
     if clauses.is_empty() {
         let _ = writeln!(out, "No clause is in force over `{name}`.\n");
-        return;
-    }
-    let mut shipped: Vec<crate::contract::Clause> = Vec::new();
-    let mut at = Some(name);
-    // A base chain cycles only in a malformed lock; the bound fences it.
-    for _ in 0..=kind_facts.len() {
-        let Some(kind) = at else { break };
-        if let Some(contract) = crate::builtin::contract(kind) {
-            for clause in contract.clauses {
-                if let Predicate::When { body, .. } = &clause.predicate {
-                    shipped.extend(body.iter().cloned());
+    } else {
+        let mark = |clause: &crate::contract::Clause| {
+            let built_in = compose::with_when_bodies(&shipped)
+                .any(|candidate| compose::same_clause(candidate, clause));
+            format!(
+                "`{}` ({}, {})",
+                clause.label,
+                clause.severity.label(),
+                provenance(built_in)
+            )
+        };
+        let _ = writeln!(
+            out,
+            "The clauses in force over it, each by the address its findings report under:"
+        );
+        for clause in clauses {
+            let _ = writeln!(out, "  • {}", mark(clause));
+            if let Predicate::When { body, .. } = &clause.predicate {
+                for body_clause in body {
+                    let _ = writeln!(out, "    ◦ {}", mark(body_clause));
                 }
-                shipped.push(clause);
             }
         }
-        at = kind_facts
-            .iter()
-            .find(|row| row.name == kind)
-            .and_then(|row| row.base.as_deref());
+        out.push('\n');
     }
-    let mark = |clause: &crate::contract::Clause| {
-        let built_in = shipped.iter().any(|candidate| {
-            candidate.label == clause.label
-                && candidate.severity == clause.severity
-                && candidate.predicate == clause.predicate
-        });
-        format!(
-            "`{}` ({}, {})",
-            clause.label,
-            clause.severity.label(),
-            provenance(built_in)
-        )
-    };
-    let _ = writeln!(
-        out,
-        "The clauses in force over it, each by the address its findings report under:"
-    );
-    for clause in clauses {
-        let _ = writeln!(out, "  • {}", mark(clause));
-        if let Predicate::When { body, .. } = &clause.predicate {
-            for body_clause in body {
-                let _ = writeln!(out, "    ◦ {}", mark(body_clause));
-            }
+    let left_out = compose::left_out_shipped_clauses(&shipped, clauses);
+    if !left_out.is_empty() {
+        let _ = writeln!(
+            out,
+            "The shipped clauses its declared contract leaves out, none of them in force:"
+        );
+        for clause in left_out {
+            let _ = writeln!(out, "  • `{}` ({})", clause.label, clause.severity.label());
         }
+        out.push('\n');
     }
-    out.push('\n');
 }
 
 /// Whether the row declares anything about **where a member of the kind lands** — the

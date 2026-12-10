@@ -2933,6 +2933,62 @@ pub fn kind_contract_with_bases(
     Ok(Contract { clauses, ..own })
 }
 
+/// The clauses temper ships over `kind`: the embedded default contract of the kind and of
+/// every base it inherits from, the chain walked over `kinds`. Top-level clauses only; a
+/// `when` clause carries its body.
+#[must_use]
+pub fn shipped_clauses(kind: &str, kinds: &[KindFactRow]) -> Vec<contract::Clause> {
+    let mut shipped = Vec::new();
+    let mut at = Some(kind);
+    // A base chain cycles only in a malformed lock; the bound fences it.
+    for _ in 0..=kinds.len() {
+        let Some(name) = at else { break };
+        if let Some(contract) = crate::builtin::contract(name) {
+            shipped.extend(contract.clauses);
+        }
+        at = kinds
+            .iter()
+            .find(|row| row.name == name)
+            .and_then(|row| row.base.as_deref());
+    }
+    shipped
+}
+
+/// Whether two clauses are the same clause as a contract judges it: one address, one
+/// severity, one predicate. Guidance and source are commentary and never part of it.
+#[must_use]
+pub fn same_clause(a: &contract::Clause, b: &contract::Clause) -> bool {
+    a.label == b.label && a.severity == b.severity && a.predicate == b.predicate
+}
+
+/// Every clause in `clauses` and, beneath each `when`, every clause of its body.
+pub fn with_when_bodies(clauses: &[contract::Clause]) -> impl Iterator<Item = &contract::Clause> {
+    clauses.iter().flat_map(|clause| {
+        let body: &[contract::Clause] =
+            if let contract::Predicate::When { body, .. } = &clause.predicate {
+                body
+            } else {
+                &[]
+            };
+        std::iter::once(clause).chain(body)
+    })
+}
+
+/// The shipped clauses a declared contract leaves out: each of `shipped` that no clause
+/// in force (a `when` body's included) is [`same_clause`] as. Empty for an owner on the
+/// shipped default. `check`'s announcement of a declared contract reads it too
+/// (CHECK-ANNOUNCES-LEFT-OUT-SHIPPED-CLAUSES).
+#[must_use]
+pub fn left_out_shipped_clauses<'a>(
+    shipped: &'a [contract::Clause],
+    in_force: &[contract::Clause],
+) -> Vec<&'a contract::Clause> {
+    shipped
+        .iter()
+        .filter(|clause| !with_when_bodies(in_force).any(|kept| same_clause(clause, kept)))
+        .collect()
+}
+
 /// Whether `kind` is `base` or one of its subkinds, at any depth — the test a by-kind
 /// selection of `base` binds a member by.
 #[must_use]

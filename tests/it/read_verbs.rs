@@ -4188,6 +4188,85 @@ export default harness({
     );
 }
 
+/// The heading the shipped clauses a declared contract leaves out are listed under.
+const LEFT_OUT_HEADING: &str = "The shipped clauses its declared contract leaves out";
+
+#[test]
+fn explain_on_a_kind_names_each_shipped_clause_its_declared_contract_leaves_out() {
+    // The declared contract keeps one shipped clause and drops the rest of the default.
+    let (_, out) = explain_after_emit(
+        "explain-kind-left-out-clauses",
+        r#"
+import { clause, harness, required } from "@dtmd/temper";
+import { rule, ruleDefaultContract } from "@dtmd/temper/claude-code";
+
+export default harness({
+  members: [],
+  expect: [
+    {
+      kind: rule,
+      clauses: [
+        ruleDefaultContract[1],
+        clause(required("paths"), { severity: "advisory" }),
+      ],
+    },
+  ],
+});
+"#,
+        "kind:rule",
+    );
+    let shipped = temper::builtin::contract("rule").expect("rule ships a default contract");
+    let dropped: Vec<&str> = shipped
+        .clauses
+        .iter()
+        .map(|clause| clause.label.as_str())
+        .filter(|label| *label != "rule.glob-valid.paths")
+        .collect();
+    assert!(
+        !dropped.is_empty(),
+        "the shipped rule contract carries clauses to drop"
+    );
+    let (in_force, left_out) = out
+        .split_once(LEFT_OUT_HEADING)
+        .unwrap_or_else(|| panic!("the dropped shipped clauses are listed: {out}"));
+    assert!(
+        in_force.contains("The clauses in force over it"),
+        "the left-out list follows the clauses in force: {out}"
+    );
+    let left_out = left_out.split("\n\n").next().unwrap_or_default();
+    for label in &dropped {
+        assert!(
+            clause_line(left_out, label).is_some(),
+            "the dropped shipped clause `{label}` is named as left out: {left_out}"
+        );
+    }
+    assert!(
+        clause_line(left_out, "rule.glob-valid.paths").is_none(),
+        "a kept shipped clause is never named as left out: {left_out}"
+    );
+}
+
+#[test]
+fn explain_on_a_kind_with_no_declared_contract_names_no_left_out_clause() {
+    let (_, out) = explain_after_emit(
+        "explain-kind-shipped-default",
+        r#"
+import { harness } from "@dtmd/temper";
+
+export default harness({ members: [] });
+"#,
+        "kind:rule",
+    );
+    assert!(
+        out.contains("(required, built-in)"),
+        "the shipped default's clauses are in force: {out}"
+    );
+    assert!(
+        !out.contains(LEFT_OUT_HEADING),
+        "a kind on the shipped default leaves no clause out: {out}"
+    );
+}
+
 #[test]
 fn explain_on_a_kind_narrates_its_field_counsel() {
     let (_, out) = explain_after_emit(
