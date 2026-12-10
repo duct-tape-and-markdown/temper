@@ -1601,9 +1601,8 @@ Last line, no newline.";
     }
 
     /// A `dial` kind governing `.claude/local/*.md`, `local` where `commitment` says so —
-    /// the synthetic stand-in the two walks below are driven with. No embedded kind
-    /// declares the class yet, so the `Withheld` fence install passes is only falsifiable
-    /// against a kind built here.
+    /// the synthetic stand-in the two walks below are driven with, so each can toggle the
+    /// class the `Withheld` fence install passes keys on.
     fn dial_kind(commitment: Option<Commitment>) -> CustomKind {
         let mut kind = CustomKind::new(
             "dial",
