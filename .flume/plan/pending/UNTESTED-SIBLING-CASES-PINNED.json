@@ -1,0 +1,16 @@
+{
+  "tag": "UNTESTED-SIBLING-CASES-PINNED",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "tests/it/emit.rs", "description": "a JSON payload carrying no seam version refuses as PayloadParse, beside the not-JSON case (src/drift.rs peek)" },
+      { "path": "sdk/test/many-edges.test.ts", "description": "an acyclic edge field on a file member's fields (member.fields path) refuses its cycle, beside the embedded cases" },
+      { "path": "tests/it/reporters.rs", "description": "a shipped clause restated at its id under another severity is announced as tuned, never left out (builtins.md \"Default contracts\")" }
+    ]
+  },
+  "summary": "Pin the three untested sibling cases of shipped fixes: version-less seam payload, file-member acyclic cycle, tuned-not-left-out shipped clause",
+  "per": { "path": ".claude/rules/engineering.md", "section": "A fix ships the test that would have caught it" },
+  "home": "a test or pin",
+  "acceptance": "Each of the three sites carries its own test over the sibling case its fix's test left out; no production code changes.",
+  "notes": "Family untested-sibling-case, third noting (f8f30abc, d6ea1061, this drain): files once and claims no property. A site found already pinned at pick time drops from the entry; say which in the commit body."
+}
