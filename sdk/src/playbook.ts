@@ -16,14 +16,11 @@
  */
 
 import { GUARD_MATCHER, gateHook, rule, skill, supportingDoc } from "./builtins.js";
-import type { Clause, Requirement } from "./contract.js";
 import type { KindFacts, Member } from "./kind.js";
 import { isRootHosted, templatesOf } from "./kind.js";
 import { placementInUnit } from "./emit.js";
 import { memberAddress, nestedAddress } from "./member-address.js";
 import { recordPattern } from "./pattern-origin.js";
-import { bash, capability } from "./needs.js";
-import type { Capability } from "./needs.js";
 import { blocks, isTextSpan, joined, linked, linkedText, mentionOf } from "./prose.js";
 import type { Blocks, Mentionable, Prose, Text } from "./prose.js";
 import type { EmbeddedMemberValue, Input } from "./kind.js";
@@ -219,31 +216,11 @@ export interface PlaybookPrecondition {
 }
 
 /**
- * What must always be true of the area, held by the harness rather than by a prose MUST.
- * Permission rule syntax is Claude Code's (code.claude.com/docs/en/permissions, retrieved
- * 2026-11-26).
+ * What the harness holds true of the area beyond its prose: a guard or a precondition.
+ * Its clauses ride `require`/`satisfies` and its permissions each member's `needs`, never
+ * a second home here.
  */
 export interface PlaybookAttachments {
-  /**
-   * Clauses judged over the area's members — its rule, its skill and its topics. They
-   * attach to a requirement the playbook publishes, named `playbook:<name>`, that every
-   * one of those members satisfies, so the lock records them over exactly that selection.
-   */
-  readonly clauses?: readonly Clause[];
-  /**
-   * The paths that need an owner present: each gitignore-style glob, relative to the
-   * harness root, derives the `ask` rule `Edit(/<glob>)` — `Edit` covers every built-in
-   * tool that edits files, and a leading `/` anchors the pattern at the project
-   * ("Read and Edit", "How path patterns match").
-   */
-  readonly fence?: readonly string[];
-  /**
-   * The area's task scripts, each the command exactly as its procedure invokes it —
-   * `./scripts/deploy.sh staging`. Each derives the allow rule `Bash(<command>)`, which
-   * matches that one command and nothing wider ("Wildcard patterns": a rule with no `*`
-   * matches one exact command).
-   */
-  readonly tasks?: readonly string[];
   /**
    * The guard hook over the area's paths — a `PreToolUse` gate hook over the file-writing
    * tools, the same hook the harness's own gates place, so the edge still runs one
@@ -494,60 +471,11 @@ function placedThroughLocus(facts: KindFacts, name: string): string {
   return placementInUnit(facts, templatesOf(facts.locus)[0]!, name);
 }
 
-/**
- * The `ask` capabilities a fence derives, one `Edit(/<glob>)` rule per path.
- *
- * # Throws
- * If a path is blank, anchored (`/`, `//`, `~`), or climbs out of the harness root (`..`).
- */
-function fenceNeeds(name: string, fence: readonly string[]): Capability[] {
-  return fence.map((path) => {
-    const relative = path.trim() !== "" && !/^[/~]/.test(path) && !path.split("/").includes("..");
-    if (!relative) {
-      throw new Error(
-        `playbook \`${name}\`: fence path \`${path}\` is no glob relative to the harness root — ` +
-          "write it the way a `paths` trigger names files, with no leading `/`, `~` or `..` segment.",
-      );
-    }
-    return capability(`Edit(/${path})`, { list: "ask" });
-  });
-}
-
-/**
- * The allow capabilities the task scripts derive, one exact `Bash(<command>)` rule each.
- *
- * # Throws
- * If a command is blank, carries a `*` (which would widen the rule past the invocation), or
- * chains commands with a shell separator (Claude Code matches each subcommand on its own,
- * so a compound rule matches nothing — "Compound commands").
- */
-function taskNeeds(name: string, tasks: readonly string[]): Capability[] {
-  return tasks.map((command) => {
-    if (command.trim() === "" || command !== command.trim()) {
-      throw new Error(`playbook \`${name}\`: task \`${command}\` is blank or padded — write the command as invoked.`);
-    }
-    if (command.includes("*")) {
-      throw new Error(
-        `playbook \`${name}\`: task \`${command}\` carries a \`*\` — a task's allow rule is the command ` +
-          "exactly as invoked, never a wildcard.",
-      );
-    }
-    if (/[;|&\n]/.test(command)) {
-      throw new Error(
-        `playbook \`${name}\`: task \`${command}\` chains commands — Claude Code matches each subcommand ` +
-          "on its own, so allowlist one script per task.",
-      );
-    }
-    return bash(command);
-  });
-}
-
 /** The playbook's axes, one line each: its trigger, invocation and attachments. */
 function playbookAxes(
   trigger: PlaybookTrigger | undefined,
   invocation: PlaybookInvocation,
   attached: PlaybookAttachments,
-  area: string | undefined,
   hasSkill: boolean,
 ): string[] {
   const code = (values: readonly string[]) => values.map((value) => `\`${value}\``).join(", ");
@@ -567,9 +495,6 @@ function playbookAxes(
   return [
     loads,
     ...(hasSkill ? [invoked] : ["Every topic is a standard, so it emits no skill."]),
-    ...(area === undefined ? [] : [`Its clauses hold the area through the \`${area}\` requirement.`]),
-    ...((attached.fence ?? []).length === 0 ? [] : [`Edits to ${code(attached.fence ?? [])} ask for an owner.`]),
-    ...((attached.tasks ?? []).length === 0 ? [] : [`Its task scripts are allowed: ${code(attached.tasks ?? [])}.`]),
     ...(attached.guard === undefined
       ? []
       : [
@@ -588,11 +513,11 @@ function playbookAxes(
  *
  * # Throws
  * If `description` is blank, if there is no topic, if two topics share a name, if a nested directory is no plain
- * relative path, if a fence path or task command is malformed, if a guard or precondition
+ * relative path, if a guard or precondition
  * attachment is declared on a playbook with no trigger or with a tool that is not a
  * `tool(...)` member, if the two name different tools, or if a precondition requires a
  * user-only skill the model could never load, or if a playbook whose every topic is a standard
- * — and so emits no skill — declares a precondition, task scripts or a skill `satisfies`.
+ * — and so emits no skill — declares a precondition or a skill `satisfies`.
  */
 export function playbook(init: PlaybookInit): Playbook {
   const { name } = init;
@@ -621,32 +546,12 @@ export function playbook(init: PlaybookInit): Playbook {
   const id = `${placement.prefix}${name}`;
 
   const attached = init.attachments ?? {};
-  const fence = fenceNeeds(name, attached.fence ?? []);
-  const tasks = taskNeeds(name, attached.tasks ?? []);
-  const clauses = attached.clauses ?? [];
-  // The area requirement exists only to carry the attached clauses over the area's members.
-  const area = clauses.length === 0 ? undefined : `playbook:${id}`;
-  const claims = (names: readonly string[] | undefined) => {
-    const all = [...(names ?? []), ...(area === undefined ? [] : [area])];
-    return all.length === 0 ? {} : { satisfies: all };
-  };
-  const needs = (list: Capability[]) => (list.length === 0 ? {} : { needs: list });
-  const requires = (): { requires?: Record<string, Requirement> } =>
-    area === undefined
-      ? {}
-      : {
-          requires: {
-            [area]: {
-              prose: `What must always be true of the \`${id}\` playbook's area — its rule, its skill and its topics.`,
-              clauses,
-            },
-          },
-        };
+  const claims = (names: readonly string[] | undefined) =>
+    names === undefined || names.length === 0 ? {} : { satisfies: [...names] };
   const fields = {
     name: id,
     description: init.description,
     ...claims(init.satisfies?.skill),
-    ...needs(tasks),
     ...invocationFields(invocation),
     ...(gated ? { paths } : {}),
     ...(placement.skill === undefined ? {} : { location: placement.skill }),
@@ -661,7 +566,6 @@ export function playbook(init: PlaybookInit): Playbook {
   if (!hasSkill) {
     const skillOnly = [
       ...(init.attachments?.precondition === undefined ? [] : ["a `precondition`, which requires the skill in context"]),
-      ...((init.attachments?.tasks ?? []).length === 0 ? [] : ["`tasks`, whose allow rules the skill carries"]),
       ...(init.satisfies?.skill === undefined ? [] : ["`satisfies.skill`, which the skill fills"]),
     ];
     if (skillOnly.length > 0) {
@@ -702,11 +606,10 @@ export function playbook(init: PlaybookInit): Playbook {
       ? supportingDoc({
           name: topic.name,
           host: routing,
-          ...claims(undefined),
           pathClaims: [...topic.prose.pathClaims],
           prose: topic.prose.compose(topic.name),
         })
-      : supportingDoc({ name: topic.name, host: routing, ...claims(undefined), prose: topic.prose }),
+      : supportingDoc({ name: topic.name, host: routing, prose: topic.prose }),
   );
   // A skill with no topic left has nothing to point to, so the rule closes on its standards.
   const pointing =
@@ -716,8 +619,6 @@ export function playbook(init: PlaybookInit): Playbook {
   const standing = rule({
     name: id,
     ...claims(init.satisfies?.rule),
-    ...requires(),
-    ...needs(fence),
     ...(pathClaims.length === 0 ? {} : { pathClaims }),
     ...(paths === undefined ? {} : { paths }),
     ...(placement.rule === undefined ? {} : { location: placement.rule }),
@@ -735,7 +636,7 @@ export function playbook(init: PlaybookInit): Playbook {
   const origin = {
     id: `playbook-${id.replaceAll(":", "-")}`,
     title: `the \`${id}\` playbook`,
-    axes: playbookAxes(trigger, invocation, attached, area, hasSkill),
+    axes: playbookAxes(trigger, invocation, attached, hasSkill),
   };
   const skilled = hasSkill ? { skill: routing } : {};
   const emitted = hasSkill ? [standing, routing, ...topics] : [standing, ...topics];
