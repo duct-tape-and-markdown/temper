@@ -1,0 +1,17 @@
+{
+  "tag": "FALSE-DOCS-DRIFT-CLAUSE-REQUIREMENT-ROWS",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/drift.rs", "description": "ClauseRow::bound doc (~:6844) says the column rides min-len/max-len/extent alone ('one of those three'); predicate_from_row's `listing` arm (src/contract.rs ~:857) reads its max and entry off it too. RequirementRow's struct doc (~:6949, 'the set-scope demands') and its `clauses` doc (~:6970, 'a count/unique/membership/degree ClauseRow per clause') narrow a requirement's clauses to set scope; roster::admissibility admits any predicate admissible at the document locus and not root-bound. Correct all three" },
+      { "path": "sdk/src/generated/ClauseRow.ts", "description": "re-bless the binding off the corrected doc (BLESS_SEAM_BINDINGS=1 cargo test --test it seam_bindings_current)" },
+      { "path": "sdk/src/generated/RequirementRow.ts", "description": "re-bless the binding off the corrected docs" }
+    ]
+  },
+  "summary": "Correct three drift.rs row docs that say less than the code does — ClauseRow.bound omits listing, RequirementRow narrows its clauses to set-scope predicates — and re-bless their TS bindings",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Narration is the ladder's bottom rung" },
+  "home": "the ClauseRow and RequirementRow doc comments in src/drift.rs, and the ts-rs bindings generated from them",
+  "acceptance": "ClauseRow.bound's doc names listing beside min-len/max-len/extent; no RequirementRow doc limits its clauses to count/unique/membership/degree or to set scope; seam_bindings_current is green over the re-blessed bindings; no behavior changes",
+  "tests": [],
+  "notes": "Comment-only, so no test line: no behavior moves. Found by the plan-sweep tick that closed the narration-phrase rotation."
+}
