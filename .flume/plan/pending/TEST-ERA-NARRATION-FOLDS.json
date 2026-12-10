@@ -1,0 +1,25 @@
+{
+  "tag": "TEST-ERA-NARRATION-FOLDS",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "tests/it/common/mod.rs", "description": ":1300 'never a re-imported assembly' — cut the retired-mechanism contrast" },
+      { "path": "tests/it/requirement_roster.rs", "description": ":43 're-imported manifest [kind.*] layer', :958 'per fe2b22c's union', :968 'this entry closes', :1085 'Before the fix' — cut" },
+      { "path": "tests/it/lock_declaration_rows.rs", "description": ":458 'the persistence gap this entry closes', :2273 'the pre-import state' (no import verb runs) — cut or restate the present fact" },
+      { "path": "tests/it/emit.rs", "description": ":3543 '(field report 1)'; :4040 test fn name `..._with_no_scratch_import` names a retired step — rename to the present behavior" },
+      { "path": "tests/it/memory_gate.rs", "description": ":4 'hardcoded skill/rule pair' era framing in the header, :78 'no re-import is needed' — cut" },
+      { "path": "tests/it/memory_contract.rs", "description": ":6 and :52 name the retired `adapter_fidelity.rs` — cut" },
+      { "path": "tests/it/nested_member.rs", "description": ":1154 'the inversion of the prior policy' — cut the era half" },
+      { "path": "tests/it/acceptance.rs", "description": ":536 'the 0.0.18 field report', :586 and :698 'field report found' — cut the incident narration" },
+      { "path": "tests/it/marketplace_kind.rs", "description": ":301 'regression test: before the fix' — cut" },
+      { "path": "tests/it/read_verbs.rs", "description": ":548 'the default-to-skill bug this entry closes' — cut" },
+      { "path": "tests/it/bundle.rs", "description": ":185 'The field report:' — cut the incident framing, keep the property" },
+      { "path": "tests/it/session_start.rs", "description": ":185-188 'cascade field report', 'roster.rs used to raise' — cut" }
+    ]
+  },
+  "summary": "Fold the era/incident narration family out of tests/it comments: retired-mechanism contrasts, commit/entry/field-report references, before-the-fix framing",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Narration is the ladder's bottom rung" },
+  "home": "the adjacent narration, cut to the present-tense property or removed",
+  "acceptance": "No comment or test name under the listed sites narrates history (an entry, a commit, a field report, a fix, a retired import/re-import step); every test still passes unchanged; comment-only plus the one rename",
+  "notes": "Three-notes filing of the 'era/incident narration in tests' debt family (noted d2f4a2a0, b28e1b13, 7de9063f and earlier). Claims no property. Keep tests whose subject is ignoring the retired manifest (install.rs, graph.rs, requirement_roster.rs:838-842): those name a behavior, not history."
+}
