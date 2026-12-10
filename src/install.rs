@@ -2738,13 +2738,13 @@ pub struct GuardDecision {
 /// **Binding scope**: every surfacing verdict closes on [`binding_limit`], which names
 /// the tools this guard's row binds and the writes that bypass it.
 ///
-/// Two bindings under a lock, in order: the `file_path` names a declared projection (a
-/// direct edit to an emit-owned file — drift), else it falls inside a governed locus
-/// the lock declares no member at (a document `emit` will never maintain and Claude
-/// Code loads anyway). A `file_path` matching neither, or any `file_path` with `targets`
-/// absent, is [`GuardVerdict::Allow`]. Otherwise
-/// the finding maps onto the mode vocabulary, split by where it goes: `note` defers
-/// it out-of-band ([`GuardVerdict::Note`]), `warn` surfaces it in-band
+/// Under a lock, the first binding the `file_path` meets wins, in order: it names a
+/// declared projection (a direct edit to an emit-owned file — drift), else it falls
+/// inside a governed locus the lock declares no member at (a document `emit` will never
+/// maintain and Claude Code loads anyway), else `layout` raises a finding over the
+/// pending write ([`LayoutGuard`]). A `file_path` meeting none, or any `file_path` with
+/// `targets` absent, is [`GuardVerdict::Allow`]. Otherwise the finding maps onto the
+/// mode vocabulary, split by where it goes: `note` defers it out-of-band ([`GuardVerdict::Note`]), `warn` surfaces it in-band
 /// ([`GuardVerdict::Warn`]), `block` denies the call ([`GuardVerdict::Block`]).
 #[must_use]
 pub fn guard(
@@ -4873,8 +4873,8 @@ fn workspace_ignore_lines() -> [String; 2] {
 
 /// Ensure `temper_dir/.gitignore` names every [`workspace_ignore_lines`] entry: written
 /// whole when absent, otherwise appended only the lines it lacks, so an author's own
-/// lines survive and a converged file is left byte-identical. Install and every
-/// non-frozen `emit` of a program share this one writer.
+/// lines survive and a converged file is left byte-identical. Install and `emit` of a
+/// program share this one writer, neither calling it on a dry run.
 pub(crate) fn ensure_workspace_gitignore(temper_dir: &Path) -> Result<(), InstallError> {
     let path = temper_dir.join(".gitignore");
     let existing = match crate::bytes::open_to_string(&path) {
