@@ -461,7 +461,7 @@ pub enum UnitShape {
 /// of the relation graph: one documented way the harness reaches a
 /// member, per-kind mechanics over per-member data. A closed vocabulary harvested from the kinds
 /// temper ships; any other value is a load error, the same closed-vocabulary guard
-/// [`Format`] and [`UnitShape`] carry. The three field-carrying variants name the
+/// [`Format`] and [`UnitShape`] carry. A field-carrying variant names the
 /// declared frontmatter field they range over, never a value — the glob/description
 /// *values* stay the member's ordinary clauses. A kind declares a **set** of these
 /// ([`CustomKind::registration`]) — user invocation and description trigger are
