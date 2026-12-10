@@ -9,7 +9,10 @@ from the face by name: emit.ts:47 and :1099 (`requirement`), declarations.ts
 (`requirement`, `tool`) and assembly.ts (`isRequirement`, `requirementOf`). Rust
 splits the same way, with dial's KIND in src/dial.rs and not in builtin_kind,
 TOOL_KIND in src/tool.rs:38, and `requirement` spelled twice: compose.rs:142
-REQUIREMENT_KIND and a private second spelling at graph.rs:2149.
+REQUIREMENT_KIND and a private second spelling at graph.rs:2149. `tool` is
+spelled again at admissibility.rs:56 ROOT_HOSTED_KINDS (`["tool",
+compose::REQUIREMENT_KIND]`), and the Rust face itself names temper's dial kind
+at builtin_kind.rs:336 (`crate::dial::KIND` in declared_field_keys).
 
 Fork: (a) temper's own kinds move out of builtins.ts into a kernel module, so the
 face holds Claude Code data only and these imports become kernel-internal; (b)
