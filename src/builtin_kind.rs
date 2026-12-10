@@ -184,6 +184,30 @@ pub const PRE_TOOL_USE_EVENT: &str = "PreToolUse";
 /// Fires after a tool call completes.
 pub const POST_TOOL_USE_EVENT: &str = "PostToolUse";
 
+/// Claude Code's cap on the `additionalContext` string a hook may inject
+/// (code.claude.com/docs/en/hooks, retrieved 2026-07-20).
+pub const ADDITIONAL_CONTEXT_CAP: usize = 10_000;
+
+/// The hook-output envelope's keys: `hookSpecificOutput` wraps the firing event's
+/// name (`hookEventName`, required inside it and rejected unless it is the firing
+/// event's) and the text injected into the model's context (`additionalContext`)
+/// (code.claude.com/docs/en/hooks, retrieved 2026-09-24).
+pub const HOOK_SPECIFIC_OUTPUT_KEY: &str = "hookSpecificOutput";
+/// The firing event's name inside [`HOOK_SPECIFIC_OUTPUT_KEY`].
+pub const HOOK_EVENT_NAME_KEY: &str = "hookEventName";
+/// The context text inside [`HOOK_SPECIFIC_OUTPUT_KEY`].
+pub const ADDITIONAL_CONTEXT_KEY: &str = "additionalContext";
+
+/// The top-level decision pair a `PostToolUse` hook decides through: `decision`
+/// set to [`BLOCK_DECISION`] shows `reason` beside the tool result
+/// (code.claude.com/docs/en/hooks, "PostToolUse decision control", retrieved
+/// 2026-12-03, Claude Code 2.1.336).
+pub const DECISION_KEY: &str = "decision";
+/// The reason shown with a [`DECISION_KEY`].
+pub const REASON_KEY: &str = "reason";
+/// The [`DECISION_KEY`] value that blocks.
+pub const BLOCK_DECISION: &str = "block";
+
 /// The tools whose permission rule specifier is a path pattern, `Read(<pattern>)` and
 /// `Edit(<pattern>)` (code.claude.com/docs/en/permissions, retrieved 2026-11-26).
 pub const PATH_RULE_TOOLS: &[&str] = &["Read", "Edit"];

@@ -16,9 +16,8 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use serde_json::Value as JsonValue;
 
-use crate::builtin_kind;
+use crate::builtin_kind::{self, ADDITIONAL_CONTEXT_CAP};
 use crate::kind::{CustomKind, Registration};
-use crate::reporter::ADDITIONAL_CONTEXT_CAP;
 use crate::tap::TapEvent;
 
 /// What one hook payload asks of the delivery: the context it fired in and the event.

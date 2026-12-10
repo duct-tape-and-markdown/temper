@@ -46,12 +46,13 @@ use std::collections::BTreeMap;
 
 use serde_json::json;
 
-use crate::builtin_kind::{POST_TOOL_USE_EVENT, PRE_TOOL_USE_EVENT, SESSION_START_EVENT};
+pub use crate::builtin_kind::ADDITIONAL_CONTEXT_CAP;
+use crate::builtin_kind::{
+    ADDITIONAL_CONTEXT_KEY, BLOCK_DECISION, DECISION_KEY, HOOK_EVENT_NAME_KEY,
+    HOOK_SPECIFIC_OUTPUT_KEY, POST_TOOL_USE_EVENT, PRE_TOOL_USE_EVENT, REASON_KEY,
+    SESSION_START_EVENT,
+};
 use crate::check::{Announcement, Diagnostic, Severity};
-
-/// Claude Code's cap on the `additionalContext` string a hook may inject. The rendered verdict is truncated to fit
-/// (code.claude.com/docs/en/hooks, retrieved 2026-07-20).
-pub const ADDITIONAL_CONTEXT_CAP: usize = 10_000;
 
 /// A hook event, as Claude Code names it in the `hookSpecificOutput` envelope's
 /// `hookEventName` field.
@@ -97,15 +98,15 @@ impl HookEvent {
 fn envelope(event: HookEvent, context: Option<&str>) -> String {
     let payload = match context {
         Some(context) => json!({
-            "hookSpecificOutput": {
-                "hookEventName": event.name(),
-                "additionalContext": cap(context),
-        }
+            HOOK_SPECIFIC_OUTPUT_KEY: {
+                HOOK_EVENT_NAME_KEY: event.name(),
+                ADDITIONAL_CONTEXT_KEY: cap(context),
+            }
         }),
         None => json!({
-            "hookSpecificOutput": {
-                "hookEventName": event.name(),
-        }
+            HOOK_SPECIFIC_OUTPUT_KEY: {
+                HOOK_EVENT_NAME_KEY: event.name(),
+            }
         }),
     };
     payload.to_string()
@@ -147,8 +148,8 @@ pub fn tool_use(event: HookEvent, finding: &str) -> String {
 #[must_use]
 pub fn post_tool_use_block(reason: &str) -> String {
     json!({
-        "decision": "block",
-        "reason": reason,
+        DECISION_KEY: BLOCK_DECISION,
+        REASON_KEY: reason,
     })
     .to_string()
 }
