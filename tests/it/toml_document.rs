@@ -299,6 +299,7 @@ fn knob_member() -> PayloadMember {
         ],
         body: String::new(),
         source_path: None,
+        role: None,
     }
 }
 

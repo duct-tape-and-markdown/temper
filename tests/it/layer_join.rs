@@ -599,6 +599,7 @@ fn carrying_members(slug: &str, members: &[(&str, &str)]) -> PathBuf {
                 ],
                 body: format!("# {name}\n\nBody.\n"),
                 source_path: None,
+                role: None,
             })
             .collect(),
     );

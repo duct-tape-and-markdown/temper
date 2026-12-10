@@ -4779,6 +4779,7 @@ fn joined_scope_user(slug: &str) -> std::path::PathBuf {
         ],
         body: format!("# {name}\n\nBody.\n"),
         source_path: None,
+        role: None,
     };
     common::write_lock(
         &root,

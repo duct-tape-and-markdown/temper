@@ -26,7 +26,7 @@
 use crate::common;
 
 use temper::check::{Announcement, Diagnostic};
-use temper::drift::{ClauseRow, Declarations};
+use temper::drift::{ClauseRow, Declarations, PayloadMember};
 use temper::reporter;
 
 /// A mixed diagnostic set — one blocking error and one advisory warn — so a single
@@ -602,19 +602,28 @@ fn a_finding_reports_its_severity_as_required_or_advisory() {
 
 // ---- Every finding points to the temper skill ---------
 
-/// Commit a lock over `harness` that declares the `temper` skill when `map` is set —
-/// the program's own emit, so the row is the one a harness declaring the map carries —
-/// beside a skill whose uppercase name fails the shipped contract, so there is a finding
-/// to point.
+/// Commit a lock over `harness` that declares the `temper` skill under the gate-guide
+/// role the reference pattern marks it with when `map` is set — the program's own emit,
+/// so the row is the one a harness declaring the map carries — beside a skill whose
+/// uppercase name fails the shipped contract, so there is a finding to point.
 fn failing_harness(label: &str, map: bool) -> std::path::PathBuf {
     let harness = common::tmpdir(label);
     common::write_skill(&harness, "coordinate", ERROR_SKILL);
     let members = if map {
-        vec![common::skill_member(
-            "temper",
-            "Use when operating the temper gate on this harness or reading a finding.",
-            "# temper\n\nHow to read a finding.\n",
-        )]
+        // Read off the wire shape the SDK writes, `role` included.
+        vec![
+            serde_json::from_value::<PayloadMember>(serde_json::json!({
+                "kind": "skill",
+                "name": "temper",
+                "role": "gate-guide",
+                "fields": [
+                    ["name", "temper"],
+                    ["description", "Use when operating the temper gate on this harness or reading a finding."],
+                ],
+                "body": "# temper\n\nHow to read a finding.\n",
+            }))
+            .expect("a skill payload member"),
+        ]
     } else {
         Vec::new()
     };
@@ -713,27 +722,27 @@ fn a_check_finding_names_no_temper_skill_where_none_is_declared() {
 }
 
 #[test]
-fn the_map_pointer_rides_only_beside_a_finding() {
-    // A run whose only diagnostic is a disclosure note has no finding to read, so the
-    // map is not pointed at — and an announcement-free clean run stays quiet.
-    let announcement = Announcement {
-        temper_skill: Some(".claude/skills/temper/SKILL.md".to_string()),
-        ..Announcement::default()
+fn check_names_no_temper_skill_for_a_declared_skill_named_temper_that_the_reference_pattern_did_not_emit()
+ {
+    // An emit-owned `temper` skill row, projected and declared, that carries no role:
+    // an author's own skill sharing the reference's name, which the pointer never names.
+    let row = |role: &str| -> toml_edit::DocumentMut {
+        format!(
+            "[[skill]]\nname = \"temper\"\n{role}source_path = \".claude/skills/temper/SKILL.md\"\n\
+             source_hash = \"00\"\nemit_hash = \"00\"\n"
+        )
+        .parse()
+        .expect("a lock document")
     };
-    let note = vec![Diagnostic::note(
-        "coverage.checked",
-        "harness",
-        "checked 1 member",
-    )];
-    assert_eq!(announcement.skill_pointer(&note), None);
-    assert!(!reporter::github(&note, &announcement).contains(reporter::SKILL_TITLE));
-    let quiet: serde_json::Value =
-        serde_json::from_str(&reporter::session_start(&[], &announcement)).unwrap();
     assert!(
-        quiet["hookSpecificOutput"]["additionalContext"].is_null(),
-        "a map alone is nothing to say: {quiet}"
+        temper::check::declared_temper_skill(&row("role = \"gate-guide\"\n")).is_some(),
+        "the reader finds a skill row the reference's role marks, so the unmarked case \
+         below judges a populated row"
     );
-    assert!(announcement.skill_pointer(&diagnostic_set()).is_some());
+    assert!(
+        temper::check::declared_temper_skill(&row("")).is_none(),
+        "a `temper` skill the lock records with no role is not the findings' guide"
+    );
 }
 
 // --- The announcement: shipped clauses a declared contract leaves out --------

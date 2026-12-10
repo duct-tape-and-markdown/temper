@@ -1063,6 +1063,7 @@ emit_hash = "0000000000000000000000000000000000000000000000000000000000000000"
             fields: vec![("before".to_string(), serde_json::json!("echo starting"))],
             body: "".to_string(),
             source_path: None,
+            role: None,
         }],
     };
 

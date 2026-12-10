@@ -13,7 +13,7 @@ import type { Harness } from "./assembly.js";
 import type { KindFacts, Member } from "./kind.js";
 import { COMMAND_SLOT, COMMAND_TOOL_KEY, gateHookTool, rule, settings, skill } from "./builtins.js";
 import { compareStrings, kindLocusGlobs, kindsInPlay } from "./declarations.js";
-import { harnessPassOf, isRootHosted, markHarnessPass, markProductText, withFields } from "./kind.js";
+import { harnessPassOf, isRootHosted, markHarnessPass, markProductText, markRole, withFields } from "./kind.js";
 import { memberAddress } from "./member-address.js";
 import { bash } from "./needs.js";
 import type { Playbook } from "./playbook.js";
@@ -222,7 +222,7 @@ export function reference(init: ReferenceInit = {}): Playbook {
     );
   }
   // Both bodies are temper's text, written in full, so no admission judges them.
-  const member = markProductText<Member>({
+  const member = markRole(markProductText<Member>({
     ...skill({
       name: REFERENCE_NAME,
       description: trigger,
@@ -232,7 +232,7 @@ export function reference(init: ReferenceInit = {}): Playbook {
       // "Wildcard patterns", retrieved 2026-11-30), so one rule allows the overview and every target.
       needs: [bash(`${EXPLAIN} *`)],
     }),
-  });
+  }), "gate-guide");
   const routing = markProductText<Member>({
     ...rule({
       name: REFERENCE_NAME,

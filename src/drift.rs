@@ -920,6 +920,8 @@ pub(crate) struct RollupEntry {
     /// The member's declared location, carried from the payload — absent where the name
     /// placed whole, so such a row is byte-identical to one written before the column.
     pub(crate) location: Option<String>,
+    /// The member's marked role, carried from the payload — absent on an unmarked member.
+    pub(crate) role: Option<String>,
     /// Path to the original source file, as given relative to the harness arg.
     pub(crate) source_path: HarnessRelativePath,
     /// SHA-256 of the authored source bytes — the **source freshness fact**, the
@@ -1003,6 +1005,9 @@ fn rollup_tables(rollup: &[RollupEntry]) -> ArrayOfTables {
         }
         if let Some(location) = &entry.location {
             table["location"] = value(location.clone());
+        }
+        if let Some(role) = &entry.role {
+            table["role"] = value(role.clone());
         }
         table["source_path"] = value(String::from(entry.source_path.clone()));
         table["source_hash"] = value(entry.source_hash.clone());
@@ -1322,6 +1327,12 @@ pub struct PayloadMember {
     /// `file()` — absent for `text`/`blocks` prose or no prose.
     #[serde(default)]
     pub source_path: Option<String>,
+    /// The role a kernel-owned mark gave the member, recorded on its lock row for `check`
+    /// to read ([`crate::check::GATE_GUIDE_ROLE`]) — absent on an unmarked member, so its
+    /// row is byte-identical to one written before the column.
+    #[serde(default)]
+    #[ts(optional)]
+    pub role: Option<String>,
 }
 
 /// The whole seam payload the SDK pipe prints to stdout: the declaration rows and
@@ -1665,6 +1676,8 @@ struct Projection {
     host: Option<String>,
     /// The member's declared location, for its lock row.
     location: Option<String>,
+    /// The member's marked role, for its lock row.
+    role: Option<String>,
     /// The path the artifact projects to — [`emit_one`] joins it onto the harness root
     /// to reach disk.
     source_path: HarnessRelativePath,
@@ -2983,6 +2996,7 @@ pub fn emit(
             name: member.name.clone(),
             host: member.host.clone(),
             location: member.location.clone(),
+            role: member.role.clone(),
             source_path,
             format,
             fields,
@@ -3168,6 +3182,7 @@ pub fn emit(
                 name: projection.name.clone(),
                 host: projection.host.clone(),
                 location: projection.location.clone(),
+                role: projection.role.clone(),
                 source_path: projection.source_path.clone(),
                 source_hash: hash.clone(),
                 emit_hash: hash,
@@ -3196,6 +3211,7 @@ pub fn emit(
                     name: container.name.clone(),
                     host: container.host.clone(),
                     location: None,
+                    role: None,
                     source_path: path.clone(),
                     source_hash: hash.clone(),
                     emit_hash: hash,
@@ -4622,6 +4638,8 @@ struct RawLockRow {
     source_path: Option<HarnessRelativePath>,
     /// The projection's last-emitted fingerprint, absent if the row's `emit_hash` column is missing or malformed.
     emit_hash: Option<String>,
+    /// The member's marked role — the column [`RollupEntry::role`] writes.
+    role: Option<String>,
 }
 
 /// Extract lock rows from an already-parsed lock document, walking every `[[<kind>]]`
@@ -4649,6 +4667,10 @@ fn walk_lock_rows_from_doc(doc: &DocumentMut) -> Vec<RawLockRow> {
                     .map(|s| HarnessRelativePath::new(s.to_string())),
                 emit_hash: row
                     .get("emit_hash")
+                    .and_then(Item::as_str)
+                    .map(|s| s.to_string()),
+                role: row
+                    .get("role")
                     .and_then(Item::as_str)
                     .map(|s| s.to_string()),
             });
@@ -6290,6 +6312,9 @@ pub struct EmitOwnedEntry {
     /// was aimed at; the guard compares it for equality against a `file_path` relativized
     /// against that same root (`install::matched_projection`).
     pub path: HarnessRelativePath,
+    /// The role a kernel-owned mark gave the member, as its row recorded it; `None` for
+    /// an unmarked member and for a manifest a registration row composes.
+    pub role: Option<String>,
 }
 
 /// Every path a lock at `workspace_dir` declares **emit-owned** — the constituency
@@ -6336,6 +6361,7 @@ pub fn emit_owned_targets_from_doc(doc: &DocumentMut) -> Vec<EmitOwnedEntry> {
                 kind: raw.kind,
                 name,
                 path: source_path,
+                role: raw.role,
             })
         })
         .collect();
@@ -6371,6 +6397,7 @@ pub fn emit_owned_targets_from_doc(doc: &DocumentMut) -> Vec<EmitOwnedEntry> {
             kind,
             name,
             path: manifest_path,
+            role: None,
         });
     }
 

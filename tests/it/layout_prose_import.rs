@@ -159,6 +159,7 @@ fn a_dangling_import_refuses_before_any_byte_is_written() {
                 )],
                 body: "# Demo\n".to_string(),
                 source_path: None,
+                role: None,
             },
         ],
     };

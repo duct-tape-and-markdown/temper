@@ -1499,6 +1499,7 @@ pub fn skill_member(name: &str, description: &str, body: &str) -> PayloadMember 
         ],
         body: body.to_string(),
         source_path: None,
+        role: None,
     }
 }
 
@@ -1517,6 +1518,7 @@ pub fn rule_member(name: &str, paths: Option<&[&str]>, body: &str) -> PayloadMem
         fields,
         body: body.to_string(),
         source_path: None,
+        role: None,
     }
 }
 
@@ -1537,6 +1539,7 @@ pub fn payload_member(kind: &str, name: &str, host: Option<&str>, body: &str) ->
         fields: Vec::new(),
         body: body.to_string(),
         source_path: None,
+        role: None,
     }
 }
 

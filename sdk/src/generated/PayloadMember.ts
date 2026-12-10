@@ -47,4 +47,10 @@ body: string,
  * The resolved `file()` asset's absolute path, when the member's prose is
  * `file()` — absent for `text`/`blocks` prose or no prose.
  */
-source_path?: string, };
+source_path?: string, 
+/**
+ * The role a kernel-owned mark gave the member, recorded on its lock row for `check`
+ * to read ([`crate::check::GATE_GUIDE_ROLE`]) — absent on an unmarked member, so its
+ * row is byte-identical to one written before the column.
+ */
+role?: string, };

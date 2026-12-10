@@ -5334,6 +5334,7 @@ fn payload_from_harness(harness: &Path) -> temper::drift::Payload {
         fields: skill.fields.clone(),
         body: skill.body.clone(),
         source_path: None,
+        role: None,
     }];
 
     for rule_name in ["rust", "collaboration"] {
@@ -5350,6 +5351,7 @@ fn payload_from_harness(harness: &Path) -> temper::drift::Payload {
             fields: rule.fields.clone(),
             body: rule.body.clone(),
             source_path: None,
+            role: None,
         });
     }
 

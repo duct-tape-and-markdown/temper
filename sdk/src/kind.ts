@@ -708,11 +708,37 @@ export function harnessPassOf(member: Member): HarnessPass | undefined {
   return HARNESS_PASS.get(member);
 }
 
+/**
+ * A role the kernel lets a pattern give a member, which emit records on the member's lock
+ * row for `check` to read. `gate-guide`: the skill a run's findings point their reader at.
+ */
+export type MemberRole = "gate-guide";
+
+/**
+ * The members a pattern gave a role. Held by identity in this module, like
+ * {@link PRODUCT_TEXT}: the package root never exports {@link markRole}, so no
+ * author-built member can claim one.
+ */
+const ROLES = new WeakMap<Member, MemberRole>();
+
+/** `member`, marked with `role` ({@link ROLES}) — the patterns' call, never an author's. */
+export function markRole<M extends Member>(member: M, role: MemberRole): M {
+  ROLES.set(member, role);
+  return member;
+}
+
+/** The role a pattern marked `member` with ({@link markRole}), if any. */
+export function roleOf(member: Member): MemberRole | undefined {
+  return ROLES.get(member);
+}
+
 /** A copy of `member` with `fields` in place of its own — its marks carried across. */
 export function withFields(member: Member, fields: Member["fields"]): Member {
   const copy: Member = { ...member, fields };
   const pass = harnessPassOf(member);
   if (pass !== undefined) markHarnessPass(copy, pass);
+  const role = roleOf(member);
+  if (role !== undefined) markRole(copy, role);
   return isProductText(member) ? markProductText(copy) : copy;
 }
 

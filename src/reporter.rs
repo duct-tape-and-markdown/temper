@@ -415,7 +415,7 @@ pub fn sarif(diagnostics: &[Diagnostic], announcement: &Announcement) -> String 
     // under its own key — present only where there is a finding for it to point.
     if let Some(pointer) = announcement.skill_pointer(diagnostics) {
         let map = json!({
-            "path": announcement.temper_skill,
+            "path": announcement.temper_skill.as_ref().map(|skill| &skill.path),
             "text": pointer,
         });
         match run.get_mut("properties") {
@@ -626,5 +626,36 @@ mod tests {
         assert!(context.contains("joined lock: /org/lock.toml"));
         // Nothing is failing, so there is nothing to route through the human.
         assert!(!context.contains("approval before continuing"));
+    }
+
+    #[test]
+    fn the_map_pointer_rides_only_beside_a_finding() {
+        // A run whose only diagnostic is a disclosure note has no finding to read, so the
+        // map is not pointed at — and an announcement-free clean run stays quiet.
+        let announcement = Announcement {
+            temper_skill: Some(crate::check::GuideSkill {
+                name: "temper".to_string(),
+                path: ".claude/skills/temper/SKILL.md".to_string(),
+            }),
+            ..Announcement::default()
+        };
+        let note = vec![Diagnostic::note(
+            "coverage.checked",
+            "harness",
+            "checked 1 member",
+        )];
+        assert_eq!(announcement.skill_pointer(&note), None);
+        assert!(!github(&note, &announcement).contains(SKILL_TITLE));
+        let quiet = announced(&[], &announcement);
+        assert!(
+            quiet["hookSpecificOutput"]["additionalContext"].is_null(),
+            "a map alone is nothing to say: {quiet}"
+        );
+        let finding = vec![Diagnostic::error(
+            "allowed-chars",
+            "Coordinate",
+            "name has characters outside [a-z0-9-]",
+        )];
+        assert!(announcement.skill_pointer(&finding).is_some());
     }
 }

@@ -330,8 +330,8 @@ pub struct Announcement {
     /// Every lock this invocation joined, as it was spelled at `--layer`. One entry per
     /// lock, whatever number of clauses it carried: the lock is what was joined.
     pub joined_locks: Vec<String>,
-    /// The harness's own `temper` skill, by the harness-relative path its `SKILL.md`
-    /// projects to, when the committed lock declares one ([`declared_temper_skill`]).
+    /// The harness's own `temper` skill, by its name and the harness-relative path its
+    /// `SKILL.md` projects to, when the committed lock declares one ([`declared_temper_skill`]).
     ///
     /// Not an announced input — it judged nothing, so [`Announcement::is_empty`] and
     /// [`Announcement::entries`] never count it. It rides here because this is the one
@@ -340,26 +340,43 @@ pub struct Announcement {
     /// how to read a finding and when to challenge the contract instead of fixing the
     /// member. `None` names nothing, since a pointer is only true for a reader who has the
     /// skill it names.
-    pub temper_skill: Option<String>,
+    pub temper_skill: Option<GuideSkill>,
 }
 
-/// The `temper` skill a committed lock declares, as the harness-relative path of its
-/// `SKILL.md` projection, or `None` when the lock carries no `skill` row named
-/// [`crate::bundle::REFERENCE_SKILL_NAME`].
+/// The role a lock row records for the skill a run's findings point at — the one the
+/// SDK kernel's role mark lowers, so `check` finds the skill by what the program marked
+/// it, never by a pattern's name for it.
+pub const GATE_GUIDE_ROLE: &str = "gate-guide";
+
+/// A skill the committed lock records under [`GATE_GUIDE_ROLE`]: its name, and the
+/// harness-relative path its `SKILL.md` projects to.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GuideSkill {
+    /// The skill's name — what a session invokes it by.
+    pub name: String,
+    /// The harness-relative path of its `SKILL.md` projection.
+    pub path: String,
+}
+
+/// The skill a committed lock records under [`GATE_GUIDE_ROLE`], or `None` when no
+/// `skill` row carries that role.
 ///
 /// Read off the lock's emit-owned rows rather than off disk: a row there is the program
 /// declaring the member and `emit` having projected it, which is what makes the skill one
-/// this harness's agent loads. A hand-written `temper` directory no program declared
-/// is not the reference, and an unrepresented harness's lock declares nothing.
+/// this harness's agent loads. A skill the program declared without the mark — whatever
+/// its name — is not the guide, and an unrepresented harness's lock declares nothing.
 #[must_use]
-pub fn declared_temper_skill(lock: &toml_edit::DocumentMut) -> Option<String> {
+pub fn declared_temper_skill(lock: &toml_edit::DocumentMut) -> Option<GuideSkill> {
     crate::drift::emit_owned_targets_from_doc(lock)
         .into_iter()
         .find(|entry| {
             entry.kind == crate::builtin_kind::SKILL
-                && entry.name == crate::bundle::REFERENCE_SKILL_NAME
+                && entry.role.as_deref() == Some(GATE_GUIDE_ROLE)
         })
-        .map(|entry| entry.path.to_string())
+        .map(|entry| GuideSkill {
+            name: entry.name,
+            path: entry.path.to_string(),
+        })
 }
 
 /// The family label of the announced [`Announcement::harness_root`].
@@ -422,15 +439,14 @@ impl Announcement {
     /// beside the findings it is about, in its own format's shape.
     #[must_use]
     pub fn skill_pointer(&self, diagnostics: &[Diagnostic]) -> Option<String> {
-        let path = self.temper_skill.as_deref()?;
+        let GuideSkill { name, path } = self.temper_skill.as_ref()?;
         diagnostics
             .iter()
             .any(|diagnostic| diagnostic.severity != Severity::Note)
             .then(|| {
                 format!(
                     "to read these findings — and to decide whether to fix the member or \
-                     challenge its contract — invoke the `{}` skill ({path})",
-                    crate::bundle::REFERENCE_SKILL_NAME
+                     challenge its contract — invoke the `{name}` skill ({path})"
                 )
             })
     }

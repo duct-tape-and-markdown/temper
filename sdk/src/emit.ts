@@ -23,7 +23,7 @@ import type {
   Member,
   ResolvedEmbeddedMemberValue,
 } from "./kind.js";
-import { composedValues, edgeTargetNames, harnessPassOf, isRootHosted, refuseAcyclicCycles, templatesOf, withEnclosingSatisfies, withResolvedValueEdges } from "./kind.js";
+import { composedValues, edgeTargetNames, harnessPassOf, isRootHosted, refuseAcyclicCycles, roleOf, templatesOf, withEnclosingSatisfies, withResolvedValueEdges } from "./kind.js";
 import type { Mentionable, MentionScope, Text } from "./prose.js";
 import { checkMentions, defersToGate, isTextSpan, renderText, resolveEmbeddedLeaves } from "./prose.js";
 import { permissionUnion, withDerivedPermissions } from "./needs.js";
@@ -1191,6 +1191,7 @@ function orderedMembers(harness: Harness, options: ResolveOptions): PayloadMembe
         fields: member.fields.map(([name, value]): [string, unknown] => [name, projectedField(member, name, value)]),
         body: resolveBody(member, options),
         source_path: fileSourcePath(member),
+        role: roleOf(member),
       };
     });
 }

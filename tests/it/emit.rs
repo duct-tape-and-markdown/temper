@@ -946,6 +946,7 @@ fn an_any_depth_glob_places_its_own_formats_leaf_never_a_hardcoded_md() {
             fields: vec![("name".to_string(), serde_json::json!("tools"))],
             body: String::new(),
             source_path: None,
+            role: None,
         }],
     };
 
@@ -1014,6 +1015,7 @@ fn a_represented_manifest_emits_whole_through_the_write_face_not_json_splice() {
             )],
             body: String::new(),
             source_path: None,
+            role: None,
         }],
     };
 
@@ -1699,6 +1701,7 @@ fn settings_payload(events: &[&str], residue: &[(&str, serde_json::Value)]) -> P
             fields,
             body: String::new(),
             source_path: None,
+            role: None,
         }],
     }
 }

@@ -156,6 +156,24 @@ fn the_dogfood_emit_ships_the_temper_skill_as_static_product_text() {
 }
 
 #[test]
+fn the_dogfood_lock_records_the_reference_skill_as_the_gate_guide() {
+    let lock: toml_edit::DocumentMut = fs::read_to_string(emitted().join(".temper/lock.toml"))
+        .unwrap()
+        .parse()
+        .unwrap();
+    let guide = temper::check::declared_temper_skill(&lock)
+        .expect("the SDK's reference marks its skill, so the emitted lock records the role");
+    assert_eq!(
+        (guide.name.as_str(), guide.path.as_str()),
+        (
+            temper::bundle::REFERENCE_SKILL_NAME,
+            ".claude/skills/temper/SKILL.md"
+        ),
+        "check finds the reference skill by the role its row records"
+    );
+}
+
+#[test]
 fn the_dogfood_emit_names_the_temper_bin_in_its_routing_rule_and_explain_allow() {
     let command = "./.temper/node_modules/.bin/temper";
     let rule = fs::read_to_string(emitted().join(".claude/rules/temper.md"))
