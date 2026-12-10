@@ -18,7 +18,6 @@ import { memberAddress } from "./member-address.js";
 import { bash } from "./needs.js";
 import type { Playbook } from "./playbook.js";
 import { blocks, linked, linkedText, mentionOf, span } from "./prose.js";
-import type { Prose } from "./prose.js";
 
 /** The reference's skill name — its member lands at `.claude/skills/temper/SKILL.md`. An
  * infrequently invoked skill keeps only its name when the listing overflows, so the name
@@ -35,17 +34,6 @@ export interface ReferenceInit {
 
 /** The declared references' routing rules, awaiting their paths from the harness that lists them. */
 const DECLARED_RULES = new WeakSet<Member>();
-
-/**
- * The bodies the reference writes in full — temper's text, never the corpus's, so no admission
- * judges them. Keyed by the prose value, since {@link withReference} replaces the members.
- */
-const PRODUCT_PROSE = new WeakSet<Prose>();
-
-/** Whether `prose` is a body the reference writes in full. */
-export function isReferenceProse(prose: Prose): boolean {
-  return PRODUCT_PROSE.has(prose);
-}
 
 /** The program's own sources — the workspace every member is authored in. */
 const SOURCE_GLOB = ".temper/**";
@@ -236,27 +224,33 @@ export function reference(init: ReferenceInit = {}): Playbook {
         "or omit it for temper's own.",
     );
   }
-  const member = skill({
-    name: REFERENCE_NAME,
-    description: trigger,
-    prose: span(SKILL_TEXT),
-    satisfies: [...(init.satisfies ?? [])],
-    // The allow joins a declared settings member only, its command rendered at emit. A trailing ` *` also matches the bare command (code.claude.com/docs/en/permissions,
-    // "Wildcard patterns", retrieved 2026-11-30), so one rule allows the overview and every target.
-    needs: [bash(`${EXPLAIN} *`)],
-  });
-  const routing = rule({
-    name: REFERENCE_NAME,
-    paths: [SOURCE_GLOB],
-    prose: blocks(
-      span(RULE_FACTS),
-      linkedText(
-        linked`Before adding to, restructuring, or changing this harness, use the \`${mentionOf(member)}\` skill: it carries the method, and \`${EXPLAIN}\` answers what is contracted here.`,
+  // Both bodies are temper's text, written in full, so no admission judges them.
+  const member: Member = {
+    ...skill({
+      name: REFERENCE_NAME,
+      description: trigger,
+      prose: span(SKILL_TEXT),
+      satisfies: [...(init.satisfies ?? [])],
+      // The allow joins a declared settings member only, its command rendered at emit. A trailing ` *` also matches the bare command (code.claude.com/docs/en/permissions,
+      // "Wildcard patterns", retrieved 2026-11-30), so one rule allows the overview and every target.
+      needs: [bash(`${EXPLAIN} *`)],
+    }),
+    productText: true,
+  };
+  const routing: Member = {
+    ...rule({
+      name: REFERENCE_NAME,
+      paths: [SOURCE_GLOB],
+      prose: blocks(
+        span(RULE_FACTS),
+        linkedText(
+          linked`Before adding to, restructuring, or changing this harness, use the \`${mentionOf(member)}\` skill: it carries the method, and \`${EXPLAIN}\` answers what is contracted here.`,
+        ),
       ),
-    ),
-  });
+    }),
+    productText: true,
+  };
   DECLARED_RULES.add(routing);
-  for (const written of [member, routing]) if (written.prose !== undefined) PRODUCT_PROSE.add(written.prose);
   return { rule: routing, skill: member, topics: [], members: [routing, member] };
 }
 

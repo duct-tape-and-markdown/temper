@@ -666,6 +666,16 @@ export interface Member {
    * no such frame exists. What `temper explain` names as the member's source.
    */
   readonly declaredIn?: string;
+  /** The area this member guards, when a pattern binds one to it — what the lock's area rows lower. */
+  readonly area?: GuardedArea;
+  /** Set when the body is temper's own text, never the corpus's prose, so no admission judges it. */
+  readonly productText?: true;
+}
+
+/** An area a member guards: the globs naming its files, and the member its file tools require in context first. */
+export interface GuardedArea {
+  readonly paths: readonly string[];
+  readonly precondition: Member;
 }
 
 /** This SDK's own module directory — a stack frame under it is the SDK's, never an author's. */

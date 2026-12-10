@@ -26,7 +26,6 @@ import type { Blocks, Mentionable, Prose, Text } from "./prose.js";
 import type { EmbeddedMemberValue, Input } from "./kind.js";
 import { direct, doc, entailing, procedureOf, routeTo, sectionOf } from "./vocabulary.js";
 import type { Child, Intent, InvariantNode, Step, Words } from "./vocabulary.js";
-import type { AreaRow } from "./generated/index.js";
 
 /**
  * Who may invoke the playbook's skill: `"model-and-user"` (the default) leaves both
@@ -254,19 +253,6 @@ export interface Playbook {
   readonly guard?: Member;
   /** The rule, the skill when there is one, its topics, then its guard hook. */
   readonly members: readonly Member[];
-}
-
-/** Each guarded playbook's rule mapped to the area its precondition binds — the fact
- * {@link playbookArea} reads, keyed by the member so the rule's fields stay exactly its
- * frontmatter. */
-const guardedAreas = new WeakMap<Member, AreaRow>();
-
-/**
- * The area a guarded playbook's rule records on the lock, or `undefined` for every other
- * member. The one reader is the declaration erasure (`declarations.ts`).
- */
-export function playbookArea(member: Member): AreaRow | undefined {
-  return guardedAreas.get(member);
 }
 
 /**
@@ -566,18 +552,27 @@ export function playbook(init: PlaybookInit): Playbook {
     !hasSkill ? undefined : pointer({ invocation, skill: mentionOf(routing), forms: formsOf(routed) });
   const bound = hostedKeys(name, init.facts, standards);
   const pathClaims = standards.flatMap((topic) => topic.prose.pathClaims);
-  const standing = rule({
-    name: id,
-    ...claims(init.satisfies?.rule),
-    ...(pathClaims.length === 0 ? {} : { pathClaims }),
-    ...(paths === undefined ? {} : { paths }),
-    ...(placement.rule === undefined ? {} : { location: placement.rule }),
-    prose:
-      init.facts.kind === "blocks"
-        ? blocks(...init.facts.values, ...bound, ...(pointing === undefined ? [] : [direct("pointer", pointing)]))
-        : blocks(init.facts, ...bound, ...(pointing === undefined ? [] : [pointing])),
-  });
   const { precondition } = attached;
+  if (precondition !== undefined && invocation === "user") {
+    throw new Error(
+      `playbook \`${name}\`: a precondition requires the skill before the model acts, and a user-only ` +
+        "skill is withheld from the model — let the model invoke it, or drop `precondition`.",
+    );
+  }
+  const standing: Member = {
+    ...rule({
+      name: id,
+      ...claims(init.satisfies?.rule),
+      ...(pathClaims.length === 0 ? {} : { pathClaims }),
+      ...(paths === undefined ? {} : { paths }),
+      ...(placement.rule === undefined ? {} : { location: placement.rule }),
+      prose:
+        init.facts.kind === "blocks"
+          ? blocks(...init.facts.values, ...bound, ...(pointing === undefined ? [] : [direct("pointer", pointing)]))
+          : blocks(init.facts, ...bound, ...(pointing === undefined ? [] : [pointing])),
+    }),
+    ...(precondition === undefined ? {} : { area: { paths: guardedPaths(name, trigger), precondition: routing } }),
+  };
   const surfaces: [Member, string][] = [
     [standing, `the rule — the area's standing facts${standards.length === 0 ? "" : " and its standards"}`],
     ...(hasSkill ? [[routing, "the skill — the router to its procedures"] as [Member, string]] : []),
@@ -594,18 +589,7 @@ export function playbook(init: PlaybookInit): Playbook {
     recordPattern(origin, surfaces);
     return { rule: standing, ...skilled, topics, members: emitted };
   }
-  if (invocation === "user") {
-    throw new Error(
-      `playbook \`${name}\`: a precondition requires the skill before the model acts, and a user-only ` +
-        "skill is withheld from the model — let the model invoke it, or drop `precondition`.",
-    );
-  }
   const { tool } = precondition;
-  guardedAreas.set(standing, {
-    rule: memberAddress(standing, isRootHosted),
-    paths: guardedPaths(name, trigger),
-    precondition: memberAddress(routing, isRootHosted),
-  });
   const guard = gateHook({ event: "PreToolUse", matcher: GUARD_MATCHER, ...(tool === undefined ? {} : { tool }) });
   recordPattern(origin, [...surfaces, [guard, "the guard hook over the area's paths"]]);
   return { rule: standing, ...skilled, topics, guard, members: [...emitted, guard] };

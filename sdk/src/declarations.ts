@@ -35,7 +35,6 @@ import type { Clause, Predicate, Requirement, Verifier } from "./contract.js";
 import type { Include, MentionScope } from "./prose.js";
 import { isTextSpan, resolveEmbeddedLeaves, span } from "./prose.js";
 import type { Text } from "./prose.js";
-import { isReferenceProse } from "./reference.js";
 import * as shippedBuiltins from "./builtins.js";
 import { dial } from "./dial.js";
 import { COUNSEL_RULE_NAME, GUIDANCE_RULE_PREFIX, SDK_COUNSEL } from "./counsel.js";
@@ -58,7 +57,6 @@ import {
 } from "./builtins.js";
 import { ROOT_ADDRESS, leafAddress, memberAddress, nestedAddress } from "./member-address.js";
 import { patternUnits } from "./pattern-origin.js";
-import { playbookArea } from "./playbook.js";
 
 import type {
   AreaRow,
@@ -986,6 +984,7 @@ function guidanceRules(harness: Harness): Member[] {
       needs: [],
       inputs: [],
       pathClaims: [],
+      productText: true,
     };
     SYNTHESIZED_RULES.add(member);
     return member;
@@ -1453,10 +1452,7 @@ function nestedMemberRows(
       rows.push(rootHostedRow(member));
       continue;
     }
-    // Product text — a synthesized rule, or a body the reference writes in full — is never the
-    // corpus's prose, so no admission judges it.
-    const productText = SYNTHESIZED_RULES.has(member) || (member.prose !== undefined && isReferenceProse(member.prose));
-    const typed = admissions.has(member.kind) && !proseHosts.has(member.kind) && !productText;
+    const typed = admissions.has(member.kind) && !proseHosts.has(member.kind) && member.productText !== true;
     const untyped = (where: string) =>
       new Error(
         `member \`${member.name}\`: ${where} of host kind \`${member.kind}\`, whose admission ` +
@@ -1834,8 +1830,16 @@ export function settingsRows(harness: Harness): SettingsRow[] {
  * playbook, in member order — what `temper guard` reads an edit's path against. */
 function areaRows(harness: Harness): AreaRow[] {
   return harness.members.flatMap((member) => {
-    const area = playbookArea(member);
-    return area === undefined ? [] : [{ ...area, paths: [...area.paths] }];
+    const { area } = member;
+    return area === undefined
+      ? []
+      : [
+          {
+            rule: memberAddress(member, isRootHosted),
+            paths: [...area.paths],
+            precondition: memberAddress(area.precondition, isRootHosted),
+          },
+        ];
   });
 }
 
