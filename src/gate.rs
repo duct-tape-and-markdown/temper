@@ -1137,7 +1137,7 @@ fn gate_counted(
     ));
     diagnostics.extend(same_name_members_across_scopes(&by_kind, &joined_members));
 
-    // The one requirement namespace: the assembly's declared `[requirement.*]`
+    // The one requirement namespace: the lock's `[[declaration.requirement]]`
     // roster. A custom-kind member has no channel of its own to publish a
     // requirement; the SDK already unions `harness.require` and every member's `requires` into
     // `declarations.requirements` at emit time, rejecting a cross-publisher name

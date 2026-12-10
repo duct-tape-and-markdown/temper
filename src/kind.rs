@@ -87,8 +87,8 @@ pub enum Leniency {
 /// fields without churn, as it does for [`Clause`](crate::contract::Clause).
 #[derive(Debug, Clone, PartialEq)]
 pub struct CustomKind {
-    /// The kind's bare name — the `[kind.<name>]` registration key and the
-    /// surface subdirectory convention key.
+    /// The kind's bare name — its registration key and the surface subdirectory
+    /// convention key.
     pub name: String,
     /// The file locus the kind reads. [`None`] for a **nested file** kind: its members'
     /// paths compose from their host's unit and the host template's pattern, so it governs
@@ -1979,8 +1979,7 @@ impl DirectiveSyntax {
 }
 
 impl Primitive {
-    /// This primitive's TOML `primitive` discriminator — the key it is parsed
-    /// from, reused as the vocabulary name a diagnostic reports.
+    /// This primitive's vocabulary name, as a diagnostic reports it.
     #[must_use]
     pub fn key(&self) -> &'static str {
         match self {

@@ -8116,7 +8116,7 @@ fn templates_from_table(table: &dyn TableLike) -> Result<Vec<TemplateRow>, RowEr
 /// patched; the next emit rewrites it whole in the canonical array form.
 ///
 /// Absent is `Ok(None)` — the column stays optional on the row, and an `edge` fact that
-/// omits it is `crate::main`'s required-column refusal, not this reader's. A present
+/// omits it is [`edges_from_declarations`]'s required-column refusal, not this reader's. A present
 /// `to` that is neither a string nor an array of strings is a [`RowError`], so the gate
 /// stays tight against a genuinely corrupt lock rather than tolerant of any shape.
 fn edge_to_from_table(table: &dyn TableLike) -> Result<Option<Vec<String>>, RowError> {

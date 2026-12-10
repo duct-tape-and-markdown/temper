@@ -306,7 +306,7 @@ fn lock_carries_every_declaration_family() {
         );
     }
 
-    // Requirements: the assembly's `[requirement.*]` obligations.
+    // Requirements: the `[[declaration.requirement]]` obligations.
     let requirement = declarations
         .requirements
         .iter()

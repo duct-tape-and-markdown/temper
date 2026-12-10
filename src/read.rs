@@ -762,8 +762,8 @@ fn narrate_pattern(pattern: &drift::PatternRow) -> String {
 /// member bears.
 ///
 /// The edge walk ranges over the **gate's own resolved edge set** — `by_kind` (the
-/// by-kind [`Features`] corpus) and `edges` (the declared `[[kind.<name>.relationships]]`
-/// set) are the *same* two the `check` arm builds, and `why` runs them through the
+/// by-kind [`Features`] corpus) and `edges` (the lock's declared `edge` fact
+/// rows) are the *same* two the `check` arm builds, and `why` runs them through the
 /// identical [`graph::resolved_edges`] the gate's `check`/`acyclic`/`degree` range over,
 /// folding in `mention_edges` — the already-resolved mention edges `graph::degree` also
 /// ranges over — so a member whose only outgoing reference is a mention narrates it
@@ -3568,7 +3568,7 @@ pub fn explain_target(
         compose::embedded_features_by_kind_with_composed(&declarations, &composed_embedded);
     let by_kind = compose::assemble_by_kind(&builtin_features, &custom_kinds, &embedded_features);
 
-    // The one requirement namespace: the assembly's declared `[requirement.*]`
+    // The one requirement namespace: the lock's `[[declaration.requirement]]`
     // roster — a custom-kind member has no channel of its own to publish one.
     let roster: BTreeMap<String, compose::Requirement> = declarations
         .requirements

@@ -169,8 +169,8 @@ pub enum Verifier {
     },
 }
 
-/// A named **requirement** — the harness's named obligation, declared in the
-/// assembly's `[requirement.<name>]`. **Every facet is optional
+/// A named **requirement** — the harness's named obligation, read from the lock's
+/// `[[declaration.requirement]]` rows. **Every facet is optional
 /// except the name.** Fill is by the artifact's opt-in `satisfies` alone — there is
 /// no name-`match` selector.
 ///
@@ -186,8 +186,8 @@ pub struct Requirement {
     /// The authored *intent*, stated in meaning not predicates. Carried verbatim and
     /// **never interpreted**.
     pub prose: Option<String>,
-    /// The requirement's declared satisfier kind. Unlike the old name-`match`
-    /// selector, this never narrows *which* opt-in artifacts are candidates —
+    /// The requirement's declared satisfier kind. It never narrows *which* opt-in
+    /// artifacts are candidates —
     /// [`crate::roster`]/[`crate::graph`] draw the satisfier set kind-blind from
     /// every modeled kind, the opt-in `satisfies` join the sole filter.
     /// Present, it instead

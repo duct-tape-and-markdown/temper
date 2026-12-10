@@ -4977,7 +4977,7 @@ fn converge_note_wording(source: &str) -> Option<String> {
 /// a banner with stale wording, or return `None` if there is no banner to converge.
 /// Never creates a new banner — that is emit's responsibility.
 ///
-/// **Content-drift-aware**, exactly like the old `project_banner`: idempotence keys on
+/// **Content-drift-aware**: idempotence keys on
 /// the banner's *bytes*, not the bare [`crate::placement::BANNER_MARKER`] prefix. A leading
 /// banner whose line matches [`crate::placement::BANNER`] is returned verbatim (no churn); one
 /// carrying a retired wording is *re-placed*; an absent one returns `None`.

@@ -1241,8 +1241,7 @@ pub fn contract_marker(kind: Option<&str>) -> AssemblyFactRow {
     }
 }
 
-/// An `edge` assembly fact declaring one target kind — the lock row a
-/// `[[kind.<from>.relationships]]` table projects. A custom kind carries its declared
+/// An `edge` assembly fact declaring one target kind. A custom kind carries its declared
 /// edges only here, never on its kind-fact row, so this is the one place the gate and
 /// emit learn a field is a relationship.
 pub fn edge(from: &str, field: &str, to: &str) -> AssemblyFactRow {
