@@ -1,0 +1,18 @@
+{
+  "tag": "CONTAINMENT-DROPS-AN-UNCOMPILABLE-GATE-GLOB",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/graph.rs", "description": "is_scope_contained_in_gate (~:956-985): an uncompilable gate glob beside compilable ones is dropped by filter_map rather than treated as matching, as its own comment claims; take the stated leniency (any uncompilable gate glob ⇒ contained), matching dead_registration" },
+      { "path": "tests/it/graph.rs", "description": "a mention-reachable fixture whose target gate carries one compilable glob beside one uncompilable one (e.g. `docs/**` and `[abc`), with a scope outside the compilable glob" }
+    ]
+  },
+  "summary": "Containment treats an uncompilable gate glob as matching, as its comment says, instead of dropping it and reporting a scope uncontained",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Narration is the ladder's bottom rung" },
+  "home": "is_scope_contained_in_gate in src/graph.rs, the one containment judge uncontained() reads",
+  "acceptance": "A gate glob set holding any glob globset cannot compile makes every scope contained, so neither the mention-reachable finding nor the precondition reach warn (admissibility.rs) fires on it; the comment and the code say the same thing; existing containment tests stay green",
+  "tests": [
+    "a mention scope beside an uncompilable gate glob raises no containment finding"
+  ],
+  "notes": "The comment claims 'the same leniency dead_registration takes', but only the all-uncompilable case gets it: a mixed set filters the bad glob out and can report a false uncontained finding. dead_registration (graph.rs ~:1654) and telemetry.rs ~:446 both treat any uncompilable glob as matching ('never cries wolf'), so the direction is pinned posture, not an open question. Three homes of one leniency; build may fold them if it lands net-negative."
+}

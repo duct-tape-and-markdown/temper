@@ -1,0 +1,16 @@
+{
+  "tag": "FALSE-COMMENTS-DIAL-BUNDLE-TAP",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/dial.rs", "description": ":36-39 Dial doc says a schema-rejected entry 'survives into Dial::refusals'; refusals iterates self.entries only, so a rejected entry never reaches it — the kind's own contract reports it. Restate to what holds" },
+      { "path": "src/bundle.rs", "description": ":353-357 test the_bundled_skill_passes_tempers_own_skill_contract says 'Import it and gate it' but runs no contract, only hand asserts on id/description/keys; rename and restate to what it checks (or make it run the skill contract)" },
+      { "path": "src/tap.rs", "description": ":93 test comment says names are 'derived from TapEvent's variants'; the source is builtin_kind::TAP_HOOK_BINDINGS. Correct or cut" }
+    ]
+  },
+  "summary": "Correct three comments that say the code does what it does not: the Dial refusals claim, the bundled-skill test's 'gate it', and the tap event-name source",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Narration is the ladder's bottom rung" },
+  "home": "the adjacent comment at each site, restated to what the code does or cut",
+  "acceptance": "No comment at the listed sites claims behavior the code lacks: Dial's doc names where a schema-rejected entry is reported, the bundle test's name and comment claim only what it asserts, tap.rs names the event names' real source; every test still passes",
+  "notes": "Filed at first noting under the 'false comment' phrase. Comment- or test-name-only unless build chooses to make the bundle test actually run the skill contract, which then pins via the existing test. tests/it/bundle.rs:255 already gates the published manifests, not the skill. Claims no new property."
+}
