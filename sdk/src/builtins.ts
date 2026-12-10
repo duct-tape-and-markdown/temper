@@ -1146,6 +1146,13 @@ export interface GateHookInit {
 export const GUARD_MATCHER = "Write|Edit|MultiEdit";
 
 /**
+ * The tool-name matcher the guard's `PostToolUse` edge binds: Claude Code's shell tool,
+ * whose write carries no file path, so the guard judges the tree the call left
+ * (`code.claude.com/docs/en/hooks`, retrieved 2026-12-03).
+ */
+export const SHELL_MATCHER = "Bash";
+
+/**
  * The key a gate hook's registration row carries the address of the tool it runs under —
  * the engine's `GATE_TOOL_KEY` (`src/drift.rs`), which consumes it at emit and renders the
  * handler's command in its place. Colon-qualified so no typed {@link Hook} field can spell

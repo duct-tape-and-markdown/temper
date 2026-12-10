@@ -3194,7 +3194,8 @@ fn permission_path_lines(member: &Features) -> Vec<String> {
 fn path_rule(rule: &str) -> Option<(&str, &str)> {
     let (tool, rest) = rule.trim().split_once('(')?;
     let pattern = rest.strip_suffix(')')?;
-    (matches!(tool, "Read" | "Edit") && !pattern.is_empty()).then_some((tool, pattern))
+    (builtin_kind::PATH_RULE_TOOLS.contains(&tool) && !pattern.is_empty())
+        .then_some((tool, pattern))
 }
 
 /// A path pattern's anchor, worded, and the pattern as it resolves against that anchor.

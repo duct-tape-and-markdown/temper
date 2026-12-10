@@ -11,8 +11,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use crate::builtin_kind::{
-    CLAUDE_ROOT, COMMAND_HANDLER_TYPE, HANDLER_COMMAND_KEY, HANDLER_TYPE_KEY, KNOWN_SURFACES,
-    SETTINGS, SETTINGS_LOCAL, STATUS_LINE_KEY,
+    CLAUDE_DIR_REMEDIES, CLAUDE_ROOT, COMMAND_HANDLER_TYPE, HANDLER_COMMAND_KEY, HANDLER_TYPE_KEY,
+    KNOWN_SURFACES, SETTINGS, SETTINGS_LOCAL, STATUS_LINE_KEY,
 };
 use crate::check::Diagnostic;
 use crate::kind::{CollectionKeyPath, CustomKind, HOOK_HANDLER_KEY};
@@ -294,19 +294,18 @@ fn settings_run_a_command(settings: &serde_json::Value) -> bool {
 
 /// The documented remedy for an unclaimed entry Claude Code itself writes, where its
 /// docs name one — the finding's guidance, so the advisory says what to do rather than
-/// only that nothing covers the entry. Each remedy is an **external fact**, quoted and
-/// cited at its point of claim:
-///
-/// - `.claude/worktrees/` is where `claude --worktree` checks out its worktrees, and
-///   the docs advise "Add `.claude/worktrees/` to your `.gitignore`"
-///   (code.claude.com/docs/en/worktrees, retrieved 2026-11-25). The remedy works where
-///   the finding is read: the scan reads the run's fenced tree index, which honors the
-///   harness root's `.gitignore`, so following it silences the finding.
+/// only that nothing covers the entry. Each remedy is the face's cited fact
+/// ([`CLAUDE_DIR_REMEDIES`]). A gitignore remedy works where the finding is read: the
+/// scan reads the run's fenced tree index, which honors the harness root's
+/// `.gitignore`, so following it silences the finding.
 fn cited_remedy(path: &HarnessRelativePath, is_dir: bool) -> Option<&'static str> {
-    (is_dir && &**path == ".claude/worktrees").then_some(
-        "Claude Code checks its worktrees out here, and its docs advise: \"Add \
-         `.claude/worktrees/` to your `.gitignore`\" (code.claude.com/docs/en/worktrees)",
-    )
+    if !is_dir {
+        return None;
+    }
+    CLAUDE_DIR_REMEDIES
+        .iter()
+        .find(|(dir, _)| **path == **dir)
+        .map(|(_, remedy)| *remedy)
 }
 
 /// The normalized `<harness>/.claude` directory the run's tree index keys it by.

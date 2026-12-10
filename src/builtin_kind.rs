@@ -106,6 +106,23 @@ pub const PRE_TOOL_USE_EVENT: &str = "PreToolUse";
 /// Fires after a tool call completes.
 pub const POST_TOOL_USE_EVENT: &str = "PostToolUse";
 
+/// The tools whose permission rule specifier is a path pattern, `Read(<pattern>)` and
+/// `Edit(<pattern>)` (code.claude.com/docs/en/permissions, retrieved 2026-11-26).
+pub const PATH_RULE_TOOLS: &[&str] = &["Read", "Edit"];
+
+/// The documented remedy for an entry Claude Code itself writes directly under
+/// [`CLAUDE_ROOT`], keyed by the directory's harness-relative path — quoted and cited,
+/// since each is an external fact.
+///
+/// - `.claude/worktrees/` is where `claude --worktree` checks out its worktrees, and
+///   the docs advise "Add `.claude/worktrees/` to your `.gitignore`"
+///   (code.claude.com/docs/en/worktrees, retrieved 2026-11-25).
+pub const CLAUDE_DIR_REMEDIES: &[(&str, &str)] = &[(
+    ".claude/worktrees",
+    "Claude Code checks its worktrees out here, and its docs advise: \"Add \
+     `.claude/worktrees/` to your `.gitignore`\" (code.claude.com/docs/en/worktrees)",
+)];
+
 /// A hook handler's `type` key, the value naming a shell-command handler, and the key
 /// carrying that command (code.claude.com/docs/en/hooks, retrieved 2026-07-24).
 pub const HANDLER_TYPE_KEY: &str = "type";

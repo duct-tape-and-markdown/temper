@@ -46,6 +46,7 @@ use std::collections::BTreeMap;
 
 use serde_json::json;
 
+use crate::builtin_kind::{POST_TOOL_USE_EVENT, PRE_TOOL_USE_EVENT, SESSION_START_EVENT};
 use crate::check::{Announcement, Diagnostic, Severity};
 
 /// Claude Code's cap on the `additionalContext` string a hook may inject. The rendered verdict is truncated to fit
@@ -75,9 +76,9 @@ impl HookEvent {
     /// The event's `hookEventName` spelling.
     const fn name(self) -> &'static str {
         match self {
-            Self::SessionStart => "SessionStart",
-            Self::PreToolUse => "PreToolUse",
-            Self::PostToolUse => "PostToolUse",
+            Self::SessionStart => SESSION_START_EVENT,
+            Self::PreToolUse => PRE_TOOL_USE_EVENT,
+            Self::PostToolUse => POST_TOOL_USE_EVENT,
         }
     }
 }

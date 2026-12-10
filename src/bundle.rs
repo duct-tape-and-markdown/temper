@@ -231,7 +231,7 @@ fn marketplace_manifest() -> BTreeMap<String, JsonValue> {
 }
 
 /// The one event the bundled `hooks.json` registers a group on.
-const BUNDLED_HOOK_EVENT: &str = "SessionStart";
+const BUNDLED_HOOK_EVENT: &str = crate::builtin_kind::SESSION_START_EVENT;
 
 /// The `hooks.json` manifest carrying the advisory `SessionStart` hook — the
 /// exec-form `temper check . --reporter session-start` command Claude Code spawns at

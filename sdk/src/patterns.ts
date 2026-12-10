@@ -25,7 +25,7 @@
  */
 
 import type { Typecheck } from "./assembly.js";
-import { DELIVERY_MATCHER, GUARD_MATCHER, deliveryHook, gateHook, tool as toolMember } from "./builtins.js";
+import { DELIVERY_MATCHER, GUARD_MATCHER, SHELL_MATCHER, deliveryHook, gateHook, tool as toolMember } from "./builtins.js";
 import type { Input, Member } from "./kind.js";
 import { isTool } from "./kind.js";
 import { recordPattern } from "./pattern-origin.js";
@@ -94,12 +94,6 @@ export {
   vocabulary,
   vocabularyContracts,
 } from "./vocabulary.js";
-
-/**
- * The tool-name matcher the guard's `PostToolUse` edge binds: a Bash write carries no file
- * path, so the guard judges the tree the call left.
- */
-const SHELL_MATCHER = "Bash";
 
 /** What {@link gateHooks} takes — mechanics alone, every field defaulted. */
 export interface GateHooksInit {
