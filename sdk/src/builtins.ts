@@ -44,6 +44,9 @@ import {
 } from "./contract.js";
 import type { Clause, Requirement, RequirementValue, Verifier } from "./contract.js";
 
+/** The Claude Code harness root directory. */
+export const CLAUDE_ROOT = ".claude";
+
 /** A Claude Code skill — a directory whose entry file is `SKILL.md` with YAML frontmatter. */
 export interface Skill {
  /**
@@ -499,6 +502,9 @@ export interface Memory {
   readonly prose?: Prose;
 }
 
+/** The root `.claude/` folders another built-in loader owns, which every memory locus leaves. */
+const MEMORY_EXCLUDED = ["agents", "commands", "output-styles", "skills"].map((loader) => `${CLAUDE_ROOT}/${loader}`);
+
 /**
  * `memory` — a `CLAUDE.md` or `AGENTS.md`, a lone file loaded whole, with **no
  * frontmatter** (code.claude.com/docs/en/memory,
@@ -533,7 +539,7 @@ export interface Memory {
  * CLAUDE.md files load", retrieved 2026-11-24), so the load moment is read off the
  * member's placement — one fact `explain` and the advisories share.
  */
-export const memory: KindDefinition<Memory> = kind<Memory>({
+export const memory:KindDefinition<Memory> = kind<Memory>({
   name: "memory",
   locus: {
     kind: "at",
@@ -542,12 +548,7 @@ export const memory: KindDefinition<Memory> = kind<Memory>({
       "**/CLAUDE.md",
       { glob: "**/AGENTS.md", absent: ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md"] },
     ],
-    exclude: [
-      ".claude/agents",
-      ".claude/commands",
-      ".claude/output-styles",
-      ".claude/skills",
-    ],
+    exclude: MEMORY_EXCLUDED,
   },
   unitShape: "file",
   registration: [{ via: "on-read-beneath" }],
@@ -580,12 +581,7 @@ export const memoryLocal: KindDefinition<MemoryLocal> = kind<MemoryLocal>({
     root: ".",
     glob: "**/CLAUDE.local.md",
     commitment: "local",
-    exclude: [
-      ".claude/agents",
-      ".claude/commands",
-      ".claude/output-styles",
-      ".claude/skills",
-    ],
+    exclude: MEMORY_EXCLUDED,
   },
   unitShape: "file",
   registration: [{ via: "on-read-beneath" }],
@@ -609,7 +605,7 @@ export interface Handler {
    * default-less: a handler naming no `type` is a registration Claude Code has no way to
    * run (code.claude.com/docs/en/hooks, "Common fields", retrieved 2026-09-25).
    */
-  readonly type: "command" | "http" | "mcp_tool" | "prompt" | "agent";
+  readonly type: (typeof DOCUMENTED_HOOK_HANDLER_TYPES)[number];
   /**
    * One permission rule scoping the fire (`"Bash(git *)"`, `"Edit(*.ts)"`). Holds exactly
    * one rule — there is no `&&`/`||`/list syntax — and is evaluated only on the tool
@@ -963,9 +959,6 @@ export interface Hook {
    */
   readonly hooks: readonly Handler[];
 }
-
-/** The Claude Code harness root directory. */
-export const CLAUDE_ROOT = ".claude";
 
 /**
  * The manifest Claude Code's harness-level settings reside in — the file the assembly's
@@ -3071,9 +3064,8 @@ const DOCUMENTED_HOOK_EVENTS = [
  * drawn from (code.claude.com/docs/en/hooks, "Hook handler fields", retrieved 2026-09-25).
  * The allowlist {@link handlerDefaultContract}'s enum ranges over, and the guard values
  * its per-kind `when` clauses partition; the update ritual when the docs add a handler
- * kind is to re-fetch, extend this set, widen {@link Handler}'s `type` — its one home,
- * since a group authors its handlers rather than one handler's keys — and give the new
- * kind its own guarded clause, never to re-derive from memory.
+ * kind is to re-fetch, extend this set — {@link Handler}'s `type` reads it — and give the
+ * new kind its own guarded clause, never to re-derive from memory.
  */
 const DOCUMENTED_HOOK_HANDLER_TYPES = ["command", "http", "mcp_tool", "prompt", "agent"] as const;
 

@@ -510,7 +510,7 @@ export function sectionOf(title: string, ...children: readonly Child[]): Section
   return { title, children };
 }
 
-const TITLED = new Set(["section", "procedure", "invariant", "fact"]);
+const TITLED = new Set([section, procedureNode, invariant, fact].map((titled) => titled.key));
 
 function isSection(child: Child): child is Section {
   return "children" in child;

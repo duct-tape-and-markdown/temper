@@ -183,6 +183,10 @@ pub const SESSION_START_EVENT: &str = "SessionStart";
 pub const PRE_TOOL_USE_EVENT: &str = "PreToolUse";
 /// Fires after a tool call completes.
 pub const POST_TOOL_USE_EVENT: &str = "PostToolUse";
+/// The events only the tap hooks under.
+const INSTRUCTIONS_LOADED_EVENT: &str = "InstructionsLoaded";
+const USER_PROMPT_EXPANSION_EVENT: &str = "UserPromptExpansion";
+const POST_COMPACT_EVENT: &str = "PostCompact";
 
 /// Claude Code's cap on the `additionalContext` string a hook may inject
 /// (code.claude.com/docs/en/hooks, retrieved 2026-07-20).
@@ -539,11 +543,11 @@ pub struct TapHookBinding {
 /// exists to refuse.
 const fn tap_hook_binding(event: TapEvent) -> TapHookBinding {
     let (hook_event, matcher) = match event {
-        TapEvent::InstructionsLoaded => ("InstructionsLoaded", ".*"),
+        TapEvent::InstructionsLoaded => (INSTRUCTIONS_LOADED_EVENT, ".*"),
         TapEvent::SkillInvoked => (POST_TOOL_USE_EVENT, SKILL_TOOL),
-        TapEvent::UserPromptExpansion => ("UserPromptExpansion", ".*"),
+        TapEvent::UserPromptExpansion => (USER_PROMPT_EXPANSION_EVENT, ".*"),
         TapEvent::ToolUse => (POST_TOOL_USE_EVENT, ".*"),
-        TapEvent::Compaction => ("PostCompact", ".*"),
+        TapEvent::Compaction => (POST_COMPACT_EVENT, ".*"),
     };
     TapHookBinding {
         name: crate::tap::documented_name(event),
@@ -597,14 +601,14 @@ pub(crate) fn classify_claude_code_hook_payload(
     let string = |key: &str| value.get(key).and_then(JsonValue::as_str);
 
     match string("hook_event_name")? {
-        "InstructionsLoaded" => Some(HookPayloadClassification {
+        INSTRUCTIONS_LOADED_EVENT => Some(HookPayloadClassification {
             event: TapEvent::InstructionsLoaded,
             identity: string("file_path")?.to_string(),
             reason: string("load_reason").map(str::to_string),
             trigger_path: string("trigger_file_path").map(str::to_string),
             parent_path: string("parent_file_path").map(str::to_string),
         }),
-        "UserPromptExpansion" => Some(HookPayloadClassification::bare(
+        USER_PROMPT_EXPANSION_EVENT => Some(HookPayloadClassification::bare(
             TapEvent::UserPromptExpansion,
             string("command_name")?,
         )),
@@ -623,7 +627,7 @@ pub(crate) fn classify_claude_code_hook_payload(
                 Some(HookPayloadClassification::bare(TapEvent::ToolUse, tool))
             }
         }
-        "PostCompact" => Some(HookPayloadClassification::bare(
+        POST_COMPACT_EVENT => Some(HookPayloadClassification::bare(
             TapEvent::Compaction,
             string("trigger")?,
         )),
