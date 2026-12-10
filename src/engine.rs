@@ -11,8 +11,7 @@
 //!
 //! - **severity** is the clause's *declared* weight — `required` ⇒ [`Error`],
 //!   `advisory` ⇒ [`Warn`] — never a tool-baked split.
-//! - **rule** is the clause key (the predicate's TOML discriminator, e.g.
-//!   `max-len`), so a finding names the clause that produced it.
+//! - **rule** is the clause's label, so a finding names the clause that produced it.
 //! - **artifact** is the features' `id`.
 //!
 //! ## The two grains
@@ -29,10 +28,9 @@
 //!
 //! A predicate no judge decides never degrades to a working no-op: [`admissibility`]
 //! **fences it**, so a hand-authored clause fails loudly instead of quietly deciding
-//! nothing. One predicate is fenced outright — `dependency-exists`, which names no
-//! decidable reference syntax or extractor, so no projection carries the fact it would
-//! range over. One placement is fenced the same way: a set predicate inside a `when`
-//! guard's body, which binds at an element and has no selection to range over.
+//! nothing (`judgeless` names the predicates fenced outright). One placement is
+//! fenced the same way: a set predicate inside a `when` guard's body, which binds at an
+//! element and has no selection to range over.
 //!
 //! [`Error`]: check::Severity::Error
 //! [`Warn`]: check::Severity::Warn
@@ -1799,10 +1797,9 @@ fn type_membership_fails(kinds: &BTreeSet<ValueType>, value: &FeatureValue) -> b
 /// Whether a `when` guard admits the element value in hand — the gate on evaluating the
 /// body there.
 ///
-/// A guard is an `enum` or a `type` and nothing else, since [`when_restrictions`] refuses
-/// every other predicate as a guard at admissibility. The refused variants are therefore
-/// **spelled** rather than wildcarded: a predicate the vocabulary later admits as a guard
-/// has to answer this test by hand instead of inheriting "admits nothing", which would
+/// [`when_restrictions`] refuses the remaining variants as guards at admissibility; they
+/// are still **spelled** rather than wildcarded: a predicate the vocabulary later admits
+/// as a guard has to answer this test by hand instead of inheriting "admits nothing", which would
 /// silence every body clause under it without a finding anywhere.
 fn guard_admits(guard: &Predicate, value: &FeatureValue) -> bool {
     match guard {
