@@ -55,6 +55,10 @@
       {
         "path": "sdk/test/playbook.test.ts",
         "description": "retire the guard attachment cases"
+      },
+      {
+        "path": "tests/it/precondition.rs",
+        "description": "carries the refusal line: a file the base builds"
       }
     ],
     "retire": [
@@ -96,7 +100,7 @@
     "a precondition emits a guard hook over the area's file tools and an area row naming the skill"
   ],
   "laneTests": [],
-  "notes": "Seam change: SDK row builder, Rust reader and bindings move together (BLESS_SEAM_BINDINGS=1). The test line's lock fixture is a TOML table with mode and no precondition, which the base reads and the tip refuses. Serializes with PLAYBOOK-CLAUSES-FENCE-TASKS-RETIRE on sdk/src/playbook.ts.",
+  "notes": "Seam change: SDK row builder, Rust reader and bindings move together (BLESS_SEAM_BINDINGS=1). The tests[] line lands in a file naming no AreaRow/AreaMode (tests/it/precondition.rs), since lock_declaration_rows.rs cannot build at the base once AreaRow changes. Its lock carries an area table with mode and no precondition, which the base reads and the tip refuses. PlaybookAttachments' doc names the precondition alone.",
   "interface": {
     "changes": "PlaybookGuard, AreaMode and AreaRow.mode leave the SDK and drift; temper guard no longer points or refuses an edit by area",
     "hides": "A second job for guard beside judging what check judges",

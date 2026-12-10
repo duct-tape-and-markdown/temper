@@ -1,0 +1,37 @@
+{
+  "tag": "TEST-COMMON-CONTRACT-MARKER",
+  "gate": {
+    "kind": "open"
+  },
+  "dependsOnForks": [],
+  "kind": "work",
+  "files": {
+    "new": [],
+    "edit": [
+      {
+        "path": "tests/it/common/mod.rs",
+        "description": "contract_marker(kind: Option<&str>) builds the `contract` assembly fact, root as None"
+      },
+      {
+        "path": "tests/it/root_contract.rs",
+        "description": "root_contract_marker reads the common builder"
+      },
+      {
+        "path": "tests/it/lock_declaration_rows.rs",
+        "description": "the hand-spelled contract fact (near :1314) reads the common builder"
+      }
+    ],
+    "retire": []
+  },
+  "summary": "Fold the hand-built `contract` assembly fact rows in the test files into one tests/it/common builder",
+  "per": {
+    "path": ".claude/rules/engineering.md",
+    "section": "One job, one home"
+  },
+  "home": "tests/it/common",
+  "acceptance": "One contract-marker builder in tests/it/common; no test file spells the `contract` AssemblyFactRow by hand; cargo gates green.",
+  "tests": [],
+  "pins": [],
+  "laneTests": [],
+  "notes": "A fold, no property claimed. Lands first so CHECK-ANNOUNCES-LEFT-OUT-SHIPPED-CLAUSES's test files call a helper the base already has (PROTOCOL: a shared helper the base lacks lands first). The shape is ada76d9f's common::contract_marker."
+}
