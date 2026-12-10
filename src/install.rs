@@ -57,8 +57,10 @@ use serde_json::{Value as JsonValue, json};
 use toml_edit::DocumentMut;
 
 use crate::builtin_kind::{
-    self, COMMAND_HANDLER_TYPE, HANDLER_COMMAND_KEY, HANDLER_TYPE_KEY, POST_TOOL_USE_EVENT,
-    PRE_TOOL_USE_EVENT, SESSION_START_EVENT,
+    self, COMMAND_HANDLER_TYPE, EDIT_NEW_STRING_KEY, EDIT_OLD_STRING_KEY, EDIT_REPLACE_ALL_KEY,
+    HANDLER_COMMAND_KEY, HANDLER_TYPE_KEY, MULTI_EDIT_EDITS_KEY, POST_TOOL_USE_EVENT,
+    PRE_TOOL_USE_EVENT, SESSION_START_EVENT, WRITE_CONTENT_KEY, WRITE_FILE_PATH_KEY,
+    hook_payload_event, hook_payload_tool_input, hook_payload_tool_input_object,
 };
 use crate::check::{Diagnostic, Severity};
 use crate::compose::{EnforcementMode, EnforcementModes};
@@ -1823,10 +1825,8 @@ pub enum GuardEdge {
     PostToolUse,
 }
 
-/// The edge `payload` fired at, read off the `hook_event_name` member of the decoded
-/// hook payload — the field naming which edge of the tool call this is, carried by every
-/// event's envelope (code.claude.com/docs/en/hooks, retrieved 2026-07-17, the same
-/// external fact `builtin_kind`'s tap classifier reads it as).
+/// The edge `payload` fired at, read off the event its envelope names
+/// ([`hook_payload_event`]).
 ///
 /// Only `PostToolUse` answers [`GuardEdge::PostToolUse`]. A payload naming no event, or
 /// naming one the gate wires no row for, keeps the pending-write edge: that judge binds
@@ -1835,7 +1835,7 @@ pub enum GuardEdge {
 /// that can still deny it.
 #[must_use]
 fn guard_edge(payload: &JsonValue) -> GuardEdge {
-    match payload.get("hook_event_name").and_then(JsonValue::as_str) {
+    match hook_payload_event(payload) {
         Some(POST_TOOL_USE_EVENT) => GuardEdge::PostToolUse,
         _ => GuardEdge::PreToolUse,
     }
@@ -2677,7 +2677,8 @@ impl<'doc> LayoutGuard<'doc> {
     ) -> Option<(String, Diagnostic)> {
         let (doc, clause) = self.judge.as_ref()?;
         let normalized = harness_relative(file_path, root)?;
-        let pending = tool_input(payload).map(|input| pending_manifest(input, file_path, root));
+        let pending = hook_payload_tool_input_object(payload)
+            .map(|input| pending_manifest(input, file_path, root));
         let text = match &pending {
             Some(PendingManifest::Text(text)) => Some(text.as_str()),
             _ => None,
@@ -2935,30 +2936,18 @@ fn with_area(decision: GuardDecision, area: Option<GuardDecision>) -> GuardDecis
     GuardDecision { verdict, message }
 }
 
-/// The `tool_input` object a hook payload carries the firing tool's own arguments in —
-/// one home for the field name, read by both judges a pending write faces
-/// ([`extract_file_path`] and [`manifest_write_findings`]), so neither can reach a
-/// different reading of it (code.claude.com/docs/en/hooks, "PreToolUse input", retrieved
-/// 2026-09-25).
-fn tool_input(payload: &JsonValue) -> Option<&JsonValue> {
-    payload.get("tool_input")
-}
-
-/// The `file_path` value a `PreToolUse` `payload` names, when present — the `file_path`
-/// member of the decoded payload's [`tool_input`] (an external fact:
-/// code.claude.com/docs/en/tools-reference, retrieved 2026-09-07).
+/// The target file a `PreToolUse` `payload`'s write names, when present
+/// ([`WRITE_FILE_PATH_KEY`]).
 ///
 /// Read structurally off the one decode, never scraped out of the payload's text: the
 /// field read is scoped to the write's own arguments, so a write whose *content* merely
-/// mentions `file_path` names nothing here — the conservatism a field-scoped grep was
+/// mentions the key names nothing here — the conservatism a field-scoped grep was
 /// reaching for, held strictly, and with a JSON-escaped path value arriving whole rather
 /// than truncated at its first escape.
 ///
 /// Extracts any path regardless of locus; the caller determines whether to bind it.
 fn extract_file_path(payload: &JsonValue) -> Option<&str> {
-    tool_input(payload)?
-        .get("file_path")
-        .and_then(JsonValue::as_str)
+    hook_payload_tool_input(payload, WRITE_FILE_PATH_KEY)
 }
 
 /// Whether `file_path` names any candidate — an equality compare against each candidate's
@@ -3113,14 +3102,14 @@ struct PendingEdit {
 
 /// The full manifest text a pending write would land, as far as the guard can reconstruct it.
 enum PendingManifest {
-    /// The whole file the write would leave on disk — a `Write`'s `content`, or the on-disk
+    /// The whole file the write would leave on disk — a `Write`'s whole text, or the on-disk
     /// file with the payload's edits applied.
     Text(String),
     /// The payload carries no write shape this guard understands (neither whole-file
-    /// `content` nor any edit strings), so there is nothing to check.
+    /// text nor any edit strings), so there is nothing to check.
     Unrecognized,
     /// The payload is an edit the guard cannot honestly apply — the file is unreadable, or
-    /// its text does not carry the edit's `old_string` exactly once.
+    /// its text does not carry the edit's replaced text exactly once.
     Unreconstructable,
 }
 
@@ -3135,21 +3124,17 @@ const GUARD_MANIFEST_EDIT_RULE: &str = "guard.manifest-edit-unreconstructable";
 const GUARD_MANIFEST_UNPARSEABLE_RULE: &str = "guard.manifest-unparseable";
 
 /// The full manifest text `input`'s pending write would leave on disk. A `Write` carries it
-/// outright as `content`; an `Edit`/`MultiEdit` carries only replacement strings
-/// (`old_string`/`new_string`, or an `edits` array of them), so the on-disk file at
+/// outright; an `Edit`/`MultiEdit` carries only replacement strings, so the on-disk file at
 /// `file_path` is read and the edits applied in sequence — the same whole manifest either
-/// shape would produce, so one rule judges both.
-///
-/// Field names per `code.claude.com/docs/en/tools-reference` (retrieved 2026-09-07); that
-/// reference documents `Write` and `Edit` only — `MultiEdit`'s `edits` array of the same
-/// per-edit fields is UNVERIFIED, kept because the guard's own hook matcher still binds the
-/// tool. A misread there costs a denial the author resolves with `Write`, never a silent pass.
+/// shape would produce, so one rule judges both. A misread of the unverified `MultiEdit`
+/// shape ([`MULTI_EDIT_EDITS_KEY`]) costs a denial the author resolves with `Write`, never a
+/// silent pass.
 fn pending_manifest(input: &JsonValue, file_path: &str, root: &Path) -> PendingManifest {
-    if let Some(content) = input.get("content").and_then(JsonValue::as_str) {
+    if let Some(content) = input.get(WRITE_CONTENT_KEY).and_then(JsonValue::as_str) {
         return PendingManifest::Text(content.to_string());
     }
 
-    let edits = match input.get("edits") {
+    let edits = match input.get(MULTI_EDIT_EDITS_KEY) {
         Some(value) => {
             let Some(array) = value.as_array() else {
                 return PendingManifest::Unreconstructable;
@@ -3168,7 +3153,9 @@ fn pending_manifest(input: &JsonValue, file_path: &str, root: &Path) -> PendingM
             // A payload carrying one edit string but not its partner is an edit that cannot
             // be applied, not a shape the guard fails to recognize — only a payload naming
             // neither falls through to the caller's projection binding.
-            None if input.get("old_string").is_some() || input.get("new_string").is_some() => {
+            None if input.get(EDIT_OLD_STRING_KEY).is_some()
+                || input.get(EDIT_NEW_STRING_KEY).is_some() =>
+            {
                 return PendingManifest::Unreconstructable;
             }
             None => return PendingManifest::Unrecognized,
@@ -3190,21 +3177,21 @@ fn pending_manifest(input: &JsonValue, file_path: &str, root: &Path) -> PendingM
     PendingManifest::Text(text)
 }
 
-/// One [`PendingEdit`] off an object carrying the edit fields — the whole `tool_input` of an
-/// `Edit`, or one entry of a `MultiEdit`'s `edits`. [`None`] when the object carries no edit
+/// One [`PendingEdit`] off an object carrying the edit fields — the whole tool input of an
+/// `Edit`, or one entry of a `MultiEdit`'s array. [`None`] when the object carries no edit
 /// strings at all.
 fn read_edit(value: &JsonValue) -> Option<PendingEdit> {
     Some(PendingEdit {
         old: value
-            .get("old_string")
+            .get(EDIT_OLD_STRING_KEY)
             .and_then(JsonValue::as_str)?
             .to_string(),
         new: value
-            .get("new_string")
+            .get(EDIT_NEW_STRING_KEY)
             .and_then(JsonValue::as_str)?
             .to_string(),
         replace_all: value
-            .get("replace_all")
+            .get(EDIT_REPLACE_ALL_KEY)
             .and_then(JsonValue::as_bool)
             .unwrap_or(false),
     })
@@ -3344,7 +3331,7 @@ fn manifest_member_findings(
     root: &Path,
     manifests: &[GuardedManifest],
 ) -> Option<Vec<(ManifestSubject, Diagnostic)>> {
-    let input = tool_input(payload)?;
+    let input = hook_payload_tool_input_object(payload)?;
     let file_path = extract_file_path(payload)?;
 
     let matched: Vec<&GuardedManifest> = manifests

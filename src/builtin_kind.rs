@@ -600,7 +600,7 @@ pub(crate) fn classify_claude_code_hook_payload(
 ) -> Option<HookPayloadClassification> {
     let string = |key: &str| value.get(key).and_then(JsonValue::as_str);
 
-    match string("hook_event_name")? {
+    match hook_payload_event(value)? {
         INSTRUCTIONS_LOADED_EVENT => Some(HookPayloadClassification {
             event: TapEvent::InstructionsLoaded,
             identity: string("file_path")?.to_string(),
@@ -615,10 +615,7 @@ pub(crate) fn classify_claude_code_hook_payload(
         POST_TOOL_USE_EVENT => {
             let tool = string("tool_name")?;
             if tool == SKILL_TOOL {
-                let skill = value
-                    .get("tool_input")
-                    .and_then(|input| input.get("skill"))
-                    .and_then(JsonValue::as_str)?;
+                let skill = hook_payload_tool_input(value, "skill")?;
                 Some(HookPayloadClassification::bare(
                     TapEvent::SkillInvoked,
                     skill,
@@ -714,14 +711,50 @@ pub(crate) const FILE_WRITE_TOOL_MATCHER: &str = "Write|Edit|MultiEdit";
 /// The `tool_input` key a [`BASH_TOOL`] call names its command under.
 pub const BASH_COMMAND_KEY: &str = "command";
 
-/// The string a `PostToolUse` payload's `tool_input` carries at `key`, if any.
+/// The event a hook payload names (`hook_event_name`), carried by every event's envelope
+/// (code.claude.com/docs/en/hooks, "Common input fields", retrieved 2026-07-17).
+#[must_use]
+pub(crate) fn hook_payload_event(value: &JsonValue) -> Option<&str> {
+    value.get("hook_event_name").and_then(JsonValue::as_str)
+}
+
+/// The `tool_input` object a tool event's payload carries the firing tool's own arguments
+/// in (code.claude.com/docs/en/hooks, "PreToolUse input" and "PostToolUse input",
+/// retrieved 2026-09-25).
+#[must_use]
+pub(crate) fn hook_payload_tool_input_object(value: &JsonValue) -> Option<&JsonValue> {
+    value.get("tool_input")
+}
+
+/// The string a tool event's payload's `tool_input` carries at `key`, if any.
 #[must_use]
 pub(crate) fn hook_payload_tool_input<'a>(value: &'a JsonValue, key: &str) -> Option<&'a str> {
-    value
-        .get("tool_input")
-        .and_then(|input| input.get(key))
+    hook_payload_tool_input_object(value)?
+        .get(key)
         .and_then(JsonValue::as_str)
 }
+
+/// The `tool_input` key a `Write`, `Edit` or `MultiEdit` call names its target file under
+/// (code.claude.com/docs/en/tools-reference, retrieved 2026-09-07).
+pub(crate) const WRITE_FILE_PATH_KEY: &str = "file_path";
+
+/// The `tool_input` key a `Write` call carries the whole file text under
+/// (code.claude.com/docs/en/tools-reference, retrieved 2026-09-07).
+pub(crate) const WRITE_CONTENT_KEY: &str = "content";
+
+/// The keys an `Edit` call's `tool_input` carries its replacement under: the text replaced,
+/// its replacement, and whether every occurrence is replaced (code.claude.com/docs/en/tools-reference,
+/// retrieved 2026-09-07).
+pub(crate) const EDIT_OLD_STRING_KEY: &str = "old_string";
+/// See [`EDIT_OLD_STRING_KEY`].
+pub(crate) const EDIT_NEW_STRING_KEY: &str = "new_string";
+/// See [`EDIT_OLD_STRING_KEY`].
+pub(crate) const EDIT_REPLACE_ALL_KEY: &str = "replace_all";
+
+/// The `tool_input` key a `MultiEdit` call carries its array of `Edit`-shaped entries under.
+/// UNVERIFIED: the tools reference (retrieved 2026-09-07) documents `Write` and `Edit` only;
+/// the key is kept because [`FILE_WRITE_TOOL_MATCHER`] still binds the tool.
+pub(crate) const MULTI_EDIT_EDITS_KEY: &str = "edits";
 
 /// The working directory a hook payload carries (`cwd`), against which a relative path
 /// in its `tool_input` resolves (code.claude.com/docs/en/hooks, "Common input fields",
