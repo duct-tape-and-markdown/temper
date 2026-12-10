@@ -2347,21 +2347,6 @@ export const settingsLocalDefaultContract: readonly Clause[] = [
 ];
 
 /**
- * Claude Code's committed project settings — `.claude/settings.json`, the file a team
- * checks in so everyone who clones the repository gets the same permissions, hooks,
- * plugins and environment (code.claude.com/docs/en/settings, "Settings files and who they
- * affect", retrieved 2026-09-22).
- *
- * Only the documented top-level keys a committed team file carries are typed here; the
- * settings schema is large and version-evolving, and every key not named below survives as
- * opaque residue named as such — the partial-governance posture `settings-local` already
- * holds. What is deliberately absent is not residue but *ownership*: `hooks`,
- * `enabledPlugins` and `extraKnownMarketplaces` are the collection addresses of the
- * {@link hook}, {@link installedPlugin} and {@link knownMarketplace} kinds, so a member
- * registers there and this container never types the key. Declaring one here would author
- * the same segment twice.
- */
-/**
  * The `statusLine` settings key — the command Claude Code runs to render the status line.
  * Its documented fields, each quoted from the docs' "Manually configure a status line"
  * (code.claude.com/docs/en/statusline, retrieved 2026-11-25), plus temper's own
@@ -2388,6 +2373,21 @@ export interface StatusLine {
   readonly runs?: Member;
 }
 
+/**
+ * Claude Code's committed project settings — `.claude/settings.json`, the file a team
+ * checks in so everyone who clones the repository gets the same permissions, hooks,
+ * plugins and environment (code.claude.com/docs/en/settings, "Settings files and who they
+ * affect", retrieved 2026-09-22).
+ *
+ * Only the documented top-level keys a committed team file carries are typed here; the
+ * settings schema is large and version-evolving, and every key not named below survives as
+ * opaque residue named as such — the partial-governance posture `settings-local` already
+ * holds. What is deliberately absent is not residue but *ownership*: `hooks`,
+ * `enabledPlugins` and `extraKnownMarketplaces` are the collection addresses of the
+ * {@link hook}, {@link installedPlugin} and {@link knownMarketplace} kinds, so a member
+ * registers there and this container never types the key. Declaring one here would author
+ * the same segment twice.
+ */
 export interface Settings {
   /** JSON Schema URL for editor autocomplete; Claude Code ignores it at load time. */
   readonly $schema?: string;

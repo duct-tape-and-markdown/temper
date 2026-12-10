@@ -1239,8 +1239,7 @@ export function manifestOf(facts: KindFacts): string {
  *   of the relocated kind's typed surface `T`, so an edge can never be declared over a
  *   field the kind does not carry.
  * - `locus`, *replacing* the base's `at` locus root and glob — moving where the kind's
- *   members are found, the one fact the engine's own overlay exists to apply
- *   (`src/compose.rs`'s `overlay_builtin_kind`).
+ *   members are found.
  * - `exclude`, *appended* to the base exclusions the (possibly moved) locus still
  *   reaches — leaving paths the built-in would claim ungoverned.
  * - `guidance`, `fieldGuidance` and `cite`, *replacing* the base's counsel — the
@@ -1262,10 +1261,9 @@ export interface KindRelocation<T extends object> {
     readonly field: keyof T & string;
   })[];
   /**
-   * The locus this relocation moves the kind's members to — root and glob, the two
-   * columns the lock reader's overlay writes back. A file locus's `commitment` class is
-   * deliberately absent: the overlay writes `Governs { root, glob }` and nothing else, so
-   * a `commitment` delta would author a fact the reader drops in silence — a built-in's
+   * The locus this relocation moves the kind's members to — root and glob. A file locus's
+   * `commitment` class is deliberately absent: the lock reader's overlay never writes it,
+   * so a `commitment` delta would author a fact the reader drops in silence — a built-in's
    * commitment class stays the built-in's.
    */
   readonly locus?: { readonly root: string; readonly glob: string | Templates };
