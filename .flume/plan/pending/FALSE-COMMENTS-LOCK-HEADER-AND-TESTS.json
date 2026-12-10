@@ -23,6 +23,10 @@
       {
         "path": "tests/it/directive_classing.rs",
         "description": "the `member` doc (~:39, '`memory` is that kind among the built-ins') and the write_memory doc (~:526, 'the one built-in kind composing the at-import directive') leave out memory-local, which builtin_kind.rs (~:354) also gives AtImport"
+      },
+      {
+        "path": "examples/base-harness/.temper/lock.toml",
+        "description": "its `engine` stamp carries a digest of src/builtin_lock.toml's whole bytes (src/engine_stamp.rs), header included, so the header edit stales it. Re-emit the example with this checkout's engine (SDK vendored per emit_program_runs_the_shipped_example_harness's message) so only the engine line moves"
       }
     ],
     "retire": []
@@ -33,11 +37,11 @@
     "section": "Narration is the ladder's bottom rung"
   },
   "home": "the builtin_lock.toml provenance header and the doc comments in the three named test suites",
-  "acceptance": "no header sentence says requirement carries no clause row; no named comment claims dial is the sole root-bound kind, 'both' packages, or memory as the sole at-import kind; the declaration rows and every test body are byte-unchanged; builtin_lock_frozen stays green",
+  "acceptance": "no header sentence says requirement carries no clause row; no named comment claims dial is the sole root-bound kind, 'both' packages, or memory as the sole at-import kind; the declaration rows and every test body are byte-unchanged; the example harness's lock records the rebuilt engine's stamp, and builtin_lock_frozen, emit_program_runs_the_shipped_example_harness and the_shipped_example_harness_passes_its_own_check_with_advisories_denied stay green",
   "tests": [],
   "pins": [],
   "laneTests": [],
-  "notes": "Comment-only, so no test line. Only the header prose of builtin_lock.toml moves. builtin_lock_frozen compares the rows and splits the header off as a prefix.",
+  "notes": "Comment-only, so no test line. Only the header prose of builtin_lock.toml moves. Any byte change there changes the unreleased engine stamp's digest, so the example lock's engine line moves with it, and no other lock row does. The dogfood lock records a released stamp and is untouched.",
   "observedFiles": [
     ".flume/plan/notes/FALSE-COMMENTS-LOCK-HEADER-AND-TESTS.md",
     "src/builtin_lock.toml",
