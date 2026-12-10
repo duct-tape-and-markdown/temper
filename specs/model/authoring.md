@@ -120,8 +120,9 @@ travel by name, the joined clauses range over the host's selections, and the
 lock stays the one interchange. Whoever owns the invocation owns the top of
 the stack; org authority is the org's pipeline definition. A joined lock that
 fails admissibility fails the check, fail-closed. `check` announces every
-active local member, every dialed clause, every joined lock, and the
-harness root it resolved where that differs from the path it was given.
+active local member, every dialed clause, every joined lock, every shipped
+clause a declared contract leaves out (`../builtins.md`, "Default
+contracts"), and the harness root it resolved where that differs from the path it was given.
 
 The user level joins the same way and no other. A user-level harness
 is a temper program with its own lock, and naming that lock with `--layer`

@@ -300,7 +300,12 @@ the author already writes — no layering rules, no precedence table. A
 project's clause array is the same type as the shipped one; the built-ins are
 first-party instances of it, never a privileged form. An empty array is a
 declared contract with no clauses: the default applies only where nothing
-is declared.
+is declared. A declared contract replaces its kind's shipped one whole, so a
+diff that adds one clause reads as an addition while it drops every shipped
+clause it does not restate. `check` and `explain` therefore name, per kind
+and for the root, each shipped clause the declared contract leaves out: an
+announcement, never a finding, since dropping a clause is the author's call,
+and review is its price only where the diff shows it.
 
 The stance every shipped default contract holds:
 

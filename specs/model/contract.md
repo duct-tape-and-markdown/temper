@@ -208,7 +208,8 @@ ones sharing one line that names each `kind:<k>` target, and it ends with
 each tap population's last-record age (pipeline.md, "Telemetry"); it
 narrates a member opening with the source path that declares it, since what
 to edit comes before why it holds, a requirement, a kind (its counsel and the clauses in
-force over it, each marked built-in or authored, a relocated built-in
+force over it, each marked built-in or authored, then the shipped clauses
+its declared contract leaves out, a relocated built-in
 keeping its base counsel unless the relocation declares its own), a pattern
 (the area and the members it produces), or a leaf; its impact strand reports the deterministic set of members that break
 if one is removed, and its field strand reads the local telemetry record
