@@ -1403,6 +1403,42 @@ fn a_mention_scope_beside_an_uncompilable_gate_glob_raises_no_containment_findin
     );
 }
 
+/// A scope glob `globset` cannot compile (`[abc`) is contained in any gate, so a
+/// mention from it to a skill gated elsewhere (`docs/**`) raises no containment finding.
+#[test]
+fn an_uncompilable_mention_scope_glob_raises_no_containment_finding() {
+    let root = common::tmpdir("mr-uncompilable-scope-glob");
+    common::write_rule_skill_harness(
+        &root,
+        "style",
+        &common::scoped_rule(Some("[abc")),
+        "standards",
+        &common::gated_skill("standards", Some("docs/**")),
+    );
+    common::write_lock(
+        &root,
+        Declarations {
+            mentions: vec![common::mention("rule:style", "skill:standards")],
+            requirements: vec![mention_reachable_requirement()],
+            ..Declarations::default()
+        },
+        Vec::new(),
+    );
+    common::author_satisfies(&root, "rules", "style", &["gate"]);
+    let run = common::check_in(&root, &[], None);
+
+    assert!(
+        run.output.contains("glob-valid") && run.output.contains("[abc"),
+        "the scope was read, and its uncompilable glob is reported where it belongs, got:\n{}",
+        run.output
+    );
+    assert!(
+        !run.output.contains("mention-reachable"),
+        "an uncompilable scope glob is contained in any gate, got:\n{}",
+        run.output
+    );
+}
+
 #[test]
 fn a_mention_to_a_declared_requirement_stays_clean() {
     let root = common::tmpdir("mention-requirement-resolves");

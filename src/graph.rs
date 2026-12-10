@@ -970,19 +970,19 @@ fn is_scope_contained_in_gate(scope_glob: &str, gate_globs: &[String]) -> bool {
         return true;
     };
 
-    // Generate representative paths from the scope glob. If the scope glob cannot compile,
-    // treat it as contained (the leniency gate takes).
-    let representatives = representative_paths_for_glob(scope_glob);
-    if representatives.is_empty() {
+    // A scope glob `globset` cannot compile is contained in any gate: the same leniency,
+    // from the scope side.
+    if crate::glob::compile_glob(scope_glob).is_none() {
         return true;
     }
 
-    // Test each representative path: it must match at least one gate glob.
-    representatives.iter().all(|path| {
-        compiled_gates
-            .iter()
-            .any(|gate_matcher| gate_matcher.is_match(path))
-    })
+    representative_paths_for_glob(scope_glob)
+        .iter()
+        .all(|path| {
+            compiled_gates
+                .iter()
+                .any(|gate_matcher| gate_matcher.is_match(path))
+        })
 }
 
 /// Generate representative paths that a glob pattern would match. These are used to
