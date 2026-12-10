@@ -91,6 +91,22 @@ export const panicOf = (stdout) => {
   return oneLine(m ? `panicked at ${m[1]} ${m[2]}` : stdout);
 };
 
+/**
+ * The first compile error in a build's output, as a `loose` verdict line naming its file:
+ * rustc's `error…` with its `--> file:line`, or tsc's `file(line,col): error TS…` under
+ * `root`. A suite that does not build runs no test, so this is the only account the judge
+ * gets of why; it rides the refusal to build. Undefined when the output holds no error.
+ */
+export const compileError = (output, root = "", fallback = "") => {
+  const ts = /^(\S+?)\(\d+,\d+\): (error TS\d+: .*)$/m.exec(output);
+  if (ts) return `flume\tloose\t${root ? `${root}/${ts[1]}` : ts[1]}\t${oneLine(`does not build: ${ts[1]}: ${ts[2]}`)}`;
+  const rust = /^(error(?:\[E\d+\])?: .*)$(?:[\s\S]*?--> ([^:\s]+):(\d+))?/m.exec(output);
+  if (!rust) return undefined;
+  const file = rust[2] ?? fallback;
+  if (!file) return undefined;
+  return `flume\tloose\t${file}\t${oneLine(`does not build: ${rust[2] ? `${rust[2]}:${rust[3]}: ` : ""}${rust[1]}`)}`;
+};
+
 /** One test event stream (libtest-json lines) → passing, failed and ignored tests. */
 export const readEvents = (stdout) => {
   const passed = [];
@@ -182,10 +198,11 @@ export const namePattern = (lines) => `/${lines.map(lineRegex).join("|")}/i`;
 
 const runSdk = (lines) => {
   if (!existsSync("sdk/package.json")) return { passed: [], failed: [] };
-  const build = spawnSync("npm", ["--prefix", "sdk", "run", "build", "--silent"], { encoding: "utf8", stdio: ["ignore", "ignore", "inherit"] });
+  const build = spawnSync("npm", ["--prefix", "sdk", "run", "build", "--silent"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
   if (build.status !== 0) {
-    process.stderr.write("runner: the SDK build failed, so no SDK line passes\n");
-    return { passed: [], failed: [] };
+    const output = `${build.stdout ?? ""}${build.stderr ?? ""}`;
+    process.stderr.write(`${output}runner: the SDK build failed, so no SDK line passes\n`);
+    return { passed: [], failed: [], broke: compileError(output, "sdk", "sdk/package.json") };
   }
   const run = spawnSync("node", ["--test", "--test-reporter=tap", `--test-name-pattern=${namePattern(lines)}`, "dist/test/**/*.test.js"], {
     cwd: "sdk",
@@ -224,7 +241,7 @@ const main = (lines) => {
     {
       encoding: "utf8",
       maxBuffer: 256 * 1024 * 1024,
-      stdio: ["ignore", "pipe", "inherit"],
+      stdio: ["ignore", "pipe", "pipe"],
       env: { CARGO_BUILD_JOBS: "4", ...process.env, NEXTEST_EXPERIMENTAL_LIBTEST_JSON: "1" },
     },
   );
@@ -232,11 +249,17 @@ const main = (lines) => {
     process.stderr.write(`runner: cargo nextest did not start: ${run.error.message}\n`);
     return 1;
   }
-  const cargo = verdicts(lines, readEvents(run.stdout ?? ""));
+  process.stderr.write(run.stderr ?? "");
+  const events = readEvents(run.stdout ?? "");
+  const ranNone = events.passed.length + events.failed.length + events.ignored.length === 0;
+  const cargoBroke = run.status !== 0 && ranNone ? compileError(run.stderr ?? "", "", "Cargo.toml") : undefined;
+  const cargo = verdicts(lines, events);
   const missed = lines.filter((_, i) => cargo.answers[i].startsWith("flume\tfail"));
-  const sdk = missed.length === 0 ? { answers: [], loose: [] } : sdkVerdicts(missed, runSdk(missed), (title) => sdkFileOf(title));
+  const sdkRun = missed.length === 0 ? undefined : runSdk(missed);
+  const sdk = sdkRun ? sdkVerdicts(missed, sdkRun, (title) => sdkFileOf(title)) : { answers: [], loose: [] };
   const answer = lines.map((line, i) => (cargo.answers[i].startsWith("flume\tfail") ? sdk.answers[missed.indexOf(line)] : cargo.answers[i]));
-  process.stdout.write(`${[...answer, ...cargo.loose, ...sdk.loose].join("\n")}\n`);
+  const broke = [cargoBroke, sdkRun?.broke].filter(Boolean);
+  process.stdout.write(`${[...answer, ...cargo.loose, ...sdk.loose, ...broke].join("\n")}\n`);
   return 0;
 };
 

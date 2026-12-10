@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { carries, fileOf, lineRegex, namePattern, parseName, readEvents, squash, verdicts } from "./runner.mjs";
+import { carries, compileError, fileOf, lineRegex, namePattern, parseName, readEvents, squash, verdicts } from "./runner.mjs";
 
 const onDisk = (paths) => (p) => paths.includes(p.replace(/^\.\//, ""));
 
@@ -108,4 +108,13 @@ test("the sdk name pattern matches a title that capitalizes a word", () => {
   const pattern = namePattern(["a blank source refuses the unverified prefix"]);
   const [, body, flags] = /^\/(.*)\/([a-z]*)$/.exec(pattern);
   assert.match("a blank source refuses the UNVERIFIED prefix", new RegExp(body, flags));
+});
+
+test("a build that fails reports its first compile error loose, naming the file", () => {
+  const tsc = "test/refusals.test.ts(264,33): error TS2322: Type 'boolean' is not assignable to type 'true'.\n";
+  assert.equal(compileError(tsc, "sdk", "sdk/package.json"), "flume\tloose\tsdk/test/refusals.test.ts\tdoes not build: test/refusals.test.ts: error TS2322: Type 'boolean' is not assignable to type 'true'.");
+  const rustc = "   Compiling temper v0.0.36\nerror[E0425]: cannot find function `x` in module `common`\n    --> tests/it/root_contract.rs:755:36\n";
+  assert.equal(compileError(rustc, "", "Cargo.toml"), "flume\tloose\ttests/it/root_contract.rs\tdoes not build: tests/it/root_contract.rs:755: error[E0425]: cannot find function `x` in module `common`");
+  assert.equal(compileError("error: could not compile `temper`\n", "", "Cargo.toml"), "flume\tloose\tCargo.toml\tdoes not build: error: could not compile `temper`");
+  assert.equal(compileError("warning: unused\n", "", "Cargo.toml"), undefined);
 });
