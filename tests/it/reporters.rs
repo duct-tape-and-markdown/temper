@@ -26,7 +26,7 @@
 use crate::common;
 
 use temper::check::{Announcement, Diagnostic};
-use temper::drift::Declarations;
+use temper::drift::{ClauseRow, Declarations};
 use temper::reporter;
 
 /// A mixed diagnostic set — one blocking error and one advisory warn — so a single
@@ -807,6 +807,57 @@ fn the_sarif_report_lists_the_shipped_clauses_a_declared_contract_leaves_out() {
             "SARIF lists `{address}`, got: {listed:?}"
         );
     }
+}
+
+#[test]
+fn check_never_announces_a_shipped_clause_restated_at_its_id_under_another_severity_as_left_out() {
+    let tuned = "skill.required.name";
+    let harness = common::tmpdir("left-out-tuned");
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
+    common::write_lock(
+        &harness,
+        Declarations {
+            assembly: vec![common::contract_marker(Some("skill"))],
+            clauses: vec![ClauseRow {
+                id: Some(tuned.to_string()),
+                kind: Some("skill".to_string()),
+                field: Some("name".to_string()),
+                ..common::clause("required", "advisory")
+            }],
+            ..Declarations::default()
+        },
+        Vec::new(),
+    );
+    let shipped = temper::builtin::contract("skill").expect("temper ships a skill contract");
+    let original = shipped
+        .clauses
+        .iter()
+        .find(|clause| clause.label == tuned)
+        .unwrap_or_else(|| panic!("the shipped skill contract carries `{tuned}`"));
+    assert_eq!(
+        original.severity,
+        temper::contract::Severity::Required,
+        "the advisory restatement must differ in severity from the shipped clause"
+    );
+
+    let announced = common::check_harness_in(&harness, Some("github"))
+        .announcements()
+        .join("\n");
+
+    // Non-vacuity: the declaration still drops the clauses it does not restate.
+    let dropped = shipped
+        .clauses
+        .iter()
+        .find(|clause| clause.label != tuned)
+        .expect("the shipped skill contract carries a clause beside the tuned one");
+    assert!(
+        announced.contains(&format!("left-out shipped clause: {}", dropped.label)),
+        "an unrestated shipped clause is announced, got:\n{announced}"
+    );
+    assert!(
+        !announced.contains(&format!("left-out shipped clause: {tuned}")),
+        "a clause restated at its id is tuned, never left out, got:\n{announced}"
+    );
 }
 
 #[test]

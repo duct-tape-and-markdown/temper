@@ -3655,6 +3655,32 @@ fn a_payload_that_is_not_json_refuses_as_a_payload_parse_error_not_a_seam_versio
     assert!(!format!("{err}").contains("seam version"), "{err}");
 }
 
+/// A program that prints well-formed JSON carrying no `version` and exits before the pipe
+/// prints its own payload: broken output, never a seam declaring version 0.
+const VERSIONLESS_PAYLOAD_PROGRAM: &str = r#"
+process.stdout.write('{"declarations":{}}');
+process.exit(0);
+"#;
+
+#[test]
+fn a_json_payload_carrying_no_seam_version_refuses_as_a_payload_parse_error_not_a_seam_version_mismatch()
+ {
+    let (_harness, into) =
+        common::wire_sdk_harness("versionless-payload", VERSIONLESS_PAYLOAD_PROGRAM);
+
+    let err = drift::emit_program(&into, EmitOptions::default()).unwrap_err();
+
+    let drift_err = err
+        .downcast_ref::<drift::DriftError>()
+        .unwrap_or_else(|| panic!("expected a DriftError, got {err:?}"));
+    assert!(
+        matches!(drift_err, drift::DriftError::PayloadParse { path, source }
+            if path.ends_with("harness.ts") && source.to_string().contains("version")),
+        "a version-less JSON payload must refuse as a payload parse error naming the missing field: {drift_err:?}"
+    );
+    assert!(!format!("{err}").contains("seam version"), "{err}");
+}
+
 #[test]
 fn emit_program_refuses_when_no_sdk_program_exists() {
     let (_harness, into) = workspace("no-program");

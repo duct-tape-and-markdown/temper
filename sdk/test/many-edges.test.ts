@@ -249,6 +249,38 @@ test("an acyclic edge field refuses a cycle whose edges name their targets by ba
   );
 });
 
+/** A file kind whose `next` edges run between its own members and declare they never cycle. */
+const chapter: KindDefinition<{ readonly next?: readonly string[] }> = kind<{ readonly next?: readonly string[] }>({
+  name: "chapter",
+  locus: { kind: "at", root: "docs", glob: "*.md" },
+  format: "yaml-frontmatter",
+  unitShape: "file",
+  registration: [{ via: "always" }],
+  edgeFields: [
+    {
+      field: "next",
+      get to() {
+        return [chapter] as const;
+      },
+      many: true,
+      acyclic: true,
+    },
+  ],
+});
+
+/** One `chapter` file member per entry of `edges`, each drawing its `next` edges by name. */
+function chapters(edges: Readonly<Record<string, readonly string[]>>) {
+  return harness({ members: Object.entries(edges).map(([name, next]) => chapter({ name, next, prose: text`# Chapter` })) });
+}
+
+test("an acyclic edge field on a file member's own fields refuses its cycle, naming it", () => {
+  assert.doesNotThrow(() => emit(chapters({ a: ["b"], b: ["c"], c: [] })));
+  assert.throws(
+    () => emit(chapters({ a: ["b"], b: ["c"], c: ["a"] })),
+    /`chapter:a`: its `next` edges lead back to it \(`chapter:a` → `chapter:b` → `chapter:c` → `chapter:a`\)/,
+  );
+});
+
 test("an acyclic edge field admits a chain whose edges name their targets by bare key", () => {
   assert.doesNotThrow(() => emit(chainedAsWritten({ a: ["b"], b: ["linked:c"], c: [] })));
 });
