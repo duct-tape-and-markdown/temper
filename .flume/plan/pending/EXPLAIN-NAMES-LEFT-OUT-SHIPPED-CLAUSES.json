@@ -3,6 +3,7 @@
   "gate": {
     "kind": "open"
   },
+  "dependsOnForks": [],
   "kind": "work",
   "files": {
     "new": [],
@@ -36,5 +37,11 @@
     "explain on a kind with no declared contract names no left out clause"
   ],
   "laneTests": [],
-  "notes": "narrate_clauses_in_force already builds the shipped set over the base chain; the left-out list is that set minus the clauses in force, by the structural equality it marks built-in with. Shares the computation with CHECK-ANNOUNCES-LEFT-OUT-SHIPPED-CLAUSES through src/compose.rs."
+  "notes": "narrate_clauses_in_force already builds the shipped set over the base chain; the left-out list is that set minus the clauses in force, by the structural equality it marks built-in with. Shares the computation with CHECK-ANNOUNCES-LEFT-OUT-SHIPPED-CLAUSES through src/compose.rs.",
+  "observedFiles": [
+    ".flume/plan/notes/EXPLAIN-NAMES-LEFT-OUT-SHIPPED-CLAUSES.md",
+    "src/compose.rs",
+    "src/read.rs",
+    "tests/it/read_verbs.rs"
+  ]
 }
