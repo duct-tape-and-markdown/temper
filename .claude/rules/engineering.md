@@ -337,21 +337,25 @@ of a genuine multi-crate need, which no part of the tree has.
 
 # Dependencies run one way
 
-Dependencies run one way: the patterns build on the provider face and the kernel, the kernel reads the face only through its tables, and the kernel never reaches a pattern.
+Dependencies run one way: the patterns build on the provider face and the kernel, and the kernel never reaches a pattern.
 
-The product thesis as a dependency rule: the engine is generic, Claude Code
-is data it loads, and the default harness is an opinion composed over both.
-In Rust the face is `builtin` and `builtin_kind`; in the SDK it is `builtins`
-and `claude-code`, the patterns are `patterns`, `playbook` and `reference`,
-and `generated/` is the machine-written ts-rs boundary. The face's tables
-(`definitions()`, `contract()`, its precedence and scope data) are how the
-kernel loads Claude Code, so a kernel that walks them stays generic over every
-kind they hold; one that names a single kind has stopped being generic. A fact the kernel must
-lower or judge for a layer above it rides the member as data, never as an import
-of that layer or a branch on one of its names. A provider literal spelled
-elsewhere is the same dependency, invisible to the import graph. A second provider
-is a new data set, and a new pattern is new SDK code; neither is a new engine.
+The engine every adopter runs is generic, and the default harness is an opinion
+composed over it. In Rust the face is `builtin` and `builtin_kind`; in the SDK
+it is `builtins` and `claude-code`, the patterns are `patterns`, `playbook`
+and `reference`, and `generated/` is the machine-written ts-rs boundary. A
+kernel that reaches a pattern makes temper's opinion part of the engine, so a fact
+the kernel must lower or judge for a layer above it rides the member as data,
+never as an import of that layer or a branch on one of its names.
 
-**Tell:** a kernel module importing a pattern, or comparing against one built-in kind's name, one Claude Code path, or one pattern member's name.
+Claude Code is the one provider, and this section does not hold the kernel
+neutral of it. A provider fact the kernel spells once stays where it is; one
+spelled twice is the residue "One job, one home" names, and folds into the face.
+A kernel judge whose subject is one Claude Code kind or tool is right depth when
+it reads that kind's identity from the face, whose constant carries the cite.
+temper's own kinds (`requirement`, `tool`, `dial`) live where they are
+declared. Moving a single spelling into the face for a provider that does not
+exist serves no reader, and costs a sweep to find.
+
+**Tell:** a kernel module importing a pattern, or comparing against one pattern member's name.
 
 **Held by:** nothing.

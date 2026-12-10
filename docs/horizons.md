@@ -268,12 +268,13 @@ that evidence, not preference, is the bite condition.
   re-root reaping live projections.
 
 - `(multi-harness-projection)` — **One gate, other agents' harnesses.**
-  Moved from the fork board 2026-09-29: it has no driver, and its read face
-  is already settled by the engineering playbook ("The provider face
-  is data" — a second provider is a new data set, never a new engine). The
-  read face's next step is a falsification spike: declare a `cursor-rule`
-  custom kind in a testbed and `check` a real Cursor repo; zero `src/`
-  changes proves the thesis. First provider when demand shows: AGENTS.md.
+  Moved from the fork board 2026-09-29: it has no driver. Its read face
+  rests on custom kinds, which declare another tool's surfaces as data. The
+  engineering playbook does not hold the kernel neutral of Claude Code ahead
+  of a second provider ("Dependencies run one way"), so the read face's next
+  step is a falsification spike that also measures what a provider would
+  move: declare a `cursor-rule` custom kind in a testbed and `check` a real
+  Cursor repo; every `src/` change it needs is that provider's cost. First provider when demand shows: AGENTS.md.
   The write face — one member projected to N harnesses — stays parked with
   its four open faces (capability mismatch, which harness is authoritative,
   lossy projection as verdict or error, counterpart drift), designed only
