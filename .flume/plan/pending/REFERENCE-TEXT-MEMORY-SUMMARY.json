@@ -15,6 +15,14 @@
       {
         "path": "src/bundled_reference/SKILL.md",
         "description": "the bundled copy of the same sentence (~:95); regenerate it from the SDK emit, never hand-edit, since tests/it/bundle.rs pins it byte-equal to the SDK's memberless emit"
+      },
+      {
+        "path": "examples/base-harness/.claude/skills/temper/SKILL.md",
+        "description": "the shipped example's emitted copy of the reference; re-emit it (`cargo run -- emit examples/base-harness/.temper`, with the SDK vendored as tests/it/emit.rs's failure message spells) since emit_program_runs_the_shipped_example_harness requires every committed example artifact Unchanged. Never hand-edit"
+      },
+      {
+        "path": "examples/base-harness/.temper/lock.toml",
+        "description": "the example lock's `temper` skill row (source_hash/emit_hash) moves with the re-emit; commit what the emit writes"
       }
     ],
     "retire": []
@@ -25,11 +33,11 @@
     "section": "What ships — three channels"
   },
   "home": "the admission paragraph of SKILL_TEXT in sdk/src/reference.ts, the emitted harness reference",
-  "acceptance": "the reference's admission sentence names no node a host's admission() row refuses (memory admits section, orientation and directive; a rule adds summary and invariant), matching the spec's 'Memory admits sections, orientations and directives; a rule adds a summary'; the bundled SKILL.md is byte-equal to the SDK emit; no behavior changes",
+  "acceptance": "the reference's admission sentence names no node a host's admission() row refuses (memory admits section, orientation and directive; a rule adds summary and invariant), matching the spec's 'Memory admits sections, orientations and directives; a rule adds a summary'; the bundled SKILL.md is byte-equal to the SDK emit; the base-harness example is re-emitted so its committed artifacts and lock are byte-current (emit_program_runs_the_shipped_example_harness green); no behavior changes",
   "tests": [],
   "pins": [],
   "laneTests": [],
-  "notes": "Text-only: shipped product prose, not a code comment, so no test fails on the base. The existing byte-equality pin (the_bundled_reference_byte_equals_the_sdks_memberless_emit) holds the two copies together.",
+  "notes": "Text-only: shipped product prose, not a code comment, so no test fails on the base. The existing byte-equality pin (the_bundled_reference_byte_equals_the_sdks_memberless_emit) holds the two copies together. The prior attempt reverted only because the example's emitted skill was left stale.",
   "observedFiles": [
     ".flume/plan/notes/REFERENCE-TEXT-MEMORY-SUMMARY.md",
     "sdk/src/reference.ts",
