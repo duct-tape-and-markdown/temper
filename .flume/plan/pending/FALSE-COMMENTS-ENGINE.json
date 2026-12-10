@@ -1,0 +1,15 @@
+{
+  "tag": "FALSE-COMMENTS-ENGINE",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/engine.rs", "description": "Three false comments: the //! header (~:14-15) says a finding's rule is the predicate's TOML discriminator (`max-len`), but member_findings passes the clause label (the dotted contract::clause_label address); the header (~:30-35) says one predicate is fenced outright (dependency-exists), but judgeless also fences standalone Loads; guard_admits' doc (~:1802-1806) says a guard is enum or type and nothing else, but when_restrictions admits loads and guard_admits has a Loads arm. Cut or restate what holds" }
+    ]
+  },
+  "summary": "Correct three engine.rs comments: a finding's rule id, the predicates fenced outright, and the guard predicates when_restrictions admits",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Narration is the ladder's bottom rung" },
+  "home": "the engine.rs module header and guard_admits' doc",
+  "acceptance": "No comment in src/engine.rs says a finding's rule is the bare predicate discriminator, that dependency-exists is the only predicate fenced outright, or that a guard is only enum or type; the header shrinks, never grows; no behavior changes",
+  "tests": [],
+  "notes": "Comment-only. Where the code states the fact directly (judgeless' match, when_restrictions' refusal message), cutting the prose beats re-spelling it."
+}

@@ -1,0 +1,15 @@
+{
+  "tag": "FALSE-COMMENTS-COMPOSE",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/compose.rs", "description": "Three false comments: the //! header (~:14-17) says the module has no reader and every value comes from the lock's declaration rows, yet layout_unit, read_file_unit, resolve_kind_units, repo_file_set and backed_on_disk read disk; KindUnitsAndFeatures' doc (~:549-551) names a nonexistent collect_directive_members (the consumer is directive_members_from_resolved); read_dial's doc (~:2006-2012) says overlay_builtin_kind never overlays a Commitment::Local kind, but it has no commitment test (row_relocates_builtin compares format, unit_shape, registration). Cut or restate what holds" }
+    ]
+  },
+  "summary": "Correct three comments in compose.rs that misstate what the code does: the no-reader header, a nonexistent function name, and overlay_builtin_kind's commitment gate",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Narration is the ladder's bottom rung" },
+  "home": "the doc comments adjacent to the code in src/compose.rs",
+  "acceptance": "No comment in src/compose.rs claims the module reads nothing off disk, names collect_directive_members, or claims overlay_builtin_kind skips local-commitment kinds; read_dial's doc still says why its None arm is unreachable (the overlay never touches commitment); no behavior changes",
+  "tests": [],
+  "notes": "Comment-only. read_dial's conclusion holds: builtin_lock.toml declares commitment = \"local\" on dial, and the overlay never rewrites commitment, so only the stated reason is false."
+}

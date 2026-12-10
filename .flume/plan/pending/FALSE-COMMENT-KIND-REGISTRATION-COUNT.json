@@ -1,0 +1,15 @@
+{
+  "tag": "FALSE-COMMENT-KIND-REGISTRATION-COUNT",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/kind.rs", "description": "Registration's doc (~:464-466) says \"the three field-carrying variants\"; there are six (DescriptionTrigger, PathsMatch, PathsListing, Event, Enablement, Selected), as registration_from_label's own doc (~:1867) says. Cut the count or correct it" }
+    ]
+  },
+  "summary": "Correct the Registration enum doc in kind.rs that counts three field-carrying variants where the enum has six",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Narration is the ladder's bottom rung" },
+  "home": "the Registration enum doc in src/kind.rs",
+  "acceptance": "Registration's doc states no field-carrying variant count the enum contradicts; no behavior changes",
+  "tests": [],
+  "notes": "Comment-only. Dropping the count beats correcting it: the enum is the count (\"One job, one home\": a count in prose that a structure already knows)."
+}

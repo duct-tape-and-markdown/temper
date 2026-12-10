@@ -1,0 +1,15 @@
+{
+  "tag": "FALSE-CLAIMS-READ-EXPLAIN",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/read.rs", "description": "The //! header (~:1-7) says explain resolves across three namespaces (member, requirement, leaf) and dispatches to four traversals; resolve also takes kind and pattern targets (narrate_kind, narrate_pattern). impact_leaf's printed Fallout line (~:1994-1999) cites `45-governance.md`, a spec that does not exist under specs/. Cut both false claims; the header shrinks, never grows" }
+    ]
+  },
+  "summary": "Correct read.rs's header namespace count and drop the nonexistent 45-governance.md citation from explain's leaf Fallout output",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Narration is the ladder's bottom rung" },
+  "home": "the read.rs module header and impact_leaf's Fallout line",
+  "acceptance": "read.rs's //! header names no namespace or traversal count resolve contradicts; explain's leaf Fallout line cites no file absent from the tree; tests asserting that line's text are updated with it",
+  "tests": [],
+  "notes": "The Fallout line is output text, not a comment, but it is the same false narration and is user-facing. rg finds `45-governance` only in src/read.rs: a test fixture citer named \"45-governance\" (~:4107, :4138) is unrelated and stays."
+}
