@@ -11,10 +11,9 @@
 //! functions. These are the corpus-assembly functions that discover and resolve a
 //! harness's members off disk.
 //!
-//! There is no reader in this module: every value here is populated from the lock's
-//! declaration rows (`crate::drift::Declarations`), the sole producer since `emit`
-//! compiles the SDK program. These are the shared shapes the gate lifts lock rows
-//! into and [`crate::roster`]/[`crate::graph`]/[`crate::coverage`] range over.
+//! The domain types are lifted from the lock's declaration rows
+//! (`crate::drift::Declarations`), and [`crate::roster`]/[`crate::graph`]/
+//! [`crate::coverage`] range over them.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -547,7 +546,7 @@ pub struct ComposedEmbeddedMember {
 
 /// A kind's resolved units and their extracted features — the corpus of members every
 /// validator and reader consumes. Paired together to hoist the single `resolve_kind_units`
-/// call per kind: both gate/explain and collect_directive_members use this data, and
+/// call per kind: both gate/explain and [`directive_members_from_resolved`] use this data, and
 /// computing it once per kind per run avoids a second disk read and parse pass.
 pub struct KindUnitsAndFeatures {
     /// The kind's members resolved live off disk.
@@ -2005,8 +2004,8 @@ fn qualify_one_label(row: &mut drift::ClauseRow, layer: &str) {
 ///
 /// The kind is embedded rather than lock-declared — a harness gets its dial from adopting
 /// temper at all, never from declaring one — and it is embedded at
-/// [`Commitment::Local`](kind::Commitment::Local), which [`overlay_builtin_kind`] never
-/// overlays. So the pre-pass always visits it and its entry is always here: the `None`
+/// [`Commitment::Local`](kind::Commitment::Local), a fact [`overlay_builtin_kind`] never
+/// rewrites. So the pre-pass always visits it and its entry is always here: the `None`
 /// arm is the unreachable degenerate, not a live fail-open. Extracting from those units
 /// is what keeps the entries this returns and the document the contract judges from ever
 /// being two different reads of one file.
