@@ -6483,7 +6483,7 @@ pub struct Declarations {
     /// written into this declaration table, so a lock round-trip reads none.
     #[serde(default)]
     pub settings: Vec<SettingsRow>,
-    /// The playbook areas a precondition binds — what `temper guard`
+    /// The guarded areas a precondition binds — what `temper guard`
     /// reads an edit's path against, recorded on the lock so the guard needs no program to run.
     #[serde(default)]
     pub areas: Vec<AreaRow>,
@@ -7068,7 +7068,7 @@ pub struct RunsRow {
     pub tool: String,
 }
 
-/// One playbook area a precondition binds: the globs naming the area's files, the address
+/// One guarded area a precondition binds: the globs naming the area's files, the address
 /// of the rule holding its standing facts, and the skill its file tools require in context.
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq, ts_rs::TS)]
 pub struct AreaRow {
@@ -8697,7 +8697,7 @@ impl MentionRow {
     }
 }
 
-/// The lock family carrying the playbook areas — `[[declaration.area]]`.
+/// The lock family carrying the guarded areas — `[[declaration.area]]`.
 const AREA_FAMILY: &str = "area";
 
 impl AreaRow {

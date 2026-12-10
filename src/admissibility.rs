@@ -1143,7 +1143,7 @@ const PRECONDITION_ADMISSIBILITY_RULE: &str = "precondition.admissibility";
 /// reports under — advisory, since containment is decided by representative witness.
 const PRECONDITION_REACH_RULE: &str = "precondition.reach";
 
-/// Judge each playbook area's precondition against the members that must satisfy it:
+/// Judge each guarded area's precondition against the members that must satisfy it:
 /// refused where its skill sets `disable-model-invocation`, or where an agent that can
 /// call a guarded file tool cannot call `Skill` (its `tools` omit it, or its
 /// `disallowedTools` include it); advised where the skill's own `paths` gate does not

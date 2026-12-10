@@ -123,7 +123,7 @@ registrations: Array<RegistrationRow>,
  */
 settings: Array<SettingsRow>, 
 /**
- * The playbook areas a precondition binds — what `temper guard`
+ * The guarded areas a precondition binds — what `temper guard`
  * reads an edit's path against, recorded on the lock so the guard needs no program to run.
  */
 areas: Array<AreaRow>, 

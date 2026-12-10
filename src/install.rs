@@ -1855,7 +1855,7 @@ fn guard_edge(payload: &JsonValue) -> GuardEdge {
 /// assembled: after a shell tool no payload field names what it wrote, so the subject is
 /// the tree the call left ([`shell_edge_findings`]). A represented manifest no container
 /// member projects is co-owned, so [`manifest_write_findings`] is consulted first and its
-/// verdict is authoritative; a playbook area is judged beside the other guards, never in
+/// verdict is authoritative; a guarded area is judged beside the other guards, never in
 /// place of them ([`with_area`]).
 ///
 /// # Errors
@@ -2837,7 +2837,7 @@ fn precondition_decision(
             .map(|glob| (address, glob))
     })?;
     let lead = format!(
-        "temper playbook precondition: `{relative}` matches `{glob}`, an area whose file tools \
+        "temper precondition: `{relative}` matches `{glob}`, a guarded area whose file tools \
          require the skill `{address}` in this context first"
     );
     let refuse = |message: String| {
@@ -2910,7 +2910,7 @@ fn agent_preloads(
     }
 }
 
-/// `decision` joined with the playbook area's own `area` decision: the firmer verdict
+/// `decision` joined with the guarded area's own `area` decision: the firmer verdict
 /// wins, and every message that surfaces is kept, so a write both drifting a projection
 /// and landing in an area hears both findings.
 #[must_use]

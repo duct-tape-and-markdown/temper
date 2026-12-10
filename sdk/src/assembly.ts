@@ -163,7 +163,7 @@ export function harness(init: {
 /**
  * `roster` with each repeated gate hook dropped: a gate hook at the address of an earlier
  * one that runs the same tool and fills the same requirements is the same hook, so the
- * edge runs one command. A playbook precondition's guard hook and the harness's own gate hooks
+ * edge runs one command. A guarded area's guard hook and the harness's own gate hooks
  * both place the `PreToolUse` guard; any difference between the two is left to the
  * duplicate-address refusal.
  */
