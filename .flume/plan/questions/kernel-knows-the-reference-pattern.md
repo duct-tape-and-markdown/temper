@@ -21,3 +21,10 @@ Hold (b) open for install and bundle, which exist only to produce or ship the
 default harness. Rejected: a per-site answer, because the same name is spelled
 at all four sites. The ruling is a sentence in "Dependencies run one way" (or in
 specs/distribution.md for the verbs).
+
+Once this fork is answered and SDK-ROOT-DROPS-THE-REFERENCE-PATTERN ships,
+the SDK half of "Dependencies run one way" is decidable: a test over
+`sdk/src` import specifiers (no kernel module imports `patterns`,
+`playbook` or `reference`) holds it on the ladder's test rung instead of
+the sweep's read. emit.ts:46 is the one live edge it would red on today.
+The Rust tree has no pattern modules; provider literals stay the read's.
