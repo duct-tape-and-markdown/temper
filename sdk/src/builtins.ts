@@ -1280,14 +1280,14 @@ export function verbHookFact(member: Member): VerbHookFact | undefined {
  * (`declarations.ts`). Colon-qualified so no typed {@link Handler} field can spell it;
  * `null` is a declaration naming no tool, so the default has one spelling, the engine's.
  */
-export const TAP_TOOL_KEY = "temper:tap-tool";
+const TAP_TOOL_KEY = "temper:tap-tool";
 
 /**
  * The key a tap handler carries the name of the telemetry declaration it speaks for — the
  * engine's `TAP_DECLARATION_KEY` (`src/drift.rs`), which names it when two declarations
  * sharing a tap resolve to different commands, then drops it before a byte is projected.
  */
-export const TAP_DECLARATION_KEY = "temper:tap-declaration";
+const TAP_DECLARATION_KEY = "temper:tap-declaration";
 
 /**
  * The tap hook registration's `hooks.<Event>` key-path and {@link Hook} fields — the

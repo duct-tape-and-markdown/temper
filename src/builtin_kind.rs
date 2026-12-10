@@ -102,11 +102,11 @@ pub const CLAUDE_ROOT: &str = ".claude";
 /// (code.claude.com/docs/en/memory, retrieved 2026-11-24).
 pub const RULE: &str = "rule";
 /// The directory under [`CLAUDE_ROOT`] holding [`RULE`] members.
-pub const RULES_DIR: &str = "rules";
+const RULES_DIR: &str = "rules";
 
 /// The directory under [`CLAUDE_ROOT`] holding one directory per [`SKILL`]
 /// (code.claude.com/docs/en/skills, retrieved 2026-07-16).
-pub const SKILLS_DIR: &str = "skills";
+const SKILLS_DIR: &str = "skills";
 
 /// A folder whose reads load the members inside it as the directory holding it: a
 /// member directly in [`folder`](Self::folder), or inside one of its
