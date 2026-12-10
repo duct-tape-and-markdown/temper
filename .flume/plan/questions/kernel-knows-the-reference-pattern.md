@@ -1,0 +1,23 @@
+# How does the kernel find or finish the reference pattern's members without naming them?
+
+engineering.md "Dependencies run one way": "the kernel never reaches a pattern",
+and a fact the kernel must lower or judge for a layer above it "rides the member
+as data". The reference pattern (sdk/src/reference.ts) is reached by name or
+call at four sites where member data alone does not settle the shape:
+
+- sdk/src/emit.ts:1283 calls withReference(program). That is a harness-wide pass: it resolves the routing rule's `paths` over every member and adds the command tool to settings.
+- src/check.rs:356 declared_temper_skill finds the lock's skill row named bundle::REFERENCE_SKILL_NAME and prints that name in the finding pointer.
+- src/install.rs:4193/:4254 refuses a lifted skill named `temper`, because the default patterns' reference will claim that name. The lift runs before any SDK member exists.
+- src/bundle.rs:57 owns REFERENCE_SKILL_NAME and ships the reference skill as the plugin's product. It also spells the plugin layout itself (`skills/<name>/SKILL.md` at :157, `hooks/hooks.json`, `SessionStart`).
+
+Fork: (a) the kernel exposes a generic hook that a pattern's members carry as
+data, such as a deferred field resolved against the harness or a lock datum
+marking a member's role, and emit, check and install read the hook; (b) emit,
+install and bundle are the verbs that ship the default harness, so they sit at
+the pattern layer and may name it, and "Dependencies run one way" says so.
+
+Recommended: (a) for emit and check, since both run on every adopter's program.
+Hold (b) open for install and bundle, which exist only to produce or ship the
+default harness. Rejected: a per-site answer, because the same name is spelled
+at all four sites. The ruling is a sentence in "Dependencies run one way" (or in
+specs/distribution.md for the verbs).

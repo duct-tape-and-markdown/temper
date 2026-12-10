@@ -1,0 +1,19 @@
+{
+  "tag": "SARIF-INFORMATION-URI-READS-THE-PACKAGE-REPOSITORY",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "Cargo.toml", "description": "[package] gains `repository`, the URL sdk/package.json already names" },
+      { "path": "src/reporter.rs", "description": "sarif's driver `informationUri` reads env!(\"CARGO_PKG_REPOSITORY\") instead of the hand-spelled https://github.com/temper" },
+      { "path": "tests/it/reporters.rs", "description": "the SARIF driver's informationUri test" }
+    ]
+  },
+  "summary": "SARIF's driver informationUri is hand-spelled https://github.com/temper, not the project; derive it from the package's repository field",
+  "per": { "path": ".claude/rules/engineering.md", "section": "One job, one home" },
+  "home": "the package manifest's repository field, the one home the engine derives the project URL from",
+  "acceptance": "a SARIF log's runs[0].tool.driver.informationUri is the project repository URL; src/reporter.rs spells no repository literal.",
+  "tests": [
+    "the sarif driver information uri is the package repository"
+  ],
+  "notes": "reporter.rs:391 (since d9af1fad). The project URL is github.com/duct-tape-and-markdown/temper (sdk/package.json repository/homepage). Every code-scanning upload links the tool to an unrelated GitHub account."
+}

@@ -1,0 +1,22 @@
+{
+  "tag": "SDK-DECLARATIONS-READS-PATTERN-FACTS-OFF-THE-MEMBER",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/declarations.ts", "description": "areaRows and nestedMemberRows read the area and the product-text mark off the member; drop the playbook.ts and reference.ts imports" },
+      { "path": "sdk/src/kind.ts", "description": "Member carries the pattern-set facts the lowering reads (the guarded area, the product-text mark)" },
+      { "path": "sdk/src/playbook.ts", "description": "the guarded rule carries its area as member data; guardedAreas WeakMap and playbookArea retire" },
+      { "path": "sdk/src/reference.ts", "description": "the reference's members carry the product-text mark; PRODUCT_PROSE WeakSet and isReferenceProse retire" }
+    ]
+  },
+  "summary": "declarations.ts stops importing playbookArea (playbook.ts) and isReferenceProse (reference.ts): the area and the product-text mark ride the member as data",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Dependencies run one way" },
+  "home": "the member, as data the kernel lowers",
+  "acceptance": "sdk/src/declarations.ts imports nothing from playbook.ts or reference.ts; the lock's area rows and the product-text admission exemption are unchanged; the pins stay green.",
+  "pins": [
+    "a precondition emits a guard hook over the area's file tools and an area row naming the skill",
+    "a playbook with no precondition records no area and no hook",
+    "product text takes no admission check: the synthesized counsel and the reference emit under admission"
+  ],
+  "notes": "Sites: declarations.ts:61/:1837 (playbookArea), :38/:1458 (isReferenceProse). emit.ts's withReference import is the open question kernel-runs-a-patterns-harness-wide-pass, not this entry. A fold: no tests[] line."
+}

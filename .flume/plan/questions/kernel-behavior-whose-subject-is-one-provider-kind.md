@@ -1,0 +1,26 @@
+# A kernel behavior whose subject is one Claude Code kind: does it move into the face, or is it right depth?
+
+engineering.md "Dependencies run one way" says a kernel that names a single kind
+"has stopped being generic". "The fix lands at the mechanism" also lets a
+divergence that "genuinely is the right depth" stand once it is declared and
+cited at the site. For a whole class of sites the behavior itself is defined over
+one provider kind or tool, so the two sections give different answers:
+
+- src/deliver.rs:103/:115 branch on the Grep and Bash tool identities to read a tool use's touched paths.
+- src/admissibility.rs:1160 precondition_admissibility reads skill `disable-model-invocation` and agent `tools`/`disallowedTools`.
+- src/read.rs:3145 runtime_match_strand matches on settings, settings-local and agent.
+- src/coverage_note.rs:43 SETTINGS_KINDS and the hook/statusLine command reading.
+- src/gate.rs:1743 supporting_doc_reach_labels folds supporting-doc degree findings.
+- src/telemetry.rs:318/:471 SESSION_START_LOAD_REASON; src/tap.rs:590 FORK_AGENT_TYPE.
+- src/install.rs:3878, :2860-2897, :4332, :4350, :4408 (and see kernel-knows-the-reference-pattern).
+- SDK: declarations.ts:1526-1797 hook.key/settings.key runs extraction; needs.ts:110 settings.key, plus its `Bash(` (:31) and `permissions` literals (the whole permission derivation is Claude Code settings); counsel.ts's `CLAUDE.md`/`.claude/**` prose; assembly.ts:221-317 rootDefaultContract, whose `listing` clause names `skill`/`command`, `disable-model-invocation` and the skill-listing budget with their Claude Code cites, so the root's shipped default holds provider data in a kernel module; the named face imports in assembly.ts and vocabulary.ts.
+
+Fork: (a) each per-kind body moves into the face behind a table keyed by kind
+or tool identity, and the kernel dispatches through it generically; (b) the site
+is right depth, declared and cited there, and "Dependencies run one way" says
+which kernel judges may be defined over one provider kind.
+
+Recommended: (a). The section says a provider literal anywhere else is "the same
+dependency", and a second provider has to supply these behaviors as data. Rejected:
+(b) as the default, because it leaves the thesis unheld at about ten sites.
+Whichever way it goes, the answer is a sentence in "Dependencies run one way".
