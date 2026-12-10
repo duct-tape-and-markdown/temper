@@ -1151,8 +1151,7 @@ mod host_qualified_addresses {
 
     #[test]
     fn a_bare_key_two_hosts_carry_refuses_naming_both() {
-        // The inversion of the prior policy (a bare key took whichever member of the kind
-        // carried it first, "ambiguous but deterministic"). `common` is `alpha`'s *and*
+        // `common` is `alpha`'s *and*
         // `beta`'s: resolution is total, so an address naming two members names none, and
         // the refusal names every carrier plus the spelling that tells them apart. The
         // declaration stays legal — only this reference refuses.

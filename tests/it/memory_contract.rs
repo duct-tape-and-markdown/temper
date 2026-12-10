@@ -1,11 +1,8 @@
 //! The memory kind's **File shape** round trip, end to end.
 //!
 //! The gate already *dispatches* memory members (`tests/it/memory_gate.rs` drives
-//! `check --harness` and proves the `extent` advisory fires/stays-silent). What no
-//! test carried was the **adapter read/emit face over a File-shaped unit with no YAML
-//! frontmatter** — the retired `adapter_fidelity.rs` exercised the frontmatter faces
-//! only over `.claude/` members that all declare `format = "yaml-frontmatter"`, never
-//! a repo-root frontmatterless `CLAUDE.md`. This pins that gap:
+//! `check --harness` and proves the `extent` advisory fires/stays-silent). This pins
+//! the **read/emit face over a File-shaped unit with no YAML frontmatter**:
 //!
 //! - a `unit_shape = "file"`, `format`-less `memory` member (a repo-root `CLAUDE.md`)
 //!   compiles from a hand-built seam payload and
@@ -48,8 +45,7 @@ fn memory_kind_facts() -> KindFactRow {
 /// The read/emit face over a File-shaped frontmatterless member: `emit` compiles a
 /// repo-root `CLAUDE.md` from a hand-built seam payload and re-emits idempotently — the
 /// emit face projects it to its harness locus with no fabricated frontmatter, and a
-/// second emit changes not one byte — round-trip discipline (`.claude/rules/rust.md`)
-/// over the shape `adapter_fidelity.rs` never covered.
+/// second emit changes not one byte.
 #[test]
 fn a_frontmatterless_claude_md_emits_and_re_emits_idempotently() {
     let harness = common::tmpdir("roundtrip");

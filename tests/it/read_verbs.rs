@@ -545,7 +545,7 @@ mod default_contract_binding {
     #[test]
     fn a_memory_member_names_its_own_default_contract_never_the_skill_default_contract() {
         // `memory` binds the `memory` default contract — never mis-narrated as the
-        // `skill` default contract, the default-to-skill bug this entry closes.
+        // `skill` default contract.
         let memory = why_kind("memory", "project-memory");
         assert!(
             memory.contains("binds the `memory` default contract"),

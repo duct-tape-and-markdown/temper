@@ -532,11 +532,8 @@ fn drifted_corpus(label: &str, root_rows: &str) -> PathBuf {
 /// The freshness findings are the root `fresh` clause's to weigh, and the dial reaches
 /// the clause by its label: the same drifted corpus is advisory undialed and **blocking**
 /// once a `.temper/dial.toml` reads the label at `required`.
-///
-/// This is the 0.0.18 field report's point. The three drift pushes were fixed `warn`s:
-/// the dial reaches clause labels only and enforcement mode acts at `guard`, so no
-/// placement could make a drifted content pin fail CI. All three now report under one
-/// clause's label, so one dial entry — or one composed clause — decides all three.
+/// All three report under one clause's label, so one dial entry — or one composed
+/// clause — decides all three.
 #[test]
 fn the_fresh_clause_weighs_all_three_staleness_facts_and_the_dial_reaches_it() {
     let corpus = drifted_corpus("fresh-advisory", &root_fresh_row("advisory"));
@@ -582,8 +579,7 @@ fn the_fresh_clause_weighs_all_three_staleness_facts_and_the_dial_reaches_it() {
         "and the three promoted findings are the clause's own, got: {findings:#?}"
     );
 
-    // And dialing the label at `required` blocks the *unflagged* run — the placement the
-    // field report found unreachable.
+    // And dialing the label at `required` blocks the *unflagged* run.
     common::write_sibling(
         &corpus,
         ".temper/dial.toml",
@@ -694,8 +690,8 @@ fn the_locus_declared_clause_weighs_both_undeclared_facts_and_dials_apart_from_f
         );
     }
 
-    // And dialing the label at `required` blocks the *unflagged* run — the placement the
-    // field report found unreachable, now reached for the undeclared half too.
+    // And dialing the label at `required` blocks the *unflagged* run for the undeclared
+    // half too.
     common::write_sibling(
         &corpus,
         ".temper/dial.toml",

@@ -1,8 +1,7 @@
 //! Acceptance for the memory-kind gate: the
 //! `check` gate validates every embedded kind's members against
 //! its default contract, so a discovered `CLAUDE.md` memory member fires its
-//! `memory.anthropic` clauses instead of being silently skipped by a hardcoded skill/rule
-//! pair.
+//! `memory.anthropic` clauses.
 //!
 //! Driven across the real process boundary through the one-shot `check --harness` verb
 //! (the route session-start takes), over harness-dir fixtures mirroring the real Claude Code layout — `.claude/skills/*`
@@ -74,8 +73,8 @@ fn the_two_step_check_path_backs_a_real_repo_root_import() {
     );
 
     // The backing check stays live, not disabled: delete the sibling and the advisory
-    // returns (the surface is unchanged — the target is a plain repo file, not a member —
-    // so no re-import is needed; the backing set is re-walked from disk each gate).
+    // returns (the target is a plain repo file, not a member; the backing set is
+    // re-walked from disk each gate).
     fs::remove_file(harness.join("docs/ledger.md")).unwrap();
     let findings = check_two_step(&harness);
     let unbacked = common::findings_for(&findings, "root.import-backed");

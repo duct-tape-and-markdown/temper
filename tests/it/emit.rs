@@ -954,8 +954,8 @@ fn an_any_depth_glob_places_its_own_formats_leaf_never_a_hardcoded_md() {
 
     // The any-depth prefix names where the glob *matches*, never where a projection
     // *lands*: what remains places the member under its literal `sub/` segment in its
-    // own format's extension. The retired arm hardcoded `<name>.md`, which handed a
-    // JSON kind a markdown path no format of its could read back.
+    // own format's extension, never a hardcoded `<name>.md` a JSON kind could not read
+    // back.
     assert!(
         harness
             .join(".claude")
@@ -3004,10 +3004,9 @@ fn a_lock_with_composed_prose_includes_emitted_from_a_foreign_cwd_is_harness_rel
 #[test]
 fn an_include_target_above_the_harness_root_is_spelled_the_same_in_two_checkouts() {
     // The sibling case to the foreign-cwd test above: the include's path arrives
-    // SDK-resolved and absolute, and a target the harness root is not a prefix of used to
-    // ride the lock in that absolute form — so the committed row spelled the one checkout
-    // that emitted it (and, on Windows, carried canonicalize's verbatim prefix with it).
-    // A `../`-segmented row joins back under whatever root a reader holds: one program,
+    // SDK-resolved and absolute, and a target the harness root is not a prefix of rides
+    // the lock `../`-segmented, never in that absolute form, which would spell the one
+    // checkout that emitted it. A `../`-segmented row joins back under whatever root a reader holds: one program,
     // two checkout paths, one set of lock bytes.
     let (payload, include_target) = with_composed_prose_include();
     let mut locks = Vec::new();
@@ -3540,7 +3539,7 @@ fn emit_program_emits_a_custom_kinds_layout_content_and_fields_shape_end_to_end(
 
 /// A fixture SDK program that records the entry path Node actually received
 /// (`process.argv[1]`) to a sibling file before emitting — the probe for the
-/// `\\?\`-verbatim cascade (field report 1): `run_sdk_program` canonicalizes
+/// `\\?\`-verbatim path: `run_sdk_program` canonicalizes
 /// the harness entry, which on Windows yields the verbatim form Node's
 /// `resolveMainPath` rejects, so the argv it received must never carry it.
 const ARGV_PROBE_PROGRAM: &str = r#"
@@ -3860,7 +3859,7 @@ fn two_filtered_degree_bounds_on_one_kind_emit_and_check_under_their_own_address
     );
 
     // And the corpus is admissible: two rows under one label are a malformed lock
-    // (`clause.label-collision`), which is what this program used to emit.
+    // (`clause.label-collision`).
     let run = common::check_in(&harness, &["."], Some("github"));
     assert!(
         common::findings_for(&run.findings(), "clause.label-collision").is_empty(),
@@ -3874,21 +3873,17 @@ fn two_filtered_degree_bounds_on_one_kind_emit_and_check_under_their_own_address
     );
 }
 
-/// The shipped example harness is a real consumer's program, and nothing ran it:
-/// its modules imported two symbols the SDK had since dropped (`maxLines`, retired
-/// into `extent(unit, bound)`; `span`, moved off the example's own `kinds.ts` onto
-/// the shipped surface), so `node` refused the module graph at link — a break no
-/// gate saw, because every other seam case here drives a fixture program this suite
-/// authors. This one drives the committed example instead — from a temp copy of the
+/// The shipped example harness is a real consumer's program: every other seam case
+/// here drives a fixture program this suite authors, so a symbol the SDK drops
+/// breaks the example's module graph unseen. This one drives the committed example instead — from a temp copy of the
 /// whole `examples/base-harness/` tree, never the checkout: the SDK is vendored at
 /// the copy's `node_modules` path a real `npm install` would fill, and the emit is a
 /// real one — every byte it writes, projections and lock alike, lands in the copy and
 /// none in the repo tree.
 ///
 /// The copy is what keeps the vendoring honest. `vendor_sdk` skips *linking* when a
-/// link already exists, and only this case's link used to persist — in the checkout,
-/// gitignored and therefore invisible, so every later run reused it and drove `node`
-/// over whatever `sdk/dist` happened to hold. A fresh scope per run has no link to
+/// link already exists, so a link persisting in the checkout (gitignored, invisible)
+/// would drive every later run's `node` over whatever `sdk/dist` held. A fresh scope per run has no link to
 /// skip. The example harness root is self-contained — every lock row's
 /// `source_path`/`locus_root` is root-relative (`docs/`, `src`, `.claude/`) — so
 /// the copy proves exactly the three claims below that the checkout would.
@@ -4037,7 +4032,7 @@ fn the_shipped_example_harness_passes_its_own_check_with_advisories_denied() {
 // ---------------------------------------------------------------------------
 
 #[test]
-fn check_harness_and_session_start_gate_the_raw_harness_with_no_scratch_import() {
+fn check_harness_and_session_start_gate_the_raw_harness_by_discovery_alone() {
     let harness = common::tmpdir("no-scratch");
     let rules = harness.join(".claude").join("rules");
     fs::create_dir_all(&rules).unwrap();

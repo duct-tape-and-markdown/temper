@@ -39,8 +39,7 @@ use temper::drift::{
 /// Compile a golden lock at `<root>/.temper/lock.toml` carrying just the declared
 /// `clauses` — the SDK-emitted fixture standing in for an `expect` binding's
 /// erasure (`sdk/src/declarations.ts`): the gate's per-kind contract sources its
-/// clause/severity overrides from the lock's `ClauseRow` family, never a
-/// re-imported manifest `[kind.*]` layer.
+/// clause/severity overrides from the lock's `ClauseRow` family.
 fn write_clauses(root: &Path, clauses: Vec<ClauseRow>) {
     common::write_lock(
         root,
@@ -862,9 +861,8 @@ fn a_retired_role_table_in_a_stray_temper_toml_is_inert() {
     let root = common::tmpdir("retired-role");
     common::write_skill(&root, "plan-tasks", &common::clean_skill("plan-tasks"));
 
-    // The `[role.*]` surface was hard-cut into `[requirement.*]` by the consolidation,
-    // and used to be rejected loudly at load. Now the manifest is never read at all,
-    // so this once-rejected root changes nothing rather than failing to load.
+    // The manifest is never read, so a `[role.*]` table in it changes nothing rather
+    // than failing to load.
     common::write_retired_manifest(
         &root,
         "[role.planner]\n\
@@ -955,7 +953,7 @@ fn a_lock_declared_satisfies_row_fills_a_custom_kind_member_in_explain_with_no_r
         Vec::new(),
     );
 
-    // Gate's verdict: filled, per fe2b22c's union into `unit.satisfies`.
+    // Gate's verdict: filled, via the lock row's union into `unit.satisfies`.
     let run = common::check_in(&root, &[], None);
     assert!(
         run.ok,
@@ -964,8 +962,7 @@ fn a_lock_declared_satisfies_row_fills_a_custom_kind_member_in_explain_with_no_r
     );
 
     // `explain`'s narration must agree with that verdict: the member narrates as
-    // filling `governance`, not as opting into no requirements at all — the exact
-    // narration/verdict split this entry closes.
+    // filling `governance`, not as opting into no requirements at all.
     let out = common::explain_in(&root, "data-retention");
     assert!(
         out.contains("Requirements it satisfies") && out.contains("governance"),
@@ -1082,10 +1079,7 @@ fn a_memory_members_satisfies_row_fills_a_memory_narrowed_requirement() {
 fn a_memory_narrowed_degree_bound_fires_over_a_memory_satisfier() {
     let root = common::tmpdir("memory-degree-fires");
     // `CLAUDE.md` opts into `gate` but nothing points at it — zero incoming edges,
-    // outside the declared `[1, ∞)` band. Before the fix, `graph::degree` iterates
-    // `roster::candidates(by_kind)`, which never carried a `memory` entry: the
-    // memory satisfier was never visited at all, so the bound silently never fired —
-    // a false negative on a real violation, not just a mis-narrated one.
+    // outside the declared `[1, ∞)` band, so the bound fires on the memory satisfier.
     write_claude_md(&root, "# Memory\n\nProject guidance.\n");
     common::write_lock(
         &root,

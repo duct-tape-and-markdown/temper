@@ -298,9 +298,6 @@ fn the_documented_rules_below_the_top_level_fail_through_the_real_gate() {
 fn when_body_clauses_fire_on_guarded_elements_that_violate_them() {
     // A `when` guard's body clauses evaluate relative to the matched element, not the root.
     // A github source missing its required `repo` field should fire the `when` body clause.
-    // This is a regression test: before the fix, the body clause resolved `source.repo`
-    // against the root member instead of the matched `plugins[*].source` element, so the
-    // required field check silently passed on malformed entries.
     let harness = common::tmpdir("marketplace-when-guard-body");
     write_marketplace_json(
         &harness,

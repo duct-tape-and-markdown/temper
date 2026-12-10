@@ -182,10 +182,9 @@ fn shipped_strings_teach_install_not_the_retired_import_verb() {
 
 #[test]
 fn bundle_report_names_shipped_artifacts_over_an_empty_surface() {
-    // The field report: a large surface produced "surface: 0 skills, 0 rules" because
-    // the report counted composed-over members instead of naming what channel 3
-    // actually ships. An empty surface is the sharpest case — the report must still
-    // name the shipped skill and hook, never a member tally.
+    // The report names what channel 3 ships, never a tally of composed-over members.
+    // An empty surface is the sharpest case — the report must still name the shipped
+    // skill and hook.
     let surface = common::tmpdir("empty-surface");
     let out = common::tmpdir("empty-out");
 
@@ -254,8 +253,7 @@ fn the_kinded_manifests_are_rendered_by_their_kinds_write_face() {
 
 #[test]
 fn the_published_manifests_pass_the_contracts_temper_ships_for_them() {
-    // The gap: the product wrote these two files and refused to check
-    // them. Now they are members of shipped kinds at the loci those kinds govern, so the
+    // The two published manifests are members of shipped kinds at the loci those kinds govern, so the
     // real gate reads them off the bundled tree — temper checks what it publishes.
     let surface = imported_surface("gated");
     let out = common::tmpdir("gated-out");

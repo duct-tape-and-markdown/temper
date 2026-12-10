@@ -455,8 +455,7 @@ fn a_review_verifier_round_trips_through_the_lock() {
 
 /// The other half of the pipe: a lock-declared requirement's `prose` reaches the
 /// running engine's own composed [`compose::Requirement`] and out through `explain`'s
-/// narration verbatim — the persistence gap this entry closes (`main.rs`'s
-/// `requirement_from_row` used to default it to `None` regardless of the row).
+/// narration verbatim.
 #[test]
 fn a_requirements_prose_reaches_explains_narration_through_the_engine() {
     let root = common::tmpdir("requirement-prose-engine-compose");
@@ -2270,7 +2269,7 @@ fn a_lock_without_declarations_reads_empty() {
     assert_eq!(declarations, drift::Declarations::default());
 }
 
-/// A missing lock is the pre-import state, not an error.
+/// A missing lock reads as no declarations, not an error.
 #[test]
 fn a_missing_lock_reads_empty() {
     let dir: &Path = &common::tmpdir("missing-lock");
@@ -2822,9 +2821,8 @@ fn the_embedded_lock_clauses_match_todays_hand_written_floors_per_kind() {
 }
 
 /// A built-in clause row carries its module floor's guidance and cite through the
-/// derived lock: the seam (`sdk/src/declarations.ts`
-/// `clauseRow`) and `drift::ClauseRow` used to drop both channels, stranding the
-/// gate's teaching prose on the wrong side of the erasure. Skill's `extent`
+/// derived lock, across the seam (`sdk/src/declarations.ts` `clauseRow`) and
+/// `drift::ClauseRow`. Skill's `extent`
 /// advisory is the worked example: its progressive-disclosure guidance and
 /// agentskills.io cite (`sdk/src/builtins.ts` `skillDefaultContract`) must reach the embedded
 /// lock's row, and `temper::builtin::contract`'s projection, unchanged.

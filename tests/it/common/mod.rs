@@ -1297,8 +1297,7 @@ pub fn write_requirements(root: &Path, requirements: Vec<RequirementRow>) {
 
 /// Compile a golden lock at `<root>/.temper/lock.toml` carrying `declarations` and
 /// projecting `members` — the SDK-emitted fixture standing in for a real `emit`: the
-/// gate sources edges, requirements and member rows from the lock, never a re-imported
-/// assembly. The one spelling of a lock a test sets up rather than tests; a case whose
+/// gate sources edges, requirements and member rows from the lock. The one spelling of a lock a test sets up rather than tests; a case whose
 /// subject is `drift::emit` itself (its report, its refusal) drives it directly.
 pub fn write_lock(root: &Path, declarations: Declarations, members: Vec<PayloadMember>) {
     let payload = Payload {

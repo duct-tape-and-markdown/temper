@@ -182,10 +182,9 @@ fn an_authored_surface_resolves_its_satisfies_fill_with_no_blocking_findings() {
 #[test]
 fn a_custom_kind_synthesized_from_the_lock_resolves_its_requirement_with_no_false_admissibility_finding()
  {
-    // The cascade field report, repro'd: a harness whose committed lock declares a
-    // custom kind (`spec`) and a `required` requirement naming it must NOT emit the
-    // false `requirement.admissibility` "does not model" finding roster.rs used to
-    // raise when `by_kind` carried only `skill`/`rule` — the custom kind's own row is
+    // A harness whose committed lock declares a custom kind (`spec`) and a `required`
+    // requirement naming it emits no false `requirement.admissibility` "does not model"
+    // finding — the custom kind's own row is
     // synthesized into the same corpus, so the requirement resolves against it, its
     // member is walked and counted, and the run stays quiet.
     let harness = common::tmpdir("custom-kind-lock-src");
