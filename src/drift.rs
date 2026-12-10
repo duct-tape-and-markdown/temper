@@ -5445,6 +5445,7 @@ pub struct UndeclaredLocusMembers {
 /// instruction-files setting's documented default.
 #[must_use]
 pub fn locus_loader_claim(gate: Option<&crate::kind::AbsenceGateState>, custom: bool) -> String {
+    use crate::builtin_kind::{DEFAULT_INSTRUCTION_FILES_ASSUMPTION, RUNTIME_NAME};
     use crate::kind::AbsenceGateState;
     match (gate, custom) {
         (Some(AbsenceGateState::Shut(closure)), false) => {
@@ -5452,14 +5453,13 @@ pub fn locus_loader_claim(gate: Option<&crate::kind::AbsenceGateState>, custom: 
         }
         (Some(AbsenceGateState::Shut(closure)), true) => format!(", and {}", closure.reason()),
         (Some(AbsenceGateState::Open(scope)), false) => format!(
-            ", yet its {} gate is open, so Claude Code loads it — the gate {}",
+            ", yet its {} gate is open, so {RUNTIME_NAME} loads it — the gate {DEFAULT_INSTRUCTION_FILES_ASSUMPTION}",
             scope.label(),
-            crate::kind::DEFAULT_INSTRUCTION_FILES_ASSUMPTION
         ),
         (Some(AbsenceGateState::Open(scope)), true) => {
             format!(", and its {} gate is open", scope.label())
         }
-        (None, false) => ", yet Claude Code loads it".to_string(),
+        (None, false) => format!(", yet {RUNTIME_NAME} loads it"),
         (None, true) => String::new(),
     }
 }

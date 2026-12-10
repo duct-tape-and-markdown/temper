@@ -895,18 +895,9 @@ fn forgiven_yaml_advisory(member: &frontmatter::Member) -> Option<crate::check::
                 forgiven.detail
             ),
         )
-        .with_guidance(Some(NON_PORTABLE_YAML_GUIDANCE.to_string())),
+        .with_guidance(Some(builtin_kind::NON_PORTABLE_YAML_GUIDANCE.to_string())),
     )
 }
-
-/// The teaching [`forgiven_yaml_advisory`] carries: what each reader does with the block.
-const NON_PORTABLE_YAML_GUIDANCE: &str = "Claude Code still loads a skill or command whose \
-     frontmatter is not valid YAML: its docs say it loads with no fields set \
-     (code.claude.com/docs/en/skills, retrieved 2026-11-25), and in the lab Claude Code 2.1.x \
-     lists such a skill with its `description` verbatim (2026-11-25) — which of the two a \
-     given release does is not settled. A strict YAML parser, as other harnesses use, \
-     rejects the file. The usual cause is an unquoted value holding `: ` — quote it \
-     (`description: \"Use when: …\"`) so every reader sees the same fields.";
 
 /// This unit's **identity**: the whole `<host-address>/<kind>/<key>` address when the file
 /// composed under a host's unit, the folded id itself when it is its own kind's top-level
@@ -1406,22 +1397,19 @@ pub(crate) fn rejected_collection_finding(
         "manifest.rejected-collection",
         source_path.display().to_string(),
         format!(
-            "`{}` is {} {}, not an object, so Claude Code rejects it and none of its entries registers",
+            "`{}` is {} {}, not an object, so {} rejects it and none of its entries registers",
             rejected.key,
-            if rejected.json_type.starts_with(['a', 'i', 'o']) { "an" } else { "a" },
-            rejected.json_type
+            if rejected.json_type.starts_with(['a', 'i', 'o']) {
+                "an"
+            } else {
+                "a"
+            },
+            rejected.json_type,
+            builtin_kind::RUNTIME_NAME
         ),
     )
-    .with_guidance(Some(REJECTED_COLLECTION_GUIDANCE.to_string()))
+    .with_guidance(Some(builtin_kind::REJECTED_COLLECTION_GUIDANCE.to_string()))
 }
-
-/// The teaching [`rejected_collection_finding`] carries: what the runtime does with it.
-const REJECTED_COLLECTION_GUIDANCE: &str = "A registration collection is an object keyed by \
-     entry name. Claude Code rejects an `.mcp.json` whose `mcpServers` is anything else \
-     (probed against Claude Code 2.1.332, 2026-11-27), and skips a settings value its schema \
-     rejects while the rest of the file applies (code.claude.com/docs/en/settings, \
-     \"Fix a broken settings file\", retrieved 2026-11-27). Rewrite the value as an object, \
-     or remove the key.";
 
 /// Map a frontmatter load fault to a diagnostic, or return the error to propagate.
 /// Called from both discovery branches in [`resolve_kind_units`] to avoid duplication.

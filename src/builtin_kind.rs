@@ -59,6 +59,42 @@ pub const AGENT_SKILLS: &str = "skills";
 /// one of the documented reasons [`TAP_HOOK_BINDINGS`]' matcher spans.
 pub const SESSION_START_LOAD_REASON: &str = "session_start";
 
+/// The runtime's name, as a finding or narration sentence spells the program that loads
+/// the harness.
+pub const RUNTIME_NAME: &str = "Claude Code";
+
+/// The name of the agent the runtime drives, as narration spells the reader that reads a
+/// file or matches a request.
+pub const RUNTIME_AGENT: &str = "Claude";
+
+/// The assumption every finding about a built-in kind's absence gate names, open or shut.
+/// Which instruction files load is a setting the runtime reads only from user,
+/// `--settings` and managed settings, never project or local
+/// (code.claude.com/docs/en/memory, "Choose which instruction files load", retrieved
+/// 2026-11-26), so nothing in the harness says how it is set and the gate is judged at
+/// its documented default. A custom kind's gate is its author's own declaration and
+/// names no such setting.
+pub const DEFAULT_INSTRUCTION_FILES_ASSUMPTION: &str = "judged at the instruction-files setting's documented default, since the runtime reads that setting only from user, `--settings` and managed settings, never the harness";
+
+/// The teaching a member whose frontmatter is not portable YAML carries: what each reader
+/// does with the block.
+pub const NON_PORTABLE_YAML_GUIDANCE: &str = "Claude Code still loads a skill or command whose \
+     frontmatter is not valid YAML: its docs say it loads with no fields set \
+     (code.claude.com/docs/en/skills, retrieved 2026-11-25), and in the lab Claude Code 2.1.x \
+     lists such a skill with its `description` verbatim (2026-11-25) — which of the two a \
+     given release does is not settled. A strict YAML parser, as other harnesses use, \
+     rejects the file. The usual cause is an unquoted value holding `: ` — quote it \
+     (`description: \"Use when: …\"`) so every reader sees the same fields.";
+
+/// The teaching a registration collection whose value is not an object carries: what the
+/// runtime does with it.
+pub const REJECTED_COLLECTION_GUIDANCE: &str = "A registration collection is an object keyed by \
+     entry name. Claude Code rejects an `.mcp.json` whose `mcpServers` is anything else \
+     (probed against Claude Code 2.1.332, 2026-11-27), and skips a settings value its schema \
+     rejects while the rest of the file applies (code.claude.com/docs/en/settings, \
+     \"Fix a broken settings file\", retrieved 2026-11-27). Rewrite the value as an object, \
+     or remove the key.";
+
 /// The Claude Code harness root directory.
 pub const CLAUDE_ROOT: &str = ".claude";
 

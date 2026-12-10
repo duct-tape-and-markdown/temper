@@ -3255,6 +3255,7 @@ fn narrate_channel(
     placement: gate::Placement<'_>,
     listing: Option<(&Vec<String>, usize, Option<&str>)>,
 ) -> String {
+    use crate::builtin_kind::RUNTIME_AGENT;
     if let Some(reason) = graph::dead_registration(
         channel,
         member,
@@ -3269,7 +3270,7 @@ fn narrate_channel(
         Registration::Always => {
             match gate::channel_load_moment(channel, channels, member, placement) {
                 Some(LoadMoment::OnDemand) => format!(
-                    "{label}: loaded on demand, the first time Claude reads a file in its subdirectory."
+                    "{label}: loaded on demand, the first time {RUNTIME_AGENT} reads a file in its subdirectory."
                 ),
                 _ if gate.is_some() => {
                     format!("{label}: loaded at launch, while its absence gate is open.")
@@ -3299,7 +3300,7 @@ fn narrate_channel(
                 home,
             ) {
                 (Some(LoadMoment::OnDemand), Some(home)) => format!(
-                    "{label}: {verb} on demand, the first time Claude reads a file beneath `{home}/`{hold}."
+                    "{label}: {verb} on demand, the first time {RUNTIME_AGENT} reads a file beneath `{home}/`{hold}."
                 ),
                 _ => {
                     let condition = if gate.is_some() {
@@ -3315,13 +3316,13 @@ fn narrate_channel(
             let globs = graph::declared_globs(member, field);
             if let Some(home) = home.filter(|home| !home.is_empty()) {
                 format!(
-                    "{label}: it joins the listing when Claude reads a file beneath `{home}/`, whatever its `{field}` say; until then nothing can invoke it, and its body still loads only on invocation."
+                    "{label}: it joins the listing when {RUNTIME_AGENT} reads a file beneath `{home}/`, whatever its `{field}` say; until then nothing can invoke it, and its body still loads only on invocation."
                 )
             } else if globs.is_empty() {
                 format!("{label}: it declares no `{field}`, so it is listed from session start.")
             } else {
                 format!(
-                    "{label}: it joins the listing when Claude reads a file matching {}; until then nothing can invoke it, and its body still loads only on invocation.",
+                    "{label}: it joins the listing when {RUNTIME_AGENT} reads a file matching {}; until then nothing can invoke it, and its body still loads only on invocation.",
                     spell_globs(&globs)
                 )
             }
@@ -3338,7 +3339,7 @@ fn narrate_channel(
             });
             match withheld {
                 Some(marker) => format!(
-                    "{label}: withheld — its `{marker}` is `true`, so its `{field}` is never listed and Claude cannot invoke it on its own."
+                    "{label}: withheld — its `{marker}` is `true`, so its `{field}` is never listed and {RUNTIME_AGENT} cannot invoke it on its own."
                 ),
                 None => {
                     let nested = home.filter(|home| !home.is_empty());
@@ -3354,12 +3355,12 @@ fn narrate_channel(
                     let moment = match (gated_by, nested) {
                         (None, _) => "from session start".to_string(),
                         (Some(_), Some(home)) => {
-                            format!("once Claude reads a file beneath `{home}/`")
+                            format!("once {RUNTIME_AGENT} reads a file beneath `{home}/`")
                         }
                         (Some(gate), None) => format!("once its `{gate}` open"),
                     };
                     format!(
-                        "{label}: its `{field}` is listed {moment}, and its body loads when Claude matches a request to it."
+                        "{label}: its `{field}` is listed {moment}, and its body loads when {RUNTIME_AGENT} matches a request to it."
                     )
                 }
             }
@@ -3378,7 +3379,7 @@ fn narrate_channel(
                 )
             } else {
                 format!(
-                    "{label}: loaded when Claude reads a file matching {}.",
+                    "{label}: loaded when {RUNTIME_AGENT} reads a file matching {}.",
                     spell_globs(&globs)
                 )
             }
