@@ -1,0 +1,23 @@
+{
+  "tag": "TEST-ERA-NARRATION-RESIDUE",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "tests/it/gate_fail_loud.rs", "description": ":137 'The parse used to abort with no findings; now it surfaces' — cut the era half, keep the property" },
+      { "path": "tests/it/check_cost.rs", "description": ":676 'the two walks this entry folded' — restate as the present fact (both walks sit inside gate())" },
+      { "path": "tests/it/declared_input.rs", "description": ":187 'used to ride the lock in that form' — cut the era half, keep the relative-path property" },
+      { "path": "tests/it/gauntlet.rs", "description": ":155 'so this entry exercises' — name the fixture, not an entry" },
+      { "path": "tests/it/read_verbs.rs", "description": ":204 'already used to dispatch here' — restate in present tense" },
+      { "path": "tests/it/layout_kind.rs", "description": ":230 'a sub-headingless member used to materialize an empty map' — cut the era half" },
+      { "path": "tests/it/directive_classing.rs", "description": ":377 'the join the walk's normalization used to make' — cut the era half" },
+      { "path": "tests/it/install.rs", "description": ":2884 'The count used to be the host manifest's file count', :2913 'the single-handler hoist that used to flatten these keys ... retired', :5202 'The write the guard used to wave through' — cut or restate the present property" },
+      { "path": "tests/it/graph.rs", "description": ":28 'the lock row a [requirement.gate] table used to project' — cut the retired-mechanism contrast" },
+      { "path": "tests/it/hook_kind.rs", "description": ":267-268 'the old grain could not round-trip ... used to read as two members' — cut the era half" }
+    ]
+  },
+  "summary": "Fold the era/incident narration family out of the tests/it comments TEST-ERA-NARRATION-FOLDS left outside its twelve files",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Narration is the ladder's bottom rung" },
+  "home": "the adjacent narration, cut to the present-tense property or removed",
+  "acceptance": "No comment at the listed sites narrates history (an entry, a retired mechanism, 'used to' framing); every test still passes unchanged; comment-only",
+  "notes": "Residue of the 'era/incident narration in tests' family, already past the three-notes count and filed once as TEST-ERA-NARRATION-FOLDS (twelve files). Sites verified at 09effd44 by grep 'used to|field report|this entry|before the fix' over tests/it. acceptance.rs:312 'used to prove' and nested_member.rs:1261 are not narration; leave them. Claims no property."
+}
