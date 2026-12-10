@@ -180,7 +180,7 @@ section?: SectionContainsRow,
  */
 sections?: Array<string>, 
 /**
- * The `when` clause's guard predicate key (`enum` or `type`), when the predicate
+ * The `when` clause's guard predicate key (`enum`, `type` or `loads`), when the predicate
  * is `when`. The guard predicate's own arguments (field, values, etc.) ride the
  * shared columns as if it were a bare guard row.
  */
