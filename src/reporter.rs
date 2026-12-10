@@ -189,18 +189,16 @@ pub fn session_start(diagnostics: &[Diagnostic], announcement: &Announcement) ->
 /// Plain text, not the terminal's graphical render ([`crate::check::render`]): this
 /// string is injected into an agent's context, where ANSI framing would be noise.
 fn context(diagnostics: &[Diagnostic], announcement: &Announcement) -> Option<String> {
-    let blocking: Vec<&Diagnostic> = diagnostics
-        .iter()
-        .filter(|diagnostic| diagnostic.severity == Severity::Error)
-        .collect();
-    let advisory: Vec<&Diagnostic> = diagnostics
-        .iter()
-        .filter(|diagnostic| diagnostic.severity == Severity::Warn)
-        .collect();
-    let disclosure: Vec<&Diagnostic> = diagnostics
-        .iter()
-        .filter(|diagnostic| diagnostic.severity == Severity::Note)
-        .collect();
+    let mut blocking: Vec<&Diagnostic> = Vec::new();
+    let mut advisory: Vec<&Diagnostic> = Vec::new();
+    let mut disclosure: Vec<&Diagnostic> = Vec::new();
+    for diagnostic in diagnostics {
+        match diagnostic.severity {
+            Severity::Error => blocking.push(diagnostic),
+            Severity::Warn => advisory.push(diagnostic),
+            Severity::Note => disclosure.push(diagnostic),
+        }
+    }
     if blocking.is_empty()
         && advisory.is_empty()
         && disclosure.is_empty()

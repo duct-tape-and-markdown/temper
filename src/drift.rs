@@ -3902,7 +3902,8 @@ fn drifted_registration_entries(
                     .unwrap_or_default(),
                 lifted_fields,
             ),
-            _ => (vec![value], &[]),
+            Some(crate::kind::EntryShape::Object | crate::kind::EntryShape::Scalar { .. })
+            | None => (vec![value], &[]),
         };
         let on_disk: Vec<(String, &JsonValue)> = on_disk
             .into_iter()
@@ -4118,7 +4119,10 @@ fn read_layout_document(
         Some(UnitShape::NamedField { .. } | UnitShape::NamedFieldOrFile { .. }) => {
             member_address_under(member.host.as_deref(), &member.kind, &document.id)
         }
-        _ => payload_member_address(member),
+        Some(
+            UnitShape::File | UnitShape::Directory | UnitShape::StarredSegment | UnitShape::Path,
+        )
+        | None => payload_member_address(member),
     };
     let reading = layout.read(&document.body, disk_path, edge_fields)?;
     let rows = lower_layout_reading(layout, &host, reading);

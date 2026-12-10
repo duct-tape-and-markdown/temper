@@ -799,7 +799,43 @@ pub fn mention_reachable(
                     scope_field,
                     gate_field,
                 } => (scope_field, gate_field, true),
-                _ => continue,
+                Predicate::Required { .. }
+                | Predicate::Optional { .. }
+                | Predicate::Type { .. }
+                | Predicate::MinLen { .. }
+                | Predicate::MaxLen { .. }
+                | Predicate::Range { .. }
+                | Predicate::Enum { .. }
+                | Predicate::Deny { .. }
+                | Predicate::ForbiddenKeys { .. }
+                | Predicate::ClosedKeys
+                | Predicate::AllowedChars { .. }
+                | Predicate::Shape { .. }
+                | Predicate::Extent { .. }
+                | Predicate::RequireSections { .. }
+                | Predicate::MustDefine { .. }
+                | Predicate::SectionContains { .. }
+                | Predicate::NameMatchesDir
+                | Predicate::UniqueName
+                | Predicate::Unshadowed
+                | Predicate::DependencyExists
+                | Predicate::Count { .. }
+                | Predicate::Unique { .. }
+                | Predicate::Listing { .. }
+                | Predicate::Membership { .. }
+                | Predicate::Degree { .. }
+                | Predicate::ReachedFrom { .. }
+                | Predicate::Kind { .. }
+                | Predicate::GlobValid { .. }
+                | Predicate::Reachable
+                | Predicate::Fresh
+                | Predicate::LocusDeclared
+                | Predicate::EngineMatches
+                | Predicate::Resolves
+                | Predicate::ImportBacked
+                | Predicate::FormatPlacesEdges
+                | Predicate::Loads { .. }
+                | Predicate::When { .. } => continue,
             };
             for (kind, features) in &selection.members {
                 let source = ((*kind).to_string(), features.id.clone());

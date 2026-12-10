@@ -335,7 +335,44 @@ fn rootless(predicate: &Predicate, locus: &Locus) -> Option<String> {
     let sizes_unclaimed_files = match predicate {
         Predicate::Extent { whole: false, .. } => true,
         Predicate::When { guard, .. } => matches!(guard.as_ref(), Predicate::Loads { .. }),
-        _ => false,
+        Predicate::Required { .. }
+        | Predicate::Optional { .. }
+        | Predicate::Type { .. }
+        | Predicate::MinLen { .. }
+        | Predicate::MaxLen { .. }
+        | Predicate::Range { .. }
+        | Predicate::Enum { .. }
+        | Predicate::Deny { .. }
+        | Predicate::ForbiddenKeys { .. }
+        | Predicate::ClosedKeys
+        | Predicate::AllowedChars { .. }
+        | Predicate::Shape { .. }
+        | Predicate::Extent { whole: true, .. }
+        | Predicate::RequireSections { .. }
+        | Predicate::MustDefine { .. }
+        | Predicate::SectionContains { .. }
+        | Predicate::NameMatchesDir
+        | Predicate::UniqueName
+        | Predicate::Unshadowed
+        | Predicate::DependencyExists
+        | Predicate::Count { .. }
+        | Predicate::Unique { .. }
+        | Predicate::Listing { .. }
+        | Predicate::Membership { .. }
+        | Predicate::Degree { .. }
+        | Predicate::ReachedFrom { .. }
+        | Predicate::Kind { .. }
+        | Predicate::GlobValid { .. }
+        | Predicate::MentionReachable { .. }
+        | Predicate::TriggerAgrees { .. }
+        | Predicate::Reachable
+        | Predicate::Fresh
+        | Predicate::LocusDeclared
+        | Predicate::EngineMatches
+        | Predicate::Resolves
+        | Predicate::ImportBacked
+        | Predicate::FormatPlacesEdges
+        | Predicate::Loads { .. } => false,
     };
     if !matches!(locus, Locus::Root) || predicate.ranges_over_selection() || sizes_unclaimed_files {
         return None;

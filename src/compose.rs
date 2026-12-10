@@ -2192,7 +2192,7 @@ fn replace_committed_layout_entries(
         .collect();
     let regions: &[crate::layout::LayoutRegion] = match &kind.content {
         kind::Content::Layout(layout) => &layout.regions,
-        _ => &[],
+        kind::Content::File | kind::Content::Fields => &[],
     };
     let entry_kinds: BTreeSet<&str> = regions
         .iter()

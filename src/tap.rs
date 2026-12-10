@@ -283,7 +283,10 @@ pub fn record_from_payload(payload: &str) -> Option<TapRecord> {
     // raw_path stays None.
     let raw_path = match classified.event {
         TapEvent::InstructionsLoaded => Some(classified.identity.clone()),
-        _ => None,
+        TapEvent::SkillInvoked
+        | TapEvent::UserPromptExpansion
+        | TapEvent::ToolUse
+        | TapEvent::Compaction => None,
     };
 
     Some(TapRecord {
@@ -637,7 +640,10 @@ pub fn skill_evidence(
             TapEvent::UserPromptExpansion if names(record.identity.trim_start_matches('/')) => {
                 present = true;
             }
-            _ => {}
+            TapEvent::SkillInvoked
+            | TapEvent::UserPromptExpansion
+            | TapEvent::InstructionsLoaded
+            | TapEvent::ToolUse => {}
         }
     }
     match (recorded, present) {
