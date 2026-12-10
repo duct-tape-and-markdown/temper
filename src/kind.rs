@@ -1864,7 +1864,7 @@ fn layout_region_from_row(
 
 /// Parse one [`KindFactRow::registration`] wire label into its typed [`Registration`]
 /// channel — the closed vocabulary's compact wire form (a bare name for the field-less
-/// variants, or a [`call_label`] call for the six field-carrying ones). `None` for a bare
+/// variants, or a [`call_label`] call for the field-carrying ones). `None` for a bare
 /// unrecognized name or a malformed `(field)` suffix. The row carries one label per
 /// declared channel; the caller folds each label of the set through this.
 fn registration_from_label(label: &str) -> Option<Registration> {

@@ -247,7 +247,7 @@ const SKILL_LISTING_BUDGET_CITE =
  * Homed beside the root member's other fields, the precedent `dialDefaultContract` sets
  * in `dial.ts`: a default contract lives with the surface it governs.
  *
- * Eight clauses, all predicates only the root can bind: their selection is the whole
+ * All its clauses are predicates only the root can bind: their selection is the whole
  * forest and their judges read the reference graph, the committed lock and the discovery
  * walk, none of which any one kind's population carries. `reachable` is the one check
  * that catches authored configuration the harness never loads at all; `fresh` is the one

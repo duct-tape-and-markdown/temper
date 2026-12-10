@@ -1,10 +1,9 @@
 //! The `marketplace` built-in kind: `.claude-plugin/marketplace.json`, the catalog a
 //! marketplace distributes plugins through.
 //!
-//! The second built-in at the `json-document` format and the tenth kind of the shipped
-//! roster. It shares the `.claude-plugin` root with `plugin-manifest` and
-//! is told apart by its glob alone, so the two file kinds never contend — the fact this
-//! module drives first.
+//! A built-in at the `json-document` format, it shares the `.claude-plugin` root with
+//! `plugin-manifest` and is told apart by its glob alone, so the two file kinds never
+//! contend — the fact this module drives first.
 //!
 //! Its contract's centerpiece is the reserved-names deny list, the one clause here that is
 //! worth more than a lint: Claude Code re-checks the list on *every* load, so a catalog
