@@ -47,13 +47,7 @@ program, riding the lock or embedded in the engine — none can drift.
    topics wherever it renders, never through a second factory, since one
    area has one way to be declared. Its axes are its
    trigger (paths, a nested location, or none), its invocation (model and
-   user, user only, model only), its topics and its enforcement
-   attachments. An attachment holds what must always be true, never a prose MUST: a
-   clause; a guard hook that points an edit on the area's paths at its rule,
-   or refuses it naming the rule, running temper's own `guard`, which reads
-   the edit's path against the area the lock records; a fence of `ask`
-   permissions over paths that need an owner present; an allowlisted task
-   script whose allow rule is derived from the command as it is invoked; or a
+   user, user only, model only), its topics and its one attachment, the
    **precondition**, one per area, opt-in: the area's file tools refuse
    until the playbook's skill is in this context (invoked, typed, or preloaded,
    in this session and agent since the last compaction), through a guard that
@@ -65,7 +59,11 @@ program, riding the lock or embedded in the engine — none can drift.
    call. Its evidence is the content's presence in context, never that the
    guidance was followed; a fork inherits its parent's evidence, and a tap
    that is not recording is a refusal of its own naming the tap, never a
-   claim that the skill was not invoked. A pattern is one area with one
+   claim that the skill was not invoked. Everything else an area holds
+   true is declared where any member declares it: clauses through
+   `require` and `satisfies`, which the playbook already passes per
+   surface, and permissions through each member's `needs`. The playbook
+   adds no second home for either. A pattern is one area with one
    intent: a shape without an area and an intent is a kind or a clause,
    never a pattern of its own.
    The playbook derives what a hand-authored harness gets wrong: a user-only
