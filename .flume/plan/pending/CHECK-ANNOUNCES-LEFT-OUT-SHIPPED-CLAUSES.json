@@ -1,10 +1,7 @@
 {
   "tag": "CHECK-ANNOUNCES-LEFT-OUT-SHIPPED-CLAUSES",
   "gate": {
-    "kind": "blockedBy",
-    "tags": [
-      "TEST-COMMON-CONTRACT-MARKER"
-    ]
+    "kind": "open"
   },
   "dependsOnForks": [],
   "kind": "work",
