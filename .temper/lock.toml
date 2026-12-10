@@ -21,8 +21,8 @@ emit_hash = "074b55c78f118586f15aa52018f215a738d5bbe020bf2c4a78946fab329668f0"
 [[rule]]
 name = "engineering"
 source_path = ".claude/rules/engineering.md"
-source_hash = "27571625d30ecda6ae86d6b939bbc8a1d9ad4a56ed720f1f4a77370b7b7b2f00"
-emit_hash = "27571625d30ecda6ae86d6b939bbc8a1d9ad4a56ed720f1f4a77370b7b7b2f00"
+source_hash = "cf1cc4cb2b47fe3c779d6e79bef112df90a550a4d401ea5f797c9741a8f9615c"
+emit_hash = "cf1cc4cb2b47fe3c779d6e79bef112df90a550a4d401ea5f797c9741a8f9615c"
 
 [[rule]]
 name = "public-prose"
@@ -1425,10 +1425,13 @@ leaves = { says = """
 the prose that hand-held it shrinks to a pointer **in the promoting commit**:
 narration is a queue for the ladder, never an archive beside it. Prose asserting a
 property a test now pins, and behavioral paraphrase of code an agent reads
-directly, are residue fileable against this section.""", serves = ["root/requirement/engineering-standard"] }
+directly, are cut by the entry that touches their file, never filed on their own:
+a round of comment cuts costs more than the reading it saves. A comment that says
+the code does what it does not, or carries a claim the model retired, misleads the
+next reader, and is residue fileable against this section.""", serves = ["root/requirement/engineering-standard"] }
 placed_edges = []
-rendered_lines = 5
-rendered_chars = 370
+rendered_lines = 8
+rendered_chars = 623
 
 [[declaration.nested_member]]
 host = "rule:engineering"
@@ -2900,7 +2903,7 @@ import_hash = "c146dcbd7b5244bb7d813033760f3d76d82307059e2ed2456e25570b2f83b12b"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/engineering.ts"
-import_hash = "43915fc9811b9f4994f0dacb19ba057c5e6e1ec851dc90605172017b74cbd97e"
+import_hash = "8ab6b3b727623c50e05e0567dc48ae6de192b869a4ba820ebedf56f9085d6104"
 
 [[declaration.module]]
 member = "root"

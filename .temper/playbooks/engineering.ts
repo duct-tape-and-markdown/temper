@@ -490,7 +490,10 @@ they stay inexpressible.`),
 the prose that hand-held it shrinks to a pointer **in the promoting commit**:
 narration is a queue for the ladder, never an archive beside it. Prose asserting a
 property a test now pins, and behavioral paraphrase of code an agent reads
-directly, are residue fileable against this section.`),
+directly, are cut by the entry that touches their file, never filed on their own:
+a round of comment cuts costs more than the reading it saves. A comment that says
+the code does what it does not, or carries a claim the model retired, misleads the
+next reader, and is residue fileable against this section.`),
         ],
       }),
     },
