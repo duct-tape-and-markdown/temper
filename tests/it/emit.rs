@@ -4721,7 +4721,8 @@ fn a_harness_declaring_the_reference_allows_temper_explain() {
 /// A fixture SDK program declaring the reference beside a settings member, its gate hooks
 /// its guard running `TOOL`.
 const REFERENCE_COMMAND_PROGRAM: &str = r#"
-import { harness, reference } from "@dtmd/temper";
+import { harness } from "@dtmd/temper";
+import { reference } from "@dtmd/temper/patterns";
 import { gateHook, settings, tool } from "@dtmd/temper/claude-code";
 
 const bin = tool({ system: "temper-pinned" });

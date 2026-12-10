@@ -7,11 +7,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { dial, harness, reference, requirement, span, text } from "../src/index.js";
+import { dial, harness, requirement, span, text } from "../src/index.js";
 import { emit } from "../src/emit.js";
 import { gateHook, rule, settings, settingsLocal, skill, tool } from "../src/claude-code.js";
 import { COMMAND_SLOT, COMMAND_TOOL_KEY } from "../src/builtins.js";
-import { gateHooks, playbook } from "../src/patterns.js";
+import { gateHooks, playbook, reference } from "../src/patterns.js";
 
 function declared(...extra: Parameters<typeof harness>[0]["members"]) {
   return harness({

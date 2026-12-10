@@ -385,7 +385,7 @@ fn reference_program() -> String {
     );
     base.replacen(
         root_import,
-        "import { dial, dialDefaultContract, harness, reference, requirement, requirementDefaultContract } from \"@dtmd/temper\";",
+        "import { dial, dialDefaultContract, harness, requirement, requirementDefaultContract } from \"@dtmd/temper\";\nimport { reference } from \"@dtmd/temper/patterns\";",
         1,
     )
     .replacen("members: [],", "members: [...reference().members],", 1)

@@ -126,11 +126,6 @@ export { harness, rootDefaultContract } from "./assembly.js";
 // Emit's resolution vocabulary; emit itself is the pipe's (`./pipe`), never the author's.
 export type { EdgeTarget, EmbeddedTarget, ResolveOptions } from "./emit.js";
 
-// The harness reference — temper's operate skill, product text a harness declares.
-export type { ReferenceInit } from "./reference.js";
-export { reference } from "./reference.js";
-export type { Playbook } from "./playbook.js";
-
 // temper's own shipped kinds, the kind values the root exports: the dial declares how
 // this machine reads temper's gate, a tool is the one home of a command the harness
 // runs, and a requirement is a named obligation satisfies edges target — facts about

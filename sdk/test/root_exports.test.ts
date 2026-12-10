@@ -194,3 +194,19 @@ test("the package root exports no Claude Code built-in kind", async () => {
     "built-in kinds export from `@dtmd/temper/claude-code` only, never the package root",
   );
 });
+
+test("the sdk root entry exports no pattern constructor", () => {
+  const { checker, symbol } = rootModule();
+  const exported = checker.getExportsOfModule(symbol);
+  assert.ok(exported.some((e) => e.getName() === "harness"), "the walk should reach `harness` itself");
+
+  // A pattern ships from the patterns subpath alone; the root is the kernel's face.
+  const patternModules = new Set(["patterns.d.ts", "playbook.d.ts", "reference.d.ts"].map((f) => resolve(DIST_SRC, f)));
+  const leaked = exported
+    .filter((e) =>
+      (target(checker, e).getDeclarations() ?? []).some((d) => patternModules.has(resolve(d.getSourceFile().fileName))),
+    )
+    .map((e) => e.getName())
+    .sort();
+  assert.deepEqual(leaked, [], "a pattern exports from `@dtmd/temper/patterns` only, never the package root");
+});
