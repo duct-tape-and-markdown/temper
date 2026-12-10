@@ -347,6 +347,15 @@ kernel that reaches a pattern makes temper's opinion part of the engine, so a fa
 the kernel must lower or judge for a layer above it rides the member as data,
 never as an import of that layer or a branch on one of its names.
 
+The data is a mark the kernel owns, in the product-text mark's shape: the kernel
+defines it and exports it to the patterns, never from a public entry point, and a
+pattern puts it on its members, so no author can forge it. A mark may carry a pass
+emit runs over the whole harness, or a role the lock records for check to read;
+emit and check read the mark, never the pattern's name. install's lift and
+`bundle` exist to produce and ship temper's default harness, so they sit with the
+patterns and may name the reference. In the SDK the import half is decidable, so
+a test over `sdk/src`'s import specifiers holds it.
+
 Claude Code is the one provider, and this section does not hold the kernel
 neutral of it. A provider fact the kernel spells once stays where it is; one
 spelled twice is the residue "One job, one home" names, and folds into the face.
