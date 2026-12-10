@@ -21,8 +21,8 @@ emit_hash = "074b55c78f118586f15aa52018f215a738d5bbe020bf2c4a78946fab329668f0"
 [[rule]]
 name = "engineering"
 source_path = ".claude/rules/engineering.md"
-source_hash = "d37eeaeb51f4132c6ceff7cddc95dcfb8fa4ca7178de1d9c4c486d26ab4ccdb4"
-emit_hash = "d37eeaeb51f4132c6ceff7cddc95dcfb8fa4ca7178de1d9c4c486d26ab4ccdb4"
+source_hash = "27571625d30ecda6ae86d6b939bbc8a1d9ad4a56ed720f1f4a77370b7b7b2f00"
+emit_hash = "27571625d30ecda6ae86d6b939bbc8a1d9ad4a56ed720f1f4a77370b7b7b2f00"
 
 [[rule]]
 name = "public-prose"
@@ -1668,18 +1668,22 @@ rendered_chars = 506
 host = "rule:engineering"
 kind = "invariant"
 key = "provider-face"
-leaves = { held = "none", holder = "nothing.", level = "1", rule = "The provider face is data: a documented provider fact lives in the provider face, never as a literal elsewhere.", serves = ["root/requirement/engineering-standard"], tell = "a Claude Code fact spelled as a literal outside `builtin` or `builtin_kind`.", title = "The provider face is data", why = """
-The product thesis as a dependency rule: the engine is generic, and Claude Code
-is data it loads (`builtin`, `builtin_kind`: the shipped kinds and their cited
-format facts). The model (`kind`, `contract`) compiles without knowing Claude
-Code exists. A literal elsewhere is the knowledge-form of the same dependency,
-invisible to the import graph. A second provider is a new data set, never a new
-engine. The SDK mirrors the seam: `builtins` + `claude-code` are the provider
-face of the authoring layer, and `generated/` is the machine-written ts-rs
-boundary between the two languages.""" }
+leaves = { held = "none", holder = "nothing.", level = "1", rule = "Dependencies run one way: the patterns build on the provider face and the kernel, the kernel reads the face only through its tables, and the kernel never reaches a pattern.", serves = ["root/requirement/engineering-standard"], tell = "a kernel module importing a pattern, or comparing against one built-in kind's name, one Claude Code path, or one pattern member's name.", title = "Dependencies run one way", why = """
+The product thesis as a dependency rule: the engine is generic, Claude Code
+is data it loads, and the default harness is an opinion composed over both.
+In Rust the face is `builtin` and `builtin_kind`; in the SDK it is `builtins`
+and `claude-code`, the patterns are `patterns`, `playbook` and `reference`,
+and `generated/` is the machine-written ts-rs boundary. The face's tables
+(`definitions()`, `contract()`, its precedence and scope data) are how the
+kernel loads Claude Code, so a kernel that walks them stays generic over every
+kind they hold; one that names a single kind has stopped being generic. A fact the kernel must
+lower or judge for a layer above it rides the member as data, never as an import
+of that layer or a branch on one of its names. A provider literal spelled
+elsewhere is the same dependency, invisible to the import graph. A second provider
+is a new data set, and a new pattern is new SDK code; neither is a new engine.""" }
 placed_edges = []
-rendered_lines = 16
-rendered_chars = 837
+rendered_lines = 20
+rendered_chars = 1317
 
 [[declaration.nested_member]]
 host = "rule:engineering"
@@ -2896,7 +2900,7 @@ import_hash = "c146dcbd7b5244bb7d813033760f3d76d82307059e2ed2456e25570b2f83b12b"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/engineering.ts"
-import_hash = "4019742c3733202cb0552705bf71e0888748b5afa2498f55744c9eb8320f8146"
+import_hash = "43915fc9811b9f4994f0dacb19ba057c5e6e1ec851dc90605172017b74cbd97e"
 
 [[declaration.module]]
 member = "root"

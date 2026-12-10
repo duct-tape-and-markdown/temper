@@ -332,19 +332,23 @@ of a genuine multi-crate need, which no part of the tree has.
 
 **Held by:** the flat-tree pin.
 
-# The provider face is data
+# Dependencies run one way
 
-The provider face is data: a documented provider fact lives in the provider face, never as a literal elsewhere.
+Dependencies run one way: the patterns build on the provider face and the kernel, the kernel reads the face only through its tables, and the kernel never reaches a pattern.
 
-The product thesis as a dependency rule: the engine is generic, and Claude Code
-is data it loads (`builtin`, `builtin_kind`: the shipped kinds and their cited
-format facts). The model (`kind`, `contract`) compiles without knowing Claude
-Code exists. A literal elsewhere is the knowledge-form of the same dependency,
-invisible to the import graph. A second provider is a new data set, never a new
-engine. The SDK mirrors the seam: `builtins` + `claude-code` are the provider
-face of the authoring layer, and `generated/` is the machine-written ts-rs
-boundary between the two languages.
+The product thesis as a dependency rule: the engine is generic, Claude Code
+is data it loads, and the default harness is an opinion composed over both.
+In Rust the face is `builtin` and `builtin_kind`; in the SDK it is `builtins`
+and `claude-code`, the patterns are `patterns`, `playbook` and `reference`,
+and `generated/` is the machine-written ts-rs boundary. The face's tables
+(`definitions()`, `contract()`, its precedence and scope data) are how the
+kernel loads Claude Code, so a kernel that walks them stays generic over every
+kind they hold; one that names a single kind has stopped being generic. A fact the kernel must
+lower or judge for a layer above it rides the member as data, never as an import
+of that layer or a branch on one of its names. A provider literal spelled
+elsewhere is the same dependency, invisible to the import graph. A second provider
+is a new data set, and a new pattern is new SDK code; neither is a new engine.
 
-**Tell:** a Claude Code fact spelled as a literal outside `builtin` or `builtin_kind`.
+**Tell:** a kernel module importing a pattern, or comparing against one built-in kind's name, one Claude Code path, or one pattern member's name.
 
 **Held by:** nothing.
