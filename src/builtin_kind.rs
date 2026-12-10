@@ -72,6 +72,48 @@ pub const RULES_DIR: &str = "rules";
 /// (code.claude.com/docs/en/skills, retrieved 2026-07-16).
 pub const SKILLS_DIR: &str = "skills";
 
+/// A folder whose reads load the members inside it as the directory holding it: a
+/// member directly in [`folder`](Self::folder), or inside one of its
+/// [`subtrees`](Self::subtrees), is homed where the folder sits.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HomeFold {
+    /// The folded folder's name, matched at any depth.
+    pub folder: &'static str,
+    /// The subdirectories of [`folder`](Self::folder) whose trees fold too.
+    pub subtrees: &'static [FoldedSubtree],
+}
+
+/// One subdirectory of a [`HomeFold`] folder whose tree folds into the folder's home.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FoldedSubtree {
+    /// The subdirectory's name, directly under the folder.
+    pub dir: &'static str,
+    /// How many directories must sit below [`dir`](Self::dir) before a member folds:
+    /// `1` for a skill's own directory, never a document loose in `skills/`.
+    pub min_depth: usize,
+}
+
+/// The folders whose members load as the directory holding them: `.claude/` itself, a
+/// `.claude/rules/` tree at any depth, and a skill's `.claude/skills/<name>/` directory.
+pub const HOME_FOLDS: &[HomeFold] = &[HomeFold {
+    folder: CLAUDE_ROOT,
+    subtrees: &[
+        FoldedSubtree {
+            dir: RULES_DIR,
+            min_depth: 0,
+        },
+        FoldedSubtree {
+            dir: SKILLS_DIR,
+            min_depth: 1,
+        },
+    ],
+}];
+
+/// The registration a kind carries when its lock row declares neither a locus nor a
+/// registration of its own — a channel no lock label spells, keyed by kind name.
+pub const DERIVED_REGISTRATIONS: &[(&str, crate::kind::Registration)] =
+    &[(SUPPORTING_DOC, crate::kind::Registration::OnRead)];
+
 /// The memory kind's name — the documented `CLAUDE.md` surface
 /// (code.claude.com/docs/en/memory, retrieved 2026-07-20).
 pub const MEMORY: &str = "memory";

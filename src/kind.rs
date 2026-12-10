@@ -551,7 +551,7 @@ pub enum Registration {
     /// direct: a skill's supporting document enters context when the skill's body sends
     /// Claude to it (code.claude.com/docs/en/skills, "Add supporting files", retrieved
     /// 2026-11-26). Derived, never declared — no lock label spells it; the
-    /// [`SUPPORTING_DOC`](crate::builtin_kind::SUPPORTING_DOC) lift supplies it. Never provably dead on its own: whether a body
+    /// face's [`DERIVED_REGISTRATIONS`](crate::builtin_kind::DERIVED_REGISTRATIONS) supply it. Never provably dead on its own: whether a body
     /// references the member is its kind's `degree` clause, not this channel.
     OnRead,
 }
@@ -817,11 +817,12 @@ impl CustomKind {
                 )?),
                 None => None,
             },
-            registration: if row.name == crate::builtin_kind::SUPPORTING_DOC
-                && row.locus_glob.is_empty()
-                && row.registration.is_empty()
-            {
-                vec![Registration::OnRead]
+            registration: if row.locus_glob.is_empty() && row.registration.is_empty() {
+                crate::builtin_kind::DERIVED_REGISTRATIONS
+                    .iter()
+                    .filter(|(kind, _)| *kind == row.name)
+                    .map(|(_, registration)| registration.clone())
+                    .collect()
             } else {
                 row.registration
                     .iter()
@@ -1496,9 +1497,9 @@ pub struct AbsenceGate {
     pub absent: Vec<String>,
 }
 
-/// A member's **home** — the directory whose reads load it: its own directory, with a
-/// `.claude/` folder — and a `.claude/rules/` tree at any depth, and a skill's
-/// `.claude/skills/<name>/` directory — folded into the directory holding it, so
+/// A member's **home** — the directory whose reads load it: its own directory, with each
+/// of the face's [`HOME_FOLDS`](crate::builtin_kind::HOME_FOLDS) folded into the
+/// directory holding it, so
 /// `.claude/CLAUDE.md`, `CLAUDE.md`, `.claude/rules/frontend/x.md` and
 /// `.claude/skills/deploy/SKILL.md` share the harness root's (the empty path), and
 /// `apps/web/.claude/rules/x.md` is homed at `apps/web`.
@@ -1510,23 +1511,22 @@ pub struct AbsenceGate {
 pub fn member_home(harness_relative: &str) -> Option<&Path> {
     let parent = Path::new(harness_relative).parent()?;
     let folded = parent.ancestors().find(|dir| {
-        dir.file_name()
-            .is_some_and(|name| name == crate::builtin_kind::CLAUDE_ROOT)
-            && parent.strip_prefix(dir).ok().is_some_and(|rest| {
-                let mut components = rest.components().map(|c| c.as_os_str());
-                match components.next() {
-                    None => true,
-                    Some(first) if first == crate::builtin_kind::RULES_DIR => true,
-                    // A skill's own directory, never a document loose in `skills/`.
-                    Some(first) if first == crate::builtin_kind::SKILLS_DIR => {
-                        components.next().is_some()
+        crate::builtin_kind::HOME_FOLDS.iter().any(|fold| {
+            dir.file_name().is_some_and(|name| name == fold.folder)
+                && parent.strip_prefix(dir).ok().is_some_and(|rest| {
+                    let mut components = rest.components();
+                    match components.next() {
+                        None => true,
+                        Some(first) => fold.subtrees.iter().any(|subtree| {
+                            first.as_os_str() == subtree.dir
+                                && components.clone().count() >= subtree.min_depth
+                        }),
                     }
-                    Some(_) => false,
-                }
-            })
+                })
+        })
     });
     match folded {
-        Some(claude) => claude.parent(),
+        Some(folder) => folder.parent(),
         None => Some(parent),
     }
 }
