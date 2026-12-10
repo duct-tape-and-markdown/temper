@@ -42,7 +42,7 @@ id?: string,
 /**
  * The kind whose contract carries the clause. `None` has two homes, distinguished
  * by nesting rather than by a second column: inside a [`RequirementRow`]'s own
- * [`clauses`](RequirementRow::clauses) it is the requirement's set-scope demand,
+ * [`clauses`](RequirementRow::clauses) it is one of the requirement's clauses,
  * ranging over whatever kind the requirement's own row already carries; at the top
  * level it is the **root member's** clause, ranging over the whole governed forest.
  */
@@ -140,8 +140,8 @@ value_type?: Array<string>,
  */
 shape?: string, 
 /**
- * The `min-len`/`max-len`/`extent` clause's scalar bound, when the predicate
- * is one of those three.
+ * The `min-len`/`max-len`/`extent` clause's scalar bound, or a `listing`
+ * clause's budget and per-entry cap, when the predicate is one of those four.
  */
 bound?: BoundRow, 
 /**

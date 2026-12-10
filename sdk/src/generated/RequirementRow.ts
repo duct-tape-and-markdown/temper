@@ -4,11 +4,10 @@ import type { Verifier } from "./Verifier.js";
 
 /**
  * One named requirement's declaration row,
- * carrying the scalar facets plus the requirement's own **clause rows** — the
- * set-scope demands
- * the roster/graph checks range over. No facet columns: a demand's severity,
- * argument, and — for `unique`/`membership` — targeted field ride the nested
- * [`ClauseRow`], the identical row shape a kind's own floor clauses use.
+ * carrying the scalar facets plus the requirement's own **clause rows**, judged
+ * over its satisfiers. No facet columns: a clause's severity, arguments and
+ * targeted field ride the nested [`ClauseRow`], the identical row shape a kind's
+ * own floor clauses use.
  *
  * Not `Eq`: its nested [`ClauseRow`]s may carry `f64` `range` bounds.
  */
@@ -28,9 +27,9 @@ kind?: string,
  */
 required: boolean, 
 /**
- * The requirement's set-/edge-scope demands, in declaration order — a
- * `count`/`unique`/`membership`/`degree` [`ClauseRow`] per clause, each
- * carrying its own severity. Empty ⇒ no set-scope demand.
+ * The requirement's clauses, in declaration order, one [`ClauseRow`] each:
+ * any predicate admissible at the document locus and not bound to the root
+ * member. Empty ⇒ no clause.
  */
 clauses: Array<ClauseRow>, 
 /**

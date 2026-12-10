@@ -6758,7 +6758,7 @@ pub struct ClauseRow {
     pub id: Option<String>,
     /// The kind whose contract carries the clause. `None` has two homes, distinguished
     /// by nesting rather than by a second column: inside a [`RequirementRow`]'s own
-    /// [`clauses`](RequirementRow::clauses) it is the requirement's set-scope demand,
+    /// [`clauses`](RequirementRow::clauses) it is one of the requirement's clauses,
     /// ranging over whatever kind the requirement's own row already carries; at the top
     /// level it is the **root member's** clause, ranging over the whole governed forest.
     #[serde(default)]
@@ -6841,8 +6841,8 @@ pub struct ClauseRow {
     /// string column, and no read-side skew tolerance answers it.
     #[serde(default)]
     pub shape: Option<String>,
-    /// The `min-len`/`max-len`/`extent` clause's scalar bound, when the predicate
-    /// is one of those three.
+    /// The `min-len`/`max-len`/`extent` clause's scalar bound, or a `listing`
+    /// clause's budget and per-entry cap, when the predicate is one of those four.
     #[serde(default)]
     pub bound: Option<BoundRow>,
     /// The `extent` clause's declared unit (`lines`/`characters`), when the predicate is
@@ -6947,11 +6947,10 @@ pub struct CharsetRow {
 }
 
 /// One named requirement's declaration row,
-/// carrying the scalar facets plus the requirement's own **clause rows** — the
-/// set-scope demands
-/// the roster/graph checks range over. No facet columns: a demand's severity,
-/// argument, and — for `unique`/`membership` — targeted field ride the nested
-/// [`ClauseRow`], the identical row shape a kind's own floor clauses use.
+/// carrying the scalar facets plus the requirement's own **clause rows**, judged
+/// over its satisfiers. No facet columns: a clause's severity, arguments and
+/// targeted field ride the nested [`ClauseRow`], the identical row shape a kind's
+/// own floor clauses use.
 ///
 /// Not `Eq`: its nested [`ClauseRow`]s may carry `f64` `range` bounds.
 #[derive(Debug, Clone, Deserialize, PartialEq, ts_rs::TS)]
@@ -6967,9 +6966,9 @@ pub struct RequirementRow {
     /// a row read without the column inherits it, never re-decides it.
     #[serde(default = "required_by_default")]
     pub required: bool,
-    /// The requirement's set-/edge-scope demands, in declaration order — a
-    /// `count`/`unique`/`membership`/`degree` [`ClauseRow`] per clause, each
-    /// carrying its own severity. Empty ⇒ no set-scope demand.
+    /// The requirement's clauses, in declaration order, one [`ClauseRow`] each:
+    /// any predicate admissible at the document locus and not bound to the root
+    /// member. Empty ⇒ no clause.
     #[serde(default)]
     pub clauses: Vec<ClauseRow>,
     /// The typed verifier for the behavioral remainder, when declared — a
