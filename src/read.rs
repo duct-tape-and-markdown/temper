@@ -1,10 +1,8 @@
-//! The read family — one CLI verb, [`explain`], over four traversals of the
-//! requirement↔`satisfies` edge and the graph `check` already carries.
+//! The read family — one CLI verb, [`explain`], over the requirement↔`satisfies` edge
+//! and the graph `check` already carries.
 //!
-//! [`explain`] resolves its one positional target across three namespaces — member,
-//! requirement, leaf-grain address (`(explain-target-disambiguation)`, ruled
-//! 2026-07-04) — and dispatches to whichever of the four traversals below answer that
-//! species: [`why`] walks the edge **forward** (this member → the requirements it
+//! [`explain`] resolves its one positional target to a `Species` and dispatches to
+//! the narration that answers it: [`why`] walks the edge **forward** (this member → the requirements it
 //! fills → the default contract its kind binds → its resolved
 //! edges in and out); [`requirements`] walks a named requirement in **reverse** (its satisfier set
 //! and coverage state, and the blast radius a removal would strand); the **impact**
@@ -1994,8 +1992,8 @@ fn impact_leaf(
     let _ = writeln!(
         out,
         "Fallout: none — a leaf is obligation-free. Deleting or rewording it is never \
-         blocked by its citations; the citer is told (`45-governance.md`, address grain), \
-         which is the point."
+         blocked by its citations; the citer is told, at address grain, which is the \
+         point."
     );
     out.push('\n');
 
