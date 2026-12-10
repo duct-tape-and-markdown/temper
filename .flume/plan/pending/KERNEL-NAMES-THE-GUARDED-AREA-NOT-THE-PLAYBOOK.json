@@ -1,0 +1,19 @@
+{
+  "tag": "KERNEL-NAMES-THE-GUARDED-AREA-NOT-THE-PLAYBOOK",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/drift.rs", "description": "Declarations::areas doc (:6493), AreaRow doc (:7078) and the area lock family doc (:8707) call the rows \"playbook areas\"; the PatternRow example values (:7096, :7098) stand" },
+      { "path": "src/install.rs", "description": "guard docs (:1859, :2914) say \"playbook area\"; the guard's deny message (:2841) reads \"temper playbook precondition\"" },
+      { "path": "src/admissibility.rs", "description": "the precondition judge's doc (:1146) says \"each playbook area's precondition\"" },
+      { "path": "sdk/src/assembly.ts", "description": ":166 names \"a playbook precondition's guard hook\" beside the gate hooks" },
+      { "path": "sdk/src/generated/AreaRow.ts", "description": "re-blessed from the AreaRow doc via BLESS_SEAM_BINDINGS=1 cargo test --test seam_bindings_current, never by hand" },
+      { "path": "sdk/src/generated/Declarations.ts", "description": "re-blessed from the Declarations::areas doc, same command" }
+    ]
+  },
+  "summary": "Kernel prose and the guard's deny message name the guarded area the kernel's mark carries, never the playbook pattern that sets it",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Dependencies run one way" },
+  "home": "the kernel: the area rows, the guard and the precondition judge, which read the guarded-area mark and not the pattern that puts it on a member",
+  "acceptance": "rg -n -i playbook over src/drift.rs (outside PatternRow's example values and tests), src/install.rs (outside the lift and tests), src/admissibility.rs, sdk/src/assembly.ts and sdk/src/generated/ returns nothing; the guard's deny message names a guarded area; seam_bindings_current, cargo test and pnpm --dir sdk test green",
+  "notes": "Family fold at its 3rd noting (8f0857ff, 8c4db286, this sweep); no tests[] or pins[], since the section's Rust half is held by review. No test asserts the deny message text (rg \"playbook precondition\" tests/ is empty). The lift and bundle sit with the patterns and may keep naming the reference."
+}

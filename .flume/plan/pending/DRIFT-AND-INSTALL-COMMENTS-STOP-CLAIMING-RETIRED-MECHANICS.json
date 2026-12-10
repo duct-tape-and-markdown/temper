@@ -1,0 +1,15 @@
+{
+  "tag": "DRIFT-AND-INSTALL-COMMENTS-STOP-CLAIMING-RETIRED-MECHANICS",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/drift.rs", "description": ":131, :5188 and :5248 name an engine `removed` state that no outcome type carries (EmitOutcome is Emitted/Overwritten/Unchanged/Reaped/OrphanDrift/MemberReaped); :5191-5193 describe an in-place member with no lock row that install writes, a member shape neither the model nor the code carries" },
+      { "path": "src/install.rs", "description": "the module header (:24-25), :527-529 and :1724-1725 say the scaffold mints the gate hooks as `hook` member modules; harness_entry_source (:4598-4609) and :4116 say the default patterns compose them and the scaffold writes none" }
+    ]
+  },
+  "summary": "Cut or correct the drift.rs and install.rs comments that claim an engine `removed` state, a lockless in-place member, and scaffold-minted gate-hook modules",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Narration is the ladder's bottom rung" },
+  "home": "the doc comment, prose at the ladder's bottom rung, adjacent to the code it governs",
+  "acceptance": "no comment in src/drift.rs names a `removed` state or an in-place member; no comment in src/install.rs says the scaffold mints or writes gate-hook member modules, and the module header agrees with harness_entry_source's defaultPatterns() composition; cargo test green",
+  "notes": "Comment-only. First noting files, because the window changed this section's misleading-comment phrase. Shares src/drift.rs and src/install.rs with KERNEL-NAMES-THE-GUARDED-AREA-NOT-THE-PLAYBOOK; the edited lines don't overlap."
+}
