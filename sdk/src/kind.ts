@@ -15,7 +15,7 @@ import { isTextSpan, memberProse } from "./prose.js";
 import type { Capability } from "./needs.js";
 import type { RequirementValue } from "./contract.js";
 import { REQUIREMENT_KIND, ROOT_HOSTED_KINDS, TOOL_KIND, edgeLookupKey, isOneSegment, memberAddress, nestedAddress } from "./member-address.js";
-import type { EnforcementMode } from "./assembly.js";
+import type { EnforcementMode, Harness } from "./assembly.js";
 
 /** The brand {@link Remedy} keys on — unexported, so no value outside this module can carry it. */
 declare const remedy: unique symbol;
@@ -687,9 +687,32 @@ export function isProductText(member: Member): boolean {
   return PRODUCT_TEXT.has(member);
 }
 
-/** A copy of `member` with `fields` in place of its own — the product-text mark carried across. */
+/** A rewrite of the whole harness a pattern's member asks emit to run before it compiles. */
+export type HarnessPass = (harness: Harness) => Harness;
+
+/**
+ * The members carrying a {@link HarnessPass}, held by identity in the product-text mark's
+ * shape: the package root never exports {@link markHarnessPass}, so emit runs only the
+ * passes a pattern put on its members, and never learns which pattern that was.
+ */
+const HARNESS_PASS = new WeakMap<Member, HarnessPass>();
+
+/** `member`, marked to carry `pass` for emit to run over the whole harness — the patterns' call, never an author's. */
+export function markHarnessPass<M extends Member>(member: M, pass: HarnessPass): M {
+  HARNESS_PASS.set(member, pass);
+  return member;
+}
+
+/** The pass `member` carries ({@link markHarnessPass}), if any. */
+export function harnessPassOf(member: Member): HarnessPass | undefined {
+  return HARNESS_PASS.get(member);
+}
+
+/** A copy of `member` with `fields` in place of its own — its marks carried across. */
 export function withFields(member: Member, fields: Member["fields"]): Member {
   const copy: Member = { ...member, fields };
+  const pass = harnessPassOf(member);
+  if (pass !== undefined) markHarnessPass(copy, pass);
   return isProductText(member) ? markProductText(copy) : copy;
 }
 

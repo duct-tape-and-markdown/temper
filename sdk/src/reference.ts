@@ -13,7 +13,7 @@ import type { Harness } from "./assembly.js";
 import type { KindFacts, Member } from "./kind.js";
 import { COMMAND_SLOT, COMMAND_TOOL_KEY, gateHookTool, rule, settings, skill } from "./builtins.js";
 import { compareStrings, kindLocusGlobs, kindsInPlay } from "./declarations.js";
-import { isRootHosted, markProductText, withFields } from "./kind.js";
+import { harnessPassOf, isRootHosted, markHarnessPass, markProductText, withFields } from "./kind.js";
 import { memberAddress } from "./member-address.js";
 import { bash } from "./needs.js";
 import type { Playbook } from "./playbook.js";
@@ -31,9 +31,6 @@ export interface ReferenceInit {
   /** The requirements this member fills — every member's `satisfies` edge. */
   readonly satisfies?: readonly string[];
 }
-
-/** The declared references' routing rules, awaiting their paths from the harness that lists them. */
-const DECLARED_RULES = new WeakSet<Member>();
 
 /** The program's own sources — the workspace every member is authored in. */
 const SOURCE_GLOB = ".temper/**";
@@ -248,7 +245,7 @@ export function reference(init: ReferenceInit = {}): Playbook {
       ),
     }),
   });
-  DECLARED_RULES.add(routing);
+  markHarnessPass(routing, withReference);
   return { rule: routing, skill: member, topics: [], members: [routing, member] };
 }
 
@@ -305,8 +302,13 @@ function harnessPaths(harness: Harness): string[] {
   return [...new Set([SOURCE_GLOB, ...projections])].sort(compareStrings);
 }
 
+/** Whether `member` is a declared reference's routing rule — one carrying {@link withReference} as its pass. */
+function isRoutingRule(member: Member): boolean {
+  return harnessPassOf(member) === withReference;
+}
+
 /**
- * `harness` with every declared routing rule's paths derived from it — the one view emit
+ * The pass each routing rule carries for emit: `harness` with every declared routing rule's paths derived from it — the one view emit
  * compiles, so the projection and the declaration rows agree — and the rule and each
  * settings member, whose derived allow names the command, carrying the gate hooks' tool
  * for the engine to render. A harness carrying none comes back as is.
@@ -314,14 +316,14 @@ function harnessPaths(harness: Harness): string[] {
  * # Throws
  * If the gate hooks run different tool members ({@link gateCommandTool}).
  */
-export function withReference(harness: Harness): Harness {
-  if (!harness.members.some((member) => DECLARED_RULES.has(member))) return harness;
+function withReference(harness: Harness): Harness {
+  if (!harness.members.some(isRoutingRule)) return harness;
   const paths = harnessPaths(harness);
   const tool = gateCommandTool(harness);
   return {
     ...harness,
     members: harness.members.map((member) => {
-      if (DECLARED_RULES.has(member)) {
+      if (isRoutingRule(member)) {
         const routed = withFields(member, member.fields.map(([key, value]) => [key, key === "paths" ? paths : value] as const));
         return withCommandTool(routed, tool);
       }

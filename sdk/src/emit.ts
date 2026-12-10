@@ -23,7 +23,7 @@ import type {
   Member,
   ResolvedEmbeddedMemberValue,
 } from "./kind.js";
-import { composedValues, edgeTargetNames, isRootHosted, refuseAcyclicCycles, templatesOf, withEnclosingSatisfies, withResolvedValueEdges } from "./kind.js";
+import { composedValues, edgeTargetNames, harnessPassOf, isRootHosted, refuseAcyclicCycles, templatesOf, withEnclosingSatisfies, withResolvedValueEdges } from "./kind.js";
 import type { Mentionable, MentionScope, Text } from "./prose.js";
 import { checkMentions, defersToGate, isTextSpan, renderText, resolveEmbeddedLeaves } from "./prose.js";
 import { permissionUnion, withDerivedPermissions } from "./needs.js";
@@ -43,7 +43,6 @@ import {
   withGuidanceRules,
 } from "./declarations.js";
 import type { PayloadMember } from "./generated/index.js";
-import { withReference } from "./reference.js";
 import { requirement } from "./builtins.js";
 import {
   bareLookupKey,
@@ -858,8 +857,8 @@ function resolveBody(member: Member, options: ResolveOptions): string {
 }
 
 /**
- * The one declare-side refusal emit runs before it produces a byte: a
- * `satisfies` claim naming no declared requirement (a dangling join).
+ * Refuse a `satisfies` claim naming no declared requirement (a dangling join),
+ * before emit produces a byte.
  *
  * Fill enforcement — every `required` requirement has ≥1 satisfier — is the
  * engine's, not the SDK's: it lands over the composed members' `satisfies`
@@ -1271,6 +1270,15 @@ export function loadedLocalModules(): string[] {
 }
 
 /**
+ * `harness` through each distinct pass its members carry ({@link harnessPassOf}), once
+ * apiece, in the order the members first carry them.
+ */
+function withHarnessPasses(harness: Harness): Harness {
+  const passes = new Set(harness.members.flatMap((member) => harnessPassOf(member) ?? []));
+  return [...passes].reduce((current, pass) => pass(current), harness);
+}
+
+/**
  * Compile the whole face in one deterministic pass: the declaration rows and
  * every projected member's erased payload.
  * Prose resolves once (`file()` assets read in, mentions resolution-checked
@@ -1278,7 +1286,7 @@ export function loadedLocalModules(): string[] {
  * authoring is a loud failure, never a silent churn.
  */
 export function emit(program: Harness): EmitResult {
-  const harness = withDerivedPermissions(withGuidanceRules(withReference(program)));
+  const harness = withDerivedPermissions(withGuidanceRules(withHarnessPasses(program)));
   refuseBrokenSource(harness);
   refuseCoincidentNested(harness);
   const composed = composedValues(harness.members);
