@@ -1754,7 +1754,7 @@ pub struct DirectiveClassing {
     /// The member-class occurrences as resolved edges — each an observed import from
     /// one member to another, of the same [`ResolvedEdge`] type the declared-edge
     /// enumeration yields, so it enters the one resolved-edge set the graph predicates
-    /// read. Reachability closing over them is a later slice.
+    /// read.
     pub edges: Vec<ResolvedEdge>,
     /// The unbacked-pointer findings — one per occurrence resolving to nothing, keyed
     /// to the importing member. Only a **reached** member's occurrences are judged: an
@@ -2820,8 +2820,7 @@ fn ambiguous_bare_key(hosts: &[&str]) -> String {
     let carriers: Vec<String> = hosts.iter().map(|host| format!("`{host}`")).collect();
     format!(
         "a bare key {} hosts carry ({}) — a nested member's address composes through its \
-         host, so spell the whole `<host-address>/<kind>/<key>` \
-         (specs/model/representation.md, \"member\")",
+         host, so spell the whole `<host-address>/<kind>/<key>`",
         hosts.len(),
         carriers.join(", "),
     )

@@ -39,7 +39,7 @@ pub fn render_member(member: &EmbeddedMember) -> String {
     let mut blocks: Vec<String> = Vec::new();
 
     // The member's heading, anchored by its `<kind>.<key>` identity — the deep-link
-    // target a citation resolves to. `###` matches the corpus's decision-heading level.
+    // target a citation resolves to.
     blocks.push(format!(
         "<a id=\"{anchor}\"></a>\n### {kind_label}: {key}",
         anchor = member_anchor(member),

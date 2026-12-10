@@ -63,8 +63,7 @@ pub struct Clause {
     /// Optional **source** citation — the clause's provenance of taste, a URL plus
     /// retrieval date.
     /// *Preserved metadata*, not a predicate: no gate reads its content, so admitting
-    /// it neither adds nor relaxes any check. Absent ⇒ the clause is uncited (every
-    /// clause on disk today).
+    /// it neither adds nor relaxes any check. Absent ⇒ the clause is uncited.
     pub source: Option<String>,
 }
 
@@ -742,9 +741,8 @@ fn charset_from_row(row: &CharsetRow) -> Option<Charset> {
     })
 }
 
-/// Lift one lock `ClauseRow` — whichever family sourced it (a kind's own floor
-/// row, `crate::builtin`; a requirement's nested set-/edge-scope row,
-/// `crate::main`) — into its typed [`Predicate`], the full argument payload
+/// Lift one lock `ClauseRow` — a kind's own floor row or a requirement's nested
+/// set-/edge-scope row — into its typed [`Predicate`], the full argument payload
 /// (`bound`/`charset`/`keys`/`values`/`count`/`target`/`degree`) alongside
 /// `field`. `None` for a predicate key or argument shape this projection
 /// carries no column for. Decodes only the predicate: severity, guidance, and

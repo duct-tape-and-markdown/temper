@@ -4543,8 +4543,8 @@ fn fits_inline(body: &str) -> bool {
 /// for a document, a `file()` reference to the module-adjacent `<stem>.md`
 /// [`scaffold`] writes beside this module. `name` is the member's identity and
 /// `stem` its module file name, which part company only where two members share
-/// one id ([`module_stems`]). Replaces the retired own-path lift:
-/// the projected artifact is never this module's own `file()` source.
+/// one id ([`module_stems`]). The projected artifact is never this module's own
+/// `file()` source.
 ///
 /// A `body` of [`None`] is a whole-document format's member ([`read_lifted_member`]): its
 /// fields are the whole member, so the module carries no `prose:` property and imports

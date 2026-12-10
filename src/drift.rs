@@ -1254,7 +1254,7 @@ pub struct DroppedInput {
     /// The input's path, relative to the harness root.
     pub source_path: HarnessRelativePath,
     /// The member still claiming the path by path alone, whose `inputs` would restore
-    /// the fingerprint; `None` when nothing in the program names the path any more.
+    /// the fingerprint; `None` when no [`PathClaimRow`] names the path.
     pub restored_by: Option<String>,
 }
 
@@ -9027,9 +9027,7 @@ fn collections_from_array(array: &Array) -> Result<Vec<CollectionEntryRow>, RowE
 /// Lift [`NestedMemberRow`]s into typed [`crate::extract::EmbeddedMember`]s that match
 /// a given host address. Filters rows to the host's address and applies
 /// `embedded_member_from_row` to each, expanding one-layer-deep collection nesting and
-/// projecting to the typed member shape. The projection mirrors the retired fence fold:
-/// a row's flat, ordered `collections` column expands into nested members, one per
-/// entry, in order.
+/// projecting to the typed member shape.
 ///
 /// A row can only be read off the lock file, which is written by code under our
 /// control (the `emit` crate). Row data never enters from user input — the address
@@ -9051,7 +9049,7 @@ pub(crate) fn nested_members_from_rows(
 /// Lift one [`NestedMemberRow`] into its typed
 /// [`crate::extract::EmbeddedMember`]: the row's flat, ordered `collections` column expands one
 /// layer deep into nested `EmbeddedMember`s, one per entry, in the row's own
-/// order — the same one-layer shape the retired fence fold produced.
+/// order.
 fn embedded_member_from_row(row: &NestedMemberRow) -> crate::extract::EmbeddedMember {
     use crate::extract::EmbeddedMember;
     EmbeddedMember {

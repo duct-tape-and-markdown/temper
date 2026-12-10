@@ -673,7 +673,7 @@ fn gate_counted(
     // contract is, and off the same declarations the family assembles from — a run whose
     // gate and whose guard disagreed about the harness's own posture would be two gates.
     let modes = compose::modes_from_declarations(&committed)?;
-    // Empty cache for early assembly; will build a proper cache after lock_family returns.
+    // Empty cache for early assembly; the populated cache is built once `lock_family` returns.
     let empty_cache: compose::ManifestCache = BTreeMap::new();
     let compose::LockFamily {
         declarations,
@@ -986,9 +986,8 @@ fn gate_counted(
 
     // The harness-contract tier: the set predicates over the parsed roster, each
     // quantified over a requirement's opt-in selection.
-    // Runs unconditionally — the lock is the sole source of assembly facts now, so an
-    // unadopted harness's empty declarations make this tier a no-op rather than a
-    // skip.
+    // Runs unconditionally — the lock is the sole source of assembly facts, so an
+    // unadopted harness's empty declarations make this tier a no-op rather than a skip.
     let edges = assembly_edges.clone();
 
     // Cross-family coherence: a `nested_member` row of a kind no host templates is an
@@ -1013,8 +1012,7 @@ fn gate_counted(
     // `<kind>:<name>` address. The registration key is no part of the subject — a
     // `hooks.<Event>` collection is many-members-per-key by construction, so
     // three groups keyed `PostToolUse` are three legal members and only an identical
-    // (event, matcher) pair coincides — which is why the 09-03 event-keyed refusal failed
-    // the self-host gate and this one does not. Over the at-locus corpus alone: an
+    // (event, matcher) pair coincides. Over the at-locus corpus alone: an
     // embedded member's coincidence is the row-grain judge's above, and reporting it here
     // too would say one fault twice.
     let no_embedded_features = BTreeMap::new();

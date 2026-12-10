@@ -1376,7 +1376,7 @@ function rootHostedRow(member: Member): NestedMemberRow {
  * `root/<kind>/<name>`, its kind the member's own (a subkind's name, `requirement` for a
  * literal) and its string fields its leaves, so a subkind's own fields reach `check` and
  * the read verbs at leaf grain. The requirement row still carries the contract-facing
- * template (fill posture, clauses, verifier, prose); this row is the member's identity.
+ * template (`required`, clauses, verifier, prose); this row is the member's identity.
  */
 function requirementHostedRows(harness: Harness): NestedMemberRow[] {
   return [...uniqueMap(requirementEntries(harness)).entries()].map(([name, declared]) => {

@@ -91,9 +91,9 @@ pub fn selections<'a>(
 ///
 /// - **(a)** a typed requirement's `kind` names a kind `temper` models, else the
 ///   each-grain clause it sources ([`kind_narrowing_clause`]) can never hold
-///   for any satisfier — an unfillable selector, regardless of `required` (fillability
-///   itself is kind-blind now: any opt-in artifact, of any modeled kind, satisfies
-///   coverage; naming an unmodeled kind only ever breaks the *narrowing* clause).
+///   for any satisfier — an unfillable selector, regardless of `required` (any opt-in
+///   artifact of any modeled kind satisfies coverage; an unmodeled kind breaks only the
+///   *narrowing* clause).
 /// - **(b)** a `verifier` resolves: a script's path exists relative to `base_dir`,
 ///   and a telemetry verifier's every event names a documented harness event; a
 ///   review names its reader in prose and has nothing to resolve.
@@ -903,9 +903,9 @@ mod tests {
         // Kind-blindness decouples fillability from `kind`: any opt-in artifact of
         // any modeled kind satisfies coverage regardless of `required`. But the
         // each-grain `kind` clause an unmodeled `kind` sources can never hold for any
-        // real satisfier either way, so admissibility (a) no longer gates on
-        // `required` — a non-required requirement over an unmodeled kind is
-        // inadmissible exactly like a required one.
+        // real satisfier either way, so admissibility (a) ignores `required` — a
+        // non-required requirement over an unmodeled kind is inadmissible exactly
+        // like a required one.
         let req = Requirement {
             kind: Some("command".to_string()),
             ..requirement("releaser")

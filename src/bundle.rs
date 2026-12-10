@@ -130,8 +130,7 @@ pub struct BundleReport {
     pub files: Vec<PathBuf>,
     /// The name of the shipped operate-the-gate skill.
     pub skill_name: &'static str,
-    /// The hook events the bundle wires, in emit order (currently just
-    /// `SessionStart`).
+    /// The hook events the bundle wires, in emit order.
     pub hook_events: Vec<&'static str>,
 }
 

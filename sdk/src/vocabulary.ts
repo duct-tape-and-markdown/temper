@@ -136,7 +136,7 @@ export interface InvariantFields {
  * check holder is an edge to the `tool` that executes the judgment; a principle held
  * through its standards draws a `through` edge to each invariant beneath it, and
  * `remainder` names the review that holds what they leave; `held` is the species the gate
- * judges. One node type in two hosts: composed into a topic, or read off a spec
+ * judges. One node type in two hosts: composed into a rule by a standard, or read off a spec
  * document as a layout collection entry, whose sub-headings (`Rule`, `Tell`, `Holder`,
  * `Check`, `Fix`, `Serves`) name its leaves and its edges. The `fix` edge names the procedure that restores it, which is where a
  * loop learns a violation is its to fix.
@@ -307,8 +307,8 @@ export interface InvariantNode {
 }
 
 /**
- * Compose an invariant node. A topic built by `standard()` carries its `pathClaims`; a body
- * composed by hand spreads them into the hosting member's.
+ * Compose an invariant node. A `standard()` carries its `pathClaims` onto the area's rule; a
+ * body composed by hand spreads them into the hosting member's.
  *
  * # Throws
  * If a check names no `tool(...)` member, or no file it holds the invariant in, or a

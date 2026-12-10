@@ -2371,8 +2371,7 @@ fn retire_stale_builtin_rows(
 /// host declares it — a `templates` column entry, or a layout member collection's
 /// `member_kind` — and this admission/discovery seam, never a kind-fact row, is how its
 /// members enter the corpus: an embedded kind may carry a locus-optional row of its own
-/// now (its declared `guidance`/`cite`), but that row is silent on
-/// membership. Its members are the run's assembled `nested_member` rows of that kind
+/// (its declared `guidance`/`cite`), but that row is silent on membership. Its members are the run's assembled `nested_member` rows of that kind
 /// — a committed host's off the lock, a local host's derived at [`assemble_lock_family`],
 /// so a clause over it selects a local host's members and a committed host's alike — each
 /// lifted to a member whose id is the row's own `<host-address>/<kind>/<key>` address and
@@ -2417,7 +2416,7 @@ pub fn embedded_features_by_kind_with_composed(
             .collect();
     // Each declared embedded kind's members are its `nested_member` rows. A row whose
     // kind no host declares is an orphan rejected at admissibility
-    // ([`nested_member_admissibility`]), so this `get_mut` now backstops that already-loud
+    // ([`nested_member_admissibility`]), so this `get_mut` backstops that already-loud
     // unreachable state rather than swallowing a live one.
     // A malformed edge fact is `edges_from_declarations`' own load error, raised before
     // any check runs, so this read never raises the identical fault a second time.

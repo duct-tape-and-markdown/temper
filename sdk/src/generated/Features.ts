@@ -78,8 +78,8 @@ source_dir: string | null,
  * The body's format-executed directive occurrences, in document order — the
  * `at-import` `@path` targets a `directives` primitive extracts.
  * A body-derived feature like [`headings`](Features::headings)/[`sections`](Features::sections):
- * the raw occurrence strings only, resolution/classing a later slice. Empty
- * when the kind composes no `directives` primitive.
+ * the raw occurrence strings only, classed downstream. Empty when the kind
+ * composes no `directives` primitive.
  */
 directives: Array<string>, 
 /**

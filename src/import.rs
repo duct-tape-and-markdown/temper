@@ -101,11 +101,9 @@ impl<'a> Discovery<'a> {
     /// `.` + `**/CLAUDE.md`) resolves to the harness root itself rather than a
     /// `<harness>/.` spelling that no `strip_prefix` downstream matches.
     ///
-    /// The one join-and-normalize: the unit-directory fold ([`host_units`]), the locus
-    /// scan ([`discover_kind_units`]) and `compose`'s file-unit fold base each used to
-    /// pair the join with the normalize by hand — two normalizing on the spot, the third
-    /// leaving it to [`scan_locus`] — and now all three read it here. This is the only
-    /// normalize on the way into [`scan_locus`], whose other root — a host unit's
+    /// The one join-and-normalize, read by the unit-directory fold ([`host_units`]), the
+    /// locus scan ([`discover_kind_units`]) and `compose`'s file-unit fold base. This is
+    /// the only normalize on the way into [`scan_locus`], whose other root — a host unit's
     /// directory — is derived from this one ([`unit_dir`]) or from the normalized index
     /// ([`tree_index`]).
     ///

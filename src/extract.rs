@@ -184,8 +184,7 @@ pub struct Section {
 /// at body position. Surface-decidable like every other feature — the fence
 /// boundaries are the ones [`body_headings`] already tracks, so a block is never a
 /// guess. The info string is available so the embedded-member consumer can key on
-/// `member.<name>`; this generic primitive yields the raw blocks only, the TOML
-/// composition a later slice.
+/// `member.<name>`; this generic primitive yields the raw blocks only.
 #[derive(Debug, Clone, PartialEq, Eq, schemars::JsonSchema, ts_rs::TS)]
 pub struct FencedBlock {
     /// The opening fence's info string, trimmed — `sh`, `toml`, or empty for a bare
@@ -331,9 +330,7 @@ impl EmbeddedMember {
     /// leaf `<collection>.<entry>.<field>` (`rejected.baked-projection.because`). The
     /// path rides the structure the author already wrote, so it is stable under
     /// content edits — the property drift routing and `impact` stand on. Recurses
-    /// through [`members`](EmbeddedMember::members) to arbitrary depth,
-    /// though today's fold populates one
-    /// layer.
+    /// through [`members`](EmbeddedMember::members) to arbitrary depth.
     #[must_use]
     pub fn addressed_leaves(&self) -> Vec<(String, &str)> {
         let mut out = Vec::new();
@@ -429,8 +426,8 @@ pub struct Features {
     /// The body's format-executed directive occurrences, in document order — the
     /// `at-import` `@path` targets a `directives` primitive extracts.
     /// A body-derived feature like [`headings`](Features::headings)/[`sections`](Features::sections):
-    /// the raw occurrence strings only, resolution/classing a later slice. Empty
-    /// when the kind composes no `directives` primitive.
+    /// the raw occurrence strings only, classed downstream. Empty when the kind
+    /// composes no `directives` primitive.
     pub directives: Vec<String>,
     /// The body's fenced code blocks, in document order — each block's info string
     /// paired with its interior content, the feature a `fenced` primitive yields.
@@ -1193,7 +1190,7 @@ pub(crate) fn fold_file_id(base: &Path, source_file: &Path) -> Result<String, Un
 /// not execute ("Import parsing skips Markdown code spans and fenced code blocks", same
 /// retrieval), so it is skipped — the fence exclusion [`body_headings`] makes,
 /// extended to inline spans, is what keeps the extraction sound rather than a guess.
-/// Resolution/classing is a later slice; this yields the raw occurrence strings only.
+/// This yields the raw occurrence strings only; resolution and classing are the graph's.
 ///
 /// `pub(crate)` so the data-driven [`crate::kind`] `directives` primitive composes
 /// this exact reader rather than a second one that could drift.

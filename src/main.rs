@@ -143,8 +143,8 @@ enum Command {
         /// the emit fingerprints freshness stands on.
         #[arg(default_value = DEFAULT_WORKSPACE.as_str())]
         workspace: PathBuf,
-        /// Refuse network access — the CI posture.
-        /// `emit` performs no network I/O today, so this is accepted for CI parity.
+        /// Refuse network access — the CI posture. `emit` performs no network I/O, so
+        /// this is accepted for CI parity.
         #[arg(long)]
         frozen: bool,
         /// Compute and report every projection without writing a single byte — not
@@ -191,7 +191,7 @@ enum Command {
         path: PathBuf,
     },
     /// The shell-touch delivery: read a Claude Code hook payload from stdin and attach,
-    /// as `additionalContext`, each path-scoped rule a search touched that the agent's
+    /// as `additionalContext`, each path-scoped rule a search or a shell command's words touched that the agent's
     /// context does not hold. `InstructionsLoaded` and `PostCompact` payloads keep the
     /// held set. It never blocks: it always exits zero, and a payload it cannot read
     /// attaches nothing.

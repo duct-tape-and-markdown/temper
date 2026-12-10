@@ -563,7 +563,7 @@ mod tests {
         // the member it was written for. It reads at *leaf* grain instead, as the
         // `rejected` leaf of the sibling keyed `authority` — the same address, one grain
         // down, which the reader half already pins from the other side
-        // (`a_leaf_path_keeps_its_dots_and_its_deeper_slashes`).
+        // (`a_leaf_path_keeps_its_dots_and_is_one_segment`).
         let shifted = nested_address("spec:alpha", "decision", "authority/rejected");
         assert!(parse_nested_address(&shifted).is_none());
         assert_eq!(

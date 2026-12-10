@@ -143,9 +143,8 @@ mod tests {
         }
     }
 
-    /// A named requirement with the given `required` flag; `prose` is carried but
-    /// never read by the coverage check, and the fill/typing facets are absent so the
-    /// requirement is the pure opt-in-coverage form the gate ranges over.
+    /// A named requirement with the given `required` flag and no `kind`, clauses or
+    /// verifier; the coverage check never reads `prose`.
     fn requirement(name: &str, prose: Option<&str>, required: bool) -> Requirement {
         Requirement {
             name: name.to_string(),
@@ -300,8 +299,7 @@ mod tests {
     fn a_satisfies_entry_duplicated_within_one_artifact_dangles_once() {
         // One artifact repeats the same unresolvable link. The fault is the single
         // unresolvable name, so it is named ONCE — the dangling loop dedups each
-        // artifact's `satisfies` before checking, mirroring the implicit collapse the
-        // unfilled `satisfied` set already performs.
+        // artifact's `satisfies` before checking.
         let requirements = BTreeMap::new();
         let artifacts = vec![artifact("dup-skill", &["ghost", "ghost", "ghost"])];
 

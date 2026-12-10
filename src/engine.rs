@@ -1,11 +1,8 @@
 //! The generic contract engine — evaluate a [`Contract`]'s clauses over
 //! extracted [`Features`].
 //!
-//! Kills the heuristic rule
-//! registry: rules no longer live in a hardcoded `all_rules()` registry with
-//! the tool's opinions buried in `if` statements. Instead an author-declared
-//! contract (a closed set of decidable clauses) is validated by *this* one
-//! generic engine. The engine knows no artifact kind and no rule name — it reads
+//! An author-declared contract (a closed set of decidable clauses) is validated
+//! by this one generic engine. The engine knows no artifact kind and no rule name — it reads
 //! only the declared clauses and the deterministically-extracted features, so
 //! there is nowhere to hardcode an opinion.
 //!

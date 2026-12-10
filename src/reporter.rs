@@ -48,8 +48,7 @@ use serde_json::json;
 
 use crate::check::{Announcement, Diagnostic, Severity};
 
-/// Claude Code's cap on the `additionalContext` string a `SessionStart` hook may
-/// inject. The rendered verdict is truncated to fit
+/// Claude Code's cap on the `additionalContext` string a hook may inject. The rendered verdict is truncated to fit
 /// (code.claude.com/docs/en/hooks, retrieved 2026-07-20).
 pub const ADDITIONAL_CONTEXT_CAP: usize = 10_000;
 
@@ -68,7 +67,7 @@ pub enum HookEvent {
     /// The guard at the edge before a file-writing tool call ([`tool_use`]).
     PreToolUse,
     /// The guard at the edge after a shell tool call, judging the tree the call left
-    /// ([`tool_use`], and [`post_tool_use_block`] for the refusal this edge can still make).
+    /// ([`tool_use`], and [`post_tool_use_block`] for the block this edge reports).
     PostToolUse,
 }
 
@@ -124,7 +123,7 @@ pub fn tool_use(event: HookEvent, finding: &str) -> String {
     envelope(event, Some(finding))
 }
 
-/// Render a guard finding into the `PostToolUse` refusal — the payload the guard writes
+/// Render a guard finding into the `PostToolUse` block — the payload the guard writes
 /// to stdout under the `block` enforcement mode at the **post** edge of a tool call,
 /// where the write the finding indicts has already landed. A write already made cannot
 /// be denied, and this stops nothing: the `reason` frames the finding as an error and
@@ -138,7 +137,7 @@ pub fn tool_use(event: HookEvent, finding: &str) -> String {
 ///   beside the tool result, never in place of it.
 /// - Exit 0 plus this object is the intended shape — the docs' own instruction is to
 ///   pick one signal per hook, exit codes or JSON, so the guard exits zero here and lets
-///   the object refuse. Exit 2 would block whether or not the JSON parsed, and its
+///   the object carry the block. Exit 2 would block whether or not the JSON parsed, and its
 ///   message would be stderr's rather than this reason's.
 ///
 /// It carries no `hookSpecificOutput`, which is why it takes no [`HookEvent`]: the event
@@ -590,10 +589,10 @@ mod tests {
     }
 
     #[test]
-    fn the_post_edge_refusal_speaks_the_top_level_decision_pair() {
+    fn the_post_edge_block_speaks_the_top_level_decision_pair() {
         let json: serde_json::Value =
             serde_json::from_str(&post_tool_use_block("re-run `temper emit`"))
-                .expect("the refusal is valid JSON");
+                .expect("the block is valid JSON");
         assert_eq!(json["decision"], "block");
         assert_eq!(json["reason"], "re-run `temper emit`");
         // No envelope, so no event name to get wrong: this event decides through the

@@ -9,8 +9,7 @@
  * at body position. Surface-decidable like every other feature — the fence
  * boundaries are the ones [`body_headings`] already tracks, so a block is never a
  * guess. The info string is available so the embedded-member consumer can key on
- * `member.<name>`; this generic primitive yields the raw blocks only, the TOML
- * composition a later slice.
+ * `member.<name>`; this generic primitive yields the raw blocks only.
  */
 export type FencedBlock = { 
 /**

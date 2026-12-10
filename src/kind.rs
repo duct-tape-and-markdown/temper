@@ -467,8 +467,8 @@ pub enum UnitShape {
 /// declared frontmatter field they range over, never a value — the glob/description
 /// *values* stay the member's ordinary clauses. A kind declares a **set** of these
 /// ([`CustomKind::registration`]) — user invocation and description trigger are
-/// channels, not rivals (`builtins.md`, "The shipped kinds"). Inert until REACHABILITY
-/// reads the set to decide a member's world edge is live iff any one channel is.
+/// channels, not rivals: reachability reads the set, and a member's world edge is live
+/// iff any one channel is.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Registration {
     /// `always` — loaded at launch, unconditionally (a rule without `paths`;
@@ -508,8 +508,8 @@ pub enum Registration {
         /// The declared frontmatter field carrying the listing glob.
         field: String,
     },
-    /// `event(field)` — the member executes at a named lifecycle event (carried for the
-    /// future `hook` kind). The field names the declared lifecycle-event field.
+    /// `event(field)` — the member executes at a named lifecycle event (the `hook`
+    /// kind's channel). The field names the declared lifecycle-event field.
     Event {
         /// The declared frontmatter field naming the lifecycle event.
         field: String,
@@ -581,10 +581,9 @@ pub struct Template {
 
 impl CustomKind {
     /// Construct a kind's declared definition directly — the constructor a built-in
-    /// (`crate::builtin_kind`) or a future SDK-authored custom kind supplies its five
-    /// facts through. There is no file format to load it from:
-    /// every field here is plain Rust data, set by
-    /// the caller rather than parsed.
+    /// (`crate::builtin_kind`) supplies its five facts through; a lock row's declared
+    /// kind is lowered in `crate::compose`. Every field is plain Rust data, set by the
+    /// caller rather than parsed.
     #[must_use]
     pub fn new(name: impl Into<String>, governs: Governs, extraction: Extraction) -> Self {
         Self::with_locus(name, Some(governs), extraction)
@@ -1957,9 +1956,7 @@ pub enum Primitive {
     /// `fenced` — the body's fenced code blocks (`Features::fenced_blocks`), in
     /// document order, each block's info string paired with its interior content.
     /// Markdown structure, deterministically extractable like
-    /// `headings`/`sections`: the same fence boundaries, surfaced whole. Its first
-    /// consumer is the member fence — fenced extraction composed with a TOML parse;
-    /// this primitive yields the raw blocks only.
+    /// `headings`/`sections`: the same fence boundaries, surfaced whole, as raw blocks.
     Fenced,
 }
 
@@ -2073,10 +2070,9 @@ pub struct Unit {
 
 impl Extraction {
     /// Compose an extractor directly from its ordered [`Primitive`]s — the
-    /// constructor a kind's declared definition supplies (`crate::builtin_kind`, a
-    /// future SDK-authored custom kind). There is no `[[extraction]]` file grammar
-    /// to parse it from; an empty vec is the valid
-    /// vacuous extractor.
+    /// constructor a kind's declared definition supplies (`crate::builtin_kind`, a lock
+    /// row's kind lowered in `crate::compose`). An empty vec is the valid vacuous
+    /// extractor.
     #[must_use]
     pub fn new(primitives: Vec<Primitive>) -> Self {
         Self { primitives }
@@ -2132,10 +2128,8 @@ impl Extraction {
             source_dir: None,
             directives: Vec::new(),
             fenced_blocks: Vec::new(),
-            // Nested members are folded by [`CustomKind::extract`] after the primitives
-            // run — a typed layer over `fenced_blocks`, needing the kind's declared
-            // template set the primitive-only `Extraction` does not hold. Empty here on
-            // purpose.
+            // A host's embedded members are resolved off `Declarations::nested_members`
+            // by address, never by extraction.
             nested_members: Vec::new(),
             // `satisfies` is a surface edge threaded through unchanged, not a
             // composed primitive, so a custom-kind member joins coverage exactly as
