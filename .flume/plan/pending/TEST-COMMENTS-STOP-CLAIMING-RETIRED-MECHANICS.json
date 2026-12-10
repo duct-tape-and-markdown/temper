@@ -1,0 +1,22 @@
+{
+  "tag": "TEST-COMMENTS-STOP-CLAIMING-RETIRED-MECHANICS",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "tests/it/memory_gate.rs", "description": "the header (:8) says session-start imports into a scratch surface and tears it down, :63 calls the `check .` run 'import to `.temper/`, then gate', and :32-33 and :45 give memory's locus as `glob = \"CLAUDE.md\"`. But :55 says no scratch import is needed, check_two_step runs `check .` alone, and the embedded lock's memory locus_glob is [\"**/CLAUDE.md\", \"**/AGENTS.md\"]" },
+      { "path": "tests/it/cli.rs", "description": ":204-205 say the one-shot gate imports the harness into a scratch dir. check reads built-in members live off harness disk, and no scratch import runs" },
+      { "path": "tests/it/acceptance.rs", "description": "the header (:3) names a 'sidecar topology' that no src or spec carries, and :183 names a `builtin_default_contract` fallback that no fn carries (the rowless fallback is compose's default_contract_from_rows / builtin_contract)" },
+      { "path": "tests/it/settings_kind.rs", "description": "the header (:4) says settings is, 'unlike every other file kind', a container. The shipped mcp kind is a container of `.mcp.json` too (tests/it/mcp_kind.rs:108)" },
+      { "path": "tests/it/registration_locus.rs", "description": ":9 and :93 call supporting-doc the sole shipped kind with no governs locus. The embedded lock ships handler, requirement and tool without one too" },
+      { "path": "tests/it/check_cost.rs", "description": ":435 and :437 say the counted calls are made by `import_edges_from_lock`, a fn that no longer exists in src" },
+      { "path": "tests/it/requirement_roster.rs", "description": ":298-299 list every embedded built-in as agent/command/skill/rule/memory, but the embedded lock ships many more. :1024-1025 call `**/CLAUDE.md` memory's sole governed locus, but its locus_glob also carries `**/AGENTS.md`" },
+      { "path": "tests/it/session_start.rs", "description": ":129, :133 and :151-152 frame the fixture as standing in for a prior `import` and say session-start 'never re-imports'. No import step exists, and the gate reads the lock and harness disk directly" },
+      { "path": "tests/it/common/mod.rs", "description": ":1289-1292 say requirements_lock stands in for `import::run`'s scratch projection of the retired manifest. No `import::run` exists" }
+    ]
+  },
+  "summary": "Cut or correct test comments that claim a scratch import step, retired fns (import_edges_from_lock, builtin_default_contract, import::run), a sidecar topology, or stale kind facts",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Narration is the ladder's bottom rung" },
+  "home": "the doc comment, prose at the ladder's bottom rung, adjacent to the code it governs",
+  "acceptance": "no comment under tests/it names a scratch import, import::run, import_edges_from_lock, builtin_default_contract or a sidecar topology. memory's locus prose agrees with the embedded lock's locus_glob. No comment calls settings the only container, supporting-doc the only locusless kind, or agent/command/skill/rule/memory every built-in. cargo test green",
+  "notes": "Comment-only. First noting files, because the window changed this section's misleading-comment phrase. Each named line is cut or corrected in place, not rewritten: era narration beside these lines is cut-on-contact under the rust rule's exit clause, never ported."
+}
