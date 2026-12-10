@@ -2043,10 +2043,6 @@ pub struct Unit {
     /// joins coverage exactly as a skill/rule does. Empty
     /// when the lock carries none for it.
     pub satisfies: Vec<String>,
-    /// The same opt-ins as whole [`Satisfies`](crate::document::Satisfies) values,
-    /// the shape the read family (`why`/`requirements`) narrates.
-    /// Empty when the member authors none.
-    pub satisfies_clauses: Vec<crate::document::Satisfies>,
     /// Whether the kind's leniency forgave this unit's frontmatter as unparseable YAML:
     /// it loads with no fields set, so its field clauses judge nothing true of it.
     pub forgiven: bool,
@@ -2383,7 +2379,6 @@ Composed like `15-kinds.md` over `10-contracts.md`.\n\
             body: body.to_string(),
             source_path: PathBuf::from("specs/architecture/15-kinds.md"),
             satisfies: Vec::new(),
-            satisfies_clauses: Vec::new(),
         }
     }
 
@@ -2445,7 +2440,6 @@ Composed like `15-kinds.md` over `10-contracts.md`.\n\
             body: "# Demo\n".to_string(),
             source_path: PathBuf::from("skills/demo/SKILL.md"),
             satisfies: Vec::new(),
-            satisfies_clauses: Vec::new(),
         };
 
         let features = extraction.extract(&unit);
@@ -2481,7 +2475,6 @@ Composed like `15-kinds.md` over `10-contracts.md`.\n\
             body: body.to_string(),
             source_path: PathBuf::from("specs/architecture/15-kinds.md"),
             satisfies: Vec::new(),
-            satisfies_clauses: Vec::new(),
         };
         let features = extraction.extract(&unit);
         assert_eq!(features.fenced_blocks.len(), 1);
@@ -2505,7 +2498,6 @@ Composed like `15-kinds.md` over `10-contracts.md`.\n\
             body: String::new(),
             source_path: PathBuf::from("skills/demo/SKILL.md"),
             satisfies: Vec::new(),
-            satisfies_clauses: Vec::new(),
         };
         // A key the unit does not carry yields no feature — never a phantom entry.
         assert!(extraction.extract(&unit).field("license").is_none());

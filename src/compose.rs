@@ -23,7 +23,6 @@ use std::path::{Path, PathBuf};
 use crate::builtin_kind;
 use crate::contract::{self, Contract};
 use crate::dial;
-use crate::document;
 use crate::drift::{self, AssemblyFactRow, ClauseRow, KindFactRow};
 use crate::extract;
 use crate::frontmatter;
@@ -785,7 +784,6 @@ fn layout_unit(
             body: document.body,
             source_path: file.to_path_buf(),
             satisfies: Vec::new(),
-            satisfies_clauses: Vec::new(),
             forgiven,
         },
         rows,
@@ -859,7 +857,6 @@ fn read_file_unit(
                 body: source.body.clone(),
                 source_path: source.provenance.source_path.clone(),
                 satisfies: Vec::new(),
-                satisfies_clauses: Vec::new(),
                 forgiven: source.forgiven.is_some(),
             }
         }
@@ -1456,11 +1453,7 @@ fn frontmatter_fault_diagnostic(
 /// disk so the corpus can never drift from a stale copy; its `satisfies` fill edges come from the run's assembled
 /// [`drift::SatisfiesRow`] family, keyed by member id — a committed
 /// member's row off the lock, a local member's derived at
-/// [`assemble_lock_family`], so this read never re-decides which source it has. Its
-/// rationale-carrying `satisfies_clauses` mirrors it: a lock-declared row narrates as a
-/// rationale-less [`document::Satisfies`] — the lock row carries
-/// no rationale text — so `explain` can never disagree with the gate about which
-/// requirements a member fills.
+/// [`assemble_lock_family`], so this read never re-decides which source it has.
 ///
 /// Frontmatter load faults (malformed YAML, missing id field) are collected as
 /// diagnostics rather than aborting the read, so remaining members are still
@@ -1570,14 +1563,6 @@ fn resolve_kind_units(
             }
             if !unit.satisfies.contains(&row.requirement) {
                 unit.satisfies.push(row.requirement.clone());
-            }
-            if !unit
-                .satisfies_clauses
-                .iter()
-                .any(|clause| clause.requirement == row.requirement)
-            {
-                unit.satisfies_clauses
-                    .push(document::Satisfies::new(row.requirement.clone()));
             }
         }
     }

@@ -926,8 +926,7 @@ fn a_lock_declared_satisfies_row_fills_a_requirement_with_no_surface_overlay_aut
 }
 
 #[test]
-fn a_lock_declared_satisfies_row_fills_a_custom_kind_member_in_explain_with_no_fabricated_rationale()
- {
+fn a_lock_declared_satisfies_row_fills_a_custom_kind_member_in_explain_with_no_rationale_clause() {
     // The custom-kind mirror of the sibling test just above: `policy` is a custom kind (not a built-in), its one member
     // written only at its real governed locus. The lock's
     // own `declarations.satisfies` row is the sole source naming it as a filler.
@@ -977,11 +976,9 @@ fn a_lock_declared_satisfies_row_fills_a_custom_kind_member_in_explain_with_no_f
         !out.contains("It fills no requirements"),
         "explain must never disagree with gate's fill verdict, got:\n{out}"
     );
-    // No surface-authored rationale exists, so none is fabricated — the fill is
-    // narrated as present with no rationale text, never silently absent.
     assert!(
-        out.contains("no rationale authored"),
-        "the lock-declared fill carries no rationale, and none is invented, got:\n{out}"
+        !out.contains("rationale"),
+        "a fill narrates the requirement alone, with no rationale clause, got:\n{out}"
     );
 }
 

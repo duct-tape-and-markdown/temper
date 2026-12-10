@@ -13,17 +13,13 @@ use toml_edit::{Item, Value};
 pub struct Satisfies {
     /// The declared requirement this member opts into filling.
     pub requirement: String,
-    /// The rationale — never a decidable feature, so no check reads it. No lock row
-    /// carries one, so every reader today builds it `None`.
-    pub rationale: Option<String>,
 }
 
 impl Satisfies {
-    /// A `satisfies` clause naming `requirement`, with no rationale.
+    /// A `satisfies` clause naming `requirement`.
     pub fn new(requirement: impl Into<String>) -> Self {
         Self {
             requirement: requirement.into(),
-            rationale: None,
         }
     }
 }

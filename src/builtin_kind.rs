@@ -1232,10 +1232,7 @@ Body line two.\n",
         let mut member =
             crate::frontmatter::Member::from_source(&skill, &src.join("SKILL.md")).unwrap();
         // The authored representation edge — surfaced by the driver, kept out of `fields`.
-        member.satisfies = vec![crate::document::Satisfies {
-            requirement: "req.one".to_string(),
-            rationale: Some("The human why, never a decidable feature.".to_string()),
-        }];
+        member.satisfies = vec![crate::document::Satisfies::new("req.one")];
 
         // Read the extracted features off the written surface, not a typed IR.
         let unit = surface_unit(&member);
@@ -1266,7 +1263,6 @@ Body line two.\n",
         // `satisfies` is surfaced as requirement names, never as a frontmatter field.
         assert_eq!(features.satisfies, vec!["req.one"]);
         assert!(!features.has_field("satisfies"));
-        assert!(!features.has_field("rationale"));
     }
 
     #[test]

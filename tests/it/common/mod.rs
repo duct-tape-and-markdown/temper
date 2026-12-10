@@ -1328,7 +1328,6 @@ pub fn raw_unit(
         body: body.to_string(),
         source_path: PathBuf::from(source_path),
         satisfies: Vec::new(),
-        satisfies_clauses: Vec::new(),
     }
 }
 
@@ -1478,7 +1477,6 @@ pub fn surface_unit(member: &Member) -> Unit {
             .iter()
             .map(|s| s.requirement.clone())
             .collect(),
-        satisfies_clauses: member.satisfies.clone(),
     }
 }
 

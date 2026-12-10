@@ -33,7 +33,7 @@
 //! caller threads in as [`CustomMember`]s:
 //! temper's own `spec`s, or any consumer's
 //! custom kind whose member fills a requirement, carrying its
-//! [`crate::document::Satisfies`] opt-ins ([`crate::kind::Unit::satisfies_clauses`]),
+//! [`crate::document::Satisfies`] opt-ins ([`crate::kind::Unit::satisfies`]),
 //! so the roster the read family narrates agrees with the gate.
 //! Edge narration already ranges over every kind (it reads the gate's resolved edge
 //! set), so only the `satisfies` walk widens here.
@@ -94,7 +94,7 @@ struct Member {
 
 /// A custom-kind member as the read family needs it: its
 /// kind name, its id, and its `satisfies` opt-ins. The caller threads every opt-in
-/// kind's members in this way (loaded off [`crate::kind::Unit::satisfies_clauses`]) —
+/// kind's members in this way (loaded off [`crate::kind::Unit::satisfies`]) —
 /// built-in and custom alike.
 pub struct CustomMember {
     /// The custom kind's registered name (`spec`, `adr`, …) — the edge node's kind
@@ -756,8 +756,7 @@ fn narrate_pattern(pattern: &drift::PatternRow) -> String {
 }
 
 /// `explain`'s **why** strand — narrate everything that holds `member` in place: the
-/// requirements it `satisfies` (each with its authored rationale and the requirement's
-/// own `prose`), the default contract its kind binds, and its resolved edges in and out.
+/// requirements it `satisfies` (each with the requirement's own `prose`), the default contract its kind binds, and its resolved edges in and out.
 /// A read, never a
 /// gate — the caller prints this and exits zero on every input, including a name no
 /// member bears.
@@ -1673,8 +1672,7 @@ fn why_one(
         member.id, member.kind
     );
 
-    // Forward walk: the requirements this member fills, each with its authored
-    // rationale and the requirement's own `prose`.
+    // Forward walk: the requirements this member fills, each with its own `prose`.
     if member.satisfies.is_empty() {
         let _ = writeln!(
             out,
@@ -1789,21 +1787,17 @@ fn why_one(
     }
 }
 
-/// Narrate one `satisfies` link of a member's forward walk: the requirement it fills,
-/// its authored rationale, and — resolving the link — the requirement's own `prose`
+/// Narrate one `satisfies` link of a member's forward walk: the requirement it fills
+/// and — resolving the link — the requirement's own `prose`
 /// and whether it is required, or that the link dangles when no such requirement is
 /// declared (the same referential fault [`crate::coverage`] gates, surfaced as teaching).
 fn narrate_filled(out: &mut String, satisfies: &Satisfies, roster: &BTreeMap<String, Requirement>) {
-    let rationale = satisfies.rationale.as_deref().map_or_else(
-        || "no rationale authored".to_string(),
-        |r| format!("\"{r}\""),
-    );
-    let _ = writeln!(out, "  • `{}` — {rationale}", satisfies.requirement);
+    let _ = writeln!(out, "  • `{}`", satisfies.requirement);
 
     match roster.get(&satisfies.requirement) {
         Some(requirement) => {
             if let Some(prose) = &requirement.prose {
-                let _ = writeln!(out, " It means: \"{prose}\".");
+                let _ = writeln!(out, "      It means: \"{prose}\".");
             }
             let obligation = if requirement.required {
                 "It is required — at least one member must fill it."
@@ -2600,8 +2594,7 @@ fn requirements(
     )
 }
 
-/// The reverse walk over a named requirement: its satisfiers (with the rationale
-/// each authored) and the blast radius a removal would strand — the members whose
+/// The reverse walk over a named requirement: its satisfiers and the blast radius a removal would strand — the members whose
 /// `satisfies` link would dangle, and, for a `required` requirement resting on a
 /// single satisfier whose removal drops its fill count to zero, that removing that one
 /// member leaves it unfilled and fails the gate.
@@ -2645,7 +2638,7 @@ fn requirement_detail(
                  (a silent no-op the gate reports):",
                 satisfiers.len()
             );
-            for (member, _) in &satisfiers {
+            for member in &satisfiers {
                 let _ = writeln!(&mut out, "  • `{}` ({})", member.id, member.kind);
             }
         }
@@ -2674,10 +2667,8 @@ fn requirement_detail(
     let mut telemetry_strand = String::new();
     if let Some(compose::Verifier::Telemetry { events }) = &requirement.verifier {
         let member_index = build_member_index(by_kind);
-        let satisfier_ids: Vec<String> = satisfiers
-            .iter()
-            .map(|(member, _)| member.id.clone())
-            .collect();
+        let satisfier_ids: Vec<String> =
+            satisfiers.iter().map(|member| member.id.clone()).collect();
         telemetry_strand = telemetry::requirement_field(
             tap_records,
             tap_older_version,
@@ -2699,16 +2690,8 @@ fn requirement_detail(
     }
 
     let _ = writeln!(&mut out, "  Satisfied by:");
-    for (member, rationale) in &satisfiers {
-        let rationale = rationale.as_deref().map_or_else(
-            || "no rationale authored".to_string(),
-            |r| format!("\"{r}\""),
-        );
-        let _ = writeln!(
-            &mut out,
-            "    • `{}` ({}) — {rationale}",
-            member.id, member.kind
-        );
+    for member in &satisfiers {
+        let _ = writeln!(&mut out, "    • `{}` ({})", member.id, member.kind);
     }
 
     // Blast radius: removing the requirement strands every satisfier's opt-in link.
@@ -2717,7 +2700,7 @@ fn requirement_detail(
         "\n  Blast radius — removing `{name}` would strand {} `satisfies` link(s):",
         satisfiers.len()
     );
-    for (member, _) in &satisfiers {
+    for member in &satisfiers {
         let _ = writeln!(
             &mut out,
             "    • `{}` ({}) would dangle",
@@ -2728,7 +2711,7 @@ fn requirement_detail(
     // A required requirement resting on a single satisfier is load-bearing the other
     // direction only when removing *that member* drops the fill count to zero.
     let load_bearing = match satisfiers.as_slice() {
-        [(member, _)] if requirement.required => by_kind
+        [member] if requirement.required => by_kind
             .get(member.kind.as_str())
             .and_then(|features| features.iter().find(|f| f.id == member.id))
             .filter(|features| {
@@ -2757,15 +2740,13 @@ fn requirement_detail(
     out
 }
 
-/// The satisfier set of the requirement — every member whose `satisfies` opts into it,
-/// paired with its authored rationale when one is available. The rationale-carrying
-/// custom listing (`members`) is unioned with `by_kind` — the same opt-in join the
+/// The satisfier set of the requirement — every member whose `satisfies` opts into it.
+/// The custom listing (`members`) is unioned with `by_kind` — the same opt-in join the
 /// roster's own selection is built on — so a satisfier `check` counts toward coverage
 /// is never missing here just because the custom listing lags `by_kind` (a `required`
 /// requirement with a satisfier locked on disk narrating as unfilled is that
-/// drift). A `(kind, id)` the custom listing already carries (with
-/// its rationale) is not duplicated from `by_kind`, whose decidable `Features::satisfies`
-/// carries none.
+/// drift). A `(kind, id)` the custom listing already carries is not duplicated from
+/// `by_kind`.
 ///
 /// The opt-in join is the **only** filter: a requirement's `kind` facet never narrows
 /// this set (selectors do not compose). The facet sources an
@@ -2776,16 +2757,16 @@ fn satisfiers_of(
     members: &[Member],
     by_kind: &BTreeMap<&str, &[Features]>,
     requirement: &Requirement,
-) -> Vec<(Member, Option<String>)> {
-    let mut satisfiers: Vec<(Member, Option<String>)> = members
+) -> Vec<Member> {
+    let mut satisfiers: Vec<Member> = members
         .iter()
-        .filter_map(|member| {
+        .filter(|member| {
             member
                 .satisfies
                 .iter()
-                .find(|satisfies| satisfies.requirement == requirement.name)
-                .map(|satisfies| (member.clone(), satisfies.rationale.clone()))
+                .any(|satisfies| satisfies.requirement == requirement.name)
         })
+        .cloned()
         .collect();
 
     for (&kind, features_slice) in by_kind {
@@ -2793,16 +2774,13 @@ fn satisfiers_of(
             if roster::is_satisfier(&requirement.name, features)
                 && !satisfiers
                     .iter()
-                    .any(|(member, _)| member.kind == kind && member.id == features.id)
+                    .any(|member| member.kind == kind && member.id == features.id)
             {
-                satisfiers.push((
-                    Member {
-                        kind: kind.to_string(),
-                        id: features.id.clone(),
-                        satisfies: Vec::new(),
-                    },
-                    None,
-                ));
+                satisfiers.push(Member {
+                    kind: kind.to_string(),
+                    id: features.id.clone(),
+                    satisfies: Vec::new(),
+                });
             }
         }
     }
@@ -3567,7 +3545,7 @@ pub fn explain_target(
             custom_members.push(CustomMember {
                 kind: custom_kind.name.clone(),
                 id: unit.id.clone(),
-                satisfies: unit.satisfies_clauses.clone(),
+                satisfies: unit.satisfies.iter().cloned().map(Satisfies::new).collect(),
             });
         }
         custom_kinds.push((custom_kind.clone(), features.clone()));

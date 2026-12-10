@@ -170,7 +170,6 @@ impl RegistrationMember {
             body: String::new(),
             source_path: source_path.to_path_buf(),
             satisfies: Vec::new(),
-            satisfies_clauses: Vec::new(),
         }
     }
 }
@@ -275,7 +274,6 @@ impl DocumentMember {
             body: String::new(),
             source_path: self.provenance.source_path.clone(),
             satisfies: Vec::new(),
-            satisfies_clauses: Vec::new(),
         }
     }
 }

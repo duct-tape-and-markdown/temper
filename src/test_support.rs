@@ -78,7 +78,6 @@ pub(crate) fn surface_unit(member: &crate::frontmatter::Member) -> Unit {
             .iter()
             .map(|s| s.requirement.clone())
             .collect(),
-        satisfies_clauses: member.satisfies.clone(),
     }
 }
 

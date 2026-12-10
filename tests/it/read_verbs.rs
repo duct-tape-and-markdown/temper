@@ -55,9 +55,8 @@ fn req(name: &str, required: bool) -> Requirement {
 fn a_member_target_walks_why_impact_and_context() {
     // `solo` names no requirement, so it resolves unambiguously as a member and its
     // explanation carries all three member-grain traversals: why's forward walk,
-    // impact's blast radius, and context's neighborhood. `why`/`requirements` read a
-    // member's rationale off `custom`, so it is threaded there too (existence alone
-    // would resolve off `by_kind`).
+    // impact's blast radius, and context's neighborhood. It is threaded into `custom`
+    // too (existence alone would resolve off `by_kind`).
     let custom = [CustomMember {
         kind: "spec".to_string(),
         id: "solo".to_string(),
@@ -92,8 +91,7 @@ fn a_member_target_walks_why_impact_and_context() {
 fn a_requirement_target_walks_the_reverse_roster() {
     // `only-req` names no member, so it resolves unambiguously as a requirement and
     // narrates through `requirements`'s reverse walk (satisfier set, coverage, blast
-    // radius) alone. `filler` satisfies it via `custom`, so its rationale narrates
-    // (`by_kind`'s decidable `Features::satisfies` carries none).
+    // radius) alone. `filler` satisfies it via `custom`.
     let custom = [CustomMember {
         kind: "spec".to_string(),
         id: "filler".to_string(),
@@ -199,7 +197,7 @@ fn a_requirements_kind_facet_never_narrows_its_satisfier_set() {
 #[test]
 fn a_member_known_only_to_by_kind_resolves_without_a_spurious_not_found() {
     // `live` is discovered live off disk (`by_kind`) but never threaded into the
-    // rationale-carrying custom listing — a drift `main.rs`'s two-source wiring can
+    // custom listing — a drift `main.rs`'s two-source wiring can
     // produce (`by_kind`'s features resolve live off the harness root, while the
     // custom listing is populated only for non-built-in kinds). `why` must
     // resolve existence off `by_kind`, the same corpus the dispatcher's own species
@@ -234,7 +232,7 @@ fn a_requirement_satisfied_only_in_by_kind_reports_filled_agreeing_with_the_gate
     // `locked` satisfies `req` only through `by_kind` — the corpus `roster::selections`
     // (the gate) counts satisfiers from — never threaded into `custom`. `explain` must
     // report the same fill status the gate reports: filled, never unfilled, even
-    // though the custom listing carries no rationale-bearing record of it.
+    // though the custom listing carries no record of it.
     let members = [feature("locked", &["req"])];
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::from([("spec", &members[..])]);
     let roster = BTreeMap::from([("req".to_string(), req("req", true))]);
