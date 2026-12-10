@@ -1306,21 +1306,6 @@ fn a_bare_harness_lock_still_round_trips() {
     assert!(declarations.mentions.is_empty());
 }
 
-/// A `contract` declaredness marker for `kind`, or for the **root** where `kind` is
-/// `None` — the fact `emit` writes for every `expect` binding and for an authored root
-/// `contract`, riding the family's existing columns rather than a column of its own.
-fn contract_marker(kind: Option<&str>) -> AssemblyFactRow {
-    AssemblyFactRow {
-        fact: "contract".to_string(),
-        value: None,
-        from: kind.map(str::to_string),
-        field: None,
-        to: None,
-        provided: None,
-        member: None,
-    }
-}
-
 /// The `contract` assembly fact survives the writer and the reader, and it is what
 /// `compose::builtin_contract` keys the rows-or-default branch on — so `expect(kind, [])`
 /// composes a contract with no clauses where the same rowless, unmarked kind keeps its
@@ -1338,7 +1323,7 @@ fn a_declared_contract_marker_round_trips_and_empties_the_kinds_contract() {
                 &["user-invoked", "description-trigger(description)"],
             ),
         ],
-        assembly: vec![contract_marker(Some("skill"))],
+        assembly: vec![common::contract_marker(Some("skill"))],
         ..Declarations::default()
     });
     let (_harness, into) = emitted("declared-contract", &payload);

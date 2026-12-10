@@ -1249,6 +1249,20 @@ pub fn write_rule_skill_harness(
     write_skill(root, skill_name, skill_md);
 }
 
+/// The `contract` assembly fact declaring `kind`'s contract, or the root's as `None` — the
+/// marker an authored `contract: []` writes and no clause row can carry.
+pub fn contract_marker(kind: Option<&str>) -> AssemblyFactRow {
+    AssemblyFactRow {
+        fact: "contract".to_string(),
+        value: None,
+        from: kind.map(str::to_string),
+        field: None,
+        to: None,
+        provided: None,
+        member: None,
+    }
+}
+
 /// An `edge` assembly fact declaring one target kind — the lock row a
 /// `[[kind.<from>.relationships]]` table projects. A custom kind carries its declared
 /// edges only here, never on its kind-fact row, so this is the one place the gate and

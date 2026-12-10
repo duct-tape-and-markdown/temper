@@ -18,7 +18,7 @@ use std::path::Path;
 
 use temper::compose;
 use temper::contract::{Predicate, Severity};
-use temper::drift::{AssemblyFactRow, ClauseRow, CountBoundRow, Declarations};
+use temper::drift::{ClauseRow, CountBoundRow, Declarations};
 
 use crate::common;
 
@@ -302,27 +302,13 @@ fn a_lock_naming_no_root_row_falls_back_to_the_embedded_locks_root_rows() {
     );
 }
 
-/// The declared-contract marker for the root — `from` absent, that absence being what
-/// makes the fact the root's, the same discriminator a top-level clause row uses.
-fn root_contract_marker() -> AssemblyFactRow {
-    AssemblyFactRow {
-        fact: "contract".to_string(),
-        value: None,
-        from: None,
-        field: None,
-        to: None,
-        provided: None,
-        member: None,
-    }
-}
-
 #[test]
 fn an_authored_empty_root_contract_composes_no_clauses_where_silence_composes_the_default() {
     // The empty-contract rule at the root: `contract: []` and an absent `contract`
     // both write zero kind-less clause rows, so rows alone cannot tell them apart. The
     // marker is what does — and it has to, or the one array surgery an author is
     // likeliest to try reads as the silence it is the opposite of.
-    let declared = compose::root_contract(&[], &[root_contract_marker()]).unwrap();
+    let declared = compose::root_contract(&[], &[common::contract_marker(None)]).unwrap();
     assert!(
         declared.clauses.is_empty(),
         "an authored empty root contract composes no clauses, got {:#?}",
@@ -346,10 +332,7 @@ fn an_authored_empty_root_contract_composes_no_clauses_where_silence_composes_th
     // And a marker for some *kind*'s contract is not the root's: the two live in one
     // family, discriminated by `from` alone, so a kind's marker must not tip the root off
     // its default.
-    let kind_marker = AssemblyFactRow {
-        from: Some("skill".to_string()),
-        ..root_contract_marker()
-    };
+    let kind_marker = common::contract_marker(Some("skill"));
     assert_eq!(
         compose::root_contract(&[], &[kind_marker]).unwrap(),
         shipped,
