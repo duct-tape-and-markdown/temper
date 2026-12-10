@@ -88,8 +88,8 @@ emit_hash = "56f40527068b867a2ab87e93bb88f4a596b971352c3ddbcdfad1c4aeaee6ad5c"
 name = "temper"
 role = "gate-guide"
 source_path = ".claude/skills/temper/SKILL.md"
-source_hash = "9fa30eaf302239d887175c50e48501f428609faac5d69e40047edf56b8aab685"
-emit_hash = "9fa30eaf302239d887175c50e48501f428609faac5d69e40047edf56b8aab685"
+source_hash = "76cdd728ecaf5607f43bddf6140d3f46b85a93f99e1b43911f37e6c4438a4983"
+emit_hash = "76cdd728ecaf5607f43bddf6140d3f46b85a93f99e1b43911f37e6c4438a4983"
 
 [[superseded-decision]]
 name = "per-change-doc-duty"
