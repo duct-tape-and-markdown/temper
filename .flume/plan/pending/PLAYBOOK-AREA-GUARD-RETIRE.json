@@ -61,6 +61,25 @@
       "sdk/src/generated/AreaMode.ts"
     ]
   },
+  "observedFiles": [
+    ".flume/plan/notes/PLAYBOOK-AREA-GUARD-RETIRE.md",
+    "sdk/src/declarations.ts",
+    "sdk/src/generated/AreaMode.ts",
+    "sdk/src/generated/AreaRow.ts",
+    "sdk/src/generated/index.ts",
+    "sdk/src/patterns.ts",
+    "sdk/src/playbook.ts",
+    "sdk/test/playbook.test.ts",
+    "src/admissibility.rs",
+    "src/drift.rs",
+    "src/install.rs",
+    "tests/it/common/mod.rs",
+    "tests/it/install.rs",
+    "tests/it/lock_declaration_rows.rs",
+    "tests/it/precondition.rs",
+    "tests/it/seam_bindings_current.rs",
+    "sdk/src/generated/Declarations.ts"
+  ],
   "summary": "Retire the playbook's area guard attachment: PlaybookGuard, AreaRow.mode, AreaMode and guard's point/refuse verdicts; the area row carries the precondition",
   "per": {
     "path": "specs/distribution.md",
@@ -82,23 +101,5 @@
     "changes": "PlaybookGuard, AreaMode and AreaRow.mode leave the SDK and drift; temper guard no longer points or refuses an edit by area",
     "hides": "A second job for guard beside judging what check judges",
     "rejected": "Keeping guard alone as the cheap attachment: it is the one with its own lock column and kernel verdicts, so it costs most to keep"
-  },
-  "observedFiles": [
-    ".flume/plan/notes/PLAYBOOK-AREA-GUARD-RETIRE.md",
-    "sdk/src/declarations.ts",
-    "sdk/src/generated/AreaMode.ts",
-    "sdk/src/generated/AreaRow.ts",
-    "sdk/src/generated/index.ts",
-    "sdk/src/patterns.ts",
-    "sdk/src/playbook.ts",
-    "sdk/test/playbook.test.ts",
-    "src/admissibility.rs",
-    "src/drift.rs",
-    "src/install.rs",
-    "tests/it/common/mod.rs",
-    "tests/it/install.rs",
-    "tests/it/lock_declaration_rows.rs",
-    "tests/it/precondition.rs",
-    "tests/it/seam_bindings_current.rs"
-  ]
+  }
 }
