@@ -39,7 +39,7 @@
   "home": "a mark the kernel owns in sdk/src/kind.ts, in the product-text mark's shape, read by declarations.ts's areaRows",
   "acceptance": "Member carries no `area` field and the root entry point exports no GuardedArea; the playbook's precondition binding still lowers its area row byte-identically (playbook.test.ts's existing area-row assertions and the dogfood emit unchanged); a member an author builds with an `area` property lowers no area row; pnpm --dir sdk test and cargo test green",
   "tests": [
-    "sdk/test/playbook.test.ts: a member carrying its own `area` property, not the playbook's mark, lowers no area row"
+    "a member carrying its own area property, not the playbook's mark, lowers no area row"
   ],
   "pins": [],
   "laneTests": [],
