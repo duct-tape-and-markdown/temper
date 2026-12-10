@@ -17,8 +17,16 @@
         "description": "the emit-owned lock row reader carries the role column"
       },
       {
-        "path": "sdk/src/declarations.ts",
-        "description": "lower the role mark into the member's lock row"
+        "path": "sdk/src/emit.ts",
+        "description": "lower the role mark into the member's emit-owned lock row"
+      },
+      {
+        "path": "sdk/src/generated/PayloadMember.ts",
+        "description": "re-blessed seam binding if the payload row gains the role"
+      },
+      {
+        "path": "examples/base-harness/.temper/lock.toml",
+        "description": "committed lock re-emitted with the role recorded"
       },
       {
         "path": "sdk/src/kind.ts",
@@ -47,7 +55,7 @@
   ],
   "pins": [],
   "laneTests": [],
-  "notes": "Ruled in 5de3c4ee (option a for check). install's lift and bundle keep naming the reference (option b). Shares sdk/src/kind.ts and sdk/src/reference.ts with EMIT-RUNS-THE-REFERENCE-PASS-THROUGH-A-KERNEL-MARK, so the two serialize. A row change moves declarations.ts, the Rust reader and src/builtin_lock.toml together (sdk rule).",
+  "notes": "Ruled in 5de3c4ee (option a for check); install's lift and bundle keep naming the reference. The pass mark has landed in sdk/src/kind.ts (markHarnessPass): the role mark sits beside it. The tests[] line's file must build at the base: drive the existing pub check::declared_temper_skill over a lock string carrying a `temper` skill row with no role, never a new symbol import (prior attempt went base-silent on that).",
   "observedFiles": [
     ".flume/plan/notes/CHECK-FINDS-THE-REFERENCE-SKILL-BY-A-LOCK-RECORDED-ROLE.md",
     "examples/base-harness/.temper/lock.toml",
