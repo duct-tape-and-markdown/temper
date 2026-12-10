@@ -1979,20 +1979,6 @@ impl DirectiveSyntax {
 }
 
 impl Primitive {
-    /// This primitive's vocabulary name, as a diagnostic reports it.
-    #[must_use]
-    pub fn key(&self) -> &'static str {
-        match self {
-            Primitive::Field { .. } => "field",
-            Primitive::Headings => "headings",
-            Primitive::Sections => "sections",
-            Primitive::LineCount => "line_count",
-            Primitive::Placement => "placement",
-            Primitive::Directives { .. } => "directives",
-            Primitive::Fenced => "fenced",
-        }
-    }
-
     /// Apply this primitive to `unit`, folding its one feature into `features`.
     /// Deterministic and side-effect-free over the surface, so the composed
     /// extractor is too.

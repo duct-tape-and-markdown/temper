@@ -2600,7 +2600,7 @@ fn guarded_layout_loci(declarations: &drift::Declarations) -> miette::Result<Gua
 /// and — where the clause binds over a represented harness — the lock and the clause
 /// `check`'s judge reads, so a pending layout document is judged by
 /// [`drift::undeclared_layout_members_from_doc`] itself and speaks its words.
-pub struct LayoutGuard<'doc> {
+struct LayoutGuard<'doc> {
     /// The run's tree index owner, read where a hosted child's placement needs its host units.
     disc: &'doc import::Discovery<'doc>,
     /// The layout loci a pending write is tested against.
@@ -2619,7 +2619,7 @@ impl<'doc> LayoutGuard<'doc> {
     /// # Errors
     ///
     /// As [`guarded_layout_loci`], plus the clause-row error a corrupt root clause raises.
-    pub fn read(
+    fn read(
         disc: &'doc import::Discovery<'doc>,
         workspace_dir: &Path,
         doc: &'doc DocumentMut,
@@ -2747,7 +2747,7 @@ pub struct GuardDecision {
 /// mode vocabulary, split by where it goes: `note` defers it out-of-band ([`GuardVerdict::Note`]), `warn` surfaces it in-band
 /// ([`GuardVerdict::Warn`]), `block` denies the call ([`GuardVerdict::Block`]).
 #[must_use]
-pub fn guard(
+fn guard(
     payload: &JsonValue,
     modes: &EnforcementModes,
     root: &Path,
