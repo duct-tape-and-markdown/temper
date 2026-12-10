@@ -1,0 +1,27 @@
+{
+  "tag": "GUARDED-AREA-RIDES-A-KERNEL-MARK",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/kind.ts", "description": "Member.area (:668-669) and the GuardedArea type (:745-749) leave the public Member shape; the binding becomes a kernel-owned WeakMap mark beside ROLES/HARNESS_PASS (markGuardedArea/guardedAreaOf), carried across withFields as the other marks are" },
+      { "path": "sdk/src/playbook.ts", "description": "the precondition binding (:574) marks the member through markGuardedArea instead of spreading an `area` field onto it" },
+      { "path": "sdk/src/declarations.ts", "description": "areaRows (:1830-1845) reads guardedAreaOf(member), never a member field; its doc stops naming the playbook" },
+      { "path": "sdk/src/index.ts", "description": "the root export of GuardedArea (:106) goes: the mark is exported to patterns, never from the public entry point" },
+      { "path": "sdk/test/playbook.test.ts", "description": "the forged-area test below, beside the existing area-row test (:239)" }
+    ]
+  },
+  "summary": "Carry a playbook member's guarded area as a kernel-owned mark, not a public `Member.area` field an author can forge and the lock's area rows then lower",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Dependencies run one way" },
+  "home": "a mark the kernel owns in sdk/src/kind.ts, in the product-text mark's shape, read by declarations.ts's areaRows",
+  "acceptance": "Member carries no `area` field and the root entry point exports no GuardedArea; the playbook's precondition binding still lowers its area row byte-identically (playbook.test.ts's existing area-row assertions and the dogfood emit unchanged); a member an author builds with an `area` property lowers no area row; pnpm --dir sdk test and cargo test green",
+  "tests": [
+    "sdk/test/playbook.test.ts: a member carrying its own `area` property, not the playbook's mark, lowers no area row"
+  ],
+  "interface": {
+    "changes": "GuardedArea and Member.area leave the public SDK surface; markGuardedArea/guardedAreaOf join the kernel's pattern-only exports",
+    "hides": "the area binding, which an author could otherwise forge onto any member and so mint an area row the guard enforces",
+    "rejected": "keep the public field (the shape 22eb62d7 shipped, before the section ruled facts for a layer above ride a kernel-owned mark)"
+  },
+  "contractTouching": false,
+  "notes": "The section's mark clause landed after 22eb62d7 put `area` on Member; 5de3c4ee then moved the roles onto ROLES, and this is the one fact still riding a public field. The test builds the forged member with a cast so it loads at the base, where the field is honored and the row lowers. Wire shape (AreaRow) is unchanged, so no Rust or builtin_lock edit."
+}
