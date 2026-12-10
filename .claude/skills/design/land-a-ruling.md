@@ -13,7 +13,7 @@
    you are about to commit; a point the text omits never ships.
 4. Write the ruling into the spec section it governs, in the present tense: the
    rule, the failure it prevents, and any rejected alternative that still
-   binds. The story stays out of the spec. A ruling that changes a parked thread updates its ledger entry.
+   binds. The story stays out of the spec. A ruling that changes a parked thread updates its board entry.
 5. Delete the question file in the same commit, between plan ticks (check
    `pnpm flume status` and the loop log for a running plan slice).
 6. Run `cargo run -- check .`, commit one ruling as `specs: …` with the why
