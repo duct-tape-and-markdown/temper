@@ -88,7 +88,7 @@ export const declaration = {
         when: "afterMerge",
         command: "cargo clippy -j 4 --all-targets -- -D warnings -D clippy::todo -D clippy::unimplemented",
       },
-      { kind: "shell", when: "afterMerge", command: "cargo test -j 4 --no-fail-fast -- --test-threads=4" },
+      { kind: "shell", when: "afterMerge", command: "cargo test -j 4 --no-fail-fast" },
       { kind: "shell", when: "afterMerge", command: "pnpm --dir sdk test" },
       // The dogfood still compiles and emits under this change: an SDK change that
       // breaks the program reverts here instead of surfacing at the next hand re-emit.
