@@ -4,6 +4,7 @@ version = "0.0.36"
 edition = "2024"
 description = "A type system for the documents that program agents: check a Claude Code harness against a declared contract, and author it as a typed program."
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/duct-tape-and-markdown/temper"
 readme = "README.md"
 keywords = ["claude", "claude-code", "harness", "skills", "linter"]
 categories = ["command-line-utilities", "development-tools"]

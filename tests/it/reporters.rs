@@ -136,6 +136,21 @@ fn sarif_is_valid_json_with_the_temper_driver_and_one_result_per_diagnostic() {
 }
 
 #[test]
+fn the_sarif_driver_information_uri_is_the_package_repository() {
+    let repository = env!("CARGO_PKG_REPOSITORY");
+    assert!(
+        !repository.is_empty(),
+        "the package manifest names its repository"
+    );
+    let log: serde_json::Value =
+        serde_json::from_str(&reporter::sarif(&[], &Announcement::default())).unwrap();
+    assert_eq!(
+        log["runs"][0]["tool"]["driver"]["informationUri"], repository,
+        "the SARIF driver links the tool to the project repository"
+    );
+}
+
+#[test]
 fn both_reporters_are_pure_presentations_of_the_diagnostic_set() {
     // An empty diagnostic set: github emits nothing, and sarif is still a valid
     // one-run log with an empty results array — neither invents a finding.

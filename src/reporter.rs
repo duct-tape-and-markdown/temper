@@ -389,7 +389,7 @@ pub fn sarif(diagnostics: &[Diagnostic], announcement: &Announcement) -> String 
         "tool": {
             "driver": {
                 "name": "temper",
-                "informationUri": "https://github.com/temper",
+                "informationUri": env!("CARGO_PKG_REPOSITORY"),
                 "version": crate::VERSION,
     }
         },
