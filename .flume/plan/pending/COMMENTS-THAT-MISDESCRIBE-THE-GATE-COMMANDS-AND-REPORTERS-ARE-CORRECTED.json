@@ -1,0 +1,23 @@
+{
+  "tag": "COMMENTS-THAT-MISDESCRIBE-THE-GATE-COMMANDS-AND-REPORTERS-ARE-CORRECTED",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/install.rs", "description": "SESSION_START_COMMAND (:154), GUARD_COMMAND (:209), render_gate_command (:300), render_observer_command (:438), session_start_group (:3770) call a shell program `exec-form`" },
+      { "path": "src/bundle.rs", "description": "module header (:13-14) and hooks_manifest (:236-237) call the bundled hook command `exec-form`" },
+      { "path": "tests/it/bundle.rs", "description": "comment at :60 repeats `exec-form`" },
+      { "path": "src/reporter.rs", "description": "header (:13) names a `claude-session-start` reporter; session_start (:165-169) and context (:182-183) say a clean harness yields the quiet envelope, but any disclosure note makes it speak" },
+      { "path": "src/main.rs", "description": "Reporter::SessionStart help (:280) names `claude-session-start`; Bundle help (:226-228) claims embedded built-in kinds; guard arm (:440-443) claims a lockless harness binds every `.claude/` write" },
+      { "path": "src/gate.rs", "description": "install self-verify comment (:1484-1486) says the session-start reporter ignores warn severity" },
+      { "path": "src/builtin_lock.rs", "description": "test comment (:74) says seven root rows over an eight-label list" },
+      { "path": "src/glob.rs", "description": "compile_glob comment (:32) calls the thread-local memo process-lifetime" },
+      { "path": "src/test_support.rs", "description": "skill_kind (:17-21) claims to match the real skill schema; the built-in skill declares five keys, including disable-model-invocation and user-invocable" },
+      { "path": "src/import.rs", "description": "discover_builtin (:278-283) gives the skill and rule loci as `.claude/skills`+`*/SKILL.md` and flat `.claude/rules`+`*.md`; the loci are `**/.claude/skills/*/SKILL.md` and `**/.claude/rules/**/*.md` from root `.`" }
+    ]
+  },
+  "summary": "Correct or cut the comments and clap help lines that say the code does what it does not: shell gate commands called exec-form, a retired reporter name, and seven more",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Narration is the ladder's bottom rung" },
+  "home": "the doc comment, prose at the ladder's bottom rung, adjacent to the code it governs",
+  "acceptance": "every listed comment states what its code does or is cut; no `exec-form` or `claude-session-start` remains under src/ or tests/; cargo test green",
+  "notes": "Verified 2026-12-10 against code: the gate commands are `cd ...; command -v ...` shell programs; the reporter value is `session-start`; reporter::context returns Some whenever a Note stands; bundle::run writes plugin.json, marketplace.json, SKILL.md and hooks.json only; install::guard allows every write when targets is None (:2767); reporter::context renders Warn per clause (:241-258)."
+}
