@@ -2974,10 +2974,10 @@ pub fn with_when_bodies(clauses: &[contract::Clause]) -> impl Iterator<Item = &c
     })
 }
 
-/// The shipped clauses a declared contract leaves out: each of `shipped` that no clause
-/// in force (a `when` body's included) is [`same_clause`] as. Empty for an owner on the
-/// shipped default. `check`'s announcement of a declared contract reads it too
-/// (CHECK-ANNOUNCES-LEFT-OUT-SHIPPED-CLAUSES).
+/// The shipped clauses a declared contract leaves out: each of `shipped` whose id no
+/// clause in force (a `when` body's included) carries. A shipped clause restated at its
+/// id under another severity or other parameters is tuned, not left out — the diff shows
+/// a tuning. Empty for an owner on the shipped default.
 #[must_use]
 pub fn left_out_shipped_clauses<'a>(
     shipped: &'a [contract::Clause],
@@ -2985,8 +2985,51 @@ pub fn left_out_shipped_clauses<'a>(
 ) -> Vec<&'a contract::Clause> {
     shipped
         .iter()
-        .filter(|clause| !with_when_bodies(in_force).any(|kept| same_clause(clause, kept)))
+        .filter(|clause| !with_when_bodies(in_force).any(|kept| kept.label == clause.label))
         .collect()
+}
+
+/// The address of every shipped clause a declared contract leaves out, owner by owner:
+/// the root's first, then each kind's in `kinds` order. Only an owner whose contract the
+/// lock declares ([`contract_declared`]) is read — an undeclared one runs the shipped
+/// contract whole — and each owner is diffed against its own shipped contract, so a
+/// base kind's drop is named once, under the base.
+///
+/// # Errors
+///
+/// Propagates the clause-lift errors contract resolution raises.
+pub fn declared_left_out_clauses<'a>(
+    declarations: &drift::Declarations,
+    builtin_defs: &BTreeMap<String, CustomKind>,
+    kinds: impl IntoIterator<Item = &'a str>,
+) -> miette::Result<Vec<String>> {
+    let declared = |owner: Option<&str>| {
+        contract_declared(&declarations.assembly, &declarations.clauses, owner)
+    };
+    let mut addresses = Vec::new();
+    let mut name = |shipped: &[contract::Clause], in_force: &[contract::Clause]| {
+        addresses.extend(
+            left_out_shipped_clauses(shipped, in_force)
+                .into_iter()
+                .map(|clause| clause.label.clone()),
+        );
+    };
+    if declared(None) {
+        name(
+            &crate::builtin::root_contract().clauses,
+            &root_contract_from_rows(&declarations.clauses)?.clauses,
+        );
+    }
+    for kind in kinds {
+        let Some(shipped) = crate::builtin::contract(kind).filter(|_| declared(Some(kind))) else {
+            continue;
+        };
+        name(
+            &shipped.clauses,
+            &kind_contract(declarations, builtin_defs, kind)?.clauses,
+        );
+    }
+    Ok(addresses)
 }
 
 /// Whether `kind` is `base` or one of its subkinds, at any depth — the test a by-kind

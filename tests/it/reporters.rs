@@ -720,3 +720,107 @@ fn the_map_pointer_rides_only_beside_a_finding() {
     );
     assert!(announcement.skill_pointer(&diagnostic_set()).is_some());
 }
+
+// --- The announcement: shipped clauses a declared contract leaves out --------
+
+/// A harness whose lock declares the `skill` contract as `[]` — declared, restating no
+/// shipped clause — beside one clean skill, with the addresses that declaration drops.
+fn skill_contract_left_empty(slug: &str) -> (std::path::PathBuf, Vec<String>) {
+    let harness = common::tmpdir(slug);
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
+    common::write_lock(
+        &harness,
+        Declarations {
+            assembly: vec![common::contract_marker(Some("skill"))],
+            ..Declarations::default()
+        },
+        Vec::new(),
+    );
+    let shipped: Vec<String> = temper::builtin::contract("skill")
+        .expect("temper ships a skill contract")
+        .clauses
+        .into_iter()
+        .map(|clause| clause.label)
+        .collect();
+    assert!(
+        !shipped.is_empty(),
+        "the shipped skill contract has clauses"
+    );
+    (harness, shipped)
+}
+
+#[test]
+fn check_announces_each_shipped_clause_a_declared_kind_contract_leaves_out() {
+    let (harness, shipped) = skill_contract_left_empty("left-out-kind");
+
+    let github = common::check_harness_in(&harness, Some("github"));
+    let announced = github.announcements().join("\n");
+    let terminal = strip_ansi(&common::check_harness_in(&harness, None).output);
+    let session = common::check_harness_in(&harness, Some("session-start"));
+    let context: serde_json::Value = serde_json::from_str(session.stdout.trim())
+        .expect("the session-start reporter prints one JSON payload");
+    let context = context["hookSpecificOutput"]["additionalContext"]
+        .as_str()
+        .expect("an announced run carries additionalContext");
+
+    for address in &shipped {
+        let line = format!("left-out shipped clause: {address}");
+        assert!(
+            announced.contains(&line),
+            "github names `{address}`, got:\n{announced}"
+        );
+        assert!(
+            terminal.contains(&line),
+            "the terminal names `{address}`, got:\n{terminal}"
+        );
+        assert!(
+            context.contains(&line),
+            "session-start names `{address}`, got:\n{context}"
+        );
+    }
+    assert!(
+        github
+            .findings()
+            .iter()
+            .all(|line| !line.contains("left-out")),
+        "a dropped clause is an announcement, never a finding, got:\n{}",
+        github.output
+    );
+}
+
+#[test]
+fn the_sarif_report_lists_the_shipped_clauses_a_declared_contract_leaves_out() {
+    let (harness, shipped) = skill_contract_left_empty("left-out-sarif");
+
+    let run = common::check_harness_in(&harness, Some("sarif"));
+    let log: serde_json::Value =
+        serde_json::from_str(run.stdout.trim()).expect("the SARIF log is valid JSON");
+    let listed: Vec<&str> = log["runs"][0]["properties"]["leftOutClauses"]
+        .as_array()
+        .expect("the run's properties carry the left-out family")
+        .iter()
+        .filter_map(serde_json::Value::as_str)
+        .collect();
+    for address in &shipped {
+        assert!(
+            listed.contains(&address.as_str()),
+            "SARIF lists `{address}`, got: {listed:?}"
+        );
+    }
+}
+
+#[test]
+fn check_announces_no_left_out_clause_for_a_kind_whose_contract_is_not_declared() {
+    // The same harness with the marker absent: silence, so the shipped contract applies
+    // whole and nothing is dropped.
+    let harness = common::tmpdir("left-out-undeclared");
+    common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
+    common::write_lock(&harness, Declarations::default(), Vec::new());
+
+    let run = common::check_harness_in(&harness, None);
+    assert!(
+        !run.output.contains("left-out shipped clause"),
+        "an undeclared contract drops nothing, got:\n{}",
+        run.output
+    );
+}

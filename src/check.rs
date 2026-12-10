@@ -304,8 +304,9 @@ impl miette::Diagnostic for Diagnostic {
 
 /// What judged a run beyond the committed harness the invocation named — the three
 /// uncommitted-or-joined families, plus the harness root when that is not the path the
-/// invocation gave. Named so a verdict can never rest on something content review never
-/// saw, nor on a tree other than the one it was asked about, without saying so.
+/// invocation gave — and what temper ships that the committed harness left out. Named so
+/// a verdict can never rest on something content review never saw, nor on a tree other
+/// than the one it was asked about, nor lack a shipped clause, without saying so.
 ///
 /// Assembled once by the gate and rendered by every reporter. Empty is the ordinary case:
 /// a harness with no local member, no dial entry that reached a clause, and no joined
@@ -318,6 +319,10 @@ pub struct Announcement {
     /// came from a tree the argument never spelled. `None` is the ordinary case: the
     /// path given *is* the root read, and a root nobody re-rooted is nothing to say.
     pub harness_root: Option<String>,
+    /// Every shipped clause a declared kind or root contract leaves out, by its address
+    /// ([`crate::compose::left_out_shipped_clauses`]): dropping one is the author's call,
+    /// so it is said here rather than reported as a finding.
+    pub left_out_clauses: Vec<String>,
     /// Every active local member, by the `<kind>:<id>` address its findings name it by.
     pub local_members: Vec<String>,
     /// Every clause the dial re-weighed, by the address the dial entry spelled. An entry
@@ -362,6 +367,9 @@ pub fn declared_temper_skill(lock: &toml_edit::DocumentMut) -> Option<String> {
 /// The family label of the announced [`Announcement::harness_root`].
 const HARNESS_ROOT: &str = "harness root";
 
+/// The family label of an announced [`Announcement::left_out_clauses`] entry.
+const LEFT_OUT_CLAUSE: &str = "left-out shipped clause";
+
 /// The family label of an announced [`Announcement::local_members`] entry.
 const LOCAL_MEMBER: &str = "local member";
 
@@ -372,14 +380,15 @@ const DIALED_CLAUSE: &str = "dialed clause";
 const JOINED_LOCK: &str = "joined lock";
 
 /// The sentence that leads a rendered announcement.
-const ANNOUNCEMENT_HEADING: &str =
-    "judged this run by more than the committed harness the invocation named:";
+const ANNOUNCEMENT_HEADING: &str = "judged this run by more than the committed harness the \
+     invocation named, or without a clause temper ships:";
 
 impl Announcement {
     /// Whether nothing was announced — the run was judged by the committed harness alone.
     #[must_use]
     pub fn is_empty(&self) -> bool {
         self.harness_root.is_none()
+            && self.left_out_clauses.is_empty()
             && self.local_members.is_empty()
             && self.dialed_clauses.is_empty()
             && self.joined_locks.is_empty()
@@ -387,8 +396,8 @@ impl Announcement {
 
     /// Every announcement as a `(family, name)` pair: the resolved root first — not a
     /// layer, but the tree every line under it was read from — then layer-stack order,
-    /// the members this machine holds, the clauses its dial re-weighed, and the locks the
-    /// invocation joined on top. The one vocabulary every reporter names these by — each
+    /// the shipped clauses the committed contracts left out, the members this machine
+    /// holds, the clauses its dial re-weighed, and the locks the invocation joined on top. The one vocabulary every reporter names these by — each
     /// reporter chooses the envelope, never the words.
     #[must_use]
     pub fn entries(&self) -> Vec<(&'static str, &str)> {
@@ -397,6 +406,7 @@ impl Announcement {
             .map(|root| (HARNESS_ROOT, root.as_str()))
             .chain(
                 [
+                    (LEFT_OUT_CLAUSE, &self.left_out_clauses),
                     (LOCAL_MEMBER, &self.local_members),
                     (DIALED_CLAUSE, &self.dialed_clauses),
                     (JOINED_LOCK, &self.joined_locks),
@@ -535,6 +545,7 @@ mod tests {
     fn render_leads_with_the_announced_inputs() {
         let announcement = Announcement {
             harness_root: Some("/repo".to_string()),
+            left_out_clauses: vec!["skill.allowed-chars.name".to_string()],
             local_members: vec!["dial:workstation".to_string()],
             dialed_clauses: vec!["skill.extent".to_string()],
             joined_locks: vec!["/org/lock.toml".to_string()],
@@ -550,6 +561,7 @@ mod tests {
                 .nth(1)
                 .is_some_and(|line| line.trim() == "harness root: /repo")
         );
+        assert!(rendered.contains("left-out shipped clause: skill.allowed-chars.name"));
         assert!(rendered.contains("local member: dial:workstation"));
         assert!(rendered.contains("dialed clause: skill.extent"));
         assert!(rendered.contains("joined lock: /org/lock.toml"));
@@ -571,6 +583,10 @@ mod tests {
             },
             Announcement {
                 dialed_clauses: vec!["skill.extent".to_string()],
+                ..Default::default()
+            },
+            Announcement {
+                left_out_clauses: vec!["skill.extent".to_string()],
                 ..Default::default()
             },
             Announcement {

@@ -739,3 +739,39 @@ fn the_shipped_root_and_requirement_contracts_are_admitted() {
         );
     }
 }
+
+#[test]
+fn check_announces_each_shipped_root_clause_a_declared_root_contract_leaves_out() {
+    // `contract: []` at the root: declared, restating nothing, so every shipped root
+    // clause is dropped — the author's call, said beside the verdict and never a finding.
+    let root = dead_registration_harness("root-left-out");
+    common::write_lock(
+        &root,
+        Declarations {
+            assembly: vec![common::contract_marker(None)],
+            ..Declarations::default()
+        },
+        Vec::new(),
+    );
+    let shipped: Vec<String> = temper::builtin::root_contract()
+        .clauses
+        .into_iter()
+        .map(|clause| clause.label)
+        .collect();
+    assert!(!shipped.is_empty(), "the shipped root contract has clauses");
+
+    let run = common::check_harness_in(&root, Some("github"));
+    let announced = run.announcements().join("\n");
+    for address in &shipped {
+        assert!(
+            announced.contains(&format!("left-out shipped clause: {address}")),
+            "the declared root contract drops `{address}`, so the run says so, \
+             got:\n{announced}"
+        );
+    }
+    assert!(
+        run.findings().iter().all(|line| !line.contains("left-out")),
+        "a dropped clause is an announcement, never a finding, got:\n{}",
+        run.output
+    );
+}

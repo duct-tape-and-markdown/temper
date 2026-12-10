@@ -229,19 +229,21 @@ fn builtin_skill_declared_rows_are_the_whole_contract() {
         Vec::new(),
     );
 
-    let run = common::check_in(&corpus, &[], None);
+    let run = common::check_in(&corpus, &[], Some("github"));
+    let findings = run.findings().join("\n");
     assert!(
-        run.output.contains("enum") && run.output.contains("anthropic"),
+        findings.contains("enum") && findings.contains("anthropic"),
         "the appended enum clause must fire on the member's `tier`, got:\n{}",
         run.output
     );
+    // The omitted defaults are announced as left out, never reported as findings.
     assert!(
-        !run.output.contains("deny"),
+        !findings.contains("deny"),
         "the omitted `deny(name)` default must not gate — `anthropic` passes, got:\n{}",
         run.output
     );
     assert!(
-        !run.output.contains("forbidden-keys"),
+        !findings.contains("forbidden-keys"),
         "the omitted `forbidden-keys` default must not gate — the `globs` key passes, got:\n{}",
         run.output
     );

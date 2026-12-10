@@ -217,8 +217,8 @@ fn context(diagnostics: &[Diagnostic], announcement: &Announcement) -> Option<St
     }
     if !announcement.is_empty() {
         // "temper judged this run by more than the committed harness the invocation
-        // named:" — the heading is written to take a subject, so the block reads as a
-        // sentence to the agent this lands in front of.
+        // named, or without a clause temper ships:" — the heading is written to take a
+        // subject, so the block reads as a sentence to the agent this lands in front of.
         out.push_str("temper ");
         out.push_str(announcement.render().trim_end());
         out.push_str("\n\n");
@@ -396,6 +396,7 @@ pub fn sarif(diagnostics: &[Diagnostic], announcement: &Announcement) -> String 
     });
     if !announcement.is_empty() {
         let mut properties = json!({
+            "leftOutClauses": announcement.left_out_clauses,
             "localMembers": announcement.local_members,
             "dialedClauses": announcement.dialed_clauses,
             "joinedLocks": announcement.joined_locks,
@@ -605,6 +606,7 @@ mod tests {
     fn a_clean_run_still_announces_what_judged_it() {
         let announcement = Announcement {
             harness_root: Some("/repo".to_string()),
+            left_out_clauses: vec!["skill.allowed-chars.name".to_string()],
             local_members: vec!["dial:workstation".to_string()],
             dialed_clauses: vec!["skill.extent".to_string()],
             joined_locks: vec!["/org/lock.toml".to_string()],
@@ -616,6 +618,7 @@ mod tests {
             .expect("an announced run carries additionalContext whatever its verdict");
 
         assert!(context.contains("harness root: /repo"));
+        assert!(context.contains("left-out shipped clause: skill.allowed-chars.name"));
         assert!(context.contains("local member: dial:workstation"));
         assert!(context.contains("dialed clause: skill.extent"));
         assert!(context.contains("joined lock: /org/lock.toml"));

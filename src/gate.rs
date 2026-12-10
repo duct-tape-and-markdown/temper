@@ -1243,6 +1243,11 @@ fn gate_counted(
         harness_root: None,
         local_members,
         dialed_clauses: dialed.into_iter().collect(),
+        left_out_clauses: compose::declared_left_out_clauses(
+            &declarations,
+            &builtin_defs,
+            builtin_defs.keys().map(String::as_str),
+        )?,
         joined_locks,
         temper_skill: check::declared_temper_skill(&lock_doc),
     };
