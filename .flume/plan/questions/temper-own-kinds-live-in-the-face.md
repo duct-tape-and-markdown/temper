@@ -7,7 +7,9 @@ facts: `requirement`, `tool` and `dial`. So kernel modules import those kinds
 from the face by name: emit.ts:47 and :1099 (`requirement`), declarations.ts
 (`requirement`, `requirementOf`, `requirementSource`, `tool`), vocabulary.ts
 (`requirement`, `tool`) and assembly.ts (`isRequirement`, `requirementOf`). Rust
-splits the same way, with dial's KIND in src/dial.rs and not in builtin_kind.
+splits the same way, with dial's KIND in src/dial.rs and not in builtin_kind,
+TOOL_KIND in src/tool.rs:38, and `requirement` spelled twice: compose.rs:142
+REQUIREMENT_KIND and a private second spelling at graph.rs:2149.
 
 Fork: (a) temper's own kinds move out of builtins.ts into a kernel module, so the
 face holds Claude Code data only and these imports become kernel-internal; (b)

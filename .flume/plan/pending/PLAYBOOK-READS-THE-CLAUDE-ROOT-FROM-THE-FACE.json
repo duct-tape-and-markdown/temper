@@ -1,0 +1,15 @@
+{
+  "tag": "PLAYBOOK-READS-THE-CLAUDE-ROOT-FROM-THE-FACE",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/builtins.ts", "description": "name Claude Code's `.claude` root once, the way src/builtin_kind.rs CLAUDE_ROOT does; the `at` loci spelling it (:1031, :1436, :1464, :2311, :2464) read the name" },
+      { "path": "sdk/src/playbook.ts", "description": "placementOf (:396, and its refusal message :401) compares a nested segment against the face's root, not a `.claude` literal" }
+    ]
+  },
+  "summary": "The SDK provider face names Claude Code's `.claude` root once; playbook's nested-placement guard and the face's own loci read it instead of spelling the literal",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Dependencies run one way" },
+  "home": "the provider face (`builtins` and `claude-code`): the patterns build on the face, and a provider literal spelled elsewhere is the same dependency",
+  "acceptance": "sdk/src/playbook.ts spells no `.claude` literal; builtins.ts spells it once; pnpm --dir sdk test and cargo test green, the emitted lock byte-identical",
+  "notes": "Verified 2026-12-10. A move with behavior unchanged, so no tests[]; sdk/test/playbook.test.ts:60 already pins the nested placement under .claude."
+}
