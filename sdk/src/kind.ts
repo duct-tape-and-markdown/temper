@@ -881,7 +881,7 @@ function identityFieldValue(facts: KindFacts, name: string, location: string | u
  * template it fits spans, `:`-joined — the engine's read-side span over the same path.
  * Empty where no template carries exactly one `**`, or the location fits none.
  */
-export function locationPrefix(templates: readonly string[], location: string): string {
+function locationPrefix(templates: readonly string[], location: string): string {
   const components = location.split("/");
   for (const template of templates) {
     const segments = template.split("/");

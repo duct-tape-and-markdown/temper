@@ -914,11 +914,7 @@ fn raw_children(dir: &Path) -> Vec<DiscoverableChild> {
 ///
 /// `git_declarations` off drops git's two sources with the rest, for a walk whose
 /// kind declares authorship over what the repo ignores.
-pub(crate) fn ignore_walk(
-    bytes: &crate::bytes::Bytes,
-    root: &Path,
-    git_declarations: bool,
-) -> WalkBuilder {
+fn ignore_walk(bytes: &crate::bytes::Bytes, root: &Path, git_declarations: bool) -> WalkBuilder {
     INDEX_PASSES.with(|passes| passes.set(passes.get() + 1));
     let mut builder = WalkBuilder::new(root);
     builder
@@ -1047,7 +1043,7 @@ fn tree_index(bytes: &crate::bytes::Bytes, harness: &Path) -> Discoverable {
 
 /// The entry filter every discovery walk prunes by: [`fenced`] over a walk's entry, so a
 /// walk that adds its own bound composes this rather than respelling the fences.
-pub(crate) fn discovery_fence(
+fn discovery_fence(
     local_governs: bool,
 ) -> impl Fn(&ignore::DirEntry) -> bool + Send + Sync + 'static {
     move |entry| {

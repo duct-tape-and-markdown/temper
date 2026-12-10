@@ -148,12 +148,6 @@ impl Bytes {
             }
         }
     }
-
-    /// Drop what the owner holds for `path`, so the next read reopens it — for a path
-    /// something other than this owner wrote.
-    pub fn forget(&self, path: &Path) {
-        self.held.borrow_mut().remove(&key(path));
-    }
 }
 
 #[cfg(test)]

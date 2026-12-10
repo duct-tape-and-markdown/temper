@@ -53,12 +53,12 @@ pub fn admitted_embedded_kinds(row: &drift::KindFactRow) -> Vec<&str> {
 /// The embedded kinds the root member templates, whatever the lock declares: a roster
 /// member of one — or of a subkind of one ([`root_hosted_kinds`]) — is a `nested_member`
 /// row hosted at the root.
-pub const ROOT_HOSTED_KINDS: &[&str] = &["tool", compose::REQUIREMENT_KIND];
+const ROOT_HOSTED_KINDS: &[&str] = &["tool", compose::REQUIREMENT_KIND];
 
 /// The kinds whose members the root hosts: each of [`ROOT_HOSTED_KINDS`], and each kind
 /// row whose `base` chain reaches one — a requirement subkind's members are the root's
 /// nested members exactly as a `requirement(…)` member is.
-pub fn root_hosted_kinds(kinds: &[drift::KindFactRow]) -> BTreeSet<String> {
+fn root_hosted_kinds(kinds: &[drift::KindFactRow]) -> BTreeSet<String> {
     kinds_extending(kinds, ROOT_HOSTED_KINDS)
 }
 

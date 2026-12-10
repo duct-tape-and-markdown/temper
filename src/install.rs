@@ -1007,7 +1007,7 @@ pub fn discover(root: &Path) -> miette::Result<DiscoveryReport> {
 ///
 /// # Errors
 /// As [`discover`].
-pub fn discover_in(disc: &import::Discovery) -> miette::Result<DiscoveryReport> {
+fn discover_in(disc: &import::Discovery) -> miette::Result<DiscoveryReport> {
     let mut members = BTreeMap::new();
     let kinds = builtin_kind::definitions();
     for kind in kinds.values() {
@@ -1836,7 +1836,7 @@ pub enum GuardEdge {
 /// nothing, where reading a *pre*-edge write as the post edge would drop the one binding
 /// that can still deny it.
 #[must_use]
-pub fn guard_edge(payload: &JsonValue) -> GuardEdge {
+fn guard_edge(payload: &JsonValue) -> GuardEdge {
     match payload.get("hook_event_name").and_then(JsonValue::as_str) {
         Some(POST_TOOL_USE_EVENT) => GuardEdge::PostToolUse,
         _ => GuardEdge::PreToolUse,
@@ -2829,7 +2829,7 @@ pub fn guard(
 /// whether its area points or refuses, and an area with a glob `globset` cannot compile
 /// matches nothing.
 #[must_use]
-pub fn area_decision(
+fn area_decision(
     payload: &JsonValue,
     root: &Path,
     areas: &[drift::AreaRow],
@@ -2965,7 +2965,7 @@ fn agent_preloads(
 /// wins, and every message that surfaces is kept, so a write both drifting a projection
 /// and landing in an area hears both findings.
 #[must_use]
-pub fn with_area(decision: GuardDecision, area: Option<GuardDecision>) -> GuardDecision {
+fn with_area(decision: GuardDecision, area: Option<GuardDecision>) -> GuardDecision {
     let Some(area) = area else {
         return decision;
     };
@@ -3363,7 +3363,7 @@ fn unparseable_manifest_finding(
 /// one cannot be deferred to a later placement, since a harness carrying an unparseable
 /// manifest never loads.
 #[must_use]
-pub fn manifest_write_findings(
+fn manifest_write_findings(
     payload: &JsonValue,
     root: &Path,
     manifests: &[GuardedManifest],
@@ -3547,7 +3547,7 @@ fn manifest_member_findings(
 /// headers outrank the contract wording, which would misname the fault; picking between
 /// them is the whole job this half has that the post edge's does not.
 #[must_use]
-pub fn render_manifest_findings(findings: &[Diagnostic]) -> String {
+fn render_manifest_findings(findings: &[Diagnostic]) -> String {
     let carries = |rule: &str| findings.iter().any(|finding| finding.rule == rule);
     let preamble = if carries(GUARD_MANIFEST_UNPARSEABLE_RULE) {
         guard_manifest_unparseable_message()

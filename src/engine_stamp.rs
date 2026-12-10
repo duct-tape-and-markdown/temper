@@ -21,7 +21,7 @@ const DIGEST_HEX_LEN: usize = 12;
 
 /// The digest of the embedded built-in facts an unreleased stamp carries: the leading
 /// twelve lowercase hex digits of the SHA-256 of `builtin_facts`.
-pub fn builtin_digest(builtin_facts: &[u8]) -> String {
+fn builtin_digest(builtin_facts: &[u8]) -> String {
     let hash = Sha256::digest(builtin_facts);
     let mut hex = String::with_capacity(DIGEST_HEX_LEN);
     for byte in hash.iter().take(DIGEST_HEX_LEN / 2) {

@@ -49,9 +49,9 @@ pub const TOOL_PROJECT_LEAF: &str = "project";
 pub const TOOL_SYSTEM_LEAF: &str = "system";
 
 /// npm's lockfile.
-pub const NPM_LOCKFILE: &str = "package-lock.json";
+const NPM_LOCKFILE: &str = "package-lock.json";
 /// pnpm's lockfile.
-pub const PNPM_LOCKFILE: &str = "pnpm-lock.yaml";
+const PNPM_LOCKFILE: &str = "pnpm-lock.yaml";
 /// npm's publishable lockfile, which npm reads before `package-lock.json`: beside an npm
 /// program it holds the packages in a file temper does not read, so it refuses by name.
 const NPM_SHRINKWRAP: &str = "npm-shrinkwrap.json";
@@ -138,7 +138,7 @@ pub fn declared_manager(workspace: &Path) -> Result<PackageManager, ToolLockErro
 }
 
 /// The fixed-check id a `{ package, bin }` tool the lockfile does not record reports under.
-pub const UNLOCKED_RULE: &str = "tool.unlocked";
+const UNLOCKED_RULE: &str = "tool.unlocked";
 
 /// Why a tool's lockfile could not be read.
 #[derive(Debug, thiserror::Error, miette::Diagnostic)]
@@ -229,7 +229,7 @@ impl PackageTool<'_> {
     /// The directory whose `package.json` and lockfile record this tool's version: the
     /// named project's under `repository_root`, else the program's `workspace`.
     #[must_use]
-    pub fn lock_dir(&self, workspace: &Path, repository_root: &Path) -> PathBuf {
+    fn lock_dir(&self, workspace: &Path, repository_root: &Path) -> PathBuf {
         self.project.map_or_else(
             || workspace.to_path_buf(),
             |project| repository_root.join(project),
@@ -246,7 +246,7 @@ impl PackageTool<'_> {
 }
 
 /// Every root-hosted `{ package, bin }` tool among `rows`, in row order.
-pub fn package_tools(rows: &[NestedMemberRow]) -> Vec<PackageTool<'_>> {
+fn package_tools(rows: &[NestedMemberRow]) -> Vec<PackageTool<'_>> {
     rows.iter()
         .filter(|row| row.kind == TOOL_KIND && row.host == contract::ROOT_OWNER)
         .filter_map(|row| {
@@ -315,7 +315,7 @@ impl Lockfile {
 /// [`declared_manager`]'s refusals; [`ToolLockError::Unsupported`] when an npm program's
 /// directory holds `npm-shrinkwrap.json`; [`ToolLockError::Read`] /
 /// [`ToolLockError::Malformed`] when the read lockfile cannot be read or parsed.
-pub fn read_lockfile(workspace: &Path) -> Result<Option<Lockfile>, ToolLockError> {
+fn read_lockfile(workspace: &Path) -> Result<Option<Lockfile>, ToolLockError> {
     // Absolute so a relative workspace still walks its real ancestors; not canonical, so
     // the importer path is the one the author's tree spells.
     let workspace = std::path::absolute(workspace).unwrap_or_else(|_| workspace.to_path_buf());

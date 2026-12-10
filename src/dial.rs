@@ -21,7 +21,7 @@ use crate::extract::Features;
 pub const KIND: &str = "dial";
 
 /// The document the kind governs, under the workspace root.
-pub const DOCUMENT: &str = "dial.toml";
+const DOCUMENT: &str = "dial.toml";
 
 /// The top-level key the entries sit under: `[[clause]]`.
 const ENTRIES_KEY: &str = "clause";

@@ -158,7 +158,7 @@ pub struct CustomKind {
     pub excluded: Vec<String>,
     /// The file locus's **absence gates** — a template whose documents open their
     /// channels only where none of the gate's documents sits at or above them
-    /// ([`absence_closer`](CustomKind::absence_closer)). Read back off the row's
+    /// ([`absence_gate`](CustomKind::absence_gate)). Read back off the row's
     /// `absence_gate` column.
     pub absence_gates: Vec<AbsenceGate>,
     /// The filename a kind additionally recognizes directly at the harness root,
@@ -632,22 +632,6 @@ impl CustomKind {
         }
     }
 
-    /// The gate that shuts on the member at `harness_relative`, and the document whose
-    /// presence shuts it, when one does — the shut arm of
-    /// [`absence_gate`](CustomKind::absence_gate). [`None`] for a member whose template
-    /// carries no gate, or whose gate stays open.
-    #[must_use]
-    pub fn absence_closer(
-        &self,
-        harness_relative: &str,
-        exists: impl Fn(&str) -> bool,
-    ) -> Option<AbsenceClosure> {
-        match self.absence_gate(harness_relative, exists)? {
-            AbsenceGateState::Shut(closure) => Some(closure),
-            AbsenceGateState::Open(_) => None,
-        }
-    }
-
     /// The state of the absence gate the member at `harness_relative` sits behind. The
     /// member is judged from its **home** — its own directory, a `.claude/` folder folded
     /// into the directory holding it, so `.claude/AGENTS.md` and `AGENTS.md` share one. A
@@ -1061,7 +1045,7 @@ impl Governs {
     /// in declared order, whose literal descent `base` ends with and whose remainder
     /// matches `file` beneath it. A document no template matches answers the first.
     #[must_use]
-    pub fn glob_folded_at(&self, base: &Path, file: &Path) -> &str {
+    fn glob_folded_at(&self, base: &Path, file: &Path) -> &str {
         let first = self.globs.first().map_or("", String::as_str);
         let Ok(relative) = file.strip_prefix(base) else {
             return first;
@@ -1090,7 +1074,7 @@ impl Governs {
     /// surface locus: the leaf is what an imported member's bare source name can be
     /// matched against. It is not a path matcher — a leaf carries none of the locus's
     /// root or its interior segments, so a path question is [`locus_pattern`]'s.
-    pub fn glob_leaves(&self) -> impl Iterator<Item = &str> {
+    fn glob_leaves(&self) -> impl Iterator<Item = &str> {
         self.globs
             .iter()
             .map(|glob| glob.rsplit('/').next().unwrap_or(glob))
@@ -1497,7 +1481,7 @@ pub(crate) fn absence_gates_from_row(row: &KindFactRow) -> Result<Vec<AbsenceGat
 
 /// The column a malformed `absence_gate` entry refuses under, spelled to name the rule
 /// it broke.
-pub const ABSENCE_GATE_COLUMN: &str =
+const ABSENCE_GATE_COLUMN: &str =
     "absence_gate (one of the row's own templates, and one or more starless relative paths)";
 
 /// One template's **absence gate**: a document at [`template`](AbsenceGate::template)
@@ -1559,7 +1543,7 @@ pub enum AbsenceGateScope {
     OnDemand,
 }
 
-/// A shut absence gate ([`CustomKind::absence_closer`]): which gate shut, and the
+/// A shut absence gate ([`CustomKind::absence_gate`]): which gate shut, and the
 /// harness-relative document whose presence shut it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AbsenceClosure {
@@ -2621,6 +2605,12 @@ Composed like `15-kinds.md` over `10-contracts.md`.\n\
         ))
         .unwrap();
         let on_disk = |files: &'static [&'static str]| move |path: &str| files.contains(&path);
+        let closer = |path: &str, files: &'static [&'static str]| match kind
+            .absence_gate(path, on_disk(files))?
+        {
+            AbsenceGateState::Shut(closure) => Some(closure),
+            AbsenceGateState::Open(_) => None,
+        };
         let shut = |scope, closer: &str| {
             Some(AbsenceClosure {
                 scope,
@@ -2629,40 +2619,37 @@ Composed like `15-kinds.md` over `10-contracts.md`.\n\
         };
 
         assert_eq!(
-            kind.absence_closer("AGENTS.md", on_disk(&[".claude/CLAUDE.md"])),
+            closer("AGENTS.md", &[".claude/CLAUDE.md"]),
             shut(AbsenceGateScope::Launch, ".claude/CLAUDE.md")
         );
         assert_eq!(
-            kind.absence_closer(".claude/AGENTS.md", on_disk(&["CLAUDE.md"])),
+            closer(".claude/AGENTS.md", &["CLAUDE.md"]),
             shut(AbsenceGateScope::Launch, "CLAUDE.md"),
             "a `.claude/` folder is homed at the directory holding it"
         );
         assert_eq!(
-            kind.absence_closer("apps/web/AGENTS.md", on_disk(&["apps/web/CLAUDE.md"])),
+            closer("apps/web/AGENTS.md", &["apps/web/CLAUDE.md"]),
             shut(AbsenceGateScope::OnDemand, "apps/web/CLAUDE.md")
         );
         assert_eq!(
-            kind.absence_closer(
+            closer(
                 "apps/web/.claude/AGENTS.md",
-                on_disk(&["apps/web/.claude/CLAUDE.md"])
+                &["apps/web/.claude/CLAUDE.md"]
             ),
             shut(AbsenceGateScope::OnDemand, "apps/web/.claude/CLAUDE.md")
         );
         assert_eq!(
-            kind.absence_closer(
-                "apps/web/AGENTS.md",
-                on_disk(&["CLAUDE.md", "apps/CLAUDE.md"])
-            ),
+            closer("apps/web/AGENTS.md", &["CLAUDE.md", "apps/CLAUDE.md"]),
             None,
             "a subdirectory's gate never shuts on a CLAUDE.md above it"
         );
         assert_eq!(
-            kind.absence_closer("AGENTS.md", on_disk(&["apps/CLAUDE.md"])),
+            closer("AGENTS.md", &["apps/CLAUDE.md"]),
             None,
             "a CLAUDE.md below the document never shadows it"
         );
         assert_eq!(
-            kind.absence_closer("CLAUDE.md", on_disk(&["CLAUDE.md"])),
+            closer("CLAUDE.md", &["CLAUDE.md"]),
             None,
             "an ungated template's document has no gate to close"
         );

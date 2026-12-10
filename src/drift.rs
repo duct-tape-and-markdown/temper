@@ -6284,29 +6284,6 @@ pub fn input_stale_from_doc(
     )
 }
 
-/// The drift findings for the program's loaded modules from an already-parsed lock
-/// document — a module whose bytes moved or went unreadable, reported under `clause`'s
-/// label at `clause`'s declared severity with the re-emit remedy: the program is a
-/// function of its modules, so re-running it is the whole reconciliation.
-///
-/// # Errors
-///
-/// Returns a [`DriftError::LockRow`] if a present row is malformed.
-pub fn module_stale_from_doc(
-    doc: &DocumentMut,
-    harness_root: &Path,
-    clause: &contract::Clause,
-) -> Result<Vec<crate::check::Diagnostic>, DriftError> {
-    source_dep_stale_from_doc(
-        doc,
-        harness_root,
-        MODULE_FAMILY,
-        "program module",
-        REEMIT_REMEDY,
-        clause,
-    )
-}
-
 // ---------------------------------------------------------------------------
 // emit-owned paths — the lock-grounded basis for `install`'s guard/note/modeline
 // placements

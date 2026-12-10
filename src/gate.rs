@@ -196,7 +196,7 @@ pub fn site_class(kind: &CustomKind) -> Option<SiteClass> {
 /// Every member whose template's absence gate is closed on disk under `harness_root`,
 /// with the reason [`graph::reachable`] names: which gate shut — launch or on demand —
 /// and the document whose presence shut it. The shut half of [`absence_gate_states`].
-pub(crate) fn absence_gated(
+fn absence_gated(
     harness_root: &Path,
     overlaid_builtin_kinds: &BTreeMap<String, CustomKind>,
     builtin: &BTreeMap<String, compose::KindUnitsAndFeatures>,
@@ -434,7 +434,7 @@ pub(crate) fn channel_load_moment(
 /// none of whose channels does. An event's handler executes, a connected server, an
 /// enabled plugin and a registered marketplace reach the world, and none of them enters
 /// context as content; every other channel loads its member at some moment.
-pub(crate) fn carries_content(channel: &kind::Registration) -> bool {
+fn carries_content(channel: &kind::Registration) -> bool {
     !matches!(
         channel,
         kind::Registration::Event { .. }
@@ -546,7 +546,7 @@ pub fn gate(
 /// The rule id of the non-emptiness refusal (`specs/model/contract.md`,
 /// "well-formedness"): a fixed check, never a clause, so it reports under its own
 /// `<area>.<check>` id.
-pub const HARNESS_EMPTY_RULE: &str = "harness.empty";
+const HARNESS_EMPTY_RULE: &str = "harness.empty";
 
 /// What [`verdict_in`] makes of a root that resolved to no member.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -631,7 +631,7 @@ pub fn verdict_in(
 /// # Errors
 ///
 /// As [`gate`].
-pub fn gate_in(
+fn gate_in(
     discovery: &import::Discovery,
     workspace: &Path,
     layers: &[std::path::PathBuf],

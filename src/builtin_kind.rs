@@ -127,7 +127,7 @@ pub const MAX_IMPORT_HOPS: usize = 4;
 /// project (code.claude.com/docs/en/output-styles, retrieved 2026-11-26); a marketplace a
 /// user adds is "declared in user settings" (code.claude.com/docs/en/plugin-marketplaces,
 /// retrieved 2026-11-26).
-pub const OFF_TREE_SCOPES: &[(&str, &[&str])] = &[
+const OFF_TREE_SCOPES: &[(&str, &[&str])] = &[
     (
         "known-marketplace",
         &["marketplaces declared in user settings"],

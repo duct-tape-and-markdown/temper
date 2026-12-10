@@ -1178,7 +1178,7 @@ export const DELIVER_TOOL_KEY = "temper:deliver-tool";
 export const DELIVERY_MATCHER = "Bash|Grep";
 
 /** The lifecycle events the delivery rides: the touch, the runtime's own load, and the compaction that clears what is held. */
-export type DeliveryHookEvent = "PostToolUse" | "InstructionsLoaded" | "PostCompact";
+type DeliveryHookEvent = "PostToolUse" | "InstructionsLoaded" | "PostCompact";
 
 /** A temper-verb hook's fact: the row key its tool address rides under, which names the
  * verb the engine renders, and its declared tool (`null` declaring none). */
@@ -1231,7 +1231,7 @@ export function gateHook(init: GateHookInit): Member {
 }
 
 /** What {@link deliveryHook} takes: the event and matcher that place its group, and the tool it runs. */
-export interface DeliveryHookInit {
+interface DeliveryHookInit {
   /** The lifecycle event the group registers under. */
   readonly event: DeliveryHookEvent;
   /** The tool-name filter the group binds — {@link DELIVERY_MATCHER} on `PostToolUse`. */

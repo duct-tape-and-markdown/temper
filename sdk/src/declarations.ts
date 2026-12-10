@@ -245,7 +245,7 @@ function clauseRow(clause: Clause, kind?: string): ClauseRow {
  * `section`/`sections`/`fields`/`target` columns and never from this one, so nothing
  * round-trips through the synthesized text.
  */
-export function clauseField(predicate: Predicate): string | undefined {
+function clauseField(predicate: Predicate): string | undefined {
   if (predicate.key === "section-contains") {
     const { section } = predicate;
     return section === undefined ? undefined : `${section.heading}.${section.marker}`;
@@ -735,7 +735,7 @@ const SHIPPED_KINDS: ReadonlySet<KindFacts> = new Set(
 );
 
 /** Whether temper ships this kind — its counsel is built in, not the program's own. */
-export function isShippedKind(facts: KindFacts): boolean {
+function isShippedKind(facts: KindFacts): boolean {
   return SHIPPED_KINDS.has(facts);
 }
 
@@ -786,13 +786,13 @@ function locusGlobs(
 }
 
 /** A list item whose text may span lines (indented under the bullet); blank text leaves the bare head. */
-export function listItem(head: string, text: string | undefined): string {
+function listItem(head: string, text: string | undefined): string {
   const body = text?.trim();
   return body === undefined || body === "" ? `- ${head}` : `- ${head}: ${body.split("\n").join("\n  ")}`;
 }
 
 /** The kind names an edge field's `to` set lists, for a line that states where it points. */
-export function targetList(to: readonly string[]): string {
+function targetList(to: readonly string[]): string {
   return to.map((target) => `\`${target}\``).join(", ");
 }
 
@@ -821,7 +821,7 @@ export interface EdgeIntent {
  * `kinds` order. The one assembly of edge intent the guidance rules state, so a
  * relationship's intent reads the same at both its ends.
  */
-export function kindEdges(
+function kindEdges(
   facts: KindFacts,
   kinds: readonly KindFacts[],
 ): { readonly outbound: readonly EdgeIntent[]; readonly inbound: readonly EdgeIntent[] } {
@@ -865,7 +865,7 @@ export interface ContractedRequirement {
  * namespace {@link requirementRows} lowers — with the members claiming to fill it, name
  * sorted, satisfiers in address order.
  */
-export function contractedRequirements(harness: Harness): ContractedRequirement[] {
+function contractedRequirements(harness: Harness): ContractedRequirement[] {
   const entries = requirementEntries(harness);
   const satisfiers = new Map<string, Array<{ kind: string; address: string }>>();
   for (const member of harness.members) {
