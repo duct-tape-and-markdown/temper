@@ -3,8 +3,8 @@
  * The cargo validator the harness package's `scriptRunner` drives
  * (`declaration.ts`, `runner`). Invoked once per judge operation, in the tree
  * under judgment, with each requested `tests[]` line as an argument; answers
- * every line on stdout in the package's verdict-line encoding
- * (`flume<TAB>pass<TAB><file><TAB><name>` / `flume<TAB>fail<TAB><TAB><name>`).
+ * every line on stdout in the package's verdict-line encoding (`pass`, `fail`,
+ * `red` and `loose`, as `@dtmd/flume/harness`'s scriptRunner states them).
  *
  * A line names a Rust test by its words (PROTOCOL.md, "Tests"). A test
  * function carries it when either holds:
@@ -82,9 +82,19 @@ export const fileOf = (binary, path, exists = existsSync, root = ".") => {
   return rootFile;
 };
 
-/** One test event stream (libtest-json lines) → passing and ignored test names. */
+/** How a check failed, folded to the one line the judge quotes. */
+export const oneLine = (text) => (text ?? "").replace(/\s+/g, " ").trim().slice(0, 400) || "failed";
+
+/** A libtest failure's captured output → its panic site and message, or the output itself. */
+export const panicOf = (stdout) => {
+  const m = /panicked at ([^\n]*)\n([^\n]*)/.exec(stdout ?? "");
+  return oneLine(m ? `panicked at ${m[1]} ${m[2]}` : stdout);
+};
+
+/** One test event stream (libtest-json lines) → passing, failed and ignored tests. */
 export const readEvents = (stdout) => {
   const passed = [];
+  const failed = [];
   const ignored = [];
   for (const line of stdout.split("\n")) {
     if (!line.startsWith("{")) continue;
@@ -96,23 +106,38 @@ export const readEvents = (stdout) => {
     }
     if (event.type !== "test") continue;
     if (event.event === "ok") passed.push(event.name);
+    if (event.event === "failed") failed.push({ name: event.name, message: panicOf(event.stdout) });
     if (event.event === "ignored") ignored.push(event.name);
   }
-  return { passed, ignored };
+  return { passed, failed, ignored };
 };
 
-/** One `node --test` TAP stream → the titles of passing and skipped tests. */
+/** One `node --test` TAP stream → the titles of passing, failed and skipped tests. */
 export const readTap = (stdout) => {
   const passed = [];
+  const failed = [];
   const skipped = [];
-  for (const line of stdout.split("\n")) {
-    const m = /^\s*ok \d+ - (.*)$/.exec(line);
-    if (!m) continue;
-    const directive = / # (SKIP|TODO)\b.*$/i.exec(m[1]);
-    const title = m[1].replace(/ # (SKIP|TODO)\b.*$/i, "").replace(/\\#/g, "#");
-    (directive ? skipped : passed).push(title);
+  let open;
+  const rows = stdout.split("\n");
+  for (let i = 0; i < rows.length; i++) {
+    const m = /^\s*(not )?ok \d+ - (.*)$/.exec(rows[i]);
+    if (!m) {
+      const error = open && /^\s*error:\s*(.*)$/.exec(rows[i]);
+      if (error) {
+        const block = /^[|>]-?$/.test(error[1]);
+        open.message = oneLine((block ? rows[i + 1] : error[1]).replace(/^'|'$/g, ""));
+        open = undefined;
+      }
+      continue;
+    }
+    open = undefined;
+    const directive = / # (SKIP|TODO)\b.*$/i.exec(m[2]);
+    const title = m[2].replace(/ # (SKIP|TODO)\b.*$/i, "").replace(/\\#/g, "#");
+    if (directive) skipped.push(title);
+    else if (m[1]) failed.push((open = { name: title, message: "not ok" }));
+    else passed.push(title);
   }
-  return { passed, skipped };
+  return { passed, failed, skipped };
 };
 
 /** The `sdk/test/` source file whose text declares a test title, or the suite's dir when none does. */
@@ -124,14 +149,29 @@ export const sdkFileOf = (title, root = ".", list = (d) => readdirSync(d), read 
   return "sdk/test";
 };
 
-/** Answer each line from the SDK suite's passing titles; a line none carries fails. */
-export const sdkVerdicts = (lines, passed, fileOfTitle) =>
-  lines.map((line) => {
-    const carrier = passed.find((title) => carries(title, line));
-    return carrier ? `flume\tpass\t${fileOfTitle(carrier)}\t${line}` : `flume\tfail\t\t${line}`;
+/**
+ * Answer each line from a suite's results: `pass` from a passing test that carries it, `red`
+ * from a failing one, `fail` when none does. The judge proves a line on the base only by a
+ * `red` under its name. A failure carrying no line is `loose`, so a red run never reads green.
+ * `nameOf` gives the name a result is matched by; `fileOfName` the file that declares it.
+ */
+export const answerLines = (lines, { passed, failed }, nameOf, fileOfName) => {
+  const answers = lines.map((line) => {
+    const pass = passed.find((name) => carries(nameOf(name), line));
+    if (pass) return `flume\tpass\t${fileOfName(pass)}\t${line}`;
+    const red = failed.find((f) => carries(nameOf(f.name), line));
+    if (red) return `flume\tred\t${fileOfName(red.name)}\t${red.message}\t${line}`;
+    return `flume\tfail\t\t${line}`;
   });
+  const loose = failed
+    .filter((f) => !lines.some((line) => carries(nameOf(f.name), line)))
+    .map((f) => `flume\tloose\t${fileOfName(f.name)}\t${f.message}`);
+  return { answers, loose };
+};
 
-/** Build the SDK and run its suite filtered to the lines; the passing titles, or none when the build fails. */
+/** Answer each line from the SDK suite's results, matched by title. */
+export const sdkVerdicts = (lines, results, fileOfTitle) => answerLines(lines, results, (title) => title, fileOfTitle);
+
 /**
  * node's `--test-name-pattern` for `lines`: case-insensitive, since `lineRegex` lowercases
  * a line's words and a title may capitalize one (`UNVERIFIED`). node reads a value written
@@ -141,11 +181,11 @@ export const sdkVerdicts = (lines, passed, fileOfTitle) =>
 export const namePattern = (lines) => `/${lines.map(lineRegex).join("|")}/i`;
 
 const runSdk = (lines) => {
-  if (!existsSync("sdk/package.json")) return [];
+  if (!existsSync("sdk/package.json")) return { passed: [], failed: [] };
   const build = spawnSync("npm", ["--prefix", "sdk", "run", "build", "--silent"], { encoding: "utf8", stdio: ["ignore", "ignore", "inherit"] });
   if (build.status !== 0) {
     process.stderr.write("runner: the SDK build failed, so no SDK line passes\n");
-    return [];
+    return { passed: [], failed: [] };
   }
   const run = spawnSync("node", ["--test", "--test-reporter=tap", `--test-name-pattern=${namePattern(lines)}`, "dist/test/**/*.test.js"], {
     cwd: "sdk",
@@ -153,17 +193,20 @@ const runSdk = (lines) => {
     maxBuffer: 256 * 1024 * 1024,
     stdio: ["ignore", "pipe", "inherit"],
   });
-  return readTap(run.stdout ?? "").passed;
+  return readTap(run.stdout ?? "");
 };
 
-/** Answer each requested line from the passing test names. */
-export const verdicts = (lines, passed, exists = existsSync) =>
-  lines.map((line) => {
-    const carrier = passed.find((full) => carries(parseName(full).path.at(-1) ?? "", line));
-    if (!carrier) return `flume\tfail\t\t${line}`;
-    const { binary, path } = parseName(carrier);
-    return `flume\tpass\t${fileOf(binary, path, exists)}\t${line}`;
-  });
+/** Answer each requested line from the cargo suite's results, matched by test function name. */
+export const verdicts = (lines, results, exists = existsSync) =>
+  answerLines(
+    lines,
+    results,
+    (full) => parseName(full).path.at(-1) ?? "",
+    (full) => {
+      const { binary, path } = parseName(full);
+      return fileOf(binary, path, exists);
+    },
+  );
 
 const main = (lines) => {
   if (lines.length === 0) return 0;
@@ -189,12 +232,11 @@ const main = (lines) => {
     process.stderr.write(`runner: cargo nextest did not start: ${run.error.message}\n`);
     return 1;
   }
-  const { passed } = readEvents(run.stdout ?? "");
-  const cargo = verdicts(lines, passed);
-  const missed = lines.filter((_, i) => cargo[i].startsWith("flume\tfail"));
-  const sdk = missed.length === 0 ? [] : sdkVerdicts(missed, runSdk(missed), (title) => sdkFileOf(title));
-  const answer = lines.map((line, i) => (cargo[i].startsWith("flume\tfail") ? sdk[missed.indexOf(line)] : cargo[i]));
-  process.stdout.write(`${answer.join("\n")}\n`);
+  const cargo = verdicts(lines, readEvents(run.stdout ?? ""));
+  const missed = lines.filter((_, i) => cargo.answers[i].startsWith("flume\tfail"));
+  const sdk = missed.length === 0 ? { answers: [], loose: [] } : sdkVerdicts(missed, runSdk(missed), (title) => sdkFileOf(title));
+  const answer = lines.map((line, i) => (cargo.answers[i].startsWith("flume\tfail") ? sdk.answers[missed.indexOf(line)] : cargo.answers[i]));
+  process.stdout.write(`${[...answer, ...cargo.loose, ...sdk.loose].join("\n")}\n`);
   return 0;
 };
 

@@ -34,25 +34,38 @@ test("a lib test maps to its flat src module, past the tests submodule", () => {
   assert.equal(fileOf("temper::temper", ["tests", "x"], exists), "src/lib.rs");
 });
 
-test("only ok events count as passing", () => {
+test("ok events pass, failed events carry their panic, ignored stay apart", () => {
   const out = [
     `{"type":"test","event":"ok","name":"temper::it$a::passes"}`,
-    `{"type":"test","event":"failed","name":"temper::it$a::fails"}`,
+    `{"type":"test","event":"failed","name":"temper::it$a::fails","stdout":"\\nthread 'a::fails' panicked at tests/it/a.rs:9:5:\\nleft != right\\nnote: run with RUST_BACKTRACE"}`,
     `{"type":"test","event":"ignored","name":"temper::it$a::skipped"}`,
     "not json",
   ].join("\n");
-  const { passed, ignored } = readEvents(out);
+  const { passed, failed, ignored } = readEvents(out);
   assert.deepEqual(passed, ["temper::it$a::passes"]);
+  assert.deepEqual(failed, [{ name: "temper::it$a::fails", message: "panicked at tests/it/a.rs:9:5: left != right" }]);
   assert.deepEqual(ignored, ["temper::it$a::skipped"]);
 });
 
-test("every requested line is answered once, pass with its file or fail with none", () => {
+test("every requested line is answered once: pass or red with its file, fail with none", () => {
   const exists = onDisk(["tests/it/a.rs"]);
-  const lines = verdicts(["passes", "fails", ""], ["temper::it$a::passes"], exists);
-  assert.equal(lines.length, 3);
-  assert.equal(lines[0], "flume\tpass\ttests/it/a.rs\tpasses");
-  assert.equal(lines[1], "flume\tfail\t\tfails");
-  assert.equal(lines[2], "flume\tfail\t\t");
+  const failed = [{ name: "temper::it$a::reds", message: "panicked at x" }];
+  const { answers, loose } = verdicts(["passes", "reds", "absent", ""], { passed: ["temper::it$a::passes"], failed }, exists);
+  assert.deepEqual(answers, [
+    "flume\tpass\ttests/it/a.rs\tpasses",
+    "flume\tred\ttests/it/a.rs\tpanicked at x\treds",
+    "flume\tfail\t\tabsent",
+    "flume\tfail\t\t",
+  ]);
+  assert.deepEqual(loose, []);
+});
+
+test("a failure carrying no requested line is reported loose, never dropped", () => {
+  const exists = onDisk(["tests/it/a.rs"]);
+  const failed = [{ name: "temper::it$a::bystander", message: "panicked at y" }];
+  const { answers, loose } = verdicts(["asked"], { passed: [], failed }, exists);
+  assert.deepEqual(answers, ["flume\tfail\t\tasked"]);
+  assert.deepEqual(loose, ["flume\tloose\ttests/it/a.rs\tpanicked at y"]);
 });
 
 test("a name may spell out punctuation an identifier cannot hold", () => {
@@ -70,8 +83,12 @@ test("words out of order or missing do not carry a line", () => {
 
 test("a TAP stream yields passing titles and keeps skips apart", async () => {
   const { readTap } = await import("./runner.mjs");
-  const tap = ["TAP version 13", "ok 1 - a relocated built-in keeps its base counsel", "not ok 2 - a failing case", "  ok 3 - a nested \\# case", "ok 4 - a lane case # SKIP not on this host"].join("\n");
-  assert.deepEqual(readTap(tap), { passed: ["a relocated built-in keeps its base counsel", "a nested # case"], skipped: ["a lane case"] });
+  const tap = ["TAP version 13", "ok 1 - a relocated built-in keeps its base counsel", "not ok 2 - a failing case", "  ---", "  error: |-", "    Expected values to be strictly equal", "  ...", "  ok 3 - a nested \\# case", "ok 4 - a lane case # SKIP not on this host"].join("\n");
+  assert.deepEqual(readTap(tap), {
+    passed: ["a relocated built-in keeps its base counsel", "a nested # case"],
+    failed: [{ name: "a failing case", message: "Expected values to be strictly equal" }],
+    skipped: ["a lane case"],
+  });
 });
 
 test("an SDK line passes with the test file that declares its title", async () => {
@@ -79,8 +96,10 @@ test("an SDK line passes with the test file that declares its title", async () =
   const files = { "emit.test.ts": 'test("a harness emits its lock", () => {});', "kind.test.ts": 'test("an exclude-only relocation fences the fixture tree", () => {});' };
   const fileOf = (title) => sdkFileOf(title, ".", () => Object.keys(files), (f) => files[f.split("/").at(-1)]);
   assert.equal(fileOf("an exclude-only relocation fences the fixture tree"), "sdk/test/kind.test.ts");
-  assert.deepEqual(sdkVerdicts(["an exclude only relocation fences the fixture tree", "a line nobody carries"], ["an exclude-only relocation fences the fixture tree"], fileOf), [
+  const results = { passed: ["an exclude-only relocation fences the fixture tree"], failed: [{ name: "a harness emits its lock", message: "not ok" }] };
+  assert.deepEqual(sdkVerdicts(["an exclude only relocation fences the fixture tree", "a harness emits its lock", "a line nobody carries"], results, fileOf).answers, [
     "flume\tpass\tsdk/test/kind.test.ts\tan exclude only relocation fences the fixture tree",
+    "flume\tred\tsdk/test/emit.test.ts\tnot ok\ta harness emits its lock",
     "flume\tfail\t\ta line nobody carries",
   ]);
 });
