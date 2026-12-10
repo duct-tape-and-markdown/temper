@@ -702,6 +702,11 @@ pub const GREP_PATH_KEY: &str = "path";
 /// "PreToolUse input" and "PostToolUse input", retrieved 2026-12-03).
 pub const BASH_TOOL: &str = "Bash";
 
+/// The hook tool matcher naming Claude Code's file-writing tools — the tools a `PreToolUse`
+/// row must bind to see every tool-mediated file write; direct Bash/PowerShell writes are
+/// outside it (code.claude.com/docs/en/hooks, retrieved 2026-07-24).
+pub(crate) const FILE_WRITE_TOOL_MATCHER: &str = "Write|Edit|MultiEdit";
+
 /// The `tool_input` key a [`BASH_TOOL`] call names its command under.
 pub const BASH_COMMAND_KEY: &str = "command";
 

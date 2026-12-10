@@ -1250,7 +1250,7 @@ fn skill_unreachable_for(agent: &extract::Features, skill: &str) -> Option<Strin
                 .iter()
                 .any(|entry| entry.split_once('(').is_none() && entry == name)
     };
-    let gated = crate::install::GUARD_MATCHER.split('|').any(allows);
+    let gated = builtin_kind::FILE_WRITE_TOOL_MATCHER.split('|').any(allows);
     if !gated {
         return None;
     }

@@ -200,11 +200,9 @@ impl std::fmt::Display for Placement {
 /// The rule id the self-verify diagnostics ([`gate_installed`]) carry.
 const GATE_RULE: &str = "install.gate-installed";
 
-/// The tool-name matcher the guard hook binds — Claude Code's own write boundary.
-/// The guard binds *this provider's* writes only (Write, Edit, MultiEdit); other
-/// consumers of a shared file and direct Bash/PowerShell writes are not instrumented by it.
-/// (`code.claude.com/docs/en/hooks`, retrieved 2026-07-24).
-pub(crate) const GUARD_MATCHER: &str = "Write|Edit|MultiEdit";
+/// The tool-name matcher the guard hook binds — Claude Code's own write boundary. Other
+/// consumers of a shared file are not instrumented by it.
+pub(crate) const GUARD_MATCHER: &str = builtin_kind::FILE_WRITE_TOOL_MATCHER;
 
 /// The exec-form command **both** guard hook rows run: the `temper` binary's own
 /// `guard` subcommand, reading the payload from stdin and deciding at the harness's
