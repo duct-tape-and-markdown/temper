@@ -305,7 +305,11 @@ diff that adds one clause reads as an addition while it drops every shipped
 clause it does not restate. `check` and `explain` therefore name, per kind
 and for the root, each shipped clause the declared contract leaves out: an
 announcement, never a finding, since dropping a clause is the author's call,
-and review is its price only where the diff shows it.
+and review is its price only where the diff shows it. A shipped clause is left
+out when the declared contract holds no clause with its id. Restated at
+another severity or with other parameters, it is tuned, not left out: the
+diff shows a tuning, and naming it would fire the announcement on routine
+authoring.
 
 The stance every shipped default contract holds:
 
