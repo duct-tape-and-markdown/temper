@@ -1,7 +1,8 @@
 {
   "tag": "TOOL-LOCK-WORKSPACE-MANIFEST-REFUSES",
   "gate": {
-    "kind": "open"
+    "kind": "parked",
+    "reason": "The judge runs cargo nextest, which john-pc lacks; its tests[] cannot be judged here. Reopen to open once `cargo nextest --version` answers on the loop host."
   },
   "dependsOnForks": [],
   "kind": "work",
