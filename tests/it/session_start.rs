@@ -126,13 +126,12 @@ fn an_authored_surface_resolves_its_satisfies_fill_with_no_blocking_findings() {
     // The inbox false positive, repro'd: a harness whose committed lock declares a
     // `required` requirement plus the `satisfies` row filling it (the real SDK-emit
     // shape a converted harness carries) must emit ZERO blocking findings at
-    // session-start — session-start itself never re-imports, so the lock-declared row
-    // is the sole source naming the member as a filler.
+    // session-start — the lock-declared row is the sole source naming the member as a
+    // filler.
     let harness = common::tmpdir("authored-surface-src");
 
-    // The committed landscape file a prior `import` would have discovered — the gate
-    // walks the lock's governs locus straight off the harness, so the member must exist here too, not just declared in
-    // the lock below.
+    // The gate walks the governs locus straight off the harness, so the member must
+    // exist here too, not just declared in the lock below.
     let rules = harness.join(".claude").join("rules");
     fs::create_dir_all(&rules).unwrap();
     fs::write(
@@ -148,8 +147,7 @@ fn an_authored_surface_resolves_its_satisfies_fill_with_no_blocking_findings() {
     .unwrap();
 
     // The gate reads the assembly's requirements, and each member's `satisfies` fill,
-    // off the lock's declaration rows — the fixture stands in for a prior `import`
-    // having already written both — session-start itself still never re-imports.
+    // off the lock's declaration rows.
     common::write_lock(
         &harness,
         Declarations {

@@ -5,8 +5,7 @@
 //! pair.
 //!
 //! Driven across the real process boundary through the one-shot `check --harness` verb
-//! (the route session-start takes: import into a scratch surface, gate, tear it down),
-//! over harness-dir fixtures mirroring the real Claude Code layout — `.claude/skills/*`
+//! (the route session-start takes), over harness-dir fixtures mirroring the real Claude Code layout — `.claude/skills/*`
 //! plus a repo-root `CLAUDE.md`. The GitHub reporter is used for a machine-parseable
 //! finding set: each finding is one `::error`/`::warning title=<rule>::<artifact>: …`
 //! line, so a `extent` advisory on the `CLAUDE` member is counted exactly.
@@ -29,8 +28,8 @@ description: Use when coordinating agents across axes; not for single-axis work.
 \n\
 Drive the team through the playbook.\n";
 
-/// Write a repo-root `CLAUDE.md` of `lines` total lines — the `memory` member `import`
-/// discovers off its `governs` locus (`root = "."`, `glob = "CLAUDE.md"`).
+/// Write a repo-root `CLAUDE.md` of `lines` total lines — the `memory` member discovery
+/// finds off its `governs` locus (`root = "."`, `glob = "**/CLAUDE.md"`).
 fn write_claude_md(root: &Path, lines: usize) {
     let mut body = String::from("# Memory\n");
     // Already one line; pad to the requested total so `extent` (a body-line budget)
@@ -42,7 +41,7 @@ fn write_claude_md(root: &Path, lines: usize) {
 }
 
 /// Write a repo-root `CLAUDE.md` whose body carries the given `@`-import directive on
-/// its own line — the `memory` member `import` discovers off its `governs` locus, its
+/// its own line — the `memory` member discovery finds off its `governs` locus, its
 /// `at-import` target the directive classing resolves against provenance.
 fn write_claude_md_importing(root: &Path, import_line: &str) {
     let body = format!("# Memory\n\nProject guidance.\n\n{import_line}\n");
@@ -52,7 +51,7 @@ fn write_claude_md_importing(root: &Path, import_line: &str) {
 /// Gate the harness from its own root with cwd = harness root (`check .`, no
 /// `--harness`): the path argument resolves as a harness root, so `check` reads
 /// built-in kind members live off harness disk and enumerates the whole repo for
-/// directive backing — no scratch import needed. Returns the emitted finding lines.
+/// directive backing. Returns the emitted finding lines.
 fn check_two_step(harness: &Path) -> Vec<String> {
     common::check_in(harness, &["."], Some("github")).findings()
 }
@@ -60,8 +59,7 @@ fn check_two_step(harness: &Path) -> Vec<String> {
 #[test]
 fn the_two_step_check_path_backs_a_real_repo_root_import() {
     let harness = common::tmpdir("two-step-backed");
-    // The two-step path (import to `.temper/`, then gate the bare workspace relative
-    // to the harness root): a CLAUDE.md `@import`ing a real repo-root sibling. A harness
+    // `check .` from the harness root: a CLAUDE.md `@import`ing a real repo-root sibling. A harness
     // root resolved to the empty path would walk nothing and read every real import
     // unbacked. The backing set is the whole repo,
     // so the resolving edge must fire no finding.

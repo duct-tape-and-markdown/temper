@@ -6,8 +6,8 @@
 //! The fixture kind is a lock-declared kind of the suite's own, never a shipped kind,
 //! so these cases falsify the *locus* rather than one kind's use of it. It declares
 //! a non-file locus (nested-file, `governs: None`) to test the fault — the same
-//! shape that supporting-doc (the sole shipped `governs: None` kind) uses under its
-//! own empty registration.
+//! shape shipped `governs: None` kinds such as supporting-doc use under their own
+//! empty registration.
 
 use temper::drift::{Declarations, KindFactRow};
 
@@ -90,8 +90,8 @@ fn a_governs_none_kind_with_empty_registration_is_clean() {
 
 #[test]
 fn every_shipped_builtin_stays_clean_under_the_new_gate() {
-    // The sole shipped governs-None built-in, supporting-doc, has an empty registration
-    // by design. The gate must not break it.
+    // Shipped governs-None built-ins have an empty registration by design. The gate
+    // must not break them.
     let harness = common::tmpdir("registration-locus-builtins");
     // One member, so the root is a harness: an empty root is `harness.empty`.
     std::fs::write(harness.join("CLAUDE.md"), "# Project\n").unwrap();

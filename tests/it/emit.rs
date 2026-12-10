@@ -14,9 +14,8 @@
 //!   `emit` actually executes the SDK program and that a second, independent
 //!   process run reproduces the same projections and lock byte-for-byte.
 //! - **the one-shot gate**, `check --harness` / session-start, driven across the real
-//!   process boundary over a raw harness with no lock and no `.temper/` — proving
-//!   the copy-tree scratch import is gone: the discovery walk is the only member
-//!   extractor, straight off harness disk.
+//!   process boundary over a raw harness with no lock and no `.temper/` — the
+//!   discovery walk is the only member extractor, straight off harness disk.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -4033,7 +4032,7 @@ fn the_shipped_example_harness_passes_its_own_check_with_advisories_denied() {
 
 // ---------------------------------------------------------------------------
 // The one-shot gate — `check --harness` / session-start over a raw harness with no
-// lock and no `.temper/`: no copy-tree scratch import, the discovery walk
+// lock and no `.temper/`: the discovery walk
 // (`discover_kind_units`/`discover_builtin`) is the only member extractor.
 // ---------------------------------------------------------------------------
 

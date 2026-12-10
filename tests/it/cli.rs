@@ -201,8 +201,7 @@ fn check_harness_one_shot_lints_a_raw_harness_without_a_workspace() {
         "the finding must reach stdout, got:\n{}",
         run.stdout
     );
-    // One-shot means no workspace ceremony: the harness is imported internally into a
-    // scratch dir, so no `.temper` surface is left beside it.
+    // One-shot means no workspace ceremony: no `.temper` surface is left beside it.
     assert!(
         !harness.join(".temper").exists(),
         "check --harness must not write a surface workspace beside the harness"

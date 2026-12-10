@@ -296,8 +296,7 @@ fn a_kind_narrowing_an_unmodeled_kind_is_inadmissible() {
     let root = common::tmpdir("kind-unmodeled");
     // A floor-clean skill opts in (coverage is satisfied), but the requirement
     // narrows to `widget` — a kind `temper` does not model at all (every embedded
-    // built-in — `agent`/`command`/`skill`/`rule`/`memory` — reaches `by_kind`, so
-    // this must be a name no built-in or
+    // built-in reaches `by_kind`, so this must be a name no built-in or
     // lock-declared custom kind carries) — so the each-grain clause it sources can
     // never hold for any satisfier: an admissibility finding, never a silent "can
     // never be filled" exclusion.
@@ -1021,8 +1020,8 @@ fn a_member_name_shared_across_kinds_binds_each_qualified_satisfies_row_to_its_o
 
 // ---- Every built-in kind, not just skill/rule ----
 
-/// Write a repo-root `CLAUDE.md` — the `memory` built-in kind's sole governed locus
-/// (`root = "."`, `glob = "**/CLAUDE.md"`) — so its member id folds to the bare stem
+/// Write a repo-root `CLAUDE.md` — under the `memory` built-in kind's governed locus
+/// (`root = "."`, `glob = ["**/CLAUDE.md", "**/AGENTS.md"]`) — so its member id folds to the bare stem
 /// `CLAUDE`, the no-placement case of the file-shaped unit id.
 fn write_claude_md(root: &Path, body: &str) {
     fs::write(root.join("CLAUDE.md"), body).unwrap();

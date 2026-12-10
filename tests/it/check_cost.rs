@@ -432,9 +432,9 @@ import_hash = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
     let lock_doc = temper::drift::read_lock_document(&workspace).expect("lock should parse");
 
     // The five call sites that would each re-read the lock (pre-hoisting):
-    // 1. layout_imports (called by import_edges_from_lock)
+    // 1. layout_imports
     let _ = temper::drift::layout_imports_from_doc(&lock_doc);
-    // 2. includes (called by import_edges_from_lock)
+    // 2. includes
     let _ = temper::drift::includes_from_doc(&lock_doc);
     // 3. layout_import_stale
     let harness_root = workspace

@@ -1,6 +1,6 @@
 //! Acceptance over the documented round trip.
 //!
-//! Pins the whole vertical slice — typed IR, sidecar topology, contract engine,
+//! Pins the whole vertical slice — typed IR, contract engine,
 //! diagnostics UX — driving the generic `engine::validate` and `drift::emit` directly
 //! (logic lives in the lib per `.claude/rules/rust.md`, so no binary harness is needed):
 //!
@@ -180,8 +180,7 @@ fn skill_with_tier(name: &str, tier: &str) -> String {
 
 /// A built-in kind the lock declares no clause row for gates on its embedded default:
 /// a skill named `anthropic` trips the shipped `deny(name)` clause with no lock rows to
-/// compose from — the rowless fallback (`builtin_default_contract`) holds exactly as
-/// before the flip layer retired.
+/// compose from — the rowless fallback (`compose::builtin_contract`) holds.
 #[test]
 fn builtin_skill_rowless_gates_on_the_embedded_default() {
     let corpus = common::tmpdir("skill-rowless");

@@ -410,7 +410,7 @@ pub fn write_sibling(root: &Path, rel: &str, body: &str) {
 
 /// Write a one-skill harness member directly at its real Claude Code locus
 /// (`<root>/.claude/skills/<name>/SKILL.md`) — `check` reads built-in kind members
-/// live off harness disk, no scratch import.
+/// live off harness disk.
 pub fn write_skill(root: &Path, name: &str, skill_md: &str) {
     write_sibling(root, &format!(".claude/skills/{name}/SKILL.md"), skill_md);
 }
@@ -1214,7 +1214,7 @@ pub fn gated_skill(name: &str, paths: Option<&str>) -> String {
 
 /// Write a harness of one rule and one skill straight at their real Claude Code locus
 /// — the rule under `.claude/rules/<rule>.md`, the skill under
-/// `.claude/skills/<skill>/SKILL.md` — no scratch import. `check` reads built-in kind
+/// `.claude/skills/<skill>/SKILL.md`. `check` reads built-in kind
 /// members live off harness disk.
 pub fn write_rule_skill_harness(
     root: &Path,
@@ -1287,9 +1287,7 @@ pub fn write_retired_manifest(root: &Path, contents: &str) {
 }
 
 /// Compile a golden lock at `<root>/.temper/lock.toml` declaring `requirements` —
-/// the SDK-emitted fixture standing in for `import::run`'s scratch projection of the
-/// retired manifest's `[requirement.*]` table: the gate sources requirements from
-/// the lock, never a re-imported assembly. Merges onto whatever the lock already
+/// the gate sources requirements from the lock. Merges onto whatever the lock already
 /// declares (`merge_lock`), so it composes with `author_satisfies` in either order.
 pub fn write_requirements(root: &Path, requirements: Vec<RequirementRow>) {
     merge_lock(root, |declarations| {

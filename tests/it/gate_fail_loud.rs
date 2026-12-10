@@ -109,7 +109,7 @@ fn a_non_required_requirement_with_no_members_is_legitimately_clean() {
 fn a_correctly_rooted_check_that_resolves_members_stays_silent() {
     // The same requirement-declaring lock, but this time the harness carries a real
     // skill at its committed locus (`.claude/skills/coordinate/SKILL.md`) — `check`
-    // reads built-in kind members live off harness disk, no scratch import required, and
+    // reads built-in kind members live off harness disk, and
     // the correctly-rooted path resolves ≥1 member, so a bare `check` from the root
     // stays clean even though the assembly still declares a (non-required) requirement.
     let root = common::tmpdir("declared-resolved");

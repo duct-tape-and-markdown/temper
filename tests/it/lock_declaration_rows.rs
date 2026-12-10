@@ -5,8 +5,8 @@
 //! facets — assembly facts, and the member→requirement `satisfies` family) beside the
 //! existing provenance + emit-fingerprint rows, and the drift/gate side reads it back
 //! through [`temper::drift::read_declarations`]. These tests drive `emit` directly over
-//! hand-built [`Payload`]s — a golden-lock fixture (`tests/it/emit.rs`'s pattern), no
-//! scratch import — asserting the family is present and populated, that a double emit is
+//! hand-built [`Payload`]s — a golden-lock fixture (`tests/it/emit.rs`'s pattern) —
+//! asserting the family is present and populated, that a double emit is
 //! byte-stable — the round-trip emit pins — and that a bare payload (no requirements,
 //! no satisfies) still round-trips.
 
@@ -245,8 +245,7 @@ fn golden_payload(declarations: Declarations) -> Payload {
 }
 
 /// Compile `payload`'s projections and its whole lock into a fresh `<harness>/.temper`
-/// pair (`tests/it/emit.rs`'s `workspace` pattern) — the golden-lock fixture standing in for
-/// `import::run`, the retired scratch-copy producer.
+/// pair (`tests/it/emit.rs`'s `workspace` pattern).
 fn emitted(label: &str, payload: &Payload) -> (PathBuf, PathBuf) {
     let harness = common::tmpdir(&format!("{label}-src"));
     let into = harness.join(".temper");

@@ -1,7 +1,7 @@
 //! The `settings` built-in kind: the committed `.claude/settings.json` as a whole.
 //!
 //! A `json-document` at the committed commitment class, singleton identity from its
-//! documented path — and, unlike every other file kind, the **container** of three
+//! documented path — and the **container** of three
 //! registration collection addresses. The engine's container machinery is already
 //! generic (`src/drift.rs`'s manifest build, `src/coverage_note.rs`'s whole-file
 //! governance); these cases pin it to the shipped kind, driven over the real SDK the
