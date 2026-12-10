@@ -35,6 +35,19 @@
     ],
     "retire": []
   },
+  "observedFiles": [
+    ".flume/plan/notes/CHECK-ANNOUNCES-LEFT-OUT-SHIPPED-CLAUSES.md",
+    "src/check.rs",
+    "src/compose.rs",
+    "src/gate.rs",
+    "src/read.rs",
+    "src/reporter.rs",
+    "tests/it/acceptance.rs",
+    "tests/it/common/mod.rs",
+    "tests/it/lock_declaration_rows.rs",
+    "tests/it/reporters.rs",
+    "tests/it/root_contract.rs"
+  ],
   "summary": "check names, per kind and for the root, each shipped clause a declared contract leaves out, as an announcement beside dialed clauses, never a finding",
   "per": {
     "path": "specs/model/authoring.md",
@@ -51,18 +64,5 @@
     "check announces no left out clause for a kind whose contract is not declared"
   ],
   "laneTests": [],
-  "notes": "Declaredness is compose::contract_declared's call (an authored empty array drops every shipped clause). Shipped = the embedded default of the kind or its base chain, as read.rs narrate_clauses_in_force already walks it. Drive tests through the verb's output, not a new Announcement field, so the test file loads at the base. builtins.md 'Default contracts' states the same rule.",
-  "observedFiles": [
-    ".flume/plan/notes/CHECK-ANNOUNCES-LEFT-OUT-SHIPPED-CLAUSES.md",
-    "src/check.rs",
-    "src/compose.rs",
-    "src/gate.rs",
-    "src/read.rs",
-    "src/reporter.rs",
-    "tests/it/acceptance.rs",
-    "tests/it/common/mod.rs",
-    "tests/it/lock_declaration_rows.rs",
-    "tests/it/reporters.rs",
-    "tests/it/root_contract.rs"
-  ]
+  "notes": "Declaredness is compose::contract_declared's call (an authored empty array drops every shipped clause). Shipped = the embedded default of the kind or its base chain, as read.rs narrate_clauses_in_force already walks it. Drive tests through the verb's output, not a new Announcement field, so the test file loads at the base. builtins.md 'Default contracts' states the same rule."
 }
