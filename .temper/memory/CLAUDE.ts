@@ -101,10 +101,11 @@ and the changelog; use the skill before starting); the policy is
         direct("24", `For interactive sessions that run the loop or land its work by hand. Stops,
 relaunches and commits during a run follow the \`operate-flume-loop\` playbook
 and \`.flume/PROTOCOL.md\`.`),
-        direct("25", `- Launch with \`pnpm loop\`: it carries \`CARGO_BUILD_JOBS=4\`. The cap is
-  load-bearing; uncapped cargo linking the test binaries beside another loop
-  exhausts the host's memory. For the same reason, a loop that is mid-wave
-  holds the host: don't launch beside another project's running wave.
+        direct("25", `- Launch with \`pnpm loop\`: it carries \`CARGO_BUILD_JOBS=4\`. A tick's cold
+  \`cargo test\` peaks near 1.3 GB at that cap and 1.7 GB without it (measured
+  2026-12-10), so a two-slot wave needs about 3 GB beside its agents. Before
+  launching beside another project's running wave, read the host's available
+  memory, and launch only when it covers both waves with room to spare.
 - Hand-landing a build commit runs the chain's full afterMerge list from
   \`.flume/declaration.ts\`, never a subset, and says in the commit body that it
   was merged by hand. After an engine change lands, \`cargo install --path .\`.
