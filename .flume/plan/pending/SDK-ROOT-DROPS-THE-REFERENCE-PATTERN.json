@@ -1,9 +1,6 @@
 {
   "tag": "SDK-ROOT-DROPS-THE-REFERENCE-PATTERN",
-  "gate": {
-    "kind": "parked",
-    "reason": "human first: .temper/harness.ts:1 imports `reference` from the root and sits outside build's fence; a chore(harness) commit moves it to `@dtmd/temper/patterns`, then unpark"
-  },
+  "gate": { "kind": "open" },
   "files": {
     "edit": [
       { "path": "sdk/src/index.ts", "description": "drop the `reference`/`ReferenceInit`/`Playbook` re-exports (:127-132); the patterns subpath already ships them" },

@@ -1,6 +1,6 @@
-import { clause, count, harness, input, reference, requirement, telemetry, tool } from "@dtmd/temper";
+import { clause, count, harness, input, requirement, telemetry, tool } from "@dtmd/temper";
 import { settings } from "@dtmd/temper/claude-code";
-import { admission, deliveryHooks, vocabularyContracts } from "@dtmd/temper/patterns";
+import { admission, deliveryHooks, reference, vocabularyContracts } from "@dtmd/temper/patterns";
 import { memory_CLAUDE } from "./memory/CLAUDE.ts";
 import { rule_collaboration } from "./rules/collaboration.ts";
 import { rule_publicProse } from "./rules/public-prose.ts";
