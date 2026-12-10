@@ -5,7 +5,7 @@
 //! requirement, leaf-grain address (`(explain-target-disambiguation)`, ruled
 //! 2026-07-04) — and dispatches to whichever of the four traversals below answer that
 //! species: [`why`] walks the edge **forward** (this member → the requirements it
-//! fills, with their authored rationale → the default contract its kind binds → its resolved
+//! fills → the default contract its kind binds → its resolved
 //! edges in and out); [`requirements`] walks a named requirement in **reverse** (its satisfier set
 //! and coverage state, and the blast radius a removal would strand); the **impact**
 //! traversal narrates the **blast radius of a removal** — what
@@ -32,12 +32,9 @@
 //! This tier reads every opt-in kind's members — built-in and custom alike — the
 //! caller threads in as [`CustomMember`]s:
 //! temper's own `spec`s, or any consumer's
-//! custom kind whose member fills a requirement. The decidable
-//! [`crate::extract::Features`] drops the `satisfies` rationale, so a custom member
-//! arrives carrying its rationale-preserving [`crate::document::Satisfies`] clauses
-//! ([`crate::kind::Unit::satisfies_clauses`]) instead — the *why* the read family
-//! narrates whole. So a custom member filling a requirement is no longer silently
-//! absent from either verb; the roster the read family narrates agrees with the gate.
+//! custom kind whose member fills a requirement, carrying its
+//! [`crate::document::Satisfies`] opt-ins ([`crate::kind::Unit::satisfies_clauses`]),
+//! so the roster the read family narrates agrees with the gate.
 //! Edge narration already ranges over every kind (it reads the gate's resolved edge
 //! set), so only the `satisfies` walk widens here.
 
@@ -79,10 +76,7 @@ pub fn build_member_index_count() -> usize {
 }
 
 /// A member as the read family sees it: its kind, its id, and the requirements it opts
-/// into filling (each with its authored rationale) — the caller-threaded
-/// [`CustomMember`] listing's `satisfies`, which the decidable
-/// [`crate::extract::Features`] view drops the rationale from but the read family needs
-/// whole. Edges are **not** carried here: `why` narrates the gate's resolved edge set
+/// into filling — the caller-threaded [`CustomMember`] listing's `satisfies`. Edges are **not** carried here: `why` narrates the gate's resolved edge set
 /// ([`crate::graph::resolved_edges`]) keyed on the member's `(kind, id)` node, never
 /// re-derived here.
 #[derive(Clone)]
@@ -94,22 +88,21 @@ struct Member {
     /// The member id (a skill's/rule's name, a custom member's id), the node the
     /// traversals key on.
     id: String,
-    /// The requirements this member opts into filling, with their authored rationale.
+    /// The requirements this member opts into filling.
     satisfies: Vec<Satisfies>,
 }
 
 /// A custom-kind member as the read family needs it: its
-/// kind name, its id, and its rationale-carrying `satisfies` clauses. The caller
-/// threads every opt-in kind's members in this way (loaded off
-/// [`crate::kind::Unit::satisfies_clauses`]) — built-in and custom alike. Kept whole
-/// with rationale, which the decidable [`Features`] view drops.
+/// kind name, its id, and its `satisfies` opt-ins. The caller threads every opt-in
+/// kind's members in this way (loaded off [`crate::kind::Unit::satisfies_clauses`]) —
+/// built-in and custom alike.
 pub struct CustomMember {
     /// The custom kind's registered name (`spec`, `adr`, …) — the edge node's kind
     /// and what the narration prints.
     pub kind: String,
     /// The member id (its surface directory name).
     pub id: String,
-    /// The rationale-preserving `satisfies` clauses this member authors.
+    /// The `satisfies` opt-ins the lock carries for this member.
     pub satisfies: Vec<Satisfies>,
 }
 

@@ -1,22 +1,20 @@
-//! The `satisfies` clause type and TOML-to-JSON conversion for member frontmatter.
+//! The `Satisfies` opt-in and TOML-to-JSON conversion.
 //!
-//! The `Satisfies` type models an authored `[satisfies.<requirement>]` opt-in
-//! carrying an optional rationale. [`item_to_json`] and [`value_to_json`] convert
-//! TOML Items and Values to JSON for member frontmatter parsing, so custom kinds
-//! read authored `[clause.*]` values faithfully.
+//! [`Satisfies`] is a member's opt-in to filling a requirement, loaded from the
+//! lock's `satisfies` rows. [`item_to_json`] and [`value_to_json`] convert TOML
+//! Items and Values to JSON for the `toml-document` read face.
 
 use serde_json::{Map as JsonMap, Value as JsonValue};
 use toml_edit::{Item, Value};
 
-/// A `[satisfies.<requirement>]` clause module: the member opts into filling `requirement`, carrying the optional
-/// authored `rationale` — the *why*, first-class beside the link rather than
-/// delegated and forgotten. Authored on the surface, never
-/// imported; the coverage check reads only the requirement name.
+/// A member's opt-in to filling `requirement`, read off the lock's `satisfies` rows;
+/// the coverage check reads only the requirement name.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Satisfies {
     /// The declared requirement this member opts into filling.
     pub requirement: String,
-    /// The authored rationale — never a decidable feature, so no check reads it.
+    /// The rationale — never a decidable feature, so no check reads it. No lock row
+    /// carries one, so every reader today builds it `None`.
     pub rationale: Option<String>,
 }
 
@@ -30,11 +28,11 @@ impl Satisfies {
     }
 }
 
-/// Convert a header [`Item`] to a [`serde_json::Value`], so a `[clause.<field>]` `value` lands
-/// in a member's frontmatter the same shape a built-in's hand-written parser
+/// Convert a TOML [`Item`] to a [`serde_json::Value`], so a `toml-document` member's
+/// top-level key lands as a field the same shape a frontmatter reader
 /// produces. A JSON-null-unrepresentable item (`Item::None`; a bare TOML `Datetime`
 /// is kept as its string form) yields `None`, dropped rather than invented. Recurses
-/// through tables and arrays so a nested clause value round-trips.
+/// through tables and arrays so a nested value round-trips.
 #[must_use]
 pub fn item_to_json(item: &Item) -> Option<JsonValue> {
     match item {

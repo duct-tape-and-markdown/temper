@@ -924,7 +924,7 @@ impl CustomKind {
     /// The kind's declared frontmatter fields, in declaration order — the `field`
     /// extraction primitives' keys. The generic frontmatter
     /// adapter (`crate::frontmatter`) lifts these
-    /// into the leading `[clause.<field>]` tables, before the preserved unknown keys.
+    /// into the leading fields, before the preserved unknown keys.
     #[must_use]
     pub fn declared_fields(&self) -> Vec<&str> {
         self.extraction
@@ -2037,18 +2037,14 @@ pub struct Unit {
     pub body: String,
     /// The source path the unit was read from — the `placement` locus.
     pub source_path: PathBuf,
-    /// The requirements this unit opts into filling — the authored
-    /// `[satisfies.<requirement>]` header modules. A
-    /// representation edge the coverage check resolves, not a composed feature:
+    /// The requirements this unit opts into filling, from the lock's `satisfies`
+    /// rows. A representation edge the coverage check resolves, not a composed feature:
     /// intrinsic to the surface, threaded through unchanged so a custom-kind member
     /// joins coverage exactly as a skill/rule does. Empty
-    /// when the member authors none.
+    /// when the lock carries none for it.
     pub satisfies: Vec<String>,
-    /// The same `[satisfies.<requirement>]` opt-ins **with their authored rationale**
-    /// — the whole [`Satisfies`](crate::document::Satisfies) clause,
-    /// not just the name coverage reads. The read family (`why`/`requirements`) narrates
-    /// the *why* a custom member fills a requirement, so it
-    /// needs the rationale the decidable [`satisfies`](Unit::satisfies) name-vec drops.
+    /// The same opt-ins as whole [`Satisfies`](crate::document::Satisfies) values,
+    /// the shape the read family (`why`/`requirements`) narrates.
     /// Empty when the member authors none.
     pub satisfies_clauses: Vec<crate::document::Satisfies>,
     /// Whether the kind's leniency forgave this unit's frontmatter as unparseable YAML:

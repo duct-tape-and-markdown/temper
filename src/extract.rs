@@ -441,14 +441,10 @@ pub struct Features {
     /// [`fenced_blocks`](Features::fenced_blocks).
     /// Empty when the lock carries no row for this member.
     pub nested_members: Vec<EmbeddedMember>,
-    /// The requirements this artifact opts into filling — the authored
-    /// `[representation].satisfies` bindings, surfaced for the coverage check.
-    /// This is a *representation* edge
-    /// the coverage resolver reads, NOT
-    /// a contract-checkable frontmatter field — so it lives here, distinct from
-    /// `fields`, and never resolves through [`Features::field`]. The authored
-    /// `rationale` is deliberately absent: it is the human *why*, never a
-    /// decidable feature.
+    /// The requirements this artifact opts into filling, surfaced for the coverage
+    /// check. This is a *representation* edge the coverage resolver reads, NOT a
+    /// contract-checkable frontmatter field — so it lives here, distinct from
+    /// `fields`, and never resolves through [`Features::field`].
     pub satisfies: Vec<String>,
     /// Each edge this member *carries*, paired with whether the format that renders the
     /// member placed it — the feature a `format-places-edges` clause decides over. The

@@ -10,7 +10,7 @@
 //!
 //! Round-trip discipline (`.claude/rules/rust.md`): the markdown body and every
 //! companion are byte-faithful — never re-rendered. Only the structured header is
-//! written, via `toml_edit`. Unknown frontmatter keys are preserved verbatim; the
+//! rendered. Unknown frontmatter keys are preserved verbatim; the
 //! declared fields lead in declaration order, then the unknown keys sorted, so the
 //! projection is deterministic and `import` idempotent.
 
@@ -35,9 +35,7 @@ pub struct Member {
     /// never a field the member sets.
     pub id: String,
     /// The frontmatter fields in projection order: the kind's declared `field`s
-    /// present, in declaration order, then the preserved unknown keys sorted. Both
-    /// `[clause.<field>]` emission and the `emit` YAML projection iterate this, so
-    /// they agree by construction.
+    /// present, in declaration order, then the preserved unknown keys sorted.
     pub fields: Vec<(String, JsonValue)>,
     /// Markdown after the frontmatter, byte-faithful (trailing bytes intact). For a
     /// source carrying no frontmatter this is the whole file.

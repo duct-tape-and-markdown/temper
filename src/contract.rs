@@ -23,9 +23,7 @@ use crate::extract::ValueType;
 /// whole contracts), just not the reflexive marker.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Contract {
-    /// Display label for diagnostics — an explicit top-level `name` if present,
-    /// else the file stem. A contract's *identity* is its path/role, not this
-    /// field, so `name` is never a required input.
+    /// Display label for diagnostics — the owning kind's name, or the root owner's.
     pub name: String,
     /// The clauses, in declaration order. An empty set is a valid (vacuous)
     /// contract — a named shape that asserts nothing.
@@ -245,7 +243,7 @@ pub enum Predicate {
     },
     /// `type`: the field's preserved source kind is one of the declared [`ValueType`]s
     /// over the closed scalar/container lattice (`string`/`integer`/`number`/
-    /// `boolean`/`list`/`map`/`null`). Unlike `min-len`/`enum`/`pattern`, which
+    /// `boolean`/`list`/`map`/`null`). Unlike `min-len`/`enum`/`allowed-chars`, which
     /// refine *within* a scalar type, `type` only fixes the kind.
     ///
     /// The declaration is a **set**, not one kind: an external format that documents a
@@ -319,8 +317,8 @@ pub enum Predicate {
     /// itself, where the two copies could disagree.
     ClosedKeys,
     /// `allowed-chars`: every character of the field's value is permitted by the
-    /// declared [`Charset`] — the in-crate stand-in for the `[a-z0-9-]` case,
-    /// short of the full `pattern` (regex) primitive.
+    /// declared [`Charset`], which expresses the `[a-z0-9-]` case with no
+    /// author-written pattern.
     AllowedChars {
         /// The field constrained.
         field: String,
@@ -390,12 +388,12 @@ pub enum Predicate {
     /// leaf name — a nested `apps:web:terse` shadows a root `terse` (and an `apps:terse`)
     /// wherever the runtime resolves a bare name nearest-first.
     Unshadowed,
-    /// `dependency-exists`: every declared dependency resolves. **Held back** — like
-    /// the full `pattern` (regex) primitive: named by the vocabulary so it parses, but
-    /// inadmissible until it declares a decidable reference syntax *and* an extractor.
-    /// Without one the engine could only return *indeterminate* — a silent no-op
-    /// — so a hand-authored clause fails admissibility
-    /// ([`crate::engine::admissibility`]) rather than acting as a working clause.
+    /// `dependency-exists`: every declared dependency resolves. **Held back**: no lock
+    /// row reads into it ([`predicate_from_row`] has no arm), and it is inadmissible
+    /// until it declares a decidable reference syntax *and* an extractor. Without one
+    /// the engine could only return *indeterminate* — a silent no-op — so a clause
+    /// built in-crate fails admissibility ([`crate::engine::admissibility`]) rather
+    /// than acting as a working clause.
     DependencyExists,
     /// `count`: the **whole** grain — the selection's size lies within the inclusive
     /// `[min, max]` bound. An inverted `min > max` bound admits nothing and is rejected
@@ -1291,7 +1289,7 @@ pub fn declared_keys(clauses: &[Clause]) -> BTreeSet<String> {
 /// value's characters must be permitted. This is the deliberately weak, decidable
 /// substitute for a regex character class — it expresses `[a-z0-9-]` (as
 /// `ranges = ["a-z", "0-9"]`, `chars = "-"`), `[^:]`, and "never leads with `-`"
-/// without admitting the full `pattern` primitive held behind the regex fork.
+/// without admitting an author-written pattern.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Charset {
     /// Inclusive character ranges, e.g. `('a', 'z')`.
