@@ -1,0 +1,23 @@
+{
+  "tag": "SDK-ROOT-DROPS-THE-REFERENCE-PATTERN",
+  "gate": {
+    "kind": "parked",
+    "reason": "human first: .temper/harness.ts:1 imports `reference` from the root and sits outside build's fence; a chore(harness) commit moves it to `@dtmd/temper/patterns`, then unpark"
+  },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/index.ts", "description": "drop the `reference`/`ReferenceInit`/`Playbook` re-exports (:127-132); the patterns subpath already ships them" },
+      { "path": "tests/it/emit.rs", "description": "REFERENCE_COMMAND_PROGRAM (:4724) imports `reference` from `@dtmd/temper/patterns`" },
+      { "path": "sdk/test/reference.test.ts", "description": "import `reference` from ../src/patterns.js, not the root (:10)" },
+      { "path": "CHANGELOG.md", "description": "Unreleased: the root no longer exports `reference`; import it from `@dtmd/temper/patterns`" }
+    ]
+  },
+  "summary": "The SDK root entry stops re-exporting the reference pattern; `reference`, `ReferenceInit` and `Playbook` ship from the `patterns` subpath alone",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Dependencies run one way" },
+  "home": "the patterns (`patterns`, `playbook`, `reference`), which build on the kernel; the kernel never reaches a pattern",
+  "acceptance": "sdk/src/index.ts imports nothing from reference.ts or playbook.ts; every in-fence consumer imports `reference` from the patterns subpath; pnpm --dir sdk test and cargo test green",
+  "tests": [
+    "the sdk root entry exports no pattern constructor"
+  ],
+  "notes": "Verified 2026-12-10: index.ts:128-132 re-exports reference/ReferenceInit/Playbook from the root, beside patterns.ts:33-37. specs/distribution.md 'What ships' puts kernel nouns at the root and the emitted harness reference in the patterns subpath. A public API removal: the changelog line is the migration note."
+}
