@@ -21,8 +21,8 @@ emit_hash = "074b55c78f118586f15aa52018f215a738d5bbe020bf2c4a78946fab329668f0"
 [[rule]]
 name = "engineering"
 source_path = ".claude/rules/engineering.md"
-source_hash = "016358268f4464404d6ce073a6ccb9ec6feded7b9337f98644dbe32e92cf17cf"
-emit_hash = "016358268f4464404d6ce073a6ccb9ec6feded7b9337f98644dbe32e92cf17cf"
+source_hash = "9d005593cf50c0fc1e487f3b42f69ffdd3f250e4149955922077bf6247cb01ee"
+emit_hash = "9d005593cf50c0fc1e487f3b42f69ffdd3f250e4149955922077bf6247cb01ee"
 
 [[rule]]
 name = "public-prose"
@@ -1432,12 +1432,14 @@ the prose that hand-held it shrinks to a pointer **in the promoting commit**:
 narration is a queue for the ladder, never an archive beside it. Prose asserting a
 property a test now pins, and behavioral paraphrase of code an agent reads
 directly, are cut by the entry that touches their file, never filed on their own:
-a round of comment cuts costs more than the reading it saves. A comment that says
-the code does what it does not, or carries a claim the model retired, misleads the
-next reader, and is residue fileable against this section.""", serves = ["root/requirement/engineering-standard"] }
+a round of comment cuts costs more than the reading it saves. Era and incident
+narration (a field report, a version, what used to hold) is the same: true, and
+cut on contact. None of it is accepted debt, so a plan tick neither notes nor
+counts it, and it never files as a family. A comment that says the code does what
+it does not misleads the next reader, and is residue fileable against this section.""", serves = ["root/requirement/engineering-standard"] }
 placed_edges = []
-rendered_lines = 8
-rendered_chars = 623
+rendered_lines = 10
+rendered_chars = 802
 
 [[declaration.nested_member]]
 host = "rule:engineering"
@@ -2926,7 +2928,7 @@ import_hash = "c146dcbd7b5244bb7d813033760f3d76d82307059e2ed2456e25570b2f83b12b"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/engineering.ts"
-import_hash = "d433aac74e07f0cba790e9918cad8236b3aebd3bff859cc9ccac729dcbc957b1"
+import_hash = "0a6464efdf4b05c1fcb1bb56bc7c4d333ec50e469d3cb3ed3399f346764edb6e"
 
 [[declaration.module]]
 member = "root"
