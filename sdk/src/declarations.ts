@@ -20,10 +20,12 @@ import {
   collectionAddressOf,
   composedValues,
   edgeTargetNames,
+  isProductText,
   isRootHosted,
   isTool,
   locusPattern,
   manifestOf,
+  markProductText,
   registrationOf,
   templateMatches,
   templateReachesBeneath,
@@ -973,7 +975,7 @@ function guidanceRules(harness: Harness): Member[] {
           `\`${COUNSEL_RULE_NAME}\` are temper's own, so rename the authored rule.`,
       );
     }
-    const member: Member = {
+    const member = markProductText<Member>({
       kind: rule.key,
       facts: ruleFacts,
       name,
@@ -984,8 +986,7 @@ function guidanceRules(harness: Harness): Member[] {
       needs: [],
       inputs: [],
       pathClaims: [],
-      productText: true,
-    };
+    });
     SYNTHESIZED_RULES.add(member);
     return member;
   };
@@ -1452,7 +1453,7 @@ function nestedMemberRows(
       rows.push(rootHostedRow(member));
       continue;
     }
-    const typed = admissions.has(member.kind) && !proseHosts.has(member.kind) && member.productText !== true;
+    const typed = admissions.has(member.kind) && !proseHosts.has(member.kind) && !isProductText(member);
     const untyped = (where: string) =>
       new Error(
         `member \`${member.name}\`: ${where} of host kind \`${member.kind}\`, whose admission ` +

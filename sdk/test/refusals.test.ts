@@ -271,6 +271,14 @@ test("product text takes no admission check: the synthesized counsel and the ref
   assert.equal(emitted.filter((name) => name === "temper").length, 2, "the reference's rule and skill emit");
 });
 
+test("emit refuses an author member spreading productText into a host whose admission names its blocks", () => {
+  const decision = decisionKind();
+  // Built apart from the call, so the spread field is no excess property once the type drops it.
+  const forged = { ...memory({ name: "CLAUDE", prose: text`Always commit.` }), productText: true as const };
+  const h = harness({ members: [forged], admit: [{ host: memory, admits: [decision] }] });
+  assert.throws(() => emit(h), /member `CLAUDE`: a text\(\) body is prose alone, in a member of host kind `memory`/);
+});
+
 test("an admission that sets prose takes bare spans beside its blocks", () => {
   const decision = decisionKind();
   const h = harness({

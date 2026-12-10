@@ -13,7 +13,7 @@ import type { Harness } from "./assembly.js";
 import type { KindFacts, Member } from "./kind.js";
 import { COMMAND_SLOT, COMMAND_TOOL_KEY, gateHookTool, rule, settings, skill } from "./builtins.js";
 import { compareStrings, kindLocusGlobs, kindsInPlay } from "./declarations.js";
-import { isRootHosted } from "./kind.js";
+import { isRootHosted, markProductText, withFields } from "./kind.js";
 import { memberAddress } from "./member-address.js";
 import { bash } from "./needs.js";
 import type { Playbook } from "./playbook.js";
@@ -225,7 +225,7 @@ export function reference(init: ReferenceInit = {}): Playbook {
     );
   }
   // Both bodies are temper's text, written in full, so no admission judges them.
-  const member: Member = {
+  const member = markProductText<Member>({
     ...skill({
       name: REFERENCE_NAME,
       description: trigger,
@@ -235,9 +235,8 @@ export function reference(init: ReferenceInit = {}): Playbook {
       // "Wildcard patterns", retrieved 2026-11-30), so one rule allows the overview and every target.
       needs: [bash(`${EXPLAIN} *`)],
     }),
-    productText: true,
-  };
-  const routing: Member = {
+  });
+  const routing = markProductText<Member>({
     ...rule({
       name: REFERENCE_NAME,
       paths: [SOURCE_GLOB],
@@ -248,8 +247,7 @@ export function reference(init: ReferenceInit = {}): Playbook {
         ),
       ),
     }),
-    productText: true,
-  };
+  });
   DECLARED_RULES.add(routing);
   return { rule: routing, skill: member, topics: [], members: [routing, member] };
 }
@@ -280,7 +278,7 @@ function gateCommandTool(harness: Harness): string | null {
 
 /** `member` carrying the tool its {@link COMMAND_SLOT} renders from. */
 function withCommandTool(member: Member, tool: string | null): Member {
-  return { ...member, fields: [...member.fields, [COMMAND_TOOL_KEY, tool] as const] };
+  return withFields(member, [...member.fields, [COMMAND_TOOL_KEY, tool] as const]);
 }
 
 /** Whether a kind's documents are committed — every locus but an `at` locus marked `local`. */
@@ -324,7 +322,7 @@ export function withReference(harness: Harness): Harness {
     ...harness,
     members: harness.members.map((member) => {
       if (DECLARED_RULES.has(member)) {
-        const routed = { ...member, fields: member.fields.map(([key, value]) => [key, key === "paths" ? paths : value] as const) };
+        const routed = withFields(member, member.fields.map(([key, value]) => [key, key === "paths" ? paths : value] as const));
         return withCommandTool(routed, tool);
       }
       return member.kind === settings.key ? withCommandTool(member, tool) : member;

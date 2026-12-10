@@ -667,8 +667,30 @@ export interface Member {
   readonly declaredIn?: string;
   /** The area this member guards, when a pattern binds one to it — what the lock's area rows lower. */
   readonly area?: GuardedArea;
-  /** Set when the body is temper's own text, never the corpus's prose, so no admission judges it. */
-  readonly productText?: true;
+}
+
+/**
+ * The members whose body is temper's own text, never the corpus's prose, so no admission
+ * judges it. Held by identity in this module, never on a field: the package root never
+ * exports {@link markProductText}, so no author-built member can carry the mark.
+ */
+const PRODUCT_TEXT = new WeakSet<Member>();
+
+/** `member`, marked as temper's own text ({@link PRODUCT_TEXT}) — the patterns' call, never an author's. */
+export function markProductText<M extends Member>(member: M): M {
+  PRODUCT_TEXT.add(member);
+  return member;
+}
+
+/** Whether `member` carries the product-text mark ({@link markProductText}). */
+export function isProductText(member: Member): boolean {
+  return PRODUCT_TEXT.has(member);
+}
+
+/** A copy of `member` with `fields` in place of its own — the product-text mark carried across. */
+export function withFields(member: Member, fields: Member["fields"]): Member {
+  const copy: Member = { ...member, fields };
+  return isProductText(member) ? markProductText(copy) : copy;
 }
 
 /** An area a member guards: the globs naming its files, and the member its file tools require in context first. */

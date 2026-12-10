@@ -7,6 +7,7 @@
 
 import { settings } from "./builtins.js";
 import type { Member } from "./kind.js";
+import { withFields } from "./kind.js";
 
 /**
  * The settings permission list a capability's entry joins: `"allow"` runs the tool
@@ -105,7 +106,7 @@ export function withDerivedPermissions<H extends { readonly members: readonly Me
     const fields = carried
       ? member.fields.map(([key, value]) => [key, key === "permissions" ? base : value] as const)
       : [...member.fields, ["permissions", base] as const];
-    return { ...member, fields };
+    return withFields(member, fields);
   };
   return { ...harness, members: harness.members.map((member) => (member.kind === settings.key ? project(member) : member)) };
 }
