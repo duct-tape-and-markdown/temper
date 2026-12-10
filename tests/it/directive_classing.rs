@@ -374,7 +374,7 @@ fn a_backing_repo_file_is_found_by_stat_with_an_absolute_harness_root() {
     fs::write(subdir.join("helper.md"), "helper").expect("write helper file");
 
     // The resolved target is absolute (the importing file's is), so the resolver's own
-    // root must be — the path-domain join the walk's normalization used to make.
+    // root must be, for the two to join in one path domain.
     let classing = classify_directives(
         &importer_in(&subdir, "./helper.md"),
         &compose::backed_on_disk(root),

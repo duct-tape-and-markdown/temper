@@ -227,8 +227,8 @@ A failure temper can detect is an error message at author-time.\n\
 **Test.** `tests/gate_fail_loud.rs`"
     );
 
-    // And it is the member's whole leaf set — a sub-headingless member used to
-    // materialize an empty map, its every authored word reaching no row at all.
+    // And it is the member's whole leaf set: a sub-headingless member's authored words
+    // still reach a row.
     assert_eq!(member.leaves.len(), 1, "leaves: {:?}", member.leaves);
 }
 

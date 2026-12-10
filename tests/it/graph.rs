@@ -25,9 +25,8 @@ use temper::drift::{
 use temper::drift::{KindFactRow, LayoutRow, NestedMemberRow, TemplateRow};
 
 /// The `gate` requirement's declaration row, optionally bound to `kind` and carrying
-/// a required `degree` clause — the lock row a `[requirement.gate]` table used to
-/// project. `kind: None` is the kind-blind case; `fields: None` is the unfiltered
-/// bound, ranging over every edge at the satisfier.
+/// a required `degree` clause. `kind: None` is the kind-blind case; `fields: None` is
+/// the unfiltered bound, ranging over every edge at the satisfier.
 fn degree_requirement(
     kind: Option<&str>,
     degree: DegreeBoundRow,

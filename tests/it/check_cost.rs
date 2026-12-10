@@ -673,7 +673,7 @@ fn write_routing_harness(label: &str, target: &str) -> std::path::PathBuf {
 /// The edge-resolution walk is whole-input work, so the cost doctrine puts it at once per
 /// run — and the pin is taken over `gate()` itself, the only caller whose call sites can
 /// drift apart. Driving the consumers by hand instead pins the test author's assembly:
-/// the two walks this entry folded were both inside `gate()`, one of them behind
+/// both consuming walks sit inside `gate()`, one of them behind
 /// `graph::check`, and a hand-assembled stand-in excluded that wrapper by construction.
 #[test]
 fn gate_resolved_edge_walk_is_hoisted_per_gate_invocation() {

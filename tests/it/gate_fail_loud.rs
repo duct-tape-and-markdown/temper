@@ -133,10 +133,10 @@ fn a_correctly_rooted_check_that_resolves_members_stays_silent() {
 
 #[test]
 fn a_malformed_frontmatter_block_fails_loud_naming_the_file() {
-    // A skill whose SKILL.md carries a present-but-non-mapping frontmatter block. The
-    // parse used to abort with no findings; now it surfaces as an error Diagnostic naming
-    // the file. Invariant 6 wants the malformation surfaced loud — an error naming the
-    // file and the fault, continuing to check other members in the harness.
+    // A skill whose SKILL.md carries a present-but-non-mapping frontmatter block
+    // surfaces as an error Diagnostic naming the file. Invariant 6 wants the malformation
+    // surfaced loud — an error naming the file and the fault, continuing to check other
+    // members in the harness.
     let root = common::tmpdir("malformed-frontmatter");
     let malformed = "---\n\
         this is a bare scalar, not a mapping\n\

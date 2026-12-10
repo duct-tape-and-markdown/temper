@@ -264,11 +264,9 @@ fn a_two_handler_group_is_one_hook_member_with_a_handler_child_per_position() {
 
 #[test]
 fn a_two_handler_group_re_nests_to_the_settings_json_it_was_read_from() {
-    // The read's inverse over a group Claude Code would load and the old grain could not
-    // round-trip: two handlers under one matcher used to read as two members at one
-    // address, so re-nesting them wrote two groups where the source had one. Here the whole
-    // group is one member, its fields carry the whole handler array, and emit writes the
-    // bytes back.
+    // The read's inverse over a group Claude Code would load: two handlers under one
+    // matcher re-nest as one group, never two. The whole group is one member, its fields
+    // carry the whole handler array, and emit writes the bytes back.
     //
     // The source is the canonical writer's own output, so the compare is a fixed point over
     // the one encoder rather than a hand-typed document's formatting.

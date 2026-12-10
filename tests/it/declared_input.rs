@@ -183,11 +183,11 @@ fn a_non_utf8_input_is_legal() {
 
 #[test]
 fn an_input_above_the_harness_root_records_a_relative_path_that_resolves_in_any_checkout() {
-    // An input's path arrives SDK-resolved and absolute, and a target the harness root is
-    // not a prefix of used to ride the lock in that form — so the committed row named the
-    // machine that emitted it and resolved nowhere else. The row is `../`-segmented from
-    // the root instead, the spelling a layout region's import above the root already
-    // records: two checkouts of one repo, one lock, and the read side joins it back.
+    // An input's path arrives SDK-resolved and absolute; recorded in that form, a target
+    // the harness root is not a prefix of would name the machine that emitted it and
+    // resolve nowhere else. The row is `../`-segmented from the root instead, the
+    // spelling a layout region's import above the root already records: two
+    // checkouts of one repo, one lock, and the read side joins it back.
     let mut locks = Vec::new();
     let mut workspaces = Vec::new();
 

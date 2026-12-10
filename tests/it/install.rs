@@ -2881,9 +2881,8 @@ fn a_manifests_registration_entries_each_lift_to_their_own_module_and_survive_th
     fs::create_dir_all(&temper_dir).unwrap();
     common::vendor_install_workspace(&temper_dir);
 
-    // Discovery counts the *entries* at each kind's collection address. The count used to
-    // be the host manifest's file count, so every one of these read `1` no matter what the
-    // file carried — and the one `settings` container was reported four times over.
+    // Discovery counts the *entries* at each kind's collection address, never the host
+    // manifest's file count, and the one `settings` container is reported once.
     let discovery = install::discover(&root).unwrap();
     assert_eq!(reported(&discovery, "hook"), Some(1));
     assert_eq!(reported(&discovery, "installed-plugin"), Some(1));
@@ -2909,9 +2908,8 @@ fn a_manifests_registration_entries_each_lift_to_their_own_module_and_survive_th
         hook_module.contains("event: \"SessionStart\",") && !hook_module.contains("name:"),
         "got:\n{hook_module}"
     );
-    // The group's handler array survives the lift as read, at every handler count: the
-    // single-handler hoist that used to flatten these keys onto the module retired with
-    // the authoring surface that demanded it.
+    // The group's handler array survives the lift as read, at every handler count: no
+    // handler's keys flatten onto the module.
     assert!(
         hook_module.contains("hooks: [{\"command\":\"echo authored\",\"type\":\"command\"}],"),
         "got:\n{hook_module}"
@@ -5199,12 +5197,12 @@ const UNPARSEABLE_SETTINGS: &str = "{ not json";
 
 #[test]
 fn guard_refuses_a_write_that_would_leave_a_represented_manifest_unparseable() {
-    // The write the guard used to wave through: the bytes reconstruct in full and are not a
-    // manifest. Deferring it to a later placement assumed one exists — for this file class
-    // none does. An unparseable `.claude/settings.json` makes the harness unloadable, so the
-    // next `check` aborts before any reporter runs, and the `SessionStart` hook that would
-    // have carried the verdict is declared in the file that no longer parses. The boundary
-    // is the only placement left.
+    // The write's bytes reconstruct in full and are not a manifest. Deferring it to a
+    // later placement assumes one exists — for this file class none does. An unparseable
+    // `.claude/settings.json` makes the harness unloadable, so the next `check` aborts
+    // before any reporter runs, and the `SessionStart` hook that would have carried the
+    // verdict is declared in the file that no longer parses. The boundary is the only
+    // placement left.
     let root = settings_manifest_harness("guard-manifest-unparseable-block", CO_OWNED_SETTINGS);
 
     let (code, stderr) = common::run_guard(

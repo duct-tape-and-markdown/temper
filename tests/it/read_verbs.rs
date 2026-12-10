@@ -201,7 +201,7 @@ fn a_member_known_only_to_by_kind_resolves_without_a_spurious_not_found() {
     // produce (`by_kind`'s features resolve live off the harness root, while the
     // custom listing is populated only for non-built-in kinds). `why` must
     // resolve existence off `by_kind`, the same corpus the dispatcher's own species
-    // resolution already used to dispatch here — never report it not-found and have
+    // resolution dispatches on — never report it not-found and have
     // `impact`/`context` (called right after, over the same target) narrate it anyway.
     let members = [feature("live", &[])];
     let by_kind: BTreeMap<&str, &[Features]> = BTreeMap::from([("spec", &members[..])]);
