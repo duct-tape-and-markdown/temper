@@ -35,8 +35,8 @@ const ENTRY_RULE: &str = "dial.entry";
 ///
 /// An entry the schema would reject never lands here — a missing or non-string `id`, a
 /// severity outside the closed two — because failing to apply is the safe direction and
-/// the kind's own contract is what reports it. Silence is impossible: the entry survives
-/// into [`Dial::refusals`] as a label nothing matched.
+/// the kind's own contract is what reports it, when `check` judges the dial document.
+/// [`Dial::refusals`] reports only entries that landed here and that no clause matched.
 #[derive(Debug, Clone, Default)]
 pub struct Dial {
     entries: BTreeMap<String, Severity>,

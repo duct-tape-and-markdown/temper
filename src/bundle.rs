@@ -351,10 +351,9 @@ mod tests {
     use std::fs;
 
     #[test]
-    fn the_bundled_skill_passes_tempers_own_skill_contract() {
-        // The dogfood: the operate-the-gate skill temper ships must itself satisfy
-        // temper's skill contract — lowercase name matching its dir, present
-        // description under the cap, no forbidden keys. Import it and gate it.
+    fn the_bundled_skill_reads_as_a_skill_with_a_capped_description_and_no_cursor_keys() {
+        // Reads the shipped skill as a member of the built-in skill kind and checks
+        // its id, description and keys by hand; it runs no contract.
         let src = tmpdir("skill-src");
         let skill_dir = src.join("skills").join(REFERENCE_SKILL_NAME);
         fs::create_dir_all(&skill_dir).unwrap();

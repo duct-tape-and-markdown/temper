@@ -90,7 +90,7 @@ mod tests {
     #[test]
     fn documented_event_names_are_the_canonical_tap_event_variants() {
         let names = documented_event_names();
-        // The canonical event names derived from TapEvent's variants.
+        // The names read off builtin_kind::TAP_HOOK_BINDINGS.
         assert_eq!(names.len(), 5);
         assert!(names.contains(&"InstructionsLoaded"));
         assert!(names.contains(&"SkillInvoked"));
