@@ -13,7 +13,8 @@ one provider kind or tool, so the two sections give different answers:
 - src/gate.rs:1743 supporting_doc_reach_labels folds supporting-doc degree findings.
 - src/telemetry.rs:318/:471 SESSION_START_LOAD_REASON; src/tap.rs:590 FORK_AGENT_TYPE.
 - src/coverage_note.rs:313/:354 and src/install.rs:1539 read the face constant CLAUDE_ROOT directly, not through a face table.
-- src/install.rs:3878, :2860-2897, :4332, :4350, :4408 (and see kernel-knows-the-reference-pattern).
+- src/install.rs:3878, :2860-2897, :4332, :4350, :4408 (and see kernel-knows-the-reference-pattern); :4546 identity_property branches on GATE_HOOK_KIND (`builtin_kind::HOOK`, :4405) to pick the `event` constructor property.
+- src/graph.rs:26 imports the face constant MAX_IMPORT_HOPS and walks its hop cap at :1515/:1877, not through a face table.
 - src/kind.rs:247 CollectionKeyPath, a kernel closed vocabulary of the four Claude Code collection keys (`collection_key`, `key_field`, `identity_edge`, :1817 collection_key_path_from_label), plus MARKETPLACE_FIELD :269, HOOK_HANDLER_KEY :277 and HOOK_MATCHER_KEY :282.
 - src/drift.rs:1561 renders a tap handler by writing the hook handler's `command` key (HANDLER_COMMAND_KEY); src/install.rs:505 BASH_MATCHER is the guard's Bash tool identity.
 - src/reporter.rs:64 HookEvent and the session_start/tool_use/post_tool_use_block placements: Claude Code's hook-output protocol, per event, in a kernel module (its literals move to the face under KERNEL-HOOK-OUTPUT-FACTS-READ-FROM-THE-FACE; the per-event behavior is this fork).

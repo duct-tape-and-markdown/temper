@@ -8,6 +8,7 @@ call at four sites where member data alone does not settle the shape:
 - sdk/src/emit.ts:1283 calls withReference(program). That is a harness-wide pass: it resolves the routing rule's `paths` over every member and adds the command tool to settings.
 - src/check.rs:356 declared_temper_skill finds the lock's skill row named bundle::REFERENCE_SKILL_NAME and prints that name in the finding pointer.
 - src/install.rs:4193/:4254 refuses a lifted skill named `temper`, because the default patterns' reference will claim that name. The lift runs before any SDK member exists.
+  Its refusal message (:789) spells the reference's projection `.claude/skills/temper/`.
 - src/bundle.rs:57 owns REFERENCE_SKILL_NAME and ships the reference skill as the plugin's product. It also spells the plugin layout itself (`skills/<name>/SKILL.md` at :157, `hooks/hooks.json`, `SessionStart`).
 
 Fork: (a) the kernel exposes a generic hook that a pattern's members carry as

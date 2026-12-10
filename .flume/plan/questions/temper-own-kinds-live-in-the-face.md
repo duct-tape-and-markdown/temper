@@ -12,7 +12,10 @@ TOOL_KIND in src/tool.rs:38, and `requirement` spelled twice: compose.rs:142
 REQUIREMENT_KIND and a private second spelling at graph.rs:2149. `tool` is
 spelled again at admissibility.rs:56 ROOT_HOSTED_KINDS (`["tool",
 compose::REQUIREMENT_KIND]`), and the Rust face itself names temper's dial kind
-at builtin_kind.rs:336 (`crate::dial::KIND` in declared_field_keys).
+at builtin_kind.rs:336 (`crate::dial::KIND` in declared_field_keys). Kernel
+judges branch on them too: gate.rs:828 and :1193 (`dial::KIND`), gate.rs:1473,
+:1580 and :1785 (`compose::REQUIREMENT_KIND`), drift.rs:1455, :2458 and :4362
+(`tool::TOOL_KIND`), and graph.rs:2261 (`tool::TOOL_KIND`).
 
 Fork: (a) temper's own kinds move out of builtins.ts into a kernel module, so the
 face holds Claude Code data only and these imports become kernel-internal; (b)

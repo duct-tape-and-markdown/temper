@@ -1,0 +1,15 @@
+{
+  "tag": "GUARD-READS-THE-HOOK-PAYLOAD-THROUGH-THE-FACE",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/install.rs", "description": "guard_edge (:1838), tool_input/extract_file_path (:2943-2962), pending_manifest/read_edit (:3147-3210) read payload and Write/Edit keys through the face" },
+      { "path": "src/builtin_kind.rs", "description": "home the Write/Edit/MultiEdit tool-input keys beside hook_payload_tool_input (:719) and the payload event accessor, with their cites" }
+    ]
+  },
+  "summary": "The guard reads Claude Code's hook-payload and Write/Edit tool-input keys through the provider face's accessors, not as literals in install",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Dependencies run one way" },
+  "home": "the provider face (`builtin` and `builtin_kind`), which the kernel reads only through its tables",
+  "acceptance": "src/install.rs spells none of `hook_event_name`, `tool_input`, `file_path`, `content`, `edits`, `old_string`, `new_string`, `replace_all`; the face owns each with its cite; cargo test green with guard behavior unchanged",
+  "notes": "Verified 2026-12-10. The face already reads the same envelope (builtin_kind.rs:603 hook_event_name, :619/:721 tool_input, :606 file_path), so install's spellings are a second home beside it. The MultiEdit `edits` UNVERIFIED mark moves with its key."
+}
