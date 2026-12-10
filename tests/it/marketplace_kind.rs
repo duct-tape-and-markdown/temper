@@ -1,5 +1,5 @@
 //! The `marketplace` built-in kind: `.claude-plugin/marketplace.json`, the catalog a
-//! marketplace distributes plugins through (`specs/builtins.md`, "The shipped kinds").
+//! marketplace distributes plugins through.
 //!
 //! The second built-in at the `json-document` format and the tenth kind of the shipped
 //! roster. It shares the `.claude-plugin` root with `plugin-manifest` and
@@ -160,8 +160,7 @@ fn a_name_that_merely_resembles_an_official_one_is_no_finding_because_no_clause_
     let harness = common::tmpdir("marketplace-impersonation");
     // The docs block names that *impersonate* official marketplaces, and this is the page's
     // own example. Impersonation is semantic judgment, so it ships as the deny clause's
-    // guidance and never as a clause (`specs/intent.md`, invariant 2; `specs/builtins.md`,
-    // "Undecidable properties are deliberately absent"). Claude Code would refuse this
+    // guidance and never as a clause. Claude Code would refuse this
     // catalog; temper's gate does not, and that divergence is deliberate — a clause that
     // guessed at impersonation would fire on true negatives.
     write_marketplace_json(

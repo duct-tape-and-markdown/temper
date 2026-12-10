@@ -302,9 +302,8 @@ fn main() -> miette::Result<ExitCode> {
             let harness_path = harness.or(root).unwrap_or_else(|| PathBuf::from("."));
             // A path that does not exist is an input that does not exist: no root to
             // judge, so it is refused before judging and exits `EX_NOINPUT`, so a caller reading the exit code
-            // alone tells "nothing to check" from "checked and failed"
-            // (`specs/model/contract.md`, "well-formedness"). It still reaches the
-            // selected reporter, so the session-start payload shows it.
+            // alone tells "nothing to check" from "checked and failed". It still reaches
+            // the selected reporter, so the session-start payload shows it.
             let missing = !harness_path.exists();
             let (diagnostics, announced) = if missing {
                 (
@@ -448,7 +447,7 @@ fn main() -> miette::Result<ExitCode> {
             // One decode, before any judge reads a field: every binding below reads the
             // payload structurally off this value, so no two of them can disagree about
             // what one field says. A payload that is not JSON refuses loud rather than
-            // falling through to an allow (intent.md, invariant 6) — the guard reads a
+            // falling through to an allow — the guard reads a
             // machine-written envelope, so arbitrary text on stdin means the hook row is
             // mis-wired, and a silent zero would hide the one condition that disables the
             // boundary wholesale.

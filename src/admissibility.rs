@@ -157,8 +157,7 @@ pub fn nested_member_admissibility(declarations: &drift::Declarations) -> Vec<ch
 ///
 /// [`nested_member_coincidence`] cannot see this: it counts `(host, kind, key)` triples,
 /// and `authority` beside `authority/rejected` are two *distinct* triples whose spelled
-/// addresses coincide across grains. `representation.md` ("member") makes that a refusal
-/// and not a precedence rule — resolution is total, and coincident addresses are a
+/// addresses coincide across grains. That is a refusal and not a precedence rule — resolution is total, and coincident addresses are a
 /// malformed lock — so the same malformed-lock class reports here, under the same rule id.
 pub fn nested_member_key_segment(declarations: &drift::Declarations) -> Vec<check::Diagnostic> {
     declarations
@@ -186,8 +185,8 @@ pub fn nested_member_key_segment(declarations: &drift::Declarations) -> Vec<chec
 }
 
 /// Reject a host declaring the **same `(kind, key)` nested member twice** — two rows
-/// spelling one address. `representation.md` ("member") makes resolution total and
-/// coincident addresses a malformed lock: within one host a nested member's address *is*
+/// spelling one address. Resolution is total and coincident addresses are a malformed
+/// lock: within one host a nested member's address *is*
 /// its `(kind, key)`, so the repeat names two members with one name and nothing
 /// downstream — the by-kind corpus, the host-address read, an edge target — can tell them
 /// apart. Refused here, the same malformed-lock class as an orphaned row
@@ -231,8 +230,8 @@ const MEMBER_ADMISSIBILITY_RULE: &str = "member.admissibility";
 
 /// Reject a kind **two of whose own members compose to one member address**. The subject
 /// is member identity — `<kind>:<name>` ([`member_address::host_address`]) — and not the
-/// key a member happens to register at: `representation.md` ("member") makes resolution
-/// total and coincident addresses a malformed lock, so a name two members of one kind
+/// key a member happens to register at: resolution is total and coincident addresses are
+/// a malformed lock, so a name two members of one kind
 /// both wear leaves a clause finding, an edge target and the lock's own row each answering
 /// with whichever was read last. Refused here naming the address and every member that
 /// spells it, the same malformed-lock class as [`nested_member_coincidence`] one grain
@@ -787,7 +786,7 @@ pub fn reserved_kind_name_diagnostics(
 /// definitions, each overlaid with any `row_relocates_builtin` row that moves its
 /// locus, plus the genuinely-custom rows. Two distinct kinds resolving to the same
 /// `governs` (root+glob) would silently double-route every matching document into both
-/// member sets — a document's kind is its position alone (`representation.md`) — so each
+/// member sets — a document's kind is its position alone — so each
 /// shared locus surfaces one error naming the kinds and the glob. A relocation is
 /// resolved before comparison, so moving a built-in's locus to a fresh path is never a
 /// self-collision; moving it *onto* a custom kind's locus is.

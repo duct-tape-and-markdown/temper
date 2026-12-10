@@ -4,8 +4,7 @@
 //! (`sdk/src/emit.ts`) spells the path a rendered edge link points at, and the engine's
 //! `member_projection_path` (`src/drift.rs`) picks the path emit actually writes the
 //! member to. The duplication is forced — `render` is erased at the seam, so the engine
-//! never sees the hook and cannot supply the path (`specs/model/representation.md`,
-//! "kind") — which leaves agreement as a property to gate rather than a home to unify.
+//! never sees the hook and cannot supply the path — which leaves agreement as a property to gate rather than a home to unify.
 //! `sdk/src/emit.ts` states the invariant in prose ("the two must agree"); this lane is
 //! that comment as a test.
 //!

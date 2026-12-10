@@ -600,7 +600,7 @@ function keepsExclusionsOf(relocation: KindFacts, base: KindFacts): boolean {
  * minus the delta, so keeping the base would silently drop the relocation's added edge
  * fields and moved locus. Two values that are structurally equal are one kind declared
  * twice — keep the first. Anything else is a genuine collision and refuses: kind identity
- * travels by import, never by string (`representation.md`, "kind"), while the lock is a
+ * travels by import, never by string, while the lock is a
  * string-keyed medium, so the second kind has no name to reach the engine
  * under and dropping it is a silent loss of everything it declared. Two relocations of
  * one base collide the same way — each is still a kind of the base's own name.

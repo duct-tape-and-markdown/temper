@@ -118,8 +118,7 @@ fn a_requirement_target_walks_the_reverse_roster() {
 
 #[test]
 fn a_requirement_targets_authored_prose_narrates_verbatim() {
-    // The requirement's `prose` — carried, never interpreted (contract.md,
-    // "requirement — a shipped kind, not a primitive") — must reach `explain`'s
+    // The requirement's `prose` — carried, never interpreted — must reach `explain`'s
     // narration exactly as authored.
     let custom = [CustomMember {
         kind: "spec".to_string(),
@@ -152,7 +151,7 @@ fn a_requirement_targets_authored_prose_narrates_verbatim() {
 fn a_requirements_kind_facet_never_narrows_its_satisfier_set() {
     // The requirement's `kind` facet is not a second selector: selectors are atomic and
     // do not compose, so narrowing is an each-grain clause over the opt-in selection and
-    // never a filter on it (contract.md, "selection"). Here the sole opt-in member is of
+    // never a filter on it. Here the sole opt-in member is of
     // the *other* kind — a `skill` opting into a `kind: rule` requirement — which is the
     // case the two sides must agree on: the gate counts it (`coverage::check` is
     // kind-blind by construction) so the read must narrate it, and the wrong kind is then
@@ -1751,9 +1750,8 @@ const ONE_HANDLER_SETTINGS: &str = r#"{
 
 #[test]
 fn explain_narrates_a_composed_handler_member_the_gate_judged() {
-    // The read ranges over the same embedded corpus the gate does (contract.md, "Read
-    // verbs": "Every reading is a projection over the same resolved edges the gate
-    // uses"). A handler composed off its host hook's manifest read reaches no
+    // The read ranges over the same embedded corpus the gate does: every reading is a
+    // projection over the same resolved edges the gate uses. A handler composed off its host hook's manifest read reaches no
     // `nested_member` row, so a lock-only corpus answered "No member named …" from all
     // three strands about a member `check` had just judged.
     let harness = common::tmpdir("explain-composed-handler");
@@ -1811,7 +1809,7 @@ fn explain_narrates_a_builtin_kinds_floor_facts_on_a_harness_carrying_no_member_
     // `emit` writes a `kind` row only for a kind the assembly declares a member of, so a
     // read off the committed family alone left `explain kind:agent` on an agent-less
     // harness at the "nothing declared" line — exactly the adopter a bare-kind narration
-    // exists for (contract.md, "Read verbs"). The embedded built-in lock's own rows lie
+    // exists for. The embedded built-in lock's own rows lie
     // underneath the committed ones, so the floor answers where the harness is silent.
     let harness = common::scaffold("explain-builtin-kind-floor-facts");
     common::write_lock(&harness, drift::Declarations::default(), Vec::new());
@@ -2448,10 +2446,9 @@ export default harness({
 
 #[test]
 fn explain_resolves_a_two_layer_address_composing_through_both_hosts() {
-    // A nested member's identity *is* its address, and any member's address may host
-    // (`specs/model/representation.md`, "member"), so a child two layers down answers to
-    // five segments. The grammar already read that depth; this is the first corpus that
-    // actually wears one.
+    // A nested member's identity *is* its address, and any member's address may host, so a
+    // child two layers down answers to five segments. The grammar already read that depth;
+    // this is the first corpus that actually wears one.
     common::ensure_sdk_built();
     let (harness, into) = common::wire_sdk_harness("explain-two-layer", TWO_LAYER_PROGRAM);
     temper::drift::emit_program(&into, temper::drift::EmitOptions::default())

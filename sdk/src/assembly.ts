@@ -89,9 +89,8 @@ export interface Harness {
   /**
    * The **root member's own contract** — the clauses that bind to the whole governed
    * forest rather than to one kind's population. Lowered to top-level clause rows
-   * carrying no `kind` column, the absence the engine reads as "the root's"
-   * (`specs/model/representation.md`, "The root member": the contract attaches to the
-   * harness the way it attaches to any member).
+   * carrying no `kind` column, the absence the engine reads as "the root's": the contract
+   * attaches to the harness the way it attaches to any member.
    *
    * Every clause here is judged at the selection grain, so the vocabulary is the
    * selection predicates plus {@link reachable}, and one member-grain form: an each-grain
@@ -164,7 +163,7 @@ export function harness(init: {
 /**
  * `roster` with each repeated gate hook dropped: a gate hook at the address of an earlier
  * one that runs the same tool and fills the same requirements is the same hook, so the
- * edge runs one command. A playbook's guard attachment and the harness's own gate hooks
+ * edge runs one command. A playbook precondition's guard hook and the harness's own gate hooks
  * both place the `PreToolUse` guard; any difference between the two is left to the
  * duplicate-address refusal.
  */

@@ -580,8 +580,7 @@ fn a_load_fault_over_another_engines_lock_names_both_versions_and_the_remedy() {
     // the gate, so a lock this engine cannot even lift its rows off never reaches it.
     // Read bare, the author gets a closed-vocabulary complaint about rows their own
     // engine never wrote — the one reading that sends them hunting a corruption that
-    // isn't there. `specs/model/pipeline.md`, "The lock": a gate run by a different
-    // engine says so.
+    // isn't there. A gate run by a different engine says so.
     let root = common::tmpdir("engine-skew-load-fault");
     common::write_skill(&root, "coordinate", &common::clean_skill("coordinate"));
     let lock = write_unliftable_lock(&root);
@@ -785,8 +784,7 @@ fn unparseable_skill_frontmatter_draws_the_non_portable_yaml_advisory() {
 
 /// Run `temper check --harness <harness> [--reporter <reporter>]`, returning `(exit
 /// code, stdout)`. The exact code is the assertion: a caller that reads the exit code
-/// alone must tell "nothing to check" (66) from "checked and failed" (1)
-/// (`specs/model/contract.md`, "well-formedness").
+/// alone must tell "nothing to check" (66) from "checked and failed" (1).
 fn check_exit(harness: &Path, reporter: Option<&str>) -> (Option<i32>, String) {
     let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_temper"));
     cmd.arg("check").arg("--harness").arg(harness);

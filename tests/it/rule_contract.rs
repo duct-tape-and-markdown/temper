@@ -313,7 +313,7 @@ fn bare_harness_run(
 /// under `src/**`; the skill is invocable only once a `docs/**` file is read, and
 /// invoking it outside that gate hard-errors. The finding is **advisory**, so the gate
 /// does not block: glob containment can be wrong, and a check that can be wrong must
-/// not fail a run (intent.md invariant 5 leaves escalation to the corpus).
+/// not fail a run.
 #[test]
 fn the_rule_floor_flags_a_mention_of_a_gated_skill_with_zero_opt_in() {
     let run = bare_harness_run("rule-floor-mr", Some("src/**"), Some("docs/**"), None);

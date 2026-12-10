@@ -1,5 +1,5 @@
 //! The one-version invariant, gated: "the engine and the SDK carry one version
-//! and move together" (`specs/distribution.md`, "Versioning").
+//! and move together".
 //!
 //! Two homes a cut bumps together (`.claude/rules/release.md`, step 4) —
 //! `Cargo.toml`'s version, which the engine reports as [`temper::VERSION`], and

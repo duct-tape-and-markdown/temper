@@ -543,8 +543,7 @@ pub fn gate(
     gate_in(&import::Discovery::new(harness_root), workspace, layers)
 }
 
-/// The rule id of the non-emptiness refusal (`specs/model/contract.md`,
-/// "well-formedness"): a fixed check, never a clause, so it reports under its own
+/// The rule id of the non-emptiness refusal: a fixed check, never a clause, so it reports under its own
 /// `<area>.<check>` id.
 const HARNESS_EMPTY_RULE: &str = "harness.empty";
 
@@ -583,7 +582,7 @@ fn empty_harness(root: &Path) -> check::Diagnostic {
 ///
 /// A load fault over a lock *another* engine wrote leads with the skew: the
 /// `engine-matches` clause that ordinarily says so is judged inside the gate this run
-/// never finished (`specs/model/pipeline.md`, "The lock"). That stamp is a failure-path
+/// never finished. That stamp is a failure-path
 /// second lock read the healthy run never takes, best-effort — a lock that will not parse
 /// passes `None`, *unknown*, never a forged stamp.
 #[must_use]
@@ -714,7 +713,7 @@ fn gate_counted(
     let mut mention_edges = drift::mention_edges_from_declarations(&declarations);
     mention_edges.extend(drift::root_runs_edges_from_declarations(&declarations));
     // The layout-prose imports are kept in their own binding as well: they are half the
-    // **import relation** `acyclic` is scoped to (`contract.md`, "well-formedness"),
+    // **import relation** `acyclic` is scoped to,
     // which the mention family is not.
     let layout_import_edges = drift::import_edges_from_doc(&lock_doc)?;
     mention_edges.extend(layout_import_edges.iter().cloned());
@@ -1355,8 +1354,8 @@ fn gate_counted(
         );
     }
 
-    // `acyclic`: the **import relation** must be well-founded — `contract.md`
-    // ("well-formedness") scopes acyclicity there and nowhere else, so the declared-field
+    // `acyclic`: the **import relation** must be well-founded — acyclicity is scoped
+    // there and nowhere else, so the declared-field
     // arcs above are NOT its input: two members whose reference fields point at each
     // other are an ordinary mutual reference. The relation is the member→member
     // `@import` edges the directive classing observed plus the layout-prose imports the
@@ -1621,7 +1620,7 @@ fn gate_counted(
     // door: the clause is located on the one `selections` list already in hand — past the
     // dial, so a dialed severity is the one a finding carries — and where none binds no
     // walk runs at all. One clause reaches all three judges because drift is one
-    // comparison in one vocabulary (`specs/model/pipeline.md`, "Drift"): severity, label
+    // comparison in one vocabulary: severity, label
     // and guidance travel together rather than two channels threaded and the third
     // dropped.
     let fresh_clause = engine::root_clause(&selections, &contract::Predicate::Fresh);

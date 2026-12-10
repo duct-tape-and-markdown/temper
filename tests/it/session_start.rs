@@ -376,8 +376,7 @@ fn a_harness_that_cannot_be_loaded_still_emits_the_verdict_and_exits_zero() {
     // The advisory placement's one failure mode: the load fault aborted the run before
     // any reporter, so stdout was empty — and an empty stdout is exactly the shape a
     // session reads as "temper had nothing to say". The gate "never silently passes"
-    // (specs/distribution.md, "The placements and their enforcement modes") covers a
-    // harness that will not load, not only a contract that will not hold.
+    // covers a harness that will not load, not only a contract that will not hold.
     let harness = common::tmpdir("session-start-load-fault");
     common::write_skill(&harness, "coordinate", &common::clean_skill("coordinate"));
     write_broken_settings(&harness, b"{ \"hooks\": ");

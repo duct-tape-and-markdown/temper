@@ -1,6 +1,5 @@
-//! The **member-address grammar** — one home for every spelling
-//! `specs/model/representation.md` ("member") gives a member's identity, and for every
-//! reader and writer of one.
+//! The **member-address grammar** — one home for every spelling of a member's identity,
+//! and for every reader and writer of one.
 //!
 //! Three spellings, each built on the one before it:
 //!
@@ -14,7 +13,7 @@
 //! Every name, key and leaf is **one segment** — a leaf's child path joins its own layers
 //! with `.`, never `/` ([`crate::extract::EmbeddedMember::addressed_leaves`]) — so the
 //! segment **count** decides the grain: a member address has an odd count, a leaf address
-//! an even one (`specs/model/representation.md`, "member"). That parity is the whole
+//! an even one. That parity is the whole
 //! discrimination, which is why both grains are read off **one** segmentation
 //! ([`segment`]) rather than two independently-shaped parses that could come to disagree
 //! about where the member ends. Every writer and every reader in the tree goes through
@@ -53,12 +52,11 @@ pub fn host_address(kind: &str, id: &str) -> String {
 ///
 /// A name carrying a colon is not hypothetical: a hook's name is its lifecycle event,
 /// then `:` and its matcher's authored bytes (`hook:PostToolUse:Edit|Write`), because the
-/// matcher group — not the event — is the member
-/// (`specs/model/representation.md`, "member"). That name is still **one** name: the
-/// split here is at the first colon, so the kind comes off and the rest stays whole,
-/// and no documented lifecycle event carries a colon of its own for the two to be
-/// confused over. The grammar is unchanged by it — which is why the qualifier the name
-/// joins is judged by [`is_name_qualifier`] rather than given a third segment.
+/// matcher group — not the event — is the member. That name is still **one** name: the
+/// split here is at the first colon, so the kind comes off and the rest stays whole, and no
+/// documented lifecycle event carries a colon of its own for the two to be confused over.
+/// The grammar is unchanged by it — which is why the qualifier the name joins is judged by
+/// [`is_name_qualifier`] rather than given a third segment.
 #[must_use]
 pub fn parse_host_address(address: &str) -> Option<AddressPair<'_>> {
     let (kind, name) = address.split_once(':')?;
@@ -104,9 +102,7 @@ pub fn nested_address(host: &str, kind: &str, key: &str) -> String {
 /// since the count decides the grain, that address is **even** and so a leaf's by
 /// construction, no member address at all. The member's own identity answers its sibling's
 /// leaf and nothing answers the member. An empty key spells an address [`segment`] admits
-/// at no grain at all.
-/// `specs/model/representation.md` ("member") makes both a malformed lock rather than a
-/// precedence rule: resolution is total, and coincident addresses are refused.
+/// at no grain at all. Both are a malformed lock rather than a precedence rule: resolution is total, and coincident addresses are refused.
 ///
 /// It lives here, beside the writer and the reader that must agree with it, rather than as
 /// a `contains('/')` per refusing caller — a hand-rolled spelling of this grammar anywhere
@@ -137,8 +133,7 @@ pub fn is_name_qualifier(spelling: &str) -> bool {
 }
 
 /// One parsed **nested-member address** — `<host-address>/<kind>/<key>`
-/// (`skill:use-when-x/hook/on-enter`), the identity `specs/model/representation.md`
-/// ("member") spells for a nested member and the one
+/// (`skill:use-when-x/hook/on-enter`), a nested member's identity and the one
 /// [`crate::compose::embedded_features_by_kind`] writes onto every embedded member it
 /// lifts. One parser reads the grammar for every site that reads it — which declared kind
 /// an address names, which member it is, and which host an embedded member's edge belongs
@@ -203,7 +198,7 @@ struct Segments<'a> {
 ///
 /// The cut is at **every** `/`, and the count decides the grain: every name, key and leaf
 /// is one segment, so an even count ends in a `/<leaf>` tail and an odd one stops at
-/// member grain (`specs/model/representation.md`, "member"). The tail is therefore the
+/// member grain. The tail is therefore the
 /// final segment alone, not the remainder past a fixed count.
 ///
 /// Three is the cut's floor: the shallowest member address beneath a host is
@@ -250,8 +245,7 @@ fn segment(address: &str) -> Option<Segments<'_>> {
 /// The **root member** is a host too: its address is the bare [`ROOT_HOST`] rather than a
 /// `<kind>:<name>`, and its node is `(root, root)` — the identity every root-sourced arc
 /// already keys it by (`crate::graph`'s `root_runs_edges`) — so a root-hosted member
-/// (`root/tool/<key>`) reads through this one grammar like any nested member
-/// (`specs/model/representation.md`, "The root member").
+/// (`root/tool/<key>`) reads through this one grammar like any nested member.
 fn host_identity(host: &str) -> Option<AddressPair<'_>> {
     if host == ROOT_HOST {
         return Some((ROOT_HOST, ROOT_HOST));
@@ -270,11 +264,10 @@ fn host_identity(host: &str) -> Option<AddressPair<'_>> {
 /// The grammar is an **odd** count of non-empty segments, three or more: a host address —
 /// every segment but the final two, itself a member address at any depth — then the nested
 /// kind and the key. Depth is the model's to choose, not the grammar's: any member's
-/// address may host (`representation.md`, "member"), so the reader reads what the model
+/// address may host, so the reader reads what the model
 /// nests rather than capping at one layer.
 ///
-/// The **leaf tail is ruled out by the count**: `representation.md` spells `/<leaf>`
-/// beneath a member address, and a leaf is its own grain — one addressable authored
+/// The **leaf tail is ruled out by the count**: the grammar spells `/<leaf>` beneath a member address, and a leaf is its own grain — one addressable authored
 /// string, parsed by [`parse_leaf_address`] off this very segmentation and resolved
 /// against the serialized leaves. So an even count is no member address: it resolves to no
 /// member and dangles under the name its author wrote, rather than truncating to the
@@ -465,9 +458,8 @@ mod tests {
     #[test]
     fn the_segment_count_decides_the_grain_at_any_depth() {
         // Every name, key and leaf is one segment, so the count is the whole
-        // discrimination: odd is a member address, even a leaf's
-        // (`specs/model/representation.md`, "member"). Any member's address may host, so
-        // the reader reads what the model nests instead of capping at one layer.
+        // discrimination: odd is a member address, even a leaf's. Any member's address may
+        // host, so the reader reads what the model nests instead of capping at one layer.
         let one = host_address("area", "a");
         let three = nested_address(&one, "page", "b");
         let five = nested_address(&three, "section", "c");

@@ -1,5 +1,5 @@
 //! The `plugin-manifest` built-in kind: `.claude-plugin/plugin.json`, a plugin pack's
-//! identity (`specs/builtins.md`, "The shipped kinds").
+//! identity.
 //!
 //! The first built-in at the `json-document` format — the whole artifact is one JSON
 //! object rather than frontmatter over a body — and the first file kind whose identity is

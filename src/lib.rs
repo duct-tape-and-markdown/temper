@@ -3,7 +3,7 @@
 //!
 //! The harness is authored as a typed program, compiled by a deterministic `emit` with
 //! drift routed to the authored source, and gated by `check` against a declared
-//! contract. The `specs/` corpus is the source of truth this code is reconciled against.
+//! contract.
 
 #![deny(rustdoc::broken_intra_doc_links)]
 

@@ -230,7 +230,7 @@ pub struct Requirement {
 ///
 /// A row naming a predicate outside the closed vocabulary, or missing an argument its
 /// predicate requires, is a [`ClauseRowError`] — the lock is tool-written, never
-/// hand-patched (`specs/model/pipeline.md`), so a row the closed vocabulary cannot
+/// hand-patched, so a row the closed vocabulary cannot
 /// admit is a corrupt lock rejected loud, never a clause silently dropped.
 pub fn default_contract_from_rows(
     clauses: &[ClauseRow],
@@ -355,8 +355,7 @@ pub fn with_joined_clauses(
 /// A lock clause row the closed predicate vocabulary cannot admit — an unknown
 /// predicate or one missing its required argument, or an out-of-vocabulary severity.
 /// Surfaced as a load error rather than a silent skip: the lock is tool-written, so a
-/// row the SDK could not have emitted is corruption, not a tolerable hand-edit
-/// (`specs/model/contract.md`, "clause": an unknown predicate is rejected at load).
+/// row the SDK could not have emitted is corruption, not a tolerable hand-edit.
 #[derive(Debug, Clone, thiserror::Error, miette::Diagnostic)]
 pub enum ClauseRowError {
     /// The row names a predicate outside the closed vocabulary, or omits an argument

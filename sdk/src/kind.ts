@@ -68,8 +68,8 @@ export type UnitShape =
 
 /**
  * One **channel** a kind's registration declares — a documented way a member
- * reaches the world (fact 4, `builtins.md`, "The shipped kinds": "user
- * invocation and description trigger are channels, not rivals"). Reachability
+ * reaches the world (user invocation and description trigger are channels, not
+ * rivals). Reachability
  * is graph reachability from the world node, OR'd across a member's declared
  * channel set — live on any one channel is live.
  */
@@ -141,8 +141,7 @@ export interface EdgeField {
    * resolves, refuses when it dangles and counts toward degree as a single edge does, and a
    * `render` reads the resolved targets in authored order off `targetLists`. Declared on an
    * embedded kind's edge field, whose leaf then takes a `readonly string[]`; a list is a
-   * typed value, never a delimiter inside a string (`specs/model/representation.md`,
-   * "kind"). Omitted, the field holds one address.
+   * typed value, never a delimiter inside a string. Omitted, the field holds one address.
    */
   readonly many?: true;
   /**
@@ -151,15 +150,15 @@ export interface EdgeField {
    * Emit's render and the lock's row both read the derived edges as the value's own
    * ({@link withEnclosingSatisfies}). Declared only on a `many` field whose one target is
    * the requirement kind, since a member's `satisfies` names requirements and may name
-   * several (`specs/model/representation.md`, "kind"). Omitted, an absent field stays absent.
+   * several. Omitted, an absent field stays absent.
    */
   readonly enclosingSatisfies?: true;
   /**
    * The field's edges never lead back to where they start: emit refuses a composition
    * whose edges through it cycle, naming the cycle ({@link refuseAcyclicCycles}). Declared
    * only on a field between members of one kind — its one target is a kind carrying this
-   * very field, so a kind declaring it names itself through a `to` getter
-   * (`specs/model/representation.md`, "kind"). Omitted, the field's edges may cycle.
+   * very field, so a kind declaring it names itself through a `to` getter. Omitted, the
+   * field's edges may cycle.
    */
   readonly acyclic?: true;
 }
@@ -597,7 +596,7 @@ export type KindFacts<T extends object = Record<string, unknown>> =
 
 /**
  * A **declared input** — a file the member's claims rest on, fingerprinted by the lock
- * and moved nowhere (`specs/model/authoring.md`, "The SDK"). The path resolves against
+ * and moved nowhere. The path resolves against
  * the stating module ({@link moduleUrl}), never the workspace — the same anchor
  * `include()` and a `file()` body take.
  *
@@ -803,8 +802,8 @@ export interface KindDefinition<T, Init = MemberInit<T>> {
   readonly facts: KindFacts;
   readonly key: string;
   /**
-   * An embedded kind's own composed view of one of its values (`representation.md`,
-   * "kind": an embedded-locus format is writer-only, so the hook is unconstrained).
+   * An embedded kind's own composed view of one of its values (an embedded-locus format
+   * is writer-only, so the hook is unconstrained).
    * Every leaf the hook receives is already resolved to its final stored string
    * (`emit.ts`'s `resolveMemberLeaves`) — a hook author never handles a raw `Text`
    * template. Erased at the emit seam — the engine only ever sees the resulting
@@ -1797,9 +1796,9 @@ export interface EmbeddedMemberCollectionEntry {
  * by collection name, each an authored-order list of entries — leaf addresses
  * are structural and keyed. Its
  * facts are declaration rows, captured the same emit pass that renders it —
- * never mined back from the `member.<kind> <key>` fence `blocks()` renders
- * (`pipeline.md`, "Emit"). There is no prescribed child-kind ontology — a
- * corpus that wants one declares its own child kind with the same machinery.
+ * never mined back from the `member.<kind> <key>` fence `blocks()` renders. There is no
+ * prescribed child-kind ontology — a corpus that wants one declares its own child kind with
+ * the same machinery.
  */
 export interface EmbeddedMemberValue {
   /** The child kind this value instantiates — the fence info string's `member.<kind>`. */
@@ -1879,8 +1878,7 @@ export interface ResolvedEmbeddedMemberValue {
    * read absent: an unfilled field (no edge at all), and a kind declaring no edge fields —
    * or a value composed off a bare kind name, which carries none. A third derives no facts
    * but does not read absent: a filled field whose target defers to `check`, naming a
-   * declared `at`-locus kind's uncomposed member (`pipeline.md`, "Emit", the "Refusing"
-   * bullet) — reading it refuses by name at emit, naming the member, the value, the field
+   * declared `at`-locus kind's uncomposed member — reading it refuses by name at emit, naming the member, the value, the field
    * and the authored address, rather than handing a hook an absent key to trip over. The
    * default TOML view is unaffected either way, writing the authored address leaf whether
    * the program resolves it or the gate does.
@@ -2131,7 +2129,7 @@ function isTargetList(targets: EdgeTargetRef | readonly EdgeTargetRef[]): target
  * Refuse a leaf whose shape its field does not take: a list on any field but an edge field
  * declared `many`, an element that is no non-empty address, or a single value on a `many`
  * field. A prose leaf is one string; splitting it would be mining, so only a declared list
- * edge carries a list (`specs/model/representation.md`, "kind").
+ * edge carries a list.
  *
  * # Throws
  * On the first leaf whose shape its field does not take.

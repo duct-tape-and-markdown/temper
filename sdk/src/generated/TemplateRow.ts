@@ -3,7 +3,7 @@
 /**
  * A kind's declared **nesting template** row — one inner layer of nested members the
  * kind hosts: the child kind, plus the `path` pattern (relative to the parent's unit)
- * when that layer's children are files (`model/representation.md`, "kind"). The child
+ * when that layer's children are files. The child
  * kind alone means an embedded layer: the children live in the host's own body, so no
  * path addresses them.
  *

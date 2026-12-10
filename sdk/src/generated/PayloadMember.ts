@@ -23,8 +23,7 @@ name: string,
  * `<kind>:<name>` for a top-level host, and the host's own
  * `<host-address>/<kind>/<key>` when the host is itself nested: deriving this
  * member's path means deriving its host's unit, which means knowing the host's own
- * host, so the column carries the whole chain rather than the nearest link
- * (`specs/model/representation.md`, "nesting").
+ * host, so the column carries the whole chain rather than the nearest link.
  */
 host?: string, 
 /**

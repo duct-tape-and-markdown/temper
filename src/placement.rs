@@ -12,8 +12,8 @@ pub const NOTE_MARKER: &str = "# temper: managed projection";
 /// The managed-by note itself: a frontmatter comment stating the file is generated and
 /// pointing at the surface. Cost-free metadata YAML frontmatter tolerates. Placed by
 /// `emit` on every projection that renders a frontmatter block — emit owns a
-/// represented projection's bytes in full, so no file is part-emitted, part-installed
-/// (`specs/model/pipeline.md`, "Emit") — and only *converged* by `install`, which
+/// represented projection's bytes in full, so no file is part-emitted, part-installed —
+/// and only *converged* by `install`, which
 /// re-places a retired wording it finds and creates nothing.
 pub const NOTE_COMMENT: &str = "# temper: managed projection — a direct edit here is drift; edit the owning .temper/ module or document and re-run temper emit, never this generated file.";
 
@@ -25,9 +25,7 @@ pub const BANNER_MARKER: &str = "<!-- temper: managed projection";
 
 /// The managed-by note's block-level HTML-comment form, for a frontmatterless
 /// markdown projection (a memory `CLAUDE.md`, any frontmatterless kind) with no
-/// frontmatter to carry the `#` note. Claude Code strips a block-level HTML comment
-/// before injection, so the banner is human-visible and model-invisible — a courtesy
-/// marker, the drift hash still catching a hand-edit either way.
+/// frontmatter to carry the `#` note.
 pub const BANNER: &str = "<!-- temper: managed projection — a direct edit here is drift; edit the owning .temper/ module or document and re-run temper emit, never this generated file. -->";
 
 /// The schema modeline's stable marker — the frontmatter comment prefix `install` keys
@@ -41,7 +39,7 @@ pub const MODELINE_MARKER: &str = "# yaml-language-server:";
 /// Schema the SDK package (`@dtmd/temper`) ships for `kind` under `schemas/<kind>.json`,
 /// at the engine's own version — the one version the SDK carries too, held equal by the
 /// release's version-parity gate — so the URL resolves to the floor this engine checks.
-/// Nothing is written to the tree to back it (`specs/distribution.md`, "Keystroke").
+/// Nothing is written to the tree to back it.
 ///
 /// The grammar is unpkg's `https://unpkg.com/:package@:version/:file`, where `:package` is
 /// "the package name on npm, including scope (`@scope/name`)", and "exact versions are

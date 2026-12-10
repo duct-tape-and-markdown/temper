@@ -197,8 +197,7 @@ const LOAD_FAULT_MESSAGE: &str =
 /// than the one running — the one place the engine-skew fact can be said over a harness
 /// that never loaded, because the
 /// [`engine-matches`](crate::contract::Predicate::EngineMatches) clause that ordinarily
-/// says it is judged inside a gate this run never reached (`specs/model/pipeline.md`,
-/// "The lock": a gate run by a different engine says so).
+/// says it is judged inside a gate this run never reached.
 ///
 /// Names **both** stamps and no ordering between them: nothing in the sanctioned crate
 /// set does semver, so the sentence never claims which is newer — honest whichever
@@ -222,8 +221,7 @@ fn engine_skew_lead(lock_engine: &str) -> String {
 /// either way. It is not harmless for the advisory session-start placement, whose stdout
 /// payload is the only thing the session ever sees: a run that never reaches a reporter
 /// prints nothing, and an empty payload is indistinguishable from a pass — the one
-/// outcome `specs/distribution.md` ("The placements and their enforcement modes") forbids
-/// it, the gate that "never silently passes". Lowered here, every reporter renders the
+/// outcome forbidden to the gate that "never silently passes". Lowered here, every reporter renders the
 /// fault, and the exit-code verdict is unchanged: one `error` diagnostic keeps
 /// [`any_error`] true.
 ///

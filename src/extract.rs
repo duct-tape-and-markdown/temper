@@ -198,8 +198,7 @@ pub struct FencedBlock {
 /// One leaf of an embedded member: the authored **text** of a field, or, on an edge
 /// field its kind declares many, the ordered **addresses** it names. The list is a typed
 /// value on the wire, never a delimiter convention inside a string, so an address list
-/// reaches the graph as one edge per element and a prose leaf is always one string
-/// (`specs/model/representation.md`, "kind").
+/// reaches the graph as one edge per element and a prose leaf is always one string.
 #[derive(
     Debug,
     Clone,

@@ -45,7 +45,7 @@ use crate::common;
 /// by the built-in kinds themselves (`@dtmd/temper/claude-code`, each `cite`d in
 /// `sdk/src/builtins.ts`); the composition surface (layout regions,
 /// nested-file templates, embedded edges, admission, the local commitment class,
-/// manifest residue) is temper's own model (`specs/model/`), not an external fact.
+/// manifest residue) is temper's own model, not an external fact.
 const GAUNTLET_PROGRAM: &str = r#"
 import { blocks, clause, embeddedMemberValue, harness, kind, required, text, type } from "@dtmd/temper";
 import { hook, installedPlugin, knownMarketplace, rule, settings } from "@dtmd/temper/claude-code";
@@ -260,7 +260,7 @@ export default harness({
 
 /// The `spec` layout source — a prose preamble, an `# Intent` field section, and an
 /// `# Invariants` collection whose child headings grain into `invariant` members.
-/// A document is the layout host's source (`specs/model/pipeline.md`, "Emit"): emit
+/// A document is the layout host's source: emit
 /// reads it, derives its members, and writes nothing at its path.
 const SPEC_DOC: &str = "The representation model, authored in prose.\n\
 \n\
@@ -550,8 +550,7 @@ fn check_raises(check: &[String], rule: &str, needle: &str) -> bool {
         .any(|line| line.contains(needle))
 }
 
-/// The guard is `check` at a narrower trigger (`specs/distribution.md`, "The placements
-/// and their enforcement modes"): every finding it raises at either edge is one `check`
+/// The guard is `check` at a narrower trigger: every finding it raises at either edge is one `check`
 /// raises on the tree it judges. Over the kitchen-sink corpus — every composition the
 /// guard's loci, member walk and freshness judges must classify the way `check` does —
 /// at the post edge on the clean tree and on a tree a call disturbed (a projection

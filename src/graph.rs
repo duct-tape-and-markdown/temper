@@ -16,8 +16,7 @@
 //! and the same enumeration `crate::read`'s narration ranges over, so gate and read
 //! never disagree.
 //!
-//! [`acyclic`] is the one check scoped to a *sub*-relation: `contract.md`
-//! ("well-formedness") founds it on the imports the target format itself executes, so
+//! [`acyclic`] is the one check scoped to a *sub*-relation: it is founded on the imports the target format itself executes, so
 //! it takes the [`classify_directives`] arcs and the lock's lifted layout imports —
 //! never the declared reference fields, where a mutual pointer is ordinary.
 
@@ -219,8 +218,7 @@ pub fn check(edges: &[Edge], by_kind: &BTreeMap<&str, &[Features]>) -> Vec<Diagn
 /// set declares is one `temper` models — an unmodeled element has no artifacts, so the
 /// routes it would take can never resolve, making the fault the declaration's. The
 /// finding names the offending *element*, not the whole set, and [`check`] skips the
-/// edge. **(c)** no two edges share a `(from, field)` slot: `contract.md` ("edge") gives
-/// a field ONE target set, so two rows spelling one slot are a malformed lock — reported
+/// edge. **(c)** no two edges share a `(from, field)` slot: a field has ONE target set, so two rows spelling one slot are a malformed lock — reported
 /// once per slot ([`coincident_slots`]), naming the count and each distinct `to` set,
 /// and both arms skipped, since resolving either is a guess between two declarations.
 ///
@@ -287,8 +285,7 @@ pub fn admissibility(edges: &[Edge], by_kind: &BTreeMap<&str, &[Features]>) -> V
 
 /// The `(from, field)` **slots** more than one [`Edge`] spells, each with its declaring
 /// rows in declaration order — the coincidence [`admissibility`]'s clause (c) refuses and
-/// [`resolved_edges`] skips. `contract.md` ("edge") gives a field one target set, so a
-/// slot two rows spell names no single edge.
+/// [`resolved_edges`] skips. A field has one target set, so a slot two rows spell names no single edge.
 ///
 /// Keyed on the slot **alone**, whatever each row's `to` set says: two identical rows are
 /// equally malformed, doubling every [`ResolvedEdge`] the slot yields and inflating
@@ -308,8 +305,7 @@ fn coincident_slots(edges: &[Edge]) -> BTreeMap<(&str, &str), Vec<&Edge>> {
 
 /// Check **acyclicity** over the **import relation** — the edges the target format
 /// itself executes — and return an error-severity [`Diagnostic`] naming the cycle if
-/// one exists. `contract.md` ("well-formedness") scopes the check there and nowhere
-/// else: a declared reference *field* naming a member that names it back is an
+/// one exists. The check is scoped there and nowhere else: a declared reference *field* naming a member that names it back is an
 /// ordinary mutual reference, judged by whatever clauses range over it, never by this.
 ///
 /// The relation is scoped to the format's execution, **not to one kind**: a file an
@@ -454,12 +450,11 @@ fn filtered_edges<'e>(
 /// recomputation.
 ///
 /// The counting unit is the **edge** `(from, field, to)`, never the field-blind arc:
-/// a filter ranges over the union of the fields it names
-/// (`specs/model/contract.md`, "selection"), and an unfiltered bound over every edge
-/// at the member *but* containment — so two fields between one pair count two either
-/// way, and a filter naming every declared field says exactly what no filter says. Each distinct filter is
-/// indexed once per call and shared by every clause declaring it, so a corpus-wide
-/// walk happens per filter rather than per clause.
+/// a filter ranges over the union of the fields it names, and an unfiltered bound over
+/// every edge at the member *but* containment — so two fields between one pair count two
+/// either way, and a filter naming every declared field says exactly what no filter says.
+/// Each distinct filter is indexed once per call and shared by every clause declaring it,
+/// so a corpus-wide walk happens per filter rather than per clause.
 ///
 /// The global counterpart is [`reached_from`], which shares this
 /// filter's semantics ([`filtered_edges`]) and walks the closure a count cannot see.
@@ -1291,8 +1286,7 @@ fn out_of_degree(
 /// inbound registration edge from the [`world`] node is live **or a reachable member
 /// imports it** — the closure over the observed directive edges. A member's own edge is
 /// live iff **any one channel** of its kind's declared registration set is live — user
-/// invocation and description trigger are channels, not rivals (`builtins.md`, "The
-/// shipped kinds"). Return a finding only when *every* channel is provably dead — a
+/// invocation and description trigger are channels, not rivals. Return a finding only when *every* channel is provably dead — a
 /// `description-trigger` field that is blank (the harness loads nothing) or a
 /// `paths-match` glob set matching no file in `repo_files` (the harness activates it
 /// never) — *and* no live importer reaches the member. Each channel's dead criterion is
@@ -1323,8 +1317,7 @@ fn out_of_degree(
 /// `selections` slice they read: the judge locates the **root member's** own `reachable`
 /// clause ([`engine::root_clause`]) and walks nothing where none binds. That one clause
 /// is every channel a finding carries — the author's declared severity, and the guidance
-/// the gate teaches through at the moment of failure (`specs/model/contract.md`,
-/// "clause"). The dial reaches it by the same `root.reachable` address the clause's own
+/// the gate teaches through at the moment of failure. The dial reaches it by the same `root.reachable` address the clause's own
 /// `label` compiles to and the findings report under. Whether a dead edge gates, and at what weight, is the author's
 /// call; a deliberate work-in-progress dead edge is dialed, never tool-decided.
 #[must_use]
@@ -2209,7 +2202,7 @@ pub(crate) enum NodeSpecies {
 /// node carries its whole address as its id, which no reserved node ever does.
 ///
 /// `pub(crate)` for [`crate::read`], the one out-of-module consumer, which names each
-/// species in `explain`'s own voice (`specs/model/contract.md`, "Read verbs").
+/// species in `explain`'s own voice.
 pub(crate) fn node_species(node: &Node) -> NodeSpecies {
     if parse_nested_address(&node.1).is_some() {
         return NodeSpecies::Member;
@@ -2227,7 +2220,7 @@ pub(crate) fn node_species(node: &Node) -> NodeSpecies {
 /// is written, but a mention naming a declared kind with no composed member *defers* — its
 /// row rides the lock, and [`route_mentions`] owns the dangling verdict at `check` against
 /// the discovered corpus. Every mention lands here regardless, obligation-free by default
-/// (`specs/model/contract.md`) until a `degree` clause opts in to counting it.
+/// until a `degree` clause opts in to counting it.
 #[must_use]
 pub fn resolved_mention_edges(mentions: &[MentionDeclaration]) -> Vec<ResolvedEdge> {
     mentions
@@ -2273,8 +2266,7 @@ pub fn root_runs_edges<'a>(
 
 /// The node each declared requirement **is**: its root-hosted member's own node,
 /// `(kind, root/<kind>/<name>)` under whichever of `requirement_kinds` (`requirement` and
-/// every subkind of it) the corpus composes it as (`specs/model/representation.md`, "The
-/// root member"). A requirement no root-hosted member represents — a lock an older engine
+/// every subkind of it) the corpus composes it as. A requirement no root-hosted member represents — a lock an older engine
 /// wrote carries the requirement row alone — keeps the reserved
 /// `(requirement, name)` node, so its arcs still meet in one place.
 fn requirement_nodes<'r>(
@@ -2679,8 +2671,7 @@ enum Membership<'f> {
 ///
 /// A **bare key** also names an embedded member: the short form the corpus writes, which
 /// resolves when exactly one host carries it. Carried by *several* hosts it names nothing
-/// — `representation.md` ("member") makes resolution total, an address naming exactly one
-/// thing or the verb refusing — so the carriers come back as [`Membership::Ambiguous`]
+/// — resolution is total, an address naming exactly one thing or the verb refusing — so the carriers come back as [`Membership::Ambiguous`]
 /// for the caller to refuse by, naming every one of them.
 fn member_lookup<'f>(members: &'f [Features], identity: &str) -> Membership<'f> {
     if let Some(features) = members.iter().find(|features| features.id == identity) {
@@ -2759,7 +2750,7 @@ pub fn embedded_hosts_by_key(by_kind: &BTreeMap<&str, &[Features]>) -> BTreeMap<
 
 /// The containment `field` an admitted embedded kind's incidence rides —
 /// `contains:<kind>`. One field per admitted kind, so a by-incidence filter names the
-/// kinds it counts and ranges over their union (`specs/model/contract.md`, "selection").
+/// kinds it counts and ranges over their union.
 #[must_use]
 pub fn contains_field(kind: &str) -> String {
     format!("{CONTAINS_FIELD_PREFIX}{kind}")
@@ -2769,7 +2760,7 @@ pub fn contains_field(kind: &str) -> String {
 /// embedded member its body composes, under the field [`contains_field`] names for that
 /// member's kind.
 ///
-/// `contract.md` ("edge") counts a member's containment of each embedded member its body
+/// A member's containment of each embedded member its body
 /// composes among its **derived** edges: derived from the host's admission
 /// ([`admissibility::declared_embedded_kinds`](crate::admissibility::declared_embedded_kinds),
 /// which gates every composed member in `by_kind` before it is trusted) and the composed
@@ -2783,8 +2774,7 @@ pub fn contains_field(kind: &str) -> String {
 /// template's member — owns its own unit rather than a fence in the host's body, so its
 /// identity is no nested address and it yields no containment arc. A **root-hosted**
 /// member (`root/tool/<key>`) reads its host as the root's own `(root, root)` node, so the
-/// root's containment of each tool it hosts rides this family like any host's
-/// (`specs/model/representation.md`, "The root member").
+/// root's containment of each tool it hosts rides this family like any host's.
 ///
 /// The arc runs host → member: `from` is the host's `(kind, name)` node, `to` the
 /// embedded member's own `(kind, id)` node, where the id is its whole
@@ -2902,8 +2892,7 @@ fn render_node(node: &Node) -> String {
 /// misses with the host member present, so reporting it as a missing *member* sends the
 /// reader after a member that is right there. One word covers both sub-cases truthfully —
 /// no such leaf, and no such host — and it is the word `explain` narrates the same target
-/// with (`specs/model/contract.md`, "edge": one enumeration the gate and every read verb
-/// share).
+/// with: the gate and every read verb share one enumeration.
 fn dangling_mention(edge: &ResolvedEdge) -> Diagnostic {
     let source = render_node(&edge.from);
     let target = render_node(&edge.to);
@@ -3389,7 +3378,7 @@ mod tests {
         // The narrowing itself: `rule style → skill standards → rule style` over the
         // `routes_to` *field* resolves to a real pair of arcs — and neither is an
         // import, so the relation `acyclic` ranges over is empty and the ring passes.
-        // A field edge carries no obligation of its own (`contract.md`, "edge").
+        // A field edge carries no obligation of its own.
         let edges = [routes_to_edge(), skill_to_rule_edge()];
         let rules = [node("style", Some("standards"))];
         let skills = [node("standards", Some("style"))];

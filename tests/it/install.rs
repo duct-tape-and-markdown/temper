@@ -3990,7 +3990,7 @@ fn a_shell_edge_finding_on_a_member_declaring_block_refuses_the_result_under_a_w
         Some(0),
         "the post edge refuses in-band, got: {output}"
     );
-    let reason = common::post_edge_refusal(&output);
+    let reason = common::post_edge_block_reason(&output);
     assert!(
         reason.contains(CLAUDE_WRITE_PATH),
         "the blocking member's drift is the refusal, got: {reason}"
@@ -4009,7 +4009,7 @@ fn a_shell_edge_finding_on_a_member_declaring_block_refuses_the_result_under_a_w
     let root = drifted_pair_harness("member-mode-shell-note", "block", "note");
     let (code, output) = common::run_guard(&root, &common::post_tool_use_bash_payload(&root));
     assert_eq!(code, Some(0), "got: {output}");
-    let reason = common::post_edge_refusal(&output);
+    let reason = common::post_edge_block_reason(&output);
     assert!(reason.contains(SIBLING_WRITE_PATH), "got: {reason}");
     assert!(
         !reason.contains(CLAUDE_WRITE_PATH),

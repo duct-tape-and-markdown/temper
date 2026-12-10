@@ -1,6 +1,6 @@
 //! A layout kind's document, read under its declared layout.
 //!
-//! Two faces of the one governed source (`specs/model/pipeline.md`, "Emit"):
+//! Two faces of the one governed source:
 //!
 //! - **the reader**, `Layout::read`, driven directly over a real document — field
 //!   sections fill named slots with their verbatim spans; a member collection turns
@@ -1132,7 +1132,7 @@ fn slot_floor_run(label: &str, doc: &str) -> common::CheckRun {
 
 /// A layout's regions state what may appear, never what must: a document conforms with a
 /// region empty, and "any floor — a required section, a minimum member count — is a
-/// clause over the selection" (`specs/model/representation.md`, "kind"). So the floor over
+/// clause over the selection". So the floor over
 /// a field slot is the ordinary `required` predicate naming it, and it must decide both
 /// ways — firing on the absent section, silent on the present one. Neither half may pass
 /// over an undiscovered document, so both assert the member reached the judged set first.

@@ -1,5 +1,4 @@
-//! The `settings` built-in kind: the committed `.claude/settings.json` as a whole
-//! (`specs/builtins.md`, "The shipped kinds").
+//! The `settings` built-in kind: the committed `.claude/settings.json` as a whole.
 //!
 //! A `json-document` at the committed commitment class, singleton identity from its
 //! documented path — and, unlike every other file kind, the **container** of three

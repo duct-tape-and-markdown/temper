@@ -24,14 +24,11 @@ use crate::extract::EmbeddedMember;
 /// labels, and the anchors are the member's declared structure, not prose. An empty
 /// member renders its heading with no body.
 ///
-/// A nested member's own further-nested members (should the fold ever populate one) are
-/// not recursed into here — today's fold produces one collection layer, so this island
-/// renders that layer only.
+/// A nested member's own further-nested members are not rendered: the output carries one
+/// collection layer below the member.
 ///
-/// Anchors are addressed by the leaf's `<kind>.<key>.<child-path>` — the `MemberAddress`
-/// spelling of `src/read.rs`, minus the outer `member` segment the emit face namespaces
-/// projections by. Cross-member anchor uniqueness is therefore the emit face's to own;
-/// this island renders one member's self-consistent block (the accepted island risk).
+/// Anchors are unique within one member only (`leaf_anchor`); uniqueness across members
+/// is the emit face's to own.
 #[must_use]
 pub fn render_member(member: &EmbeddedMember) -> String {
     // Each block is a self-contained markdown paragraph; joined by a blank line so the

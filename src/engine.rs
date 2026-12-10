@@ -1189,8 +1189,7 @@ pub fn judge(selections: &[Selection], is_kind: &dyn Fn(&str, &str) -> bool) -> 
 /// Judge every clause bound to an **opt-in** selection at the **member grain** — the
 /// other half of [`judge`]'s split, over the same selections.
 ///
-/// The quantifier is the clause's grain, never the selector's (`contract.md`,
-/// "selection"), so a `required` means the same bound by kind or by opt-in. A kind's
+/// The quantifier is the clause's grain, never the selector's, so a `required` means the same bound by kind or by opt-in. A kind's
 /// member-grain clauses already reach [`validate`] off the identical contract; a
 /// requirement's own clauses reach no other judge, so this pass is scoped to
 /// [`Selector::OptIn`] — judging a by-kind selection here would double-report every

@@ -1986,16 +1986,16 @@ pub fn root_reachable_binding() -> Vec<temper::engine::Selection<'static>> {
 
 /// The reason a `block`-mode post-edge run framed its findings as an error with — the top-level
 /// `decision`/`reason` pair this event decides through, not the envelope a `warn` rides.
-pub fn post_edge_refusal(output: &str) -> String {
+pub fn post_edge_block_reason(output: &str) -> String {
     let payload: serde_json::Value = serde_json::from_str(output.trim())
-        .unwrap_or_else(|err| panic!("block must emit the refusal: {err}, got: {output}"));
+        .unwrap_or_else(|err| panic!("block must emit its decision: {err}, got: {output}"));
     assert_eq!(
         payload["decision"], "block",
         "block speaks through the top-level decision, got: {output}"
     );
     payload["reason"]
         .as_str()
-        .unwrap_or_else(|| panic!("the refusal must carry a reason, got: {output}"))
+        .unwrap_or_else(|| panic!("the block must carry a reason, got: {output}"))
         .to_string()
 }
 

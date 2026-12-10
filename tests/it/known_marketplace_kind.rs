@@ -1,5 +1,5 @@
 //! The `known-marketplace` built-in kind: a `settings.json` `extraKnownMarketplaces`
-//! registration member (`specs/builtins.md`, "The shipped kinds").
+//! registration member.
 //!
 //! The fourth registration member, the consumer half of the plugin-distribution graph:
 //! fields-only, discovered off the `.claude/settings.json` manifest at the

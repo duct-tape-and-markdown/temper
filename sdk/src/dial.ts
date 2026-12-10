@@ -2,7 +2,7 @@
  * The shipped **dial** kind — temper's own, not a provider's.
  *
  * A local-locus TOML document at `.temper/dial.toml` whose entries name a clause by
- * its compiled address (`contract.md`, "clause") and declare the severity this machine
+ * its compiled address and declare the severity this machine
  * reads it at: see the annoying finding, read its label, dial it — locally,
  * uncommitted, and without ever softening the shared gate.
  *

@@ -114,8 +114,7 @@ fn check_exits_non_zero_when_an_error_rule_fires() {
 
 #[test]
 fn check_still_exits_non_zero_and_renders_a_harness_that_cannot_be_loaded() {
-    // The author's terminal is a **hard** placement (specs/distribution.md, "The
-    // placements and their enforcement modes"), and lowering a load fault into the
+    // The author's terminal is a **hard** placement, and lowering a load fault into the
     // diagnostic set so the advisory placement can speak it must not soften it: a
     // `.claude/settings.json` the manifest read refuses still fails the run, and the
     // failure is still rendered rather than swallowed into the exit code.
@@ -799,7 +798,7 @@ fn guard_judges_the_tree_a_shell_call_left_at_the_post_edge() {
                 );
             }
             "block" => {
-                let reason = common::post_edge_refusal(&output);
+                let reason = common::post_edge_block_reason(&output);
                 assert!(
                     reason.contains("temper emit"),
                     "the refusal names the restore, got: {reason}"
@@ -886,7 +885,7 @@ fn the_post_edge_binds_a_document_a_shell_call_left_at_a_governed_locus() {
                 );
             }
             "block" => {
-                let reason = common::post_edge_refusal(&output);
+                let reason = common::post_edge_block_reason(&output);
                 assert!(
                     reason.contains("temper-governed locus"),
                     "the refusal speaks the locus preamble, got: {reason}"
@@ -1042,7 +1041,7 @@ fn a_block_finding_standing_after_a_shell_call_is_not_refused_again_by_the_next_
     let root = post_edge_harness("guard-told-block", "block", UNMATCHABLE, None);
     let (code, output) = shell_call(&root, None);
     assert_eq!(code, Some(0), "got: {output}");
-    let reason = common::post_edge_refusal(&output);
+    let reason = common::post_edge_block_reason(&output);
     assert!(
         reason.contains(".claude/rules/rust.md"),
         "the first call frames the drift as an error, got: {reason}"

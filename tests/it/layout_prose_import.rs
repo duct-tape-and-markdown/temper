@@ -1,11 +1,9 @@
 //! A layout prose region declared as an import — engine-side resolve, fingerprint, edge.
 //!
 //! A prose region whose `import` names a file resolves to that file's contents against
-//! raw disk (`specs/model/representation.md`, "kind"), a content dependency the lock
-//! fingerprints so a moved target is drift (`pipeline.md`, "The lock"). A dangling target
-//! refuses before a byte is written (`pipeline.md`, "Emit": "Refusing"). The resolved edge
-//! joins the one enumeration the gate and read verbs share (`contract.md`, "edge"), so a
-//! read cannot disagree with the gate about the import.
+//! raw disk, a content dependency the lock fingerprints so a moved target is drift. A
+//! dangling target refuses before a byte is written. The resolved edge joins the one
+//! enumeration the gate and read verbs share, so a read cannot disagree with the gate about the import.
 
 use std::collections::BTreeMap;
 use std::fs;

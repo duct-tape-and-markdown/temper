@@ -241,7 +241,7 @@ enum GateVerb {
     Guard,
     /// The telemetry tap a telemetry declaration's synthesized hooks fire
     /// ([`tap_hook_command`]) — anchored as a gate command is, though no gate member
-    /// carries it (`specs/model/pipeline.md`, "Telemetry").
+    /// carries it.
     Tap,
     /// The delivery of path rules a shell touch reached ([`render_delivery_handler`]) —
     /// keyed by its row, never its event, since it shares `PostToolUse` with the guard.
@@ -3013,11 +3013,10 @@ fn matched_projection<'a>(
 }
 
 /// The line a projection refusal appends naming the member that owns the bytes — a drift
-/// finding names the member that owns the bytes, the side that moved, and the remedy
-/// (`model/pipeline.md`, "Drift"), and [`guard_message`] alone names only the side and the
-/// remedy. Rendered as one indented line under the header, the shape
-/// [`render_guard_findings`] already gives a finding, so the guard's one surface reads one
-/// way.
+/// finding names the member that owns the bytes, the side that moved, and the remedy, and
+/// [`guard_message`] alone names only the side and the remedy. Rendered as one indented
+/// line under the header, the shape [`render_guard_findings`] already gives a finding, so
+/// the guard's one surface reads one way.
 fn projection_owner_line(owner: &drift::EmitOwnedEntry) -> String {
     format!(
         "\n  owner: the `{}` member `{}` owns `{}` — edit that member's source and re-emit",
@@ -4076,9 +4075,9 @@ const RESERVED_FILE_NAME_CHARS: &[char] = &['<', '>', ':', '"', '/', '\\', '|', 
 /// `LPT1`-`LPT9` are judged by shape ([`is_reserved_device_name`]) rather than listed.
 const RESERVED_DEVICE_NAMES: &[&str] = &["CON", "PRN", "AUX", "NUL"];
 
-/// Whether `stem` can name a file on every platform temper ships a binary for
-/// (`specs/distribution.md`), judged against the Windows reserved set — the strictest of
-/// them, and a cited external fact rather than a list invented here.
+/// Whether `stem` can name a file on every platform temper ships a binary for, judged
+/// against the Windows reserved set — the strictest of them, and a cited external fact
+/// rather than a list invented here.
 ///
 /// The check is total on whatever host runs it, on purpose: the lift's output is
 /// committed source, so a member module a unix author scaffolds and a Windows teammate

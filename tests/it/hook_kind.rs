@@ -1,5 +1,4 @@
-//! The `hook` built-in kind: a `settings.json` `hooks.<Event>` registration member
-//! (`specs/builtins.md`, "The coverage bar").
+//! The `hook` built-in kind: a `settings.json` `hooks.<Event>` registration member.
 //!
 //! The first manifest kind — fields-only, discovered off the `.claude/settings.json`
 //! manifest at the `hooks.<Event>` collection address and read through the JSON manifest
@@ -614,8 +613,8 @@ fn the_hook_default_contract_passes_events_the_docs_added_after_the_first_retrie
     // The allowlist is an external fact with a retrieval date, so it goes stale under the
     // page it cites: an event documented *after* that date is dead configuration by the
     // clause's reckoning and live configuration in fact. A required-severity clause over a
-    // stale allowlist forges a finding on a correct harness — the false positive
-    // `specs/intent.md` invariant 2 names as how a gate gets disabled — so the three events
+    // stale allowlist forges a finding on a correct harness — the false positive that
+    // gets a gate disabled — so the three events
     // the page grew are pinned here, not merely added to the array.
     let harness = common::tmpdir("hook-newly-documented-events");
     write_settings(&harness, NEWLY_DOCUMENTED_SETTINGS);

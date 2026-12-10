@@ -667,7 +667,7 @@ export const reviewRemainder: readonly ExpectBinding[] = [
 
 /**
  * The intent trace, unbound: every invariant and directive draws a `serves` edge. It
- * demands declaration density (specs/intent.md, invariant 1), so no default binds it;
+ * demands declaration density, so no default binds it;
  * an author that wants every binding statement traced binds it in `expect`.
  */
 export const intentTrace: readonly ExpectBinding[] = [invariant, directive].map((node) => ({

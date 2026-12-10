@@ -405,8 +405,7 @@ fn a_double_emit_is_byte_stable() {
     assert!(!declarations.mentions.is_empty());
 }
 
-/// A requirement's authored `prose` (contract.md, "requirement — a shipped kind, not
-/// a primitive": carried, never interpreted) round-trips the lock row byte-for-byte —
+/// A requirement's authored `prose` (carried, never interpreted) round-trips the lock row byte-for-byte —
 /// the emit/read_declarations half of the pipe `emit`'s the sole writer of.
 #[test]
 fn a_requirements_prose_round_trips_the_lock_row_verbatim() {
@@ -1160,9 +1159,7 @@ fn the_sdk_authorable_predicate_rows_lift_and_evaluate() {
 }
 
 /// A lock clause row the closed vocabulary cannot admit fails the run loud, never a
-/// silently dropped clause (`specs/model/contract.md`, "clause": an unknown predicate
-/// is rejected at load; `specs/model/pipeline.md`: the lock is tool-written, never
-/// hand-patched). A custom `spec` kind carrying a bogus-predicate clause row must
+/// silently dropped clause: the lock is tool-written, never hand-patched. A custom `spec` kind carrying a bogus-predicate clause row must
 /// error rather than check clean.
 #[test]
 fn check_rejects_a_lock_clause_row_the_closed_vocabulary_cannot_admit() {
@@ -2974,7 +2971,7 @@ fn a_mention_binds_the_graph_so_degree_counts_it_and_explain_narrates_it() {
 #[test]
 fn a_mention_with_no_clause_ranging_over_it_is_obligation_free() {
     // No `degree` clause at all: the mention rides the lock and binds the graph, but
-    // no shipped clause counts it — obligation-free by default (contract.md, "edge").
+    // no shipped clause counts it — obligation-free by default.
     let root = common::tmpdir("mention-obligation-free");
     let skill_dir = root.join(".claude").join("skills").join("coordinate");
     fs::create_dir_all(&skill_dir).unwrap();
@@ -3124,7 +3121,7 @@ fn an_edge_facts_target_column_that_is_neither_string_nor_string_array_refuses_l
 
 // ---- one `(from, field)` slot is declared by one `edge` fact -----------------
 //
-// contract.md, "edge": the kind declares a field's target as ONE non-empty set of
+// The kind declares a field's target as ONE non-empty set of
 // kinds. Two rows spelling one slot are therefore a malformed lock — refused once at
 // the assembly tier, naming the merge, with neither arm resolved (resolving one of two
 // declarations is a guess, and the guess buries the refusal under the dangling routes

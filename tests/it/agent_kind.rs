@@ -1,5 +1,4 @@
-//! The `agent` built-in kind: a subagent definition (`specs/builtins.md`, "The
-//! shipped kinds").
+//! The `agent` built-in kind: a subagent definition.
 //!
 //! Discovery folds `.claude/agents/**/*.md` recursively into `agent` members whose
 //! id is the frontmatter `name` — the third identity mode (named-field), never the
@@ -87,7 +86,7 @@ fn the_agent_kind_declares_the_named_field_identity_mode() {
 #[test]
 fn an_agent_member_registers_on_the_description_trigger_channel_only() {
     // No user-invoked channel: an agent is delegated to by description, not
-    // invoked as a `/name` slash command (`specs/builtins.md`, "The shipped kinds").
+    // invoked as a `/name` slash command.
     assert_eq!(
         agent_kind().registration,
         vec![Registration::DescriptionTrigger {

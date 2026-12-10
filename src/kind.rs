@@ -25,10 +25,10 @@ use crate::extract::{self, Features};
 use crate::layout::{Layout, LayoutRegion};
 
 /// The file locus a custom kind reads: the root
-/// directory its units live under, and the one or more **templates** that select them
-/// (`model/representation.md`, "locus"). `import` scans `root` for files matching any
-/// template. File placement is itself an extraction primitive, so the locus is part of
-/// the authored definition, not external config.
+/// directory its units live under, and the one or more **templates** that select them.
+/// `import` scans `root` for files matching any template. File placement is itself an
+/// extraction primitive, so the locus is part of the authored definition, not external
+/// config.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Governs {
     /// The root directory the kind's units sit under (`specs`, `docs/adr`), a path
@@ -117,9 +117,8 @@ pub struct CustomKind {
     pub unit_shape: Option<UnitShape>,
     /// The declared registration — the kind's world fact: the **set** of documented
     /// channels a member reaches the world over (user invocation and description
-    /// trigger are channels, not rivals; `builtins.md`, "The shipped kinds"). A closed
-    /// per-channel vocabulary; empty ⇒ no declared registration (today's built-in kinds
-    /// each declare at least one). Read by the reachability walk ([`crate::graph`]) to
+    /// trigger are channels, not rivals). A closed per-channel vocabulary; empty ⇒ no
+    /// declared registration. Read by the reachability walk ([`crate::graph`]) to
     /// decide a member's world edge is live iff any one channel is.
     pub registration: Vec<Registration>,
     /// The kind's declared **templates** — one per inner layer of nested members it
@@ -453,8 +452,7 @@ pub enum UnitShape {
     StarredSegment,
     /// `path` — a lone file whose id is its whole path under the fold base, each directory
     /// separator spelled `:` and the extension dropped (a command's
-    /// `.claude/commands/frontend/component.md` is `frontend:component`; `builtins.md`,
-    /// "The shipped kinds"). Derived and placed exactly as [`File`](UnitShape::File) is; the
+    /// `.claude/commands/frontend/component.md` is `frontend:component`). Derived and placed exactly as [`File`](UnitShape::File) is; the
     /// label records that the `:`-joined path is the documented invocation name.
     Path,
 }
@@ -523,8 +521,7 @@ pub enum Registration {
     /// in `settings.json`'s `enabledPlugins` map (an installed plugin). Carries the name
     /// of the declared field that carries the enablement gate. Unlike a connection, this
     /// channel is repo-decidable: the member's declared field (typically `enabled`) carries
-    /// the entry's documented `false`, which gates the member outright (`builtins.md`,
-    /// "The shipped kinds"). The gate rides that field, never a second channel entry.
+    /// the entry's documented `false`, which gates the member outright. The gate rides that field, never a second channel entry.
     Enablement { field: String },
     /// `registry` — the member reaches the world by the harness carrying it in a registry:
     /// an entry in `settings.json`'s `extraKnownMarketplaces` map (a known marketplace).
@@ -557,11 +554,10 @@ pub enum Registration {
 }
 
 /// A **template** a kind declares for one inner layer of nested members it hosts: the
-/// child kind, plus the path pattern its children sit at when they are files
-/// (`specs/model/representation.md`, "kind"), serialized whole into the lock. Any
-/// *predicate* over a nested member's interior rides the assembly's `expect`/`require`
-/// clauses, **out of the kind object** — the same ownership line extraction and contract
-/// split on everywhere.
+/// child kind, plus the path pattern its children sit at when they are files, serialized
+/// whole into the lock. Any *predicate* over a nested member's interior rides the
+/// assembly's `expect`/`require` clauses, **out of the kind object** — the same ownership
+/// line extraction and contract split on everywhere.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Template {
     /// The child kind — for an embedded layer the `member.<kind>` a fence info string
@@ -2137,7 +2133,7 @@ impl Extraction {
             satisfies: unit.satisfies.clone(),
             // A unit's own format is the file format the extraction just read it
             // back through, so nothing here observed a placement. The fact belongs to
-            // an embedded value, whose format `emit` rendered ([`crate::main`]).
+            // an embedded value, whose format `emit` rendered.
             edge_placements: None,
         };
         for primitive in &self.primitives {

@@ -14,9 +14,8 @@
 //! way `tests/it/graph.rs`'s `reachability` module drives `graph::reachable` — the check
 //! wiring (`src/gate.rs`) reuses this exact function over the imported corpus.
 //!
-//! The classing's edges are no longer dropped at the gate: they are the **import
-//! relation** `graph::acyclic` is scoped to (`specs/model/contract.md`,
-//! "well-formedness"), so the verdict split is asserted across the whole process
+//! The classing's edges reach the gate: they are the **import relation**
+//! `graph::acyclic` is scoped to, so the verdict split is asserted across the whole process
 //! boundary at the bottom of this file — an unbacked pointer still warns without
 //! failing the run, a ring reaches `graph.acyclic` and does, and the ring closes through
 //! a `rule`, whose kind declares no directive primitive at all.
@@ -394,7 +393,7 @@ fn a_gitignored_sibling_is_backed_by_stat() {
     use temper::compose;
 
     // The backing set is **raw disk**, never the discovery view: a path-resolved edge
-    // reads what is there (`specs/model/contract.md`, "edge"), so an ignored file backs
+    // reads what is there, so an ignored file backs
     // its import exactly as a tracked one does. Resolution by stat keeps that ruling —
     // `fs::symlink_metadata` knows nothing of `.gitignore`.
     let temp_dir = tempfile::tempdir().expect("create temp dir");

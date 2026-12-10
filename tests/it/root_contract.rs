@@ -38,9 +38,8 @@ fn root_reachable(severity: &str) -> ClauseRow {
 /// nothing else did.
 const ROOT_COUNSEL: &str = "Scope the rule to a glob the repo actually carries.";
 
-/// The same row carrying the author's `guidance` — the fourth channel of a clause
-/// (`specs/model/contract.md`, "clause"), beside the severity, label and dial reach the
-/// cases above pin.
+/// The same row carrying the author's `guidance` — the fourth channel of a clause, beside
+/// the severity, label and dial reach the cases above pin.
 fn root_reachable_with_guidance(severity: &str) -> ClauseRow {
     ClauseRow {
         guidance: Some(ROOT_COUNSEL.to_string()),

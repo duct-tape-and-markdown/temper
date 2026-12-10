@@ -797,9 +797,8 @@ type GroupRead = (
 ///
 /// The group is the member grain because the group is what the wire addresses: its
 /// `matcher` scopes every handler under it, and its handlers are a collection keyed by
-/// position, not a member each at the group's own address
-/// (`specs/model/representation.md`, "nesting"). The entries come back kind-less for the
-/// reason [`RegistrationMember::members`] states.
+/// position, not a member each at the group's own address. The entries come back kind-less
+/// for the reason [`RegistrationMember::members`] states.
 fn hook_group_members(
     event_value: &JsonValue,
     member_key: &str,

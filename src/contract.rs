@@ -451,10 +451,9 @@ pub enum Predicate {
         /// The bound on a member's outgoing edge count, when constrained.
         outgoing: Option<EdgeBound>,
         /// The **field set** the by-incidence selection is filtered to — the clause's
-        /// own filter, not either direction's: both bounds range over one selection
-        /// (`specs/model/contract.md`, "selection"). `None` ⇒ unfiltered, every edge at
-        /// the member. `Some` ⇒ the union of the named fields' edges, and an empty set
-        /// names none of them — vacuous, rejected at admissibility.
+        /// own filter, not either direction's: both bounds range over one selection. `None`
+        /// ⇒ unfiltered, every edge at the member. `Some` ⇒ the union of the named fields'
+        /// edges, and an empty set names none of them — vacuous, rejected at admissibility.
         ///
         /// The same shape [`Predicate::ReachedFrom`]'s via set carries:
         /// one concept, one type, one lock column
@@ -479,8 +478,8 @@ pub enum Predicate {
     /// Judged by [`crate::graph::reached_from`], not the per-member table: the verdict
     /// needs the whole reference graph *and* a second selection's members, neither of
     /// which the member in hand carries. It ships in **no default contract**: a clause
-    /// demanding every member be reached is the declaration-density demand
-    /// `intent.md`'s invariant 1 forbids unless the author declares it.
+    /// demanding every member be reached is a declaration-density demand the author must
+    /// declare.
     ReachedFrom {
         /// The name of the requirement whose satisfiers are the closure's roots. A
         /// **requirement name**, spelled exactly as [`Predicate::Membership`]'s
@@ -573,12 +572,12 @@ pub enum Predicate {
     /// needs the whole registration corpus, the repo file-set, and the import closure,
     /// none of which the member in hand carries. Bound to the **root member's**
     /// selection — the whole governed forest — because reachability is a fact about the
-    /// harness, not about one kind's members (`specs/model/contract.md`, "clause").
+    /// harness, not about one kind's members.
     Reachable,
     /// `fresh`: every lock row a selected member owns still matches disk — the
     /// **projection's** byte fingerprint, and each **fingerprinted source dependency** a
     /// layout import or a composed-prose include recorded. Drift is one comparison in
-    /// one vocabulary (`specs/model/pipeline.md`, "Drift"), so one predicate carries all
+    /// one vocabulary, so one predicate carries all
     /// of it: a hand-edited projection, a moved import target and a moved include target
     /// are the same freshness fact over the same lock row family, and an author hardening
     /// freshness hardens it once.
@@ -621,8 +620,8 @@ pub enum Predicate {
     /// population, and a per-kind binding would have no member to hang off.
     LocusDeclared,
     /// `engine-matches`: the engine version the committed lock records is the one running
-    /// the gate. The lock names the version that wrote it (`specs/model/pipeline.md`,
-    /// "The lock"), and a run by a different engine says so: the declaration rows being
+    /// the gate. The lock names the version that wrote it, and a run by a different engine
+    /// says so: the declaration rows being
     /// read were compiled by a compiler this binary is not, so a normalized older
     /// spelling and a genuine change in what a row *means* read alike from the inside.
     /// One `emit` rewrites the lock whole in the running engine's canonical form; the

@@ -284,8 +284,7 @@ fn a_cyclic_field_reference_graph_passes() {
     let root = common::tmpdir("cyclic");
     // `rule style → skill standards → rule style`: the rule routes to the skill and
     // the skill routes back to the rule. Both routes resolve, and a `routes_to` field is
-    // not an import — `contract.md` ("well-formedness") founds acyclicity on the import
-    // relation alone, so a mutual *field* reference is ordinary and the run is clean.
+    // not an import — acyclicity is founded on the import relation alone, so a mutual *field* reference is ordinary and the run is clean.
     common::write_rule_skill_harness(
         &root,
         "style",
@@ -318,7 +317,7 @@ fn a_cyclic_field_reference_graph_passes() {
 #[test]
 fn a_cyclic_import_relation_fails_the_run() {
     let root = common::tmpdir("import-ring");
-    // The relation `contract.md` does name: two `memory` members whose `@import`
+    // The relation acyclicity is founded on: two `memory` members whose `@import`
     // directives point at each other. Each import resolves to the other's file, so
     // neither is an unbacked pointer — the sole finding is the ring, which fails the
     // run. (Imports recurse to a bounded depth, so the ring's tail never loads.)
@@ -659,10 +658,9 @@ fn a_filtered_degree_bound_ignores_another_fields_arcs() {
 fn a_filter_naming_two_fields_counts_both_edges_to_one_target() {
     let root = common::tmpdir("degree-filter-two-fields");
     // The rule reaches `standards` twice — once over `routes_to`, once over `cites`.
-    // A filter naming both ranges over the *union* of the two fields' edges
-    // (`specs/model/contract.md`, "selection"), so the skill's in-degree is two,
-    // outside `incoming = { max = 1 }`. Collapsing the pair into one field-blind arc
-    // would pass this and lose the finding.
+    // A filter naming both ranges over the *union* of the two fields' edges, so the skill's
+    // in-degree is two, outside `incoming = { max = 1 }`. Collapsing the pair into one
+    // field-blind arc would pass this and lose the finding.
     common::write_rule_skill_harness(
         &root,
         "style",
@@ -1943,7 +1941,7 @@ mod embedded_edge_targets {
     /// `billing` is right there in the corpus — it is only the `ghost` leaf inside it that
     /// is absent — so `resolves to no member` would send the reader after a member that
     /// exists, and would contradict `explain`, which narrates the very same target as a
-    /// leaf (`specs/model/contract.md`, "edge").
+    /// leaf.
     #[test]
     fn a_dangling_mention_to_a_leaf_address_names_the_leaf_grain() {
         let root = common::scaffold("mention-route-dangling-leaf");
@@ -2657,10 +2655,10 @@ mod reachability {
 
     #[test]
     fn the_clause_s_guidance_rides_every_finding_it_produces() {
-        // Guidance is the channel the gate teaches through at the moment of failure
-        // (`specs/model/contract.md`, "clause"), so it arrives on the finding beside the
-        // severity — one channel, read off the one clause, exactly as the `degree` and
-        // `reached-from` judges carry their own clause's.
+        // Guidance is the channel the gate teaches through at the moment of failure, so it
+        // arrives on the finding beside the severity — one channel, read off the one
+        // clause, exactly as the `degree` and `reached-from` judges carry their own
+        // clause's.
         let skills = [
             member(
                 "alpha",

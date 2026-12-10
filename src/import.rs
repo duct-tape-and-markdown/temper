@@ -382,8 +382,7 @@ impl HostUnit {
 /// `governs` locus: a host at an `at` locus supplies them from its own glob walk, and a
 /// host that is *itself* a nested file child supplies them from its own host's unit, one
 /// layer further up ([`host_units`]). So a child two layers down is discovered rather than
-/// invisible, and nesting reads back at the arbitrary depth the model declares
-/// (`specs/model/representation.md`, "nesting").
+/// invisible, and nesting reads back at the arbitrary depth the model declares.
 ///
 /// A host qualifies only where it owns a **directory** unit: a template's pattern is
 /// relative to its host's unit, and a lone file has no interior to seat a child in.

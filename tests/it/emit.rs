@@ -3788,9 +3788,9 @@ fn emit_cli_fails_loud_when_the_sdk_program_is_broken() {
 }
 
 /// A fixture SDK program declaring two `degree` bounds on one kind, each filtered to
-/// its own by-incidence field set — the two-clause corpus the filter made meaningful
-/// (`specs/model/contract.md`, "selection"). Both bounds hold of the members below,
-/// so the only thing that can refuse this program is its own addressing.
+/// its own by-incidence field set — the two-clause corpus the filter made meaningful. Both
+/// bounds hold of the members below, so the only thing that can refuse this program is its
+/// own addressing.
 const FILTERED_DEGREE_PROGRAM: &str = r#"
 import { clause, degree, harness, kind, text, type KindDefinition } from "@dtmd/temper";
 

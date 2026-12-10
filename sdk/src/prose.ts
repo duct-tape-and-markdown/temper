@@ -147,8 +147,7 @@ export interface MentionScope {
  * member, and stays a dangling refusal however deferrable its head reads.
  *
  * The predicate reads an address, never the reference that carries it: refusal reaches
- * exactly as far as the program's own universe (`pipeline.md`, "Emit", the "Refusing"
- * bullet), so a mention ({@link checkMentions}) and an embedded value's edge target
+ * exactly as far as the program's own universe, so a mention ({@link checkMentions}) and an embedded value's edge target
  * (`emit.ts`'s `edgeTargetFacts`) draw the same boundary at the same place.
  */
 export function defersToGate(address: string, deferrableKinds: ReadonlySet<string>): boolean {

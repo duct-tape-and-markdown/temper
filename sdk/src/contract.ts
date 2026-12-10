@@ -302,7 +302,7 @@ export const fresh = (): Predicate => ({ key: "fresh" });
 export const locusDeclared = (): Predicate => ({ key: "locus-declared" });
 /**
  * The engine that wrote the committed lock is the engine running the gate. The lock
- * names the version that laid it down (`specs/model/pipeline.md`, "The lock"), and a
+ * names the version that laid it down, and a
  * run by a different one says so: the rows it is reading were compiled by a compiler it
  * is not, so a normalized older spelling and a genuine behaviour change read alike from
  * the inside. The remedy is one `emit`, which rewrites the lock whole in the running
@@ -430,8 +430,8 @@ export const degree = (bounds: {
  *
  * Each-grain over the **selection** the clause binds to, and judged by the reference
  * graph rather than any member's own fields. It belongs in **no default contract**: a
- * clause demanding every member be reached is the declaration-density demand
- * `specs/intent.md`'s invariant 1 forbids unless the author declares it.
+ * clause demanding every member be reached is a declaration-density demand the author
+ * must declare.
  */
 export const reachedFrom = (roots: string, via?: readonly string[]): Predicate =>
   via === undefined

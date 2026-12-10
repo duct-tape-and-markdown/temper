@@ -534,7 +534,7 @@ mod literal_template_segments_are_locus {
 fn a_declared_file_child_template_round_trips_off_the_lock_with_its_path_pattern() {
     // A kind's nesting template is a declared kind-side fact —
     // the child kind, plus the path pattern relative to the parent's unit when the
-    // children are files (`specs/model/representation.md`, "kind"). A file child is
+    // children are files. A file child is
     // never admitted over a host: admission is over an embedded body, so the lock's
     // `templates` column is the only surface this fact reaches the engine on.
     let row = KindFactRow {
@@ -1659,9 +1659,7 @@ export default harness({
 /// directory unit under its `area`'s unit, and templates a `leaf` layer of its own under
 /// that. One rule composes every layer — a host's unit is the directory its own
 /// projection sits in, whatever derived that projection — so a corpus two layers deep
-/// emits, discovers and resolves exactly as a corpus one layer deep does
-/// (`specs/model/representation.md`, "nesting": a kind may template inner layers to
-/// arbitrary depth).
+/// emits, discovers and resolves exactly as a corpus one layer deep does.
 mod nested_layers_compose_to_any_depth {
     use std::fs;
 
@@ -1860,7 +1858,7 @@ export default harness({
 
 /// **A drift finding names its member by the one address grammar.** Two hosts each carry
 /// a `checklist`, which is exactly what a nested member's address is scoped to tell apart
-/// (`specs/model/representation.md`, "member") — so the `root.fresh` judge must name each
+/// — so the `root.fresh` judge must name each
 /// child's whole `<host-address>/<kind>/<key>` address, never its bare key, and a
 /// top-level member's row must still read `<kind>:<name>`.
 mod a_fresh_finding_names_the_members_whole_address {
@@ -1984,9 +1982,8 @@ export default harness({
 /// refusals the write face raises before a byte is written — `NestedFileLocus`, when a
 /// host supplies no half of the composition, and `UngovernedProjection`, when the derived
 /// path is one the deriving pattern cannot find — are findings about a *nested* member, so
-/// each names the whole `<host-address>/<kind>/<key>` its subject wears
-/// (`specs/model/representation.md`, "member"). A bare key names no member, and names two
-/// same-keyed children under two hosts identically.
+/// each names the whole `<host-address>/<kind>/<key>` its subject wears. A bare key names
+/// no member, and names two same-keyed children under two hosts identically.
 ///
 /// One emit per fixture: a refusal aborts the pass, so two addresses can never appear in
 /// one report — the pair is told apart by comparing the two reports.
@@ -2214,9 +2211,9 @@ mod host_unit_cede {
     }
 }
 
-/// A nested skill's frontmatter `name` is its leaf, never its placement-prefixed name
-/// (`specs/builtins.md`, "The shipped kinds"): `apps/web/.claude/skills/deploy/SKILL.md`
-/// is named `deploy`, so `skill.name-matches-dir` holds against its own directory.
+/// A nested skill's frontmatter `name` is its leaf, never its placement-prefixed name:
+/// `apps/web/.claude/skills/deploy/SKILL.md` is named `deploy`, so `skill.name-matches-dir`
+/// holds against its own directory.
 mod nested_skill_leaf_name {
     use crate::common;
 
@@ -2247,11 +2244,11 @@ mod nested_skill_leaf_name {
     }
 }
 
-/// **A root-hosted member's containment is an edge from the root**
-/// (`specs/model/representation.md`, "The root member"). The root's address is the bare
-/// `root`, so a tool it hosts wears `root/tool/<key>` and the one address grammar reads its
-/// host as the root's own `(root, root)` node — the node every root-sourced arc keys by —
-/// so the containment family carries the arc and the root's out-degree is judgeable.
+/// **A root-hosted member's containment is an edge from the root**. The root's address is
+/// the bare `root`, so a tool it hosts wears `root/tool/<key>` and the one address grammar
+/// reads its host as the root's own `(root, root)` node — the node every root-sourced arc
+/// keys by — so the containment family carries the arc and the root's out-degree is
+/// judgeable.
 #[test]
 fn a_root_hosted_tool_is_a_containment_edge_from_the_root() {
     let tools = [

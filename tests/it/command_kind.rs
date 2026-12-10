@@ -1,5 +1,4 @@
-//! The `command` built-in kind: the skill surface's legacy file placement
-//! (`specs/builtins.md`, "The shipped kinds").
+//! The `command` built-in kind: the skill surface's legacy file placement.
 //!
 //! Discovery folds a lone `.claude/commands/**/*.md` file into a `command` member named
 //! by its path under `commands/`, each `/` a `:` (no `name` field required for identity),

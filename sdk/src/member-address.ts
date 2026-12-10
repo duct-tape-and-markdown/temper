@@ -122,20 +122,14 @@ export interface AddressedMember {
  * member `rootHosted` judges the root's — a {@link ROOT_HOSTED_KINDS} kind's, or a
  * subkind's down its chain, which only the member model can read, so the caller passes
  * `kind.ts`'s `isRootHosted` in — is the root's nested member, so its address
- * is `root/<kind>/<key>` under its own kind's name — the one spelling `check` resolves it at and the lock's `runs`
- * and `typecheck` rows name it by; a second `<kind>:<name>` spelling would key the same
- * member two ways across the rows it is declared under. A nested **file** child's identity *is* its whole `<host-address>/<kind>/<key>` address,
- * exactly as an embedded member's is: the host segment is the whole of what tells two
- * same-named children under different hosts apart, so two hosts may each carry a `home`
- * and neither claims the other's. Keying one by `<kind>:<name>` alone made a child's name
- * corpus-wide at a grain the grammar scopes to a host.
+ * is `root/<kind>/<key>` — the one spelling `check` resolves it at and the lock's `runs`
+ * and `typecheck` rows name it by. A nested **file** child's identity *is* its whole
+ * `<host-address>/<kind>/<key>` address, exactly as an embedded member's is: the host
+ * segment tells two same-named children under different hosts apart.
  *
  * The host contributes its **own whole address**, composed through this very function, so
- * depth is the model's to choose rather than the grammar's: any member's address may host,
- * and a host that is itself nested is spelled `area:a/page/b`, so the grandparent survives
- * into every row its child is declared under. Flattening the host to `<kind>:<name>` lost
- * that grandparent the moment a second layer emitted, and keyed two cousins — one name
- * under each of two hosts — under one address.
+ * any member's address may host, and a host that is itself nested is spelled
+ * `area:a/page/b`: the grandparent survives into every row its child is declared under.
  *
  * Every site naming "the address of this member" reads the rule here rather than deciding
  * the join again, so the rows a member is declared, cited and mentioned under cannot come
@@ -165,9 +159,8 @@ export function memberAddress<M extends AddressedMember & { readonly host?: M | 
  * the count decides the grain, that address is **even** and so a leaf's by construction,
  * no member address at all. The member's own identity answers its sibling's leaf and
  * nothing answers the member. An empty key spells an address {@link segment} admits at no
- * grain at all.
- * `specs/model/representation.md` ("member") makes both a malformed lock rather than a
- * precedence rule: resolution is total, and coincident addresses are refused.
+ * grain at all. Both are a malformed lock rather than a precedence rule: resolution is
+ * total, and coincident addresses are refused.
  *
  * The engine's `is_one_segment` is the same predicate at the seam's other end.
  */

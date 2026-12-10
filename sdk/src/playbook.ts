@@ -12,7 +12,7 @@
  * replaces.
  *
  * Its axes: the trigger the area loads on, who may invoke its skill, its topics, its
- * enforcement attachments.
+ * precondition.
  */
 
 import { GUARD_MATCHER, gateHook, rule, skill, supportingDoc } from "./builtins.js";

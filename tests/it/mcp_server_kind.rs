@@ -1,5 +1,4 @@
-//! The `mcp-server` built-in kind: a `.mcp.json` `mcpServers.*` registration member
-//! (`specs/builtins.md`, "The coverage bar").
+//! The `mcp-server` built-in kind: a `.mcp.json` `mcpServers.*` registration member.
 //!
 //! The second manifest kind, and the first whose entries are objects — fields-only,
 //! discovered off the root `.mcp.json` manifest at the `mcpServers.*` collection address

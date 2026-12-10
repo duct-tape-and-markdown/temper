@@ -1,5 +1,5 @@
 //! The `settings-local` built-in kind: `.claude/settings.local.json`, the machine's own
-//! per-project settings overlay (`specs/builtins.md`, "The shipped kinds").
+//! per-project settings overlay.
 //!
 //! A `json-document` at the **local** commitment class — the plugin-manifest read (a whole
 //! JSON object whose top-level keys are the member's fields) crossed with the dial's locus

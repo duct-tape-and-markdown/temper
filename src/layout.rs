@@ -8,7 +8,7 @@ use crate::extract;
 
 /// The reserved leaf key a nested member's **own span** lands under — the text directly
 /// under the member's heading, before its first child heading. The name is the
-/// one `representation.md` and the SDK already spell a member's verbatim authored words
+/// one the SDK already spells a member's verbatim authored words
 /// with, so the leaf key names at leaf grain what the member-level value names at member
 /// grain: `<host-address>/<kind>/<key>/prose`. It is reserved on both halves — a child
 /// heading slugging to it refuses loud ([`LayoutError::ReservedLeaf`]), the way the SDK
@@ -57,7 +57,7 @@ pub enum LayoutRegion {
 /// collections yield [`members`](LayoutReading::members) carrying slugged-heading (or
 /// explicit-key) identity; verbatim prose regions land in
 /// [`prose`](LayoutReading::prose), in document order. The document is never written
-/// back — it is the source, read (`pipeline.md`, "Emit").
+/// back — it is the source, read.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct LayoutReading {
     /// Each field section's named slot filled by its heading's verbatim span.
@@ -146,7 +146,7 @@ pub enum LayoutError {
     },
 
     /// The document carries a top-level heading the layout's regions never admit —
-    /// structure no primitive covers (`representation.md`: "two kinds, or it is prose").
+    /// structure no primitive covers.
     #[error(
         "{path}: heading `{heading}` fits no declared layout region; a field section's \
          heading names its slot, case and punctuation aside (`## Depends on` names \

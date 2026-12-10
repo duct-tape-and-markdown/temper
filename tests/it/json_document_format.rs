@@ -444,7 +444,7 @@ fn a_json_document_member_carrying_a_body_refuses_before_any_byte_is_written() {
     // The format renders its fields alone, so an authored body has no slot to land in. The
     // honest act is a refusal, never a render: dropping the words to emit the fields anyway
     // would break "temper never drops authored words" silently, at the one arm no reader
-    // would think to check (`specs/intent.md`, invariants 3 and 6).
+    // would think to check.
     let (harness, into) = workspace("json-document-emit-body");
     let payload = Payload {
         version: temper::drift::SEAM_VERSION,
@@ -468,7 +468,7 @@ fn a_json_document_member_carrying_a_body_refuses_before_any_byte_is_written() {
 
     // Loud or nothing: the refusal precedes output, so the artifact was never written —
     // not written-then-blamed, and never a fields-only file standing in for the authored
-    // document (`specs/model/pipeline.md`, "Emit").
+    // document.
     assert!(
         !harness.join(".claude-plugin/plugin.json").exists(),
         "a refused emit writes no bytes"

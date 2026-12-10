@@ -390,8 +390,7 @@ function relativeProjection(from: string, to: string): string {
  * own field schema, which fails in the author's program at compose time. A filled leaf
  * whose address {@link defersToGate} admits derives none either — the program's own
  * universe does not reach it, so the address rides the lock as authored and `check` owns
- * its route verdict, exactly as a dangling mention defers (`pipeline.md`, "Emit", the
- * "Refusing" bullet). Such a field is reported by name in {@link EdgeTargets.deferred}
+ * its route verdict, exactly as a dangling mention defers. Such a field is reported by name in {@link EdgeTargets.deferred}
  * rather than dropped, so reading it refuses by name ({@link deferringTargets}) instead
  * of surfacing as an absent key.
  *
@@ -562,7 +561,7 @@ function resolvedTargetFacts(host: Member, target: EdgeTarget, reference: string
  * own job — the edge fields' target facts derived off the resolved top-level leaves.
  * Called on both the default-TOML and the `render`-hook path before either reads a
  * leaf, so refusing on a dangling embedded-kind leaf mention never depends on whether
- * the kind declares `render` (`pipeline.md`, "Emit", the "Refusing" bullet). The value
+ * the kind declares `render`. The value
  * is read with the edges it inherits from `host` ({@link withEnclosingSatisfies}),
  * and each edge it names by value written as its target's address.
  */
@@ -618,9 +617,8 @@ function renderMemberToml(value: ResolvedEmbeddedMemberValue): string {
  * kind projects the default `[collection.entry]` TOML view wrapped in a
  * `member.<kind> <key>` fence, byte-unchanged. A kind that declares a `render`
  * hook projects the hook's output directly, with no fence: an embedded format
- * is writer-only and unconstrained when its host is composed (`representation.md`,
- * "kind") — the engine never reads the block back (nested-member facts ride the
- * lock, `pipeline.md`, "The lock"), so the fence is cosmetic and a hook that
+ * is writer-only and unconstrained when its host is composed — the engine never reads
+ * the block back (nested-member facts ride the lock), so the fence is cosmetic and a hook that
  * already renders readable markdown should not be re-buried in a code fence.
  * Leaves resolve once (`resolveMemberLeaves`) before either path sees them, so a
  * hook receives plain strings, never a raw `Text` leaf.

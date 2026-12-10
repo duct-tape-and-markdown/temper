@@ -1648,8 +1648,7 @@ fn why_impl(
 /// Name either endpoint of an edge in `why`'s voice, one species at a time. The species
 /// is the graph's ([`graph::node_species`], the one classifier), so the narration cannot
 /// come to disagree with the gate about what a node is; the *wording* is `explain`'s, and
-/// it is the vocabulary `specs/model/contract.md` ("Read verbs") already enumerates — a
-/// member, a requirement, a leaf.
+/// it names a member, a requirement, a leaf.
 ///
 /// Only a member carries a kind to name, so only a member reads `` `id` (kind) ``. The
 /// two reserved nodes are named by species instead: the reserved embedded-leaf kind is
@@ -2776,7 +2775,7 @@ fn requirement_detail(
 /// carries none.
 ///
 /// The opt-in join is the **only** filter: a requirement's `kind` facet never narrows
-/// this set (selectors do not compose — `contract.md`, "selection"). The facet sources an
+/// this set (selectors do not compose). The facet sources an
 /// each-grain clause over exactly this kind-blind set ([`compose::kind_narrowing_clause`]),
 /// so a wrong-kind opt-in is narrated as a satisfier the gate will indict, never dropped
 /// before it can be seen.

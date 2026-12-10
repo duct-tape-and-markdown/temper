@@ -774,10 +774,9 @@ function toolMember(init: ToolInit = TEMPER_TOOL): Member {
 
 /**
  * A requirement's template beyond its identity and its prose — the slots every member of
- * the `requirement` kind, and of each subkind of it, carries as fields
- * (specs/model/contract.md, "requirement — a shipped kind, not a primitive"). The
- * identity is the member's `name`, the one satisfies edges target; the prose is the
- * member's own `prose`, a `text` span carried verbatim and never interpreted.
+ * the `requirement` kind, and of each subkind of it, carries as fields. The identity is the
+ * member's `name`, the one satisfies edges target; the prose is the member's own `prose`, a
+ * `text` span carried verbatim and never interpreted.
  */
 export interface RequirementFields {
   /** What may fill it — the kind's value; absent, any kind's member may. */
@@ -1135,7 +1134,7 @@ export interface GateHookInit {
   readonly tool?: Member;
   readonly binary?: Remedy<"`binary` gave way to `tool`: write `gateHook({ event, tool: tool({ package, bin }) })`, or omit it for the temper package's bin">;
   /** The requirements this member fills — every member's `satisfies` edge, as on
-   * {@link hook} (specs/model/contract.md, "edge"). */
+   * {@link hook}. */
   readonly satisfies?: readonly string[];
 }
 
@@ -2108,7 +2107,7 @@ const RESERVED_MARKETPLACE_NAMES: readonly string[] = [
  * `plugins[*].source`: the string form needs `leading-dot-slash` shape, and each object
  * form (`github`, `url`, `git-subdir`, `npm`) needs its own required fields.
  *
- * Deliberately absent as undecidable, and never a clause (`specs/intent.md`, invariant 2):
+ * Deliberately absent as undecidable, and never a clause:
  * the docs *also* block names that "impersonate official marketplaces" (`official-claude-plugins`,
  * `anthropic-plugins-v2` are the page's own examples). Impersonation is semantic judgment —
  * there is no predicate that decides it, and a clause that guessed would fire on true
@@ -2723,7 +2722,7 @@ export const skillDefaultContract: readonly Clause[] = [
  *
  * The reach bound is a property of the file's *place in the graph*, not its bytes, and
  * the fact holds of every supporting document — so it is spelled as the by-kind
- * universal binding at the `each` grain (`model/contract.md`, "selection"), never as a
+ * universal binding at the `each` grain, never as a
  * requirement: a requirement is the opt-in selector, and routing a vendor fact through
  * one would make the harness's own truth a consumer's ceremony.
  */

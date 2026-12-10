@@ -846,10 +846,10 @@ pub enum DriftError {
     /// file layer reaches, through its children's own layers, back to itself. A nested
     /// file child's unit composes under its host's, so a cycle declares a member whose
     /// locus is its own descendant's — a placement with no root to compose from, and a
-    /// discovery walk with no base case to terminate at. Arbitrary **depth** is the model's
-    /// (`specs/model/representation.md`, "nesting"); a kind containing itself is not depth
-    /// but a declaration that names no path, so it is refused where it is declared rather
-    /// than recursed into and silently truncated (invariant 6).
+    /// discovery walk with no base case to terminate at. Arbitrary **depth** is the model's;
+    /// a kind containing itself is not depth but a declaration that names no path, so it is
+    /// refused where it is declared rather than recursed into and silently truncated
+    /// (invariant 6).
     #[error(
         "the declared kinds template a cycle of nested file layers: {cycle} — a nested file child's unit composes under its host's, so a kind reaching back to itself declares a locus with no root to compose from and a discovery walk with no base case; nesting reaches arbitrary depth through distinct declared layers, never through a kind containing itself"
     )]
@@ -1301,8 +1301,7 @@ pub struct PayloadMember {
     /// `<kind>:<name>` for a top-level host, and the host's own
     /// `<host-address>/<kind>/<key>` when the host is itself nested: deriving this
     /// member's path means deriving its host's unit, which means knowing the host's own
-    /// host, so the column carries the whole chain rather than the nearest link
-    /// (`specs/model/representation.md`, "nesting").
+    /// host, so the column carries the whole chain rather than the nearest link.
     #[serde(default)]
     pub host: Option<String>,
     /// Where the member's file sits, relative to its locus root — the kind's `locus`
@@ -2043,7 +2042,7 @@ fn member_locations(members: &[PayloadMember]) -> BTreeMap<String, &str> {
 /// `<root>/<name>/<entry>` and so supplies `<root>/<name>`; a host that is itself a nested
 /// file child lands under *its* host's unit and supplies an interior all the same. One
 /// rule composes every layer, so nesting reaches the arbitrary depth the model declares
-/// (`specs/model/representation.md`, "nesting") rather than stopping at one.
+/// rather than stopping at one.
 ///
 /// The recursion is bounded by the host **address**, not by the kind graph: each step
 /// strips the two trailing segments a nested address carries, so the chain is as long as
@@ -4003,7 +4002,7 @@ fn member_address_under(host: Option<&str>, kind: &str, key: &str) -> String {
 }
 
 /// Read one layout member's document off disk and lower it into declaration rows — the
-/// rows emit derives from a layout source (`pipeline.md`, "The lock"). The host address is
+/// rows emit derives from a layout source. The host address is
 /// the layout member's own ([`payload_member_address`]); each collection member becomes one
 /// embedded member of its declared child kind, keyed by its slugged-heading (or explicit-key)
 /// identity, carrying its own sub-heading spans as leaves. Each prose region declared as
@@ -5154,7 +5153,7 @@ fn write_placement_through(
 /// ([`crate::engine::root_clause`]), and it is every channel a finding carries: the
 /// author's declared severity, the `label` the finding reports under, and the guidance
 /// the gate teaches through. How loudly drift is treated is the clause's to declare,
-/// never this judge's (`specs/model/pipeline.md`, "Drift") — the shipped root default
+/// never this judge's — the shipped root default
 /// binds it at `advisory`, so an adopter who declares nothing sees the same nudge to
 /// re-emit, and a `.temper/dial.toml` naming the label at `required` makes a drifted
 /// projection block.
@@ -5234,7 +5233,7 @@ pub fn config_stale_members_from_doc(
             // The member's own whole address, never its bare `name`: a nested file
             // child's identity *is* its `<host-address>/<kind>/<key>` address, so two
             // same-keyed children under different hosts are two findings a reader can
-            // tell apart (`specs/model/representation.md`, "member").
+            // tell apart.
             let member = member_address_under(raw.host.as_deref(), &raw.kind, &name);
             let finding = crate::check::Diagnostic::from_clause(
                 clause,
@@ -6634,7 +6633,7 @@ pub struct CedeRow {
 
 /// A kind's declared **nesting template** row — one inner layer of nested members the
 /// kind hosts: the child kind, plus the `path` pattern (relative to the parent's unit)
-/// when that layer's children are files (`model/representation.md`, "kind"). The child
+/// when that layer's children are files. The child
 /// kind alone means an embedded layer: the children live in the host's own body, so no
 /// path addresses them.
 ///
