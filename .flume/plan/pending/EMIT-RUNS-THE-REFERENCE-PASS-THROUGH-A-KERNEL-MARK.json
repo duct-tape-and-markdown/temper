@@ -1,0 +1,22 @@
+{
+  "tag": "EMIT-RUNS-THE-REFERENCE-PASS-THROUGH-A-KERNEL-MARK",
+  "gate": { "kind": "open" },
+  "files": {
+    "new": [
+      { "path": "sdk/test/import_direction.test.ts", "description": "specifier scan over sdk/src: no kernel module imports patterns, playbook or reference" }
+    ],
+    "edit": [
+      { "path": "sdk/src/emit.ts", "description": "drop the ./reference.js import (:46); run the harness passes marked members carry; correct refuseBrokenSource's 'the one declare-side refusal' doc (:861)" },
+      { "path": "sdk/src/kind.ts", "description": "home of the kernel-owned pass mark, beside markProductText; exported to the patterns, never from index.ts" },
+      { "path": "sdk/src/reference.ts", "description": "put the pass mark on the routing rule in place of the exported withReference" }
+    ]
+  },
+  "summary": "emit.ts stops importing withReference from the reference pattern; the pattern marks its routing rule with a kernel-owned pass mark emit runs, and a specifier scan holds the direction",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Dependencies run one way" },
+  "home": "a mark the kernel owns, in the product-text mark's shape, carrying a pass emit runs over the whole harness",
+  "acceptance": "sdk/src/emit.ts names no pattern module; the reference's routing paths and command tool still derive at emit; pnpm --dir sdk test green",
+  "tests": [
+    "no kernel module under sdk/src imports a pattern module"
+  ],
+  "notes": "Ruled in 5de3c4ee (option a for emit). The mark is exported to the patterns, never from sdk/src/index.ts or a public subpath. Existing reference/emit tests pin the derived paths and tool; keep them green. emit.ts:861 doc claims refuseBrokenSource is the one declare-side refusal, but refuseCoincidentNested and refuseAcyclicCycles also refuse before a byte."
+}

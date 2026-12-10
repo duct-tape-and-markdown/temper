@@ -1,0 +1,22 @@
+{
+  "tag": "SATISFIES-RATIONALE-LEAVES-THE-ENGINE",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/document.rs", "description": "Satisfies drops rationale (:16-:26)" },
+      { "path": "src/kind.rs", "description": "Unit::satisfies_clauses (:2049) folds into Unit::satisfies" },
+      { "path": "src/compose.rs", "description": "satisfies_clauses constructions and the :1460 mirror doc" },
+      { "path": "src/read.rs", "description": "dead rationale arms (:1797, :2703) and the 'authored rationale' docs (:759, :1677, :1793, :2603)" },
+      { "path": "src/json_manifest.rs", "description": "satisfies_clauses constructions (:173, :278)" },
+      { "path": "src/test_support.rs", "description": "satisfies_clauses construction (:81)" },
+      { "path": "src/builtin_kind.rs", "description": "test constructing a rationale (:1237)" },
+      { "path": "tests/it/common/mod.rs", "description": "satisfies_clauses constructions (:1331, :1481)" },
+      { "path": "tests/it/requirement_roster.rs", "description": "the 'no rationale authored' assertion (:983) follows the narration" }
+    ]
+  },
+  "summary": "Retire Satisfies.rationale, which no reader ever fills, with the satisfies_clauses mirror and read.rs's dead rationale arms and 'authored rationale' docs",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Narration is the ladder's bottom rung" },
+  "home": "the doc comment adjacent to the code it governs, and the engine's one Satisfies type",
+  "acceptance": "no Satisfies rationale field or satisfies_clauses field remains; explain narrates a filled requirement without a rationale clause; cargo test green",
+  "notes": "Third noting of the dead-wire-column family (a07231d0, febee562, this tick): a fold claiming no property. Target shape: Satisfies carries the requirement name alone, Unit carries one satisfies list. No lock row carries a rationale and specs name none; the docs claim an authored rationale the model retired."
+}

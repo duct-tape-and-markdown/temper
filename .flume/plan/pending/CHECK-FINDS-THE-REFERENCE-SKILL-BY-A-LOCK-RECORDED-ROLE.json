@@ -1,0 +1,22 @@
+{
+  "tag": "CHECK-FINDS-THE-REFERENCE-SKILL-BY-A-LOCK-RECORDED-ROLE",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/check.rs", "description": "declared_temper_skill (:355) reads the lock-recorded role, never bundle::REFERENCE_SKILL_NAME" },
+      { "path": "src/drift.rs", "description": "the emit-owned lock row reader carries the role column" },
+      { "path": "sdk/src/declarations.ts", "description": "lower the role mark into the member's lock row" },
+      { "path": "sdk/src/kind.ts", "description": "home of the kernel-owned role mark (shared seam with the pass mark)" },
+      { "path": "sdk/src/reference.ts", "description": "put the role mark on the reference skill" },
+      { "path": "tests/it/reporters.rs", "description": "the pointer test for an undeclared reference role" }
+    ]
+  },
+  "summary": "check stops comparing lock rows against bundle::REFERENCE_SKILL_NAME; the reference pattern marks its skill with a kernel-owned role the lock records, and check reads that",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Dependencies run one way" },
+  "home": "a mark the kernel owns, carrying a role the lock records for check to read",
+  "acceptance": "src/check.rs names no reference-pattern constant; the findings pointer still names the emitted reference skill; the dogfood re-emits with the role recorded",
+  "tests": [
+    "check names no temper skill for a declared skill named temper that the reference pattern did not emit"
+  ],
+  "notes": "Ruled in 5de3c4ee (option a for check). install's lift and bundle keep naming the reference (option b). Shares sdk/src/kind.ts and sdk/src/reference.ts with EMIT-RUNS-THE-REFERENCE-PASS-THROUGH-A-KERNEL-MARK, so the two serialize. A row change moves declarations.ts, the Rust reader and src/builtin_lock.toml together (sdk rule)."
+}
