@@ -1166,9 +1166,7 @@ pub fn precondition_admissibility(
         .unwrap_or_default();
     let mut diagnostics = Vec::new();
     for area in areas {
-        let Some(address) = &area.precondition else {
-            continue;
-        };
+        let address = &area.precondition;
         let Some(skill) = skills
             .iter()
             .find(|skill| member_address::address_of(builtin_kind::SKILL, &skill.id) == *address)

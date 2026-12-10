@@ -26,7 +26,7 @@ import type { Blocks, Mentionable, Prose, Text } from "./prose.js";
 import type { EmbeddedMemberValue, Input } from "./kind.js";
 import { direct, doc, entailing, procedureOf, routeTo, sectionOf } from "./vocabulary.js";
 import type { Child, Intent, InvariantNode, Step, Words } from "./vocabulary.js";
-import type { AreaMode, AreaRow } from "./generated/index.js";
+import type { AreaRow } from "./generated/index.js";
 
 /**
  * Who may invoke the playbook's skill: `"model-and-user"` (the default) leaves both
@@ -186,50 +186,26 @@ export interface PlaybookSatisfies {
 }
 
 /**
- * The guard attachment: temper's own `guard` reads every pending edit's path against the
- * area's paths, and `"point"` sends an edit there to the area's rule while `"refuse"`
- * denies it naming the rule.
- */
-export interface PlaybookGuard {
-  /** What the guard does with an edit on the area. */
-  readonly mode: AreaMode;
-  /**
-   * The {@link tool} the guard hook runs temper as — the same tool the harness's own gate
-   * hooks run, so the two hooks are one. Absent, the temper package's bin.
-   */
-  readonly tool?: Member;
-}
-
-/**
  * The precondition attachment: the area's file tools refuse until the playbook's skill is
  * in the acting context — invoked, typed, or preloaded since the last compaction. It
- * rides the same guard hook a {@link PlaybookGuard} places, failing closed. A context
- * gate, never a security boundary: it gates only the file tools on the area's paths.
+ * rides a guard hook that fails closed. A context gate, never a security boundary: it
+ * gates only the file tools on the area's paths.
  */
 export interface PlaybookPrecondition {
-  /**
-   * The {@link tool} the guard hook runs temper as; absent, the temper package's bin. A
-   * playbook declaring both a guard and a precondition places one hook, so the two name
-   * the same tool.
-   */
+  /** The {@link tool} the guard hook runs temper as; absent, the temper package's bin. */
   readonly tool?: Member;
 }
 
 /**
- * What the harness holds true of the area beyond its prose: a guard or a precondition.
- * Its clauses ride `require`/`satisfies` and its permissions each member's `needs`, never
- * a second home here.
+ * What the harness holds true of the area beyond its prose: its precondition. Its clauses
+ * ride `require`/`satisfies` and its permissions each member's `needs`, never a second
+ * home here.
  */
 export interface PlaybookAttachments {
   /**
-   * The guard hook over the area's paths — a `PreToolUse` gate hook over the file-writing
-   * tools, the same hook the harness's own gates place, so the edge still runs one
-   * command. Needs an area with paths: a paths or a nested trigger.
-   */
-  readonly guard?: PlaybookGuard;
-  /**
    * The area's one precondition — its skill in context before a file tool acts on the
-   * area. Needs an area with paths, and a skill the model may invoke.
+   * area. Needs an area with paths (a paths or a nested trigger), and a skill the model
+   * may invoke.
    */
   readonly precondition?: PlaybookPrecondition;
 }
@@ -274,13 +250,13 @@ export interface Playbook {
   readonly skill?: Member;
   /** The topic files — the procedures and prose topics, never a standard. */
   readonly topics: readonly Member[];
-  /** The guard hook a guard or precondition attachment places, when the playbook declares one. */
+  /** The guard hook a precondition places, when the playbook declares one. */
   readonly guard?: Member;
   /** The rule, the skill when there is one, its topics, then its guard hook. */
   readonly members: readonly Member[];
 }
 
-/** Each guarded playbook's rule mapped to the area its guard or precondition binds — the fact
+/** Each guarded playbook's rule mapped to the area its precondition binds — the fact
  * {@link playbookArea} reads, keyed by the member so the rule's fields stay exactly its
  * frontmatter. */
 const guardedAreas = new WeakMap<Member, AreaRow>();
@@ -294,37 +270,19 @@ export function playbookArea(member: Member): AreaRow | undefined {
 }
 
 /**
- * The paths a guard or precondition attachment binds: a paths trigger's own globs, or
+ * The paths a precondition binds: a paths trigger's own globs, or
  * everything beneath a nested trigger's directory.
  *
  * # Throws
  * If the playbook has no trigger, since an area loaded at launch names no paths to guard.
  */
-function guardedPaths(name: string, trigger: PlaybookTrigger | undefined, attachment: string): string[] {
+function guardedPaths(name: string, trigger: PlaybookTrigger | undefined): string[] {
   if (trigger !== undefined && "paths" in trigger) return [...trigger.paths];
   if (trigger !== undefined) return [`${trigger.nested}/**`];
   throw new Error(
-    `playbook \`${name}\`: a ${attachment} attachment binds the edits on the area's paths, and a playbook ` +
-      `with no trigger names none — give it a \`paths\` or \`nested\` trigger, or drop \`${attachment}\`.`,
+    `playbook \`${name}\`: a precondition attachment binds the file tools on the area's paths, and a playbook ` +
+      "with no trigger names none — give it a `paths` or `nested` trigger, or drop `precondition`.",
   );
-}
-
-/**
- * The tool the area's one guard hook runs — the guard's and the precondition's, which must
- * agree, since both ride that hook.
- *
- * # Throws
- * If the guard and the precondition each name a tool and the two differ.
- */
-function guardTool(name: string, guard: PlaybookGuard | undefined, precondition: PlaybookPrecondition | undefined): Member | undefined {
-  const tools = [guard?.tool, precondition?.tool].filter((tool): tool is Member => tool !== undefined);
-  if (tools.length === 2 && tools[0] !== tools[1]) {
-    throw new Error(
-      `playbook \`${name}\`: the guard and the precondition ride one hook, so they run one tool — ` +
-        "name the same `tool` on both, or on one of them.",
-    );
-  }
-  return tools[0];
 }
 
 /** The default router: a heading, then one line per topic naming its moment and its file. */
@@ -495,13 +453,6 @@ function playbookAxes(
   return [
     loads,
     ...(hasSkill ? [invoked] : ["Every topic is a standard, so it emits no skill."]),
-    ...(attached.guard === undefined
-      ? []
-      : [
-          attached.guard.mode === "refuse"
-            ? "Its guard hook refuses an edit on the area, naming its rule."
-            : "Its guard hook points an edit on the area to its rule.",
-        ]),
     ...(attached.precondition === undefined
       ? []
       : ["Its precondition: the area's file tools refuse until its skill is in context."]),
@@ -513,9 +464,8 @@ function playbookAxes(
  *
  * # Throws
  * If `description` is blank, if there is no topic, if two topics share a name, if a nested directory is no plain
- * relative path, if a guard or precondition
- * attachment is declared on a playbook with no trigger or with a tool that is not a
- * `tool(...)` member, if the two name different tools, or if a precondition requires a
+ * relative path, if a precondition is declared on a playbook with no trigger or with a
+ * tool that is not a `tool(...)` member, or if a precondition requires a
  * user-only skill the model could never load, or if a playbook whose every topic is a standard
  * — and so emits no skill — declares a precondition or a skill `satisfies`.
  */
@@ -627,7 +577,7 @@ export function playbook(init: PlaybookInit): Playbook {
         ? blocks(...init.facts.values, ...bound, ...(pointing === undefined ? [] : [direct("pointer", pointing)]))
         : blocks(init.facts, ...bound, ...(pointing === undefined ? [] : [pointing])),
   });
-  const { guard: guarding, precondition } = attached;
+  const { precondition } = attached;
   const surfaces: [Member, string][] = [
     [standing, `the rule — the area's standing facts${standards.length === 0 ? "" : " and its standards"}`],
     ...(hasSkill ? [[routing, "the skill — the router to its procedures"] as [Member, string]] : []),
@@ -640,22 +590,21 @@ export function playbook(init: PlaybookInit): Playbook {
   };
   const skilled = hasSkill ? { skill: routing } : {};
   const emitted = hasSkill ? [standing, routing, ...topics] : [standing, ...topics];
-  if (guarding === undefined && precondition === undefined) {
+  if (precondition === undefined) {
     recordPattern(origin, surfaces);
     return { rule: standing, ...skilled, topics, members: emitted };
   }
-  if (precondition !== undefined && invocation === "user") {
+  if (invocation === "user") {
     throw new Error(
       `playbook \`${name}\`: a precondition requires the skill before the model acts, and a user-only ` +
         "skill is withheld from the model — let the model invoke it, or drop `precondition`.",
     );
   }
-  const tool = guardTool(name, guarding, precondition);
+  const { tool } = precondition;
   guardedAreas.set(standing, {
     rule: memberAddress(standing, isRootHosted),
-    paths: guardedPaths(name, trigger, guarding === undefined ? "precondition" : "guard"),
-    ...(guarding === undefined ? {} : { mode: guarding.mode }),
-    ...(precondition === undefined ? {} : { precondition: memberAddress(routing, isRootHosted) }),
+    paths: guardedPaths(name, trigger),
+    precondition: memberAddress(routing, isRootHosted),
   });
   const guard = gateHook({ event: "PreToolUse", matcher: GUARD_MATCHER, ...(tool === undefined ? {} : { tool }) });
   recordPattern(origin, [...surfaces, [guard, "the guard hook over the area's paths"]]);

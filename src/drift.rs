@@ -1082,7 +1082,6 @@ pub enum LockRowError {
 enum RowError {
     Missing { column: String },
     WrongType { column: String, want: &'static str },
-    Vocabulary { column: String, value: String },
 }
 
 impl RowError {
@@ -1099,13 +1098,6 @@ impl RowError {
         }
     }
 
-    fn vocabulary(column: &str, value: String) -> Self {
-        Self::Vocabulary {
-            column: column.to_string(),
-            value,
-        }
-    }
-
     /// Scope this column problem to `family`, producing the surfaced [`LockRowError`].
     fn at(self, family: &str) -> LockRowError {
         match self {
@@ -1117,11 +1109,6 @@ impl RowError {
                 family: family.to_string(),
                 column,
                 want: want.to_string(),
-            },
-            RowError::Vocabulary { column, value } => LockRowError::Vocabulary {
-                family: family.to_string(),
-                column,
-                value,
             },
         }
     }
@@ -6477,7 +6464,7 @@ pub struct Declarations {
     /// written into this declaration table, so a lock round-trip reads none.
     #[serde(default)]
     pub settings: Vec<SettingsRow>,
-    /// The playbook areas a guard or precondition attachment binds — what `temper guard`
+    /// The playbook areas a precondition binds — what `temper guard`
     /// reads an edit's path against, recorded on the lock so the guard needs no program to run.
     #[serde(default)]
     pub areas: Vec<AreaRow>,
@@ -7062,24 +7049,17 @@ pub struct RunsRow {
     pub tool: String,
 }
 
-/// One playbook area a guard or precondition attachment binds: the globs naming the area's
-/// files, the address of the rule holding its standing facts, and what `temper guard` does
-/// with an edit there. A row carries a `mode`, a `precondition`, or both.
+/// One playbook area a precondition binds: the globs naming the area's files, the address
+/// of the rule holding its standing facts, and the skill its file tools require in context.
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq, ts_rs::TS)]
-#[ts(optional_fields)]
 pub struct AreaRow {
     /// The address of the area's rule — `rule:<name>`.
     pub rule: String,
     /// The area's globs, relative to the harness root.
     pub paths: Vec<String>,
-    /// Whether the guard points an edit on the area at its rule or refuses it; absent when
-    /// the area declares only a precondition.
-    #[serde(default)]
-    pub mode: Option<AreaMode>,
     /// The address of the skill the area's file tools require in context first —
-    /// `skill:<name>`; absent when the area declares no precondition.
-    #[serde(default)]
-    pub precondition: Option<String>,
+    /// `skill:<name>`.
+    pub precondition: String,
 }
 
 /// One declared pattern: its identity, its area, and the members it produced, each with the
@@ -7114,29 +7094,6 @@ pub struct MemberSourceRow {
     pub member: String,
     /// The declaring module's path — absolute off the payload, harness-relative in the lock.
     pub source_path: String,
-}
-
-/// What `temper guard` does with an edit on a playbook area: `point` allows it and sends
-/// the session to the area's rule, `refuse` denies it naming the rule.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, ts_rs::TS)]
-#[serde(rename_all = "lowercase")]
-#[ts(rename_all = "lowercase")]
-pub enum AreaMode {
-    /// Allow the edit and name the rule in-band.
-    Point,
-    /// Deny the edit, naming the rule.
-    Refuse,
-}
-
-impl AreaMode {
-    /// The mode's lock spelling.
-    #[must_use]
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Point => "point",
-            Self::Refuse => "refuse",
-        }
-    }
 }
 
 /// One composed-prose include the SDK declares — the host member's own `kind:name`
@@ -8729,35 +8686,15 @@ impl AreaRow {
         let mut table = Table::new();
         table.insert("rule", value(self.rule.clone()));
         table.insert("paths", value(string_array(&self.paths)));
-        if let Some(mode) = self.mode {
-            table.insert("mode", value(mode.as_str()));
-        }
-        if let Some(skill) = &self.precondition {
-            table.insert("precondition", value(skill.clone()));
-        }
+        table.insert("precondition", value(self.precondition.clone()));
         table
     }
 
     fn from_table(table: &Table) -> Result<Self, RowError> {
-        let mode = match opt_str(table, "mode")? {
-            None => None,
-            Some(mode) => Some(match mode.as_str() {
-                "point" => AreaMode::Point,
-                "refuse" => AreaMode::Refuse,
-                _ => return Err(RowError::vocabulary("mode", mode)),
-            }),
-        };
-        let precondition = opt_str(table, "precondition")?;
-        // An area binds an edit only through one of the two, so a row naming neither is
-        // malformed rather than an area that does nothing.
-        if mode.is_none() && precondition.is_none() {
-            return Err(RowError::missing("mode"));
-        }
         Ok(Self {
             rule: req_str(table, "rule")?,
             paths: opt_str_array(table, "paths")?.ok_or_else(|| RowError::missing("paths"))?,
-            mode,
-            precondition,
+            precondition: req_str(table, "precondition")?,
         })
     }
 }

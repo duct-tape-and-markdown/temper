@@ -21,10 +21,10 @@ use temper::builtin_kind::{TAP_HOOK_BINDINGS, TapHookBinding};
 use temper::compose::Verifier;
 use temper::contract::Shape;
 use temper::drift::{
-    AbsenceGateRow, AreaMode, AreaRow, AssemblyFactRow, BoundRow, CedeRow, CharsetRow, ClaimRow,
-    ClauseRow, CollectionAddressRow, CollectionEntryRow, CollectionEntryWire, CountBoundRow,
-    Declarations, DegreeBoundRow, EdgeBoundRow, IncludeRow, InputRow, KindFactRow, LayoutRegionRow,
-    LayoutRow, MemberSourceRow, MentionRow, NestedMemberRow, PatternMemberRow, PatternRow, Payload,
+    AbsenceGateRow, AreaRow, AssemblyFactRow, BoundRow, CedeRow, CharsetRow, ClaimRow, ClauseRow,
+    CollectionAddressRow, CollectionEntryRow, CollectionEntryWire, CountBoundRow, Declarations,
+    DegreeBoundRow, EdgeBoundRow, IncludeRow, InputRow, KindFactRow, LayoutRegionRow, LayoutRow,
+    MemberSourceRow, MentionRow, NestedMemberRow, PatternMemberRow, PatternRow, Payload,
     PayloadMember, RangeBoundRow, RegistrationRow, RequirementRow, RunsRow, SatisfiesRow,
     SectionContainsRow, SettingsRow, TemplateRow, TypecheckRow,
 };
@@ -203,7 +203,6 @@ fn fresh_bindings() -> BTreeMap<String, String> {
         PatternRow,
         PatternMemberRow,
         MemberSourceRow,
-        AreaMode,
         AssemblyFactRow,
     );
 

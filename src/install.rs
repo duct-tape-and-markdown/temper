@@ -1907,10 +1907,6 @@ pub fn run_guard(
     };
     let decision = with_area(
         decision,
-        area_decision(payload, harness_root, &declarations.areas, &targets),
-    );
-    let decision = with_area(
-        decision,
         precondition_decision(
             payload,
             harness_root,
@@ -2820,53 +2816,6 @@ pub fn guard(
     }
 }
 
-/// The playbook area a pending write lands in, decided over `areas` — the lock's
-/// [`drift::AreaRow`]s — or `None` for a write on no area's paths, which leaves the edit to
-/// the other guards. `targets` names where each area's rule is projected, so the finding
-/// points at the file to read; a rule with no projection row is named by address alone.
-///
-/// The area's own mode decides, never the harness's enforcement mode: a playbook declares
-/// whether its area points or refuses, and an area with a glob `globset` cannot compile
-/// matches nothing.
-#[must_use]
-fn area_decision(
-    payload: &JsonValue,
-    root: &Path,
-    areas: &[drift::AreaRow],
-    targets: &[drift::EmitOwnedEntry],
-) -> Option<GuardDecision> {
-    let relative = harness_relative(extract_file_path(payload)?, root)?;
-    let (area, mode, glob) = areas.iter().find_map(|area| {
-        let mode = area.mode?;
-        area.paths
-            .iter()
-            .find(|glob| crate::glob::compile_glob(glob).is_some_and(|m| m.is_match(&*relative)))
-            .map(|glob| (area, mode, glob))
-    })?;
-    let rule = targets
-        .iter()
-        .find(|target| crate::member_address::address_of(&target.kind, &target.name) == area.rule)
-        .map_or_else(
-            || format!("`{}`", area.rule),
-            |target| format!("`{}` (`{}`)", area.rule, target.path),
-        );
-    Some(match mode {
-        drift::AreaMode::Point => GuardDecision {
-            verdict: GuardVerdict::Warn,
-            message: format!(
-                "temper playbook area: `{relative}` matches `{glob}`, an area whose standing facts live in the rule {rule} — read that rule before this edit, if it is not already loaded."
-            ),
-        },
-        drift::AreaMode::Refuse => GuardDecision {
-            verdict: GuardVerdict::Block,
-            message: format!(
-                "temper playbook area: `{relative}` matches `{glob}`, an area that refuses direct edits — the rule {rule} says how changes here are made; read it and follow it rather than editing this path. {}",
-                binding_limit()
-            ),
-        },
-    })
-}
-
 /// The precondition decision for a pending file tool call: [`None`] where the call
 /// lands on no area carrying a precondition, or where the tap log shows the area's skill
 /// in the call's context ([`tap::skill_evidence`]); otherwise a refusal naming the skill
@@ -2881,7 +2830,7 @@ fn precondition_decision(
 ) -> Option<GuardDecision> {
     let relative = harness_relative(extract_file_path(payload)?, root)?;
     let (address, glob) = areas.iter().find_map(|area| {
-        let address = area.precondition.as_ref()?;
+        let address = &area.precondition;
         area.paths
             .iter()
             .find(|glob| crate::glob::compile_glob(glob).is_some_and(|m| m.is_match(&*relative)))

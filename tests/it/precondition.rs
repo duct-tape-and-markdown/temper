@@ -326,3 +326,18 @@ fn a_precondition_with_no_tap_recording_refuses_naming_the_tap() {
     );
     assert!(stderr.contains("not recording"), "naming the tap: {stderr}");
 }
+
+#[test]
+fn an_area_row_naming_no_precondition_is_refused() {
+    let root = harness("precondition-area-no-skill");
+    let lock = root.join(temper::WORKSPACE_DIR).join(temper::LOCK_FILENAME);
+    let text = fs::read_to_string(&lock).unwrap();
+    assert!(
+        temper::drift::parse_declarations(&lock, &text).is_ok(),
+        "the fixture lock reads before the row is added"
+    );
+    let text = format!(
+        "{text}\n[[declaration.area]]\nrule = \"rule:x\"\npaths = [\"x/**\"]\nmode = \"refuse\"\n"
+    );
+    assert!(temper::drift::parse_declarations(&lock, &text).is_err());
+}

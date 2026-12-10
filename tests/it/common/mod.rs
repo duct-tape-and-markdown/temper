@@ -22,9 +22,9 @@ use temper::compose::Requirement;
 use temper::compose::{self, EnforcementMode};
 use temper::contract::Contract;
 use temper::drift::{
-    self, AreaMode, AreaRow, AssemblyFactRow, ClauseRow, CountBoundRow, Declarations,
-    DegreeBoundRow, EmitOptions, KindFactRow, LayoutRegionRow, LayoutRow, MentionRow, PatternRow,
-    Payload, PayloadMember, RegistrationRow, RequirementRow, SatisfiesRow,
+    self, AreaRow, AssemblyFactRow, ClauseRow, CountBoundRow, Declarations, DegreeBoundRow,
+    EmitOptions, KindFactRow, LayoutRegionRow, LayoutRow, MentionRow, PatternRow, Payload,
+    PayloadMember, RegistrationRow, RequirementRow, SatisfiesRow,
 };
 use temper::extract::Features;
 use temper::frontmatter::Member;
@@ -832,28 +832,14 @@ impl GuardLock {
         self
     }
 
-    /// Declare one playbook area a guard attachment binds — its rule's address, its globs
-    /// and its mode.
-    #[must_use]
-    pub fn area(mut self, rule: &str, paths: &[&str], mode: AreaMode) -> Self {
-        self.declarations.areas.push(AreaRow {
-            rule: rule.to_string(),
-            paths: paths.iter().map(ToString::to_string).collect(),
-            mode: Some(mode),
-            precondition: None,
-        });
-        self
-    }
-
-    /// Declare one playbook area carrying only a precondition — its rule's address, its
-    /// globs, and the address of the skill its file tools require in context.
+    /// Declare one playbook area — its rule's address, its globs, and the address of the
+    /// skill its file tools require in context.
     #[must_use]
     pub fn precondition_area(mut self, rule: &str, paths: &[&str], skill: &str) -> Self {
         self.declarations.areas.push(AreaRow {
             rule: rule.to_string(),
             paths: paths.iter().map(ToString::to_string).collect(),
-            mode: None,
-            precondition: Some(skill.to_string()),
+            precondition: skill.to_string(),
         });
         self
     }
@@ -967,7 +953,7 @@ fn insert_declaration_family(table: &mut Table, family: &str, rows: impl Iterato
     }
 }
 
-/// The `rule`/`paths`/`mode` columns of one playbook area.
+/// The `rule`/`paths`/`precondition` columns of one playbook area.
 fn area_table(row: &AreaRow) -> Table {
     let mut table = Table::new();
     table["rule"] = value(row.rule.clone());
@@ -976,15 +962,7 @@ fn area_table(row: &AreaRow) -> Table {
         paths.push(path.clone());
     }
     table["paths"] = value(paths);
-    if let Some(mode) = row.mode {
-        table["mode"] = value(match mode {
-            AreaMode::Point => "point",
-            AreaMode::Refuse => "refuse",
-        });
-    }
-    if let Some(skill) = &row.precondition {
-        table["precondition"] = value(skill.clone());
-    }
+    table["precondition"] = value(row.precondition.clone());
     table
 }
 

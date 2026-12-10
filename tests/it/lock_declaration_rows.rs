@@ -21,11 +21,10 @@ use temper::builtin_lock;
 use temper::compose;
 use temper::contract::{self, Clause, Contract, Predicate, Severity};
 use temper::drift::{
-    self, AreaMode, AreaRow, AssemblyFactRow, BoundRow, CharsetRow, ClauseRow,
-    CollectionAddressRow, CollectionEntryRow, CountBoundRow, Declarations, DegreeBoundRow,
-    EdgeBoundRow, EmitOptions, KindFactRow, LayoutRegionRow, LayoutRow, MentionRow,
-    NestedMemberRow, Payload, PayloadMember, RangeBoundRow, RegistrationRow, RequirementRow,
-    SatisfiesRow, SectionContainsRow, TemplateRow,
+    self, AreaRow, AssemblyFactRow, BoundRow, CharsetRow, ClauseRow, CollectionAddressRow,
+    CollectionEntryRow, CountBoundRow, Declarations, DegreeBoundRow, EdgeBoundRow, EmitOptions,
+    KindFactRow, LayoutRegionRow, LayoutRow, MentionRow, NestedMemberRow, Payload, PayloadMember,
+    RangeBoundRow, RegistrationRow, RequirementRow, SatisfiesRow, SectionContainsRow, TemplateRow,
 };
 use temper::engine;
 use temper::extract::Features;
@@ -4299,20 +4298,12 @@ fn an_area_row_reads_its_precondition_skill_from_the_lock() {
         AreaRow {
             rule: "rule:deploy".to_string(),
             paths: vec!["infra/**".to_string()],
-            mode: None,
-            precondition: Some("skill:deploy".to_string()),
+            precondition: "skill:deploy".to_string(),
         },
         AreaRow {
             rule: "rule:rust".to_string(),
-            paths: vec!["src/**".to_string()],
-            mode: Some(AreaMode::Refuse),
-            precondition: Some("skill:rust".to_string()),
-        },
-        AreaRow {
-            rule: "rule:docs".to_string(),
-            paths: vec!["docs/**".to_string()],
-            mode: Some(AreaMode::Point),
-            precondition: None,
+            paths: vec!["src/**".to_string(), "tests/**".to_string()],
+            precondition: "skill:rust".to_string(),
         },
     ];
     let payload = golden_payload(Declarations {
@@ -4322,19 +4313,6 @@ fn an_area_row_reads_its_precondition_skill_from_the_lock() {
     let (_harness, into) = emitted("area-precondition", &payload);
     let declarations = drift::read_declarations(&into).unwrap();
     assert_eq!(declarations.areas, areas);
-}
-
-#[test]
-fn an_area_row_naming_neither_a_mode_nor_a_precondition_is_refused() {
-    let (_harness, into) = emitted("area-empty", &golden_payload(rich_declarations()));
-    let lock = into.join("lock.toml");
-    let text = fs::read_to_string(&lock).unwrap();
-    fs::write(
-        &lock,
-        format!("{text}\n[[declaration.area]]\nrule = \"rule:x\"\npaths = [\"x/**\"]\n"),
-    )
-    .unwrap();
-    assert!(drift::read_declarations(&into).is_err());
 }
 
 #[test]

@@ -182,40 +182,24 @@ function guardHooks(result: Result): Result["registrations"] {
   return result.registrations.filter((registration) => registration.kind === "hook" && registration.key === "PreToolUse");
 }
 
-test("a guard attachment emits a hook running temper guard and a lock area row", () => {
-  const book = playbook({ ...base, trigger: { paths: ["src/**/*.rs"] }, attachments: { guard: { mode: "refuse" } } });
-  assert.ok(book.guard, "the playbook carries its guard hook");
-  assert.equal(book.members.at(-1), book.guard);
-  const result = emit(harness({ members: [...book.members] }));
-  const hooks = guardHooks(result);
-  assert.equal(hooks.length, 1);
-  assert.equal(hooks[0].fields.find(([key]) => key === "matcher")?.[1], "Write|Edit|MultiEdit");
-  const handlers = hooks[0].fields.find(([key]) => key === "hooks")?.[1];
-  assert.deepEqual(handlers, [{ type: "command" }]);
-  assert.ok(hooks[0].fields.some(([key]) => key === "temper:gate-tool"), "the engine renders the guard's command");
-  assert.deepEqual(result.declarations.areas, [{ rule: "rule:rust-code", paths: ["src/**/*.rs"], mode: "refuse" }]);
+test("a nested playbook's precondition binds everything beneath its directory", () => {
+  const result = emitted({ ...base, trigger: { nested: "apps/web" }, attachments: { precondition: {} } });
+  assert.deepEqual(result.declarations.areas, [
+    { rule: "rule:apps:web:rust-code", paths: ["apps/web/**"], precondition: "skill:apps:web:rust-code" },
+  ]);
 });
 
-test("a nested playbook's guard binds everything beneath its directory", () => {
-  const result = emitted({ ...base, trigger: { nested: "apps/web" }, attachments: { guard: { mode: "point" } } });
-  assert.deepEqual(result.declarations.areas, [{ rule: "rule:apps:web:rust-code", paths: ["apps/web/**"], mode: "point" }]);
-});
-
-test("a guard attachment rides the harness's own gate guard hook, one command per edge", () => {
-  const book = playbook({ ...base, trigger: { paths: ["src/**"] }, attachments: { guard: { mode: "point" } } });
+test("a precondition rides the harness's own gate guard hook, one command per edge", () => {
+  const book = playbook({ ...base, trigger: { paths: ["src/**"] }, attachments: { precondition: {} } });
   const result = emit(harness({ members: [...gateHooks(), ...book.members] }));
   assert.equal(guardHooks(result).length, 1);
   assert.equal(result.declarations.areas.length, 1);
 });
 
-test("a playbook with no guard attachment records no area and no hook", () => {
+test("a playbook with no precondition records no area and no hook", () => {
   const result = emitted({ ...base, trigger: { paths: ["src/**"] } });
   assert.deepEqual(result.declarations.areas, []);
   assert.deepEqual(guardHooks(result), []);
-});
-
-test("a guard attachment refuses a playbook with no trigger, since it names no paths", () => {
-  assert.throws(() => playbook({ ...base, attachments: { guard: { mode: "refuse" } } }), /guard attachment .* names none/);
 });
 
 test("a precondition emits a guard hook over the area's file tools and an area row naming the skill", () => {
@@ -225,20 +209,9 @@ test("a precondition emits a guard hook over the area's file tools and an area r
   const hooks = guardHooks(result);
   assert.equal(hooks.length, 1);
   assert.equal(hooks[0].fields.find(([key]) => key === "matcher")?.[1], "Write|Edit|MultiEdit");
+  assert.ok(hooks[0].fields.some(([key]) => key === "temper:gate-tool"), "the engine renders the guard's command");
   assert.deepEqual(result.declarations.areas, [
     { rule: "rule:rust-code", paths: ["src/**/*.rs"], precondition: "skill:rust-code" },
-  ]);
-});
-
-test("a guard and a precondition on one area share one hook and one area row", () => {
-  const result = emitted({
-    ...base,
-    trigger: { nested: "apps/web" },
-    attachments: { guard: { mode: "point" }, precondition: {} },
-  });
-  assert.equal(guardHooks(result).length, 1);
-  assert.deepEqual(result.declarations.areas, [
-    { rule: "rule:apps:web:rust-code", paths: ["apps/web/**"], mode: "point", precondition: "skill:apps:web:rust-code" },
   ]);
 });
 
@@ -251,26 +224,6 @@ test("a precondition refuses a user-only skill the model could never load", () =
     () => playbook({ ...base, invocation: "user", trigger: { paths: ["src/**"] }, attachments: { precondition: {} } }),
     /user-only skill is withheld from the model/,
   );
-});
-
-test("a guard and a precondition naming different tools refuse, since they ride one hook", () => {
-  const one = tool({ package: "@dtmd/temper", bin: "temper", name: "one" });
-  const two = tool({ package: "@dtmd/temper", bin: "temper", name: "two" });
-  assert.throws(
-    () =>
-      playbook({
-        ...base,
-        trigger: { paths: ["src/**"] },
-        attachments: { guard: { mode: "refuse", tool: one }, precondition: { tool: two } },
-      }),
-    /ride one hook/,
-  );
-  const book = playbook({
-    ...base,
-    trigger: { paths: ["src/**"] },
-    attachments: { guard: { mode: "refuse", tool: one }, precondition: { tool: one } },
-  });
-  assert.ok(book.guard);
 });
 
 test("a playbook's provenance reaches the lock as one pattern row: its area and the members it produced", () => {
@@ -493,7 +446,6 @@ test("a playbook whose every topic is a standard refuses a precondition attachme
     /every topic is a standard, so it emits no skill .* a `precondition`/,
   );
   assert.throws(() => playbook({ ...standardsOnly, satisfies: { skill: ["ops"] } }), /`satisfies.skill`/);
-  assert.equal(playbook({ ...standardsOnly, attachments: { guard: { mode: "point" } } }).members.length, 2);
 });
 
 /** One standard's body, emitted through a playbook's rule after its facts. */

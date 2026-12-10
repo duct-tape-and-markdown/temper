@@ -1830,7 +1830,7 @@ export function settingsRows(harness: Harness): SettingsRow[] {
     .sort((a, b) => compareStrings(a.key, b.key));
 }
 
-/** The playbook areas a guard or precondition attachment binds, one row per guarded
+/** The playbook areas a precondition binds, one row per guarded
  * playbook, in member order — what `temper guard` reads an edit's path against. */
 function areaRows(harness: Harness): AreaRow[] {
   return harness.members.flatMap((member) => {
