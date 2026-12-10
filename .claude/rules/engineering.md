@@ -367,4 +367,4 @@ exist serves no reader, and costs a sweep to find.
 
 **Tell:** a kernel module importing a pattern, or comparing against one pattern member's name.
 
-**Held by:** nothing.
+**Held by:** the SDK's import-direction pin; review for the Rust tree and for pattern-member names.

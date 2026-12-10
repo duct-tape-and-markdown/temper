@@ -21,8 +21,8 @@ emit_hash = "074b55c78f118586f15aa52018f215a738d5bbe020bf2c4a78946fab329668f0"
 [[rule]]
 name = "engineering"
 source_path = ".claude/rules/engineering.md"
-source_hash = "1865d7ce443806e66cfb4314a084aa6c51d9d0d86e33a019a79e984081237a65"
-emit_hash = "1865d7ce443806e66cfb4314a084aa6c51d9d0d86e33a019a79e984081237a65"
+source_hash = "016358268f4464404d6ce073a6ccb9ec6feded7b9337f98644dbe32e92cf17cf"
+emit_hash = "016358268f4464404d6ce073a6ccb9ec6feded7b9337f98644dbe32e92cf17cf"
 
 [[rule]]
 name = "public-prose"
@@ -921,6 +921,12 @@ leaves = { bin = "flume", package = "@dtmd/flume", project = "." }
 [[declaration.nested_member]]
 host = "root"
 kind = "tool"
+key = "pnpm"
+leaves = { system = "pnpm" }
+
+[[declaration.nested_member]]
+host = "root"
+kind = "tool"
 key = "tsc"
 leaves = { bin = "tsc", package = "typescript" }
 
@@ -1671,7 +1677,7 @@ rendered_chars = 506
 host = "rule:engineering"
 kind = "invariant"
 key = "provider-face"
-leaves = { held = "none", holder = "nothing.", level = "1", rule = "Dependencies run one way: the patterns build on the provider face and the kernel, and the kernel never reaches a pattern.", serves = ["root/requirement/engineering-standard"], tell = "a kernel module importing a pattern, or comparing against one pattern member's name.", title = "Dependencies run one way", why = """
+leaves = { check = "root/tool/pnpm", held = "check", holder = "the SDK's import-direction pin; review for the Rust tree and for pattern-member names.", level = "1", rule = "Dependencies run one way: the patterns build on the provider face and the kernel, and the kernel never reaches a pattern.", serves = ["root/requirement/engineering-standard"], tell = "a kernel module importing a pattern, or comparing against one pattern member's name.", title = "Dependencies run one way", why = """
 The engine every adopter runs is generic, and the default harness is an opinion
 composed over it. In Rust the face is `builtin` and `builtin_kind`; in the SDK
 it is `builtins` and `claude-code`, the patterns are `patterns`, `playbook`
@@ -1699,7 +1705,7 @@ declared. Moving a single spelling into the face for a provider that does not
 exist serves no reader, and costs a sweep to find.""" }
 placed_edges = []
 rendered_lines = 33
-rendered_chars = 2016
+rendered_chars = 2094
 
 [[declaration.nested_member]]
 host = "rule:engineering"
@@ -2804,6 +2810,10 @@ member = "root/tool/flume"
 source_path = ".temper/playbooks/engineering.ts"
 
 [[declaration.member_source]]
+member = "root/tool/pnpm"
+source_path = ".temper/playbooks/engineering.ts"
+
+[[declaration.member_source]]
 member = "root/tool/tsc"
 source_path = ".temper/harness.ts"
 
@@ -2891,7 +2901,7 @@ import_hash = "3513a2dd05c72537a95430096150cb3880a14abcfae52295ebdc64ce3306cc37"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/harness.ts"
-import_hash = "bb5862106f5be32e6747f7a8ca8a1e39670017047a6e1297bc48926fcbe5e4d5"
+import_hash = "ba2dc8628ee4ef02111a94f57dc95eb5ee38b1f5b2ca2607191d2060180f1fe8"
 
 [[declaration.module]]
 member = "root"
@@ -2916,7 +2926,7 @@ import_hash = "c146dcbd7b5244bb7d813033760f3d76d82307059e2ed2456e25570b2f83b12b"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/playbooks/engineering.ts"
-import_hash = "e6e5084123eb3efdfb7fc14e72695c24db7034920315c80fac9da603b199c3d3"
+import_hash = "d433aac74e07f0cba790e9918cad8236b3aebd3bff859cc9ccac729dcbc957b1"
 
 [[declaration.module]]
 member = "root"
@@ -2976,3 +2986,7 @@ source_path = "tests/it/builtin_lock_frozen.rs"
 [[declaration.claim]]
 member = "rule:engineering"
 source_path = "tests/it/flat_tree.rs"
+
+[[declaration.claim]]
+member = "rule:engineering"
+source_path = "sdk/test/import_direction.test.ts"

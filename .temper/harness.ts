@@ -8,7 +8,7 @@ import { rule_rust } from "./rules/rust.ts";
 import { rule_sdk } from "./rules/sdk.ts";
 import { playbook_design } from "./playbooks/design.ts";
 import { playbook_release } from "./playbooks/release.ts";
-import { cargo, flume, playbook_engineering } from "./playbooks/engineering.ts";
+import { cargo, flume, playbook_engineering, pnpm } from "./playbooks/engineering.ts";
 import { skill_blindReview } from "./skills/blind-review.ts";
 import { skill_captureFriction } from "./skills/capture-friction.ts";
 import {
@@ -104,6 +104,7 @@ const program = harness({
   members: [
     tsc,
     cargo,
+    pnpm,
     flume,
     memory_CLAUDE,
     rule_collaboration,

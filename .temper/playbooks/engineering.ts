@@ -18,6 +18,9 @@ export const cargo = tool({ system: "cargo" });
  */
 export const flume = tool({ package: "@dtmd/flume", bin: "flume", project: "." });
 
+/** pnpm, which runs the SDK's gate (`pnpm --dir sdk test`): strict `tsc`, then `node --test`. */
+export const pnpm = tool({ system: "pnpm" });
+
 const serves = "root/requirement/engineering-standard";
 
 const inv_oneJobOneHome = invariantOf({
@@ -265,7 +268,11 @@ temper's own kinds (\`requirement\`, \`tool\`, \`dial\`) live where they are
 declared. Moving a single spelling into the face for a provider that does not
 exist serves no reader, and costs a sweep to find.`,
   tell: "a kernel module importing a pattern, or comparing against one pattern member's name.",
-  held: "none",
+  held: {
+    check: pnpm,
+    in: input(import.meta.url, "../../sdk/test/import_direction.test.ts"),
+    says: "the SDK's import-direction pin; review for the Rust tree and for pattern-member names.",
+  },
   serves,
 });
 
