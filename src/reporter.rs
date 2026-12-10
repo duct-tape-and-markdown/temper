@@ -10,7 +10,7 @@
 //!   lines, one per finding, so findings land as annotations inline on the PR;
 //! - [`sarif`] — a SARIF 2.1.0 log for code-scanning, so findings land in the
 //!   team's security review surface;
-//! - [`session_start`] — the `claude-session-start` reporter, the JSON payload a
+//! - [`session_start`] — the `session-start` reporter, the JSON payload a
 //!   Claude Code `SessionStart` hook writes to stdout (the gate above);
 //! - [`tool_use`] — the guard's in-band reporter, the JSON payload a tool-call hook
 //!   writes to stdout when the declared enforcement mode is `warn`, at either edge of
@@ -165,8 +165,8 @@ const NOTIFY_INSTRUCTION: &str =
 /// Returns the serialized payload for the hook to write to stdout. A run with
 /// something to say — a failing contract, an announced input, or both — yields an
 /// envelope carrying it as `additionalContext`, capped to
-/// [`ADDITIONAL_CONTEXT_CAP`]; a clean harness judged by its committed lock alone
-/// yields the quiet envelope — no `additionalContext`, nothing injected. The gate
+/// [`ADDITIONAL_CONTEXT_CAP`]; a run with no finding of any severity, no disclosure
+/// note and nothing announced yields the quiet envelope — no `additionalContext`. The gate
 /// never blocks, so this reporter carries no failure signal of its own; the caller
 /// exits zero regardless. The payload envelope shape — `hookSpecificOutput` with
 /// `hookEventName` and `additionalContext` fields — is defined by Claude Code's
@@ -180,7 +180,7 @@ pub fn session_start(diagnostics: &[Diagnostic], announcement: &Announcement) ->
 }
 
 /// The plain-text context the hook injects, or `None` when the run has nothing to
-/// say: a clean contract judged by the committed harness alone.
+/// say: no diagnostic at any severity, a disclosure note included, and nothing announced.
 ///
 /// Ordered by what must survive [`cap`]'s truncation. The notify-and-approve
 /// instruction leads, because a verdict nobody routes to the human is no verdict;

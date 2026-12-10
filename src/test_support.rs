@@ -14,9 +14,8 @@ pub(crate) fn tmpdir(label: &str) -> PathBuf {
         .keep()
 }
 
-/// A synthetic directory-shaped `yaml-frontmatter` kind with declared fields
-/// matching the real skill kind's schema: `name`, `description`, `license` in
-/// declaration order. Unknown keys are preserved sorted, so tests driving the
+/// A synthetic directory-shaped `yaml-frontmatter` kind declaring a subset of the
+/// real skill kind's fields: `name`, `description`, `license` in declaration order. Unknown keys are preserved sorted, so tests driving the
 /// frontmatter adapter verify the projection without depending on the real
 /// `builtin_kind::definition`.
 pub(crate) fn skill_kind() -> CustomKind {

@@ -29,7 +29,7 @@ pub(crate) fn compile_glob(glob: &str) -> Option<Rc<globset::GlobMatcher>> {
         // discovery walk tests one leaf glob against every candidate name at a level, so a
         // per-candidate rebuild of the same handful of loci globs is the whole-input cost
         // this memo hoists. Compilation is a pure function of the string, so a
-        // process-lifetime cache keyed on it is always the same matcher a rebuild would
+        // thread-lifetime cache keyed on it is always the same matcher a rebuild would
         // yield — the miss counter below advances once per distinct glob, the count a
         // hoist-by-count pin asserts against.
         //

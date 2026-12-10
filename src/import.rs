@@ -278,8 +278,8 @@ pub fn index_pass_count() -> usize {
 /// Discover a built-in `kind`'s source files at whichever locus it declares — the same
 /// data-driven scan a custom kind would get, so `skill`/`rule` are no longer hardwired
 /// paths (the emit face's locus is the read face's scan root).
-/// The `skill` locus (`.claude/skills` + `*/SKILL.md`) resolves through the generalized
-/// subdir glob; `rule`'s (`.claude/rules` + `*.md`) is flat. Yields the member source
+/// The `skill` locus (`**/.claude/skills/*/SKILL.md`) and `rule`'s
+/// (`**/.claude/rules/**/*.md`) are both globs from root `.`. Yields the member source
 /// *files* — for a skill the `SKILL.md`, not its directory.
 ///
 /// The parsed `kind` is threaded in from the caller's `definitions()` set, never

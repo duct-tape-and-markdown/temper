@@ -224,8 +224,8 @@ enum Command {
         dry_run: bool,
     },
     /// Compose the surface into a publishable Claude Code plugin +
-    /// `marketplace.json`: the operate-the-gate skill,
-    /// the `SessionStart` hook, and the shipped built-in kinds embedded.
+    /// `marketplace.json`: the operate-the-gate skill and
+    /// the `SessionStart` hook.
     /// Deterministic and byte-faithful where it carries prose, so re-running
     /// reproduces an identical tree.
     Bundle {
@@ -277,7 +277,7 @@ enum Reporter {
     Github,
     /// A SARIF 2.1.0 log for code-scanning ingestion ([`reporter::sarif`]).
     Sarif,
-    /// The `claude-session-start` payload ([`reporter::session_start`]) — the advisory
+    /// The `session-start` payload ([`reporter::session_start`]) — the advisory
     /// session-start reporter. It reads the path as a
     /// harness root and always exits zero, so a failing contract routes through the
     /// human via the notify-and-approve verdict rather than blocking the session.
@@ -439,8 +439,8 @@ fn main() -> miette::Result<ExitCode> {
             // projection, so it is also the sole source for how firmly that projection is
             // enforced. An unrepresented
             // harness (no lock) reads the default `warn`, matching
-            // `compose::EnforcementMode`'s own default, and falls back to binding any
-            // `.claude/` write since there is no declared set to consult.
+            // `compose::EnforcementMode`'s own default, and allows every write, since
+            // there is no declared projection set to consult.
             let mut stdin_payload = String::new();
             io::Read::read_to_string(&mut io::stdin(), &mut stdin_payload).into_diagnostic()?;
 

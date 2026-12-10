@@ -11,7 +11,7 @@
 //!    mechanics, never taste: the opinions live in the default contracts;
 //! 2. the **`SessionStart` hook**, in its own `hooks.json` — the advisory
 //!    session-start gate (`temper check . --reporter session-start`, the
-//!    exec-form command Claude Code spawns).
+//!    shell command Claude Code spawns).
 //!
 //! Alongside the plugin tree it emits a `marketplace.json` listing the plugin, the
 //! channel it is distributed through. `bundle` delivers the *gate*, never clauses.
@@ -234,7 +234,7 @@ fn marketplace_manifest() -> BTreeMap<String, JsonValue> {
 const BUNDLED_HOOK_EVENT: &str = crate::builtin_kind::SESSION_START_EVENT;
 
 /// The `hooks.json` manifest carrying the advisory `SessionStart` hook — the
-/// exec-form `temper check . --reporter session-start` command Claude Code spawns at
+/// shell command around `temper check . --reporter session-start` Claude Code spawns at
 /// session start. Same shape `temper install` merges into `.claude/settings.json`, so the
 /// plugin and `install` deliver the identical gate.
 /// Plugin hooks configuration resides at `hooks/hooks.json` in the plugin root

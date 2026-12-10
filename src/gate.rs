@@ -1482,8 +1482,8 @@ fn gate_counted(
 
     // The install self-verify: temper checking its
     // *own* gate is wired. Advisory (warn) only — a not-yet-installed gate nudges
-    // without failing the run, and the session-start reporter ignores warn
-    // severity. It reads the hoisted `lock_doc` like every tier above it: the
+    // without failing the run, and the session-start reporter folds it into one
+    // advisory line per clause. It reads the hoisted `lock_doc` like every tier above it: the
     // placements it judges are the rows this workspace's lock declares emit-owned,
     // and `harness_root`'s workspace is the one `lock_doc` came off.
     diagnostics.extend(install::gate_installed(

@@ -57,7 +57,7 @@ fn bundle_emits_the_plugin_tree_and_marketplace() {
     assert!(skill_md.contains("temper check"));
     assert!(skill_md.contains("**challenge the contract**"));
 
-    // 2. The SessionStart hook, in its own hooks.json — the exec-form command.
+    // 2. The SessionStart hook, in its own hooks.json — the shell command.
     let hooks = out.join("hooks").join("hooks.json");
     assert!(hooks.is_file(), "hooks.json must be written");
     let hooks_json: serde_json::Value =

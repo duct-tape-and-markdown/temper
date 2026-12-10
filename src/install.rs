@@ -151,7 +151,7 @@ fn sdk_dev_dependency_range(package: &str) -> String {
         .to_string()
 }
 
-/// The exec-form command Claude Code runs at session start: the `temper` binary
+/// The shell command Claude Code runs at session start: the `temper` binary
 /// checking the project root under the advisory session-start reporter. The `.` is
 /// the **harness root** the hook runs in, so the reporter resolves `./.temper`'s
 /// committed lock and gates the full declared model — never `.temper` itself, the
@@ -206,7 +206,7 @@ const GATE_RULE: &str = "install.gate-installed";
 /// consumers of a shared file are not instrumented by it.
 pub(crate) const GUARD_MATCHER: &str = builtin_kind::FILE_WRITE_TOOL_MATCHER;
 
-/// The exec-form command **both** guard hook rows run: the `temper` binary's own
+/// The shell command **both** guard hook rows run: the `temper` binary's own
 /// `guard` subcommand, reading the payload from stdin and deciding at the harness's
 /// declared enforcement mode. The `.` roots the
 /// lock the enforcement mode is read from — the project Claude Code runs the hook in.
@@ -297,7 +297,7 @@ const PROJECT_ANCHOR: &str = "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 1; ";
 /// `` ` `` and `\\`, so it reads verbatim inside the refusal's double-quoted echo.
 const INSTALL_HINT: &str = "; install temper with npm install -g @dtmd/temper, or npm -C .temper install for a represented harness";
 
-/// The exec-form command a gate hook firing `verb` runs with `binary` as temper: the
+/// The shell command a gate hook firing `verb` runs with `binary` as temper: the
 /// project anchor ([`PROJECT_ANCHOR`]), the resolvability probe (`command -v`, so a bare name resolves on the PATH and a path
 /// resolves as itself), the fail-loud exit 2 naming the binary it could not find and how to
 /// install temper ([`INSTALL_HINT`]), then
@@ -435,7 +435,7 @@ pub fn tap_hook_command(binary: &str) -> String {
     render_observer_command(GateVerb::Tap, binary)
 }
 
-/// The exec-form command an observing hook (the tap, the delivery) firing `verb` runs with
+/// The shell command an observing hook (the tap, the delivery) firing `verb` runs with
 /// `binary` as temper: a gate command's anchor and probe, but every failure — a missing
 /// binary, or the engine's own non-zero exit, a stale engine's usage error (exit 2)
 /// included — exits 1. Exit 2 blocks on `Stop` and erases the prompt on
@@ -510,7 +510,7 @@ const GATE_HOOK_COUNT: usize = 3;
 
 /// One of the three hook groups temper's own gate rides, as the `hook` **member** the
 /// lift mints it as: the lifecycle event it keys under, the tool-name matcher it binds
-/// (`None` where the event carries no tool), and the exec-form command it runs.
+/// (`None` where the event carries no tool), and the shell command it runs.
 struct GateHook {
     /// The placement row [`run`] and [`gate_installed`] report this hook under.
     placement: Placement,
@@ -3767,7 +3767,7 @@ fn fold_session_start_gates(text: &str) -> Vec<json_splice::Edit> {
     edits
 }
 
-/// The `SessionStart` hook group temper installs: the exec-form command alone.
+/// The `SessionStart` hook group temper installs: the shell command alone.
 /// Shape: `{hooks: [{type, command}]}` (`code.claude.com/docs/en/hooks`, retrieved 2026-07-24);
 /// `matcher` is optional for `SessionStart` (fires on every session start).
 pub(crate) fn session_start_group() -> JsonValue {
