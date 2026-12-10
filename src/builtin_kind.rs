@@ -62,6 +62,58 @@ pub const SESSION_START_LOAD_REASON: &str = "session_start";
 /// The Claude Code harness root directory.
 pub const CLAUDE_ROOT: &str = ".claude";
 
+/// The rule kind's name and its directory under [`CLAUDE_ROOT`], loaded at any depth
+/// (code.claude.com/docs/en/memory, retrieved 2026-11-24).
+pub const RULE: &str = "rule";
+/// The directory under [`CLAUDE_ROOT`] holding [`RULE`] members.
+pub const RULES_DIR: &str = "rules";
+
+/// The directory under [`CLAUDE_ROOT`] holding one directory per [`SKILL`]
+/// (code.claude.com/docs/en/skills, retrieved 2026-07-16).
+pub const SKILLS_DIR: &str = "skills";
+
+/// The memory kind's name — the documented `CLAUDE.md` surface
+/// (code.claude.com/docs/en/memory, retrieved 2026-07-20).
+pub const MEMORY: &str = "memory";
+
+/// The hook kind's name — one `hooks.<Event>` matcher group of a settings document
+/// (code.claude.com/docs/en/hooks, retrieved 2026-07-24).
+pub const HOOK: &str = "hook";
+
+/// The settings kinds' names: the shared project `settings.json` and the per-machine
+/// `settings.local.json` (code.claude.com/docs/en/settings, retrieved 2026-07-16).
+pub const SETTINGS: &str = "settings";
+/// The per-machine twin of [`SETTINGS`].
+pub const SETTINGS_LOCAL: &str = "settings-local";
+
+/// The project settings document's file name under [`CLAUDE_ROOT`]
+/// (code.claude.com/docs/en/settings, retrieved 2026-07-16).
+pub const SETTINGS_FILE: &str = "settings.json";
+
+/// The settings key holding the `allow`/`ask`/`deny` permission rule lists
+/// (code.claude.com/docs/en/permissions, retrieved 2026-11-26).
+pub const PERMISSIONS_KEY: &str = "permissions";
+
+/// The settings key configuring the status line, whose value is a handler of the hook
+/// handler's shape (code.claude.com/docs/en/statusline, retrieved 2026-07-24).
+pub const STATUS_LINE_KEY: &str = "statusLine";
+
+/// The lifecycle events a hook keys under that the engine names
+/// (code.claude.com/docs/en/hooks, retrieved 2026-07-24).
+pub const SESSION_START_EVENT: &str = "SessionStart";
+/// Fires before a tool call, which a hook may block.
+pub const PRE_TOOL_USE_EVENT: &str = "PreToolUse";
+/// Fires after a tool call completes.
+pub const POST_TOOL_USE_EVENT: &str = "PostToolUse";
+
+/// A hook handler's `type` key, the value naming a shell-command handler, and the key
+/// carrying that command (code.claude.com/docs/en/hooks, retrieved 2026-07-24).
+pub const HANDLER_TYPE_KEY: &str = "type";
+/// The [`HANDLER_TYPE_KEY`] value of a handler that runs a shell command.
+pub const COMMAND_HANDLER_TYPE: &str = "command";
+/// The key a command handler carries its shell command under.
+pub const HANDLER_COMMAND_KEY: &str = "command";
+
 /// The maximum import-recursion depth reachability propagates a live importer's
 /// liveness across — the `at-import` grammar is recursion-capped at four hops
 /// (code.claude.com/docs/en/memory, retrieved 2026-07-20), so an import chain
@@ -161,7 +213,7 @@ fn declared_field_keys(kind: &str) -> &'static [&'static str] {
             "keep-coding-instructions",
             "force-for-plugin",
         ],
-        "rule" => &["paths"],
+        RULE => &["paths"],
         "plugin-manifest" | "marketplace" | crate::dial::KIND => &["name"],
         _ => &[],
     }
@@ -172,7 +224,7 @@ fn declared_field_keys(kind: &str) -> &'static [&'static str] {
 /// (code.claude.com/docs/en/memory, retrieved 2026-07-20) — a `CLAUDE.local.md` is
 /// "treated the same way" as its directory's `CLAUDE.md` (same source, retrieved 2026-11-27).
 fn declared_directives(kind: &str) -> Option<crate::kind::DirectiveSyntax> {
-    matches!(kind, "memory" | "memory-local").then_some(crate::kind::DirectiveSyntax::AtImport)
+    matches!(kind, MEMORY | "memory-local").then_some(crate::kind::DirectiveSyntax::AtImport)
 }
 
 /// The bare-root file a built-in kind additionally recognizes at the harness root, the
@@ -369,9 +421,9 @@ pub struct TapHookBinding {
 const fn tap_hook_binding(event: TapEvent) -> TapHookBinding {
     let (hook_event, matcher) = match event {
         TapEvent::InstructionsLoaded => ("InstructionsLoaded", ".*"),
-        TapEvent::SkillInvoked => ("PostToolUse", SKILL_TOOL),
+        TapEvent::SkillInvoked => (POST_TOOL_USE_EVENT, SKILL_TOOL),
         TapEvent::UserPromptExpansion => ("UserPromptExpansion", ".*"),
-        TapEvent::ToolUse => ("PostToolUse", ".*"),
+        TapEvent::ToolUse => (POST_TOOL_USE_EVENT, ".*"),
         TapEvent::Compaction => ("PostCompact", ".*"),
     };
     TapHookBinding {
@@ -437,7 +489,7 @@ pub(crate) fn classify_claude_code_hook_payload(
             TapEvent::UserPromptExpansion,
             string("command_name")?,
         )),
-        "PostToolUse" => {
+        POST_TOOL_USE_EVENT => {
             let tool = string("tool_name")?;
             if tool == SKILL_TOOL {
                 let skill = value

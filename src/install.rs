@@ -56,7 +56,10 @@ use std::sync::LazyLock;
 use serde_json::{Value as JsonValue, json};
 use toml_edit::DocumentMut;
 
-use crate::builtin_kind;
+use crate::builtin_kind::{
+    self, COMMAND_HANDLER_TYPE, HANDLER_COMMAND_KEY, HANDLER_TYPE_KEY, POST_TOOL_USE_EVENT,
+    PRE_TOOL_USE_EVENT, SESSION_START_EVENT,
+};
 use crate::check::{Diagnostic, Severity};
 use crate::compose::{EnforcementMode, EnforcementModes};
 use crate::contract::Contract;
@@ -402,7 +405,7 @@ pub fn render_gate_handler(
 ) -> Option<()> {
     let hook = GATE_HOOKS.iter().find(|hook| hook.event == event)?;
     handler.insert(
-        "command".to_string(),
+        HANDLER_COMMAND_KEY.to_string(),
         JsonValue::String(render_gate_command(hook.verb, binary)),
     );
     if let Some(on_failure) = hook.verb.on_failure() {
@@ -419,7 +422,7 @@ pub fn render_gate_handler(
 /// verb by its own key, whatever event it rides.
 pub fn render_delivery_handler(binary: &str, handler: &mut serde_json::Map<String, JsonValue>) {
     handler.insert(
-        "command".to_string(),
+        HANDLER_COMMAND_KEY.to_string(),
         JsonValue::String(render_observer_command(GateVerb::Deliver, binary)),
     );
 }
@@ -532,19 +535,19 @@ struct GateHook {
 const GATE_HOOKS: [GateHook; GATE_HOOK_COUNT] = [
     GateHook {
         placement: Placement::SessionStart,
-        event: "SessionStart",
+        event: SESSION_START_EVENT,
         matcher: None,
         verb: GateVerb::SessionStart,
     },
     GateHook {
         placement: Placement::GuardHook,
-        event: "PreToolUse",
+        event: PRE_TOOL_USE_EVENT,
         matcher: Some(GUARD_MATCHER),
         verb: GateVerb::Guard,
     },
     GateHook {
         placement: Placement::PostToolUseHook,
-        event: "PostToolUse",
+        event: POST_TOOL_USE_EVENT,
         matcher: Some(BASH_MATCHER),
         verb: GateVerb::Guard,
     },
@@ -1438,7 +1441,7 @@ fn evaluate_unrepresented(
         .as_ref()
         .and_then(JsonValue::as_object)
         .is_some_and(|object| {
-            event_has_group(object, "SessionStart", group_runs_session_start_check)
+            event_has_group(object, SESSION_START_EVENT, group_runs_session_start_check)
         });
     if !seated {
         return Ok(None);
@@ -1480,7 +1483,7 @@ fn group_runs_session_start_check(group: &JsonValue) -> bool {
         .and_then(JsonValue::as_array)
         .is_some_and(|hooks| {
             hooks.iter().any(|hook| {
-                hook.get("command")
+                hook.get(HANDLER_COMMAND_KEY)
                     .and_then(JsonValue::as_str)
                     .is_some_and(|command| command.contains(GateVerb::SessionStart.args()))
             })
@@ -1533,7 +1536,8 @@ fn gate_hook_clause(hook: &GateHook, outcome: ApplyOutcome, represented: bool) -
 
 /// Resolves the settings document every `install` placement writes under a project root.
 fn settings_path(root: &Path) -> PathBuf {
-    root.join(builtin_kind::CLAUDE_ROOT).join("settings.json")
+    root.join(builtin_kind::CLAUDE_ROOT)
+        .join(builtin_kind::SETTINGS_FILE)
 }
 
 /// The no-path's whole write: the `SessionStart` hook into `.claude/settings.json`
@@ -1834,7 +1838,7 @@ pub enum GuardEdge {
 #[must_use]
 pub fn guard_edge(payload: &JsonValue) -> GuardEdge {
     match payload.get("hook_event_name").and_then(JsonValue::as_str) {
-        Some("PostToolUse") => GuardEdge::PostToolUse,
+        Some(POST_TOOL_USE_EVENT) => GuardEdge::PostToolUse,
         _ => GuardEdge::PreToolUse,
     }
 }
@@ -2903,7 +2907,8 @@ fn precondition_decision(
         }
     };
     let scope = tap::ContextScope::from_payload(payload);
-    let names = |skill: &str| crate::member_address::address_of("skill", skill) == *address;
+    let names =
+        |skill: &str| crate::member_address::address_of(builtin_kind::SKILL, skill) == *address;
     let preloaded = !scope.is_fork()
         && scope
             .agent_type
@@ -3619,7 +3624,7 @@ fn project_settings(
 /// preserve, so a plain pretty re-serialize is exactly the right shape.
 fn fresh_settings(path: &Path) -> Result<SettingsProjection, InstallError> {
     let hooks_key = CollectionKeyPath::HooksEvent.collection_key();
-    let root = json!({ hooks_key: { "SessionStart": [session_start_group()] } });
+    let root = json!({ hooks_key: { SESSION_START_EVENT: [session_start_group()] } });
     let desired = format!(
         "{}\n",
         serde_json::to_string_pretty(&root).map_err(|source| InstallError::Settings {
@@ -3658,7 +3663,7 @@ fn merge_settings(path: &Path, text: &str) -> Result<SettingsProjection, Install
         });
     }
 
-    let hook_present = event_has_group(object, "SessionStart", |group| {
+    let hook_present = event_has_group(object, SESSION_START_EVENT, |group| {
         group_runs_gate(group, GateVerb::SessionStart)
     });
     if hook_present {
@@ -3679,14 +3684,18 @@ fn merge_settings(path: &Path, text: &str) -> Result<SettingsProjection, Install
     let edit = match root_shape.members.iter().find(|m| m.key == hooks_key) {
         Some(hooks_member) => {
             let hooks_shape = json_splice::object_shape(text, hooks_member.value_span.0);
-            match hooks_shape.members.iter().find(|m| m.key == "SessionStart") {
+            match hooks_shape
+                .members
+                .iter()
+                .find(|m| m.key == SESSION_START_EVENT)
+            {
                 Some(member) => {
                     let array = json_splice::array_shape(text, member.value_span.0);
                     json_splice::append_element(&array, &session_start_group(), 3)
                 }
                 None => json_splice::insert_member(
                     &hooks_shape,
-                    "SessionStart",
+                    SESSION_START_EVENT,
                     &json!([session_start_group()]),
                     2,
                 ),
@@ -3695,7 +3704,7 @@ fn merge_settings(path: &Path, text: &str) -> Result<SettingsProjection, Install
         None => json_splice::insert_member(
             &root_shape,
             hooks_key,
-            &json!({ "SessionStart": [session_start_group()] }),
+            &json!({ SESSION_START_EVENT: [session_start_group()] }),
             1,
         ),
     };
@@ -3732,7 +3741,7 @@ fn fold_session_start_gates(text: &str) -> Vec<json_splice::Edit> {
     let Some(groups) = object_at((start, start))
         .and_then(|root| member(&root, CollectionKeyPath::HooksEvent.collection_key()))
         .and_then(object_at)
-        .and_then(|hooks| member(&hooks, "SessionStart"))
+        .and_then(|hooks| member(&hooks, SESSION_START_EVENT))
         .and_then(array_at)
     else {
         return Vec::new();
@@ -3753,7 +3762,8 @@ fn fold_session_start_gates(text: &str) -> Vec<json_splice::Edit> {
             .and_then(array_at);
         if let Some(handlers) = &handlers {
             for (h, handler) in handlers.elements.iter().enumerate() {
-                let Some(command_span) = object_at(*handler).and_then(|o| member(&o, "command"))
+                let Some(command_span) =
+                    object_at(*handler).and_then(|o| member(&o, HANDLER_COMMAND_KEY))
                 else {
                     continue;
                 };
@@ -3826,7 +3836,7 @@ fn fold_session_start_gates(text: &str) -> Vec<json_splice::Edit> {
 /// Shape: `{hooks: [{type, command}]}` (`code.claude.com/docs/en/hooks`, retrieved 2026-07-24);
 /// `matcher` is optional for `SessionStart` (fires on every session start).
 pub(crate) fn session_start_group() -> JsonValue {
-    json!({ HOOK_HANDLER_KEY: [ { "type": "command", "command": SESSION_START_COMMAND } ] })
+    json!({ HOOK_HANDLER_KEY: [ { HANDLER_TYPE_KEY: COMMAND_HANDLER_TYPE, HANDLER_COMMAND_KEY: SESSION_START_COMMAND } ] })
 }
 
 /// Whether some group registered under `event` satisfies `test` — the one walk over a
@@ -3893,7 +3903,7 @@ fn group_runs_rendering(group: &JsonValue, verb: GateVerb, rendering: GateRender
 /// an `onFailure` the handler does not carry. A verb owing none reads its command alone.
 fn handler_rendering(handler: &JsonValue, verb: GateVerb) -> Option<GateRendering> {
     let (_, rendering) = handler
-        .get("command")
+        .get(HANDLER_COMMAND_KEY)
         .and_then(JsonValue::as_str)
         .and_then(|found| gate_rendering(verb, found))?;
     let wanted = verb.on_failure();
@@ -3916,10 +3926,10 @@ fn handler_rendering(handler: &JsonValue, verb: GateVerb) -> Option<GateRenderin
 /// catch-all.
 fn member_dir(kind: &str) -> String {
     match kind {
-        "skill" => "skills".to_string(),
-        "rule" => "rules".to_string(),
-        "memory" => "memory".to_string(),
-        "hook" => "hooks".to_string(),
+        builtin_kind::SKILL => "skills".to_string(),
+        builtin_kind::RULE => "rules".to_string(),
+        builtin_kind::MEMORY => "memory".to_string(),
+        builtin_kind::HOOK => "hooks".to_string(),
         other => other.to_string(),
     }
 }
@@ -4292,7 +4302,7 @@ fn plan_lift(root: &Path, temper_dir: &Path, discovery: &DiscoveryReport) -> mie
 
     if let Some((_, member)) = lifted
         .iter()
-        .find(|(kind, member)| kind == "skill" && member.id == PATTERNS_REFERENCE_NAME)
+        .find(|(kind, member)| kind == builtin_kind::SKILL && member.id == PATTERNS_REFERENCE_NAME)
     {
         return Err(InstallError::ReferenceNameCollision {
             name: member.id.clone(),
@@ -4370,7 +4380,7 @@ fn ownerless_settings_keys(report: &miette::Report) -> Option<Vec<String>> {
     match report.downcast_ref::<drift::DriftError>()? {
         drift::DriftError::OwnerlessManifestKeys { manifest, keys }
             if Path::new(manifest)
-                == Path::new(builtin_kind::CLAUDE_ROOT).join("settings.json") =>
+                == Path::new(builtin_kind::CLAUDE_ROOT).join(builtin_kind::SETTINGS_FILE) =>
         {
             Some(keys.clone())
         }
@@ -4388,7 +4398,7 @@ fn ownerless_settings_keys(report: &miette::Report) -> Option<Vec<String>> {
 /// carries no single `members: [` list to compose the member into, and propagates a read
 /// or parse failure of the settings file or a scaffold write failure.
 fn hoist_settings_residue(root: &Path, temper_dir: &Path, keys: &[String]) -> miette::Result<()> {
-    const KIND: &str = "settings";
+    const KIND: &str = builtin_kind::SETTINGS;
     let kinds = builtin_kind::definitions();
     let kind = kinds.get(KIND).ok_or_else(|| InstallError::HoistUnwired {
         path: temper_dir.join(HARNESS_ENTRY),
@@ -4446,7 +4456,7 @@ fn splice_member_into_entry(entry: &str, ident: &str, import_path: &str) -> Opti
 
 /// The kind row label temper's own gate hooks scaffold under — the same `hook` kind any
 /// authored `hooks.<Event>` member takes.
-pub(crate) const GATE_HOOK_KIND: &str = "hook";
+pub(crate) const GATE_HOOK_KIND: &str = builtin_kind::HOOK;
 
 /// Where one gate hook's member module sits under the workspace dir — also, prefixed
 /// `./`, the `harness.ts` import specifier that reaches it. One home for both, so the

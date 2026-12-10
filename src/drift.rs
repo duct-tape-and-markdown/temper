@@ -1572,7 +1572,7 @@ fn tap_rendered_handlers(
             None => first = Some((program.clone(), named)),
         }
         handler.insert(
-            "command".to_string(),
+            crate::builtin_kind::HANDLER_COMMAND_KEY.to_string(),
             JsonValue::String(crate::install::tap_hook_command(&program)),
         );
     }

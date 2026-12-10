@@ -1527,14 +1527,17 @@ pub struct AbsenceGate {
 pub fn member_home(harness_relative: &str) -> Option<&Path> {
     let parent = Path::new(harness_relative).parent()?;
     let folded = parent.ancestors().find(|dir| {
-        dir.file_name().is_some_and(|name| name == ".claude")
+        dir.file_name()
+            .is_some_and(|name| name == crate::builtin_kind::CLAUDE_ROOT)
             && parent.strip_prefix(dir).ok().is_some_and(|rest| {
                 let mut components = rest.components().map(|c| c.as_os_str());
                 match components.next() {
                     None => true,
-                    Some(first) if first == "rules" => true,
+                    Some(first) if first == crate::builtin_kind::RULES_DIR => true,
                     // A skill's own directory, never a document loose in `skills/`.
-                    Some(first) if first == "skills" => components.next().is_some(),
+                    Some(first) if first == crate::builtin_kind::SKILLS_DIR => {
+                        components.next().is_some()
+                    }
                     Some(_) => false,
                 }
             })

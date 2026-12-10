@@ -10,9 +10,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use crate::builtin_kind::{CLAUDE_ROOT, KNOWN_SURFACES};
+use crate::builtin_kind::{
+    CLAUDE_ROOT, COMMAND_HANDLER_TYPE, HANDLER_COMMAND_KEY, HANDLER_TYPE_KEY, KNOWN_SURFACES,
+    SETTINGS, SETTINGS_LOCAL, STATUS_LINE_KEY,
+};
 use crate::check::Diagnostic;
-use crate::kind::CustomKind;
+use crate::kind::{CollectionKeyPath, CustomKind, HOOK_HANDLER_KEY};
 use crate::path::HarnessRelativePath;
 
 /// The rule id for the per-kind member-count summary — a **disclosure note**
@@ -37,7 +40,7 @@ const SCRIPTS_RULE: &str = "coverage.unrepresented-scripts";
 
 /// The built-in kinds whose documents are Claude Code settings files, where a hook
 /// handler or the status line names a command.
-const SETTINGS_KINDS: [&str; 2] = ["settings", "settings-local"];
+const SETTINGS_KINDS: [&str; 2] = [SETTINGS, SETTINGS_LOCAL];
 /// The disclosure rule id for the references naming a target the tree does not show and a
 /// scope `temper` does not read may answer — a note, because the verdict is undecidable in
 /// a check of the project.
@@ -268,22 +271,25 @@ pub fn script_note(
 
 fn settings_run_a_command(settings: &serde_json::Value) -> bool {
     let is_command = |handler: &serde_json::Value| {
-        handler.get("type").and_then(serde_json::Value::as_str) == Some("command")
+        handler
+            .get(HANDLER_TYPE_KEY)
+            .and_then(serde_json::Value::as_str)
+            == Some(COMMAND_HANDLER_TYPE)
             && handler
-                .get("command")
+                .get(HANDLER_COMMAND_KEY)
                 .is_some_and(serde_json::Value::is_string)
     };
     let hook_runs = settings
-        .get("hooks")
+        .get(CollectionKeyPath::HooksEvent.collection_key())
         .and_then(serde_json::Value::as_object)
         .into_iter()
         .flat_map(|events| events.values())
         .filter_map(serde_json::Value::as_array)
         .flatten()
-        .filter_map(|group| group.get("hooks")?.as_array())
+        .filter_map(|group| group.get(HOOK_HANDLER_KEY)?.as_array())
         .flatten()
         .any(is_command);
-    hook_runs || settings.get("statusLine").is_some_and(is_command)
+    hook_runs || settings.get(STATUS_LINE_KEY).is_some_and(is_command)
 }
 
 /// The documented remedy for an unclaimed entry Claude Code itself writes, where its

@@ -3150,8 +3150,8 @@ fn runtime_match_strand(name: &str, by_kind: &BTreeMap<&str, &[Features]>) -> St
             continue;
         };
         let lines = match kind {
-            "settings" | "settings-local" => permission_path_lines(member),
-            "agent" => built_in_agent_line(member).into_iter().collect(),
+            builtin_kind::SETTINGS | builtin_kind::SETTINGS_LOCAL => permission_path_lines(member),
+            builtin_kind::AGENT => built_in_agent_line(member).into_iter().collect(),
             _ => Vec::new(),
         };
         if lines.is_empty() {
@@ -3176,7 +3176,7 @@ fn runtime_match_strand(name: &str, by_kind: &BTreeMap<&str, &[Features]>) -> St
 /// file paths, and both project and local settings anchor `/path` at the session's
 /// primary working directory.
 fn permission_path_lines(member: &Features) -> Vec<String> {
-    let Some(permissions) = member.fields.get("permissions") else {
+    let Some(permissions) = member.fields.get(builtin_kind::PERMISSIONS_KEY) else {
         return Vec::new();
     };
     let mut lines = Vec::new();
