@@ -1,0 +1,46 @@
+{
+  "tag": "KERNEL-PROVIDER-PROSE-READS-FROM-THE-FACE",
+  "gate": {
+    "kind": "open"
+  },
+  "files": {
+    "edit": [
+      {
+        "path": "src/compose.rs",
+        "description": "NON_PORTABLE_YAML_GUIDANCE, REJECTED_COLLECTION_GUIDANCE and rejected_collection_finding's runtime name read the face"
+      },
+      {
+        "path": "src/drift.rs",
+        "description": "locus_loader_claim's \"Claude Code loads it\" sentences read the face's runtime name"
+      },
+      {
+        "path": "src/kind.rs",
+        "description": "DEFAULT_INSTRUCTION_FILES_ASSUMPTION, a cited Claude Code setting fact, moves to the face"
+      },
+      {
+        "path": "src/read.rs",
+        "description": "narrate_channel's \"Claude reads/matches/cannot invoke\" sentences read the face's runtime name"
+      },
+      {
+        "path": "src/builtin_kind.rs",
+        "description": "carries the moved cited facts and the runtime's name"
+      }
+    ]
+  },
+  "summary": "The kernel's finding and narration sentences spell Claude Code facts and the runtime's name: compose, drift, kind and read read them from the face instead.",
+  "per": {
+    "path": ".claude/rules/engineering.md",
+    "section": "Dependencies run one way"
+  },
+  "home": "the provider face (builtin_kind; builtins in the SDK)",
+  "acceptance": "compose.rs, drift.rs, kind.rs and read.rs spell no Claude Code fact or runtime name in these sentences in non-test code; output bytes are unchanged; the pins stay green.",
+  "pins": [
+    "an undeclared claude md says claude code loads it",
+    "an undeclared agents md under an open gate says its gate is open and claude code loads it",
+    "a command whose frontmatter yaml does not parse loads with no fields set",
+    "a non object mcp servers collection draws a finding naming the key and its type",
+    "explain states a subdirectory memory loads on a read beneath its directory",
+    "explain states a nested rule without paths loads on a read beneath its directory"
+  ],
+  "notes": "Sites: compose.rs:903, 1409, 1419; drift.rs:5455, 5462; kind.rs:1587; read.rs narrate_channel 3272-3381. Moves prose only. The per-kind branches beside them (runtime_match_strand, BUILT_IN_AGENTS) wait on the open question kernel-behavior-whose-subject-is-one-provider-kind. A fold: no tests[] line."
+}

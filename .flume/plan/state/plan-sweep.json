@@ -1,1 +1,1 @@
-{"sweptThrough":"1baa85dc0b88bc294f598cac0d733005e3b72441","rotation":{"kind":"closed"},"retiredThrough":"1baa85dc0b88bc294f598cac0d733005e3b72441"}
+{"sweptThrough":"1baa85dc0b88bc294f598cac0d733005e3b72441","rotation":{"kind":"open","covered":["sdk/src/declarations.ts","sdk/src/emit.ts","sdk/src/kind.ts","src/compose.rs","src/kind.rs","src/read.rs"]},"retiredThrough":"d86d91d23731aec436b3bdd715e4570ddaa1e97a"}
