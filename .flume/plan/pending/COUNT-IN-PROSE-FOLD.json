@@ -1,0 +1,17 @@
+{
+  "tag": "COUNT-IN-PROSE-FOLD",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/kind.rs", "description": "registration_from_label's doc (~:1867) says \"the six field-carrying ones\"; the Registration enum is the count. Drop the number (\"the field-carrying ones\")" },
+      { "path": "sdk/src/assembly.ts", "description": "rootDefaultContract's doc (~:250) opens \"Eight clauses\" beside the clause list it counts. Drop the number" },
+      { "path": "tests/it/marketplace_kind.rs", "description": "The //! header (~:4) calls marketplace \"the tenth kind of the shipped roster\"; the roster is the count. Drop the ordinal" }
+    ]
+  },
+  "summary": "Fold the count-in-prose family: drop three doc counts (kind.rs six variants, assembly.ts eight clauses, marketplace_kind.rs tenth kind) a structure already carries",
+  "per": { "path": ".claude/rules/engineering.md", "section": "One job, one home" },
+  "home": "the doc comments at each named site; the structure each one counts stays the count's one home",
+  "acceptance": "None of the three sites states a number its enum, clause list or kind roster already carries; no behavior, test or snapshot changes",
+  "tests": [],
+  "notes": "Family fold under the three-notes rule (noted in 8f0857ff, d2f4a2a0, 5687f162; fourth noting from the FALSE-COMMENT-KIND-REGISTRATION-COUNT ship note). Comment-only, no property claimed. A sibling count met while editing these files drops on contact."
+}
