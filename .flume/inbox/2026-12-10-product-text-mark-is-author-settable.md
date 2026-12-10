@@ -34,7 +34,8 @@ the same shape.
 
 Pin owed: an author-built member spreading `productText: true` into a host
 that declares admission, with an untyped body, still refuses at emit.
-Kind: new behavior on main (it passes today), so it is a tests[] line.
+Kind: new behavior. The case is accepted on main today, so the test fails
+at the base and is a tests[] line.
 
 Who it serves: adopters relying on admission as a gate (cascade,
 dotclaude, flume and temper type their bodies), for whom "untyped prose
