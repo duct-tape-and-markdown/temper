@@ -127,8 +127,7 @@ pub(crate) fn increment_layout_document_parses() {
 /// a source or lock that fails to read, write, parse, or reproduce deterministically.
 #[derive(Debug, thiserror::Error, miette::Diagnostic)]
 pub enum DriftError {
-    /// A recorded source path could not be read — and not because it is absent
-    /// (a missing source is the `removed` state, not an error).
+    /// A recorded source path exists but could not be read; an absent one is not an error.
     #[error("failed to read source {path}")]
     #[diagnostic(code(temper::drift::read))]
     Read {
@@ -5184,13 +5183,8 @@ fn write_placement_through(
 /// each row's `source_path` is re-hashed and compared to its `emit_hash`. A row without
 /// an `emit_hash` (a lock predating the fingerprint) or a `source_path` that cannot be
 /// read is **skipped** — the safe direction, since
-/// absent evidence must never *forge* a staleness finding (a removed source is the drift
-/// engine's `removed` state, not this freshness fact). A missing or malformed lock
+/// absent evidence must never *forge* a staleness finding. A missing or malformed lock
 /// yields no findings for the same reason.
-///
-/// An in-place member carries **no lock row** (`install` writes no copy tree, no lock — the
-/// landscape file is its own source), so it contributes no freshness fact here: an
-/// in-place member cannot drift.
 #[must_use]
 pub fn config_stale(
     workspace_dir: &Path,
@@ -5245,8 +5239,7 @@ pub fn config_stale_members_from_doc(
             continue;
         };
         // Only a present-and-differing projection is stale: a source that is gone
-        // (or otherwise unreadable) is the `removed`/drift axis, never forged here.
-        // The row is harness-relative, so it resolves under the harness this check
+        // (or otherwise unreadable) forges no finding. The row is harness-relative, so it resolves under the harness this check
         // was aimed at, whatever the cwd.
         let Ok(real) = bytes.read(&harness_root.join(&source_path)) else {
             continue;

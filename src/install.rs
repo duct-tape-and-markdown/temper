@@ -22,8 +22,8 @@
 //!   **registration** entries convert beside the container member holding them,
 //!   one module per entry, so no segment reaches the first emit unowned — plus a
 //!   `harness.ts`
-//!   skeleton, and temper's own gate as `hook` members ([`GATE_HOOKS`]) —
-//!   runs the first `emit` (the adoption moment,
+//!   skeleton composing them beside `defaultPatterns()`, which carries temper's own
+//!   gate hooks ([`harness_entry_source`]) — runs the first `emit` (the adoption moment,
 //!   [`drift::emit_program`]), which regenerates every composed kind's artifact as a
 //!   canonical projection — a layout kind's document stays a source at either depth,
 //!   never regenerated — and places the managed-by note /
@@ -508,8 +508,7 @@ const BASH_MATCHER: &str = crate::builtin_kind::BASH_TOOL;
 /// per-hook reading taken beside it.
 const GATE_HOOK_COUNT: usize = 3;
 
-/// One of the three hook groups temper's own gate rides, as the `hook` **member** the
-/// lift mints it as: the lifecycle event it keys under, the tool-name matcher it binds
+/// One of the three hook groups temper's own gate rides, as a `hook` **member**: the lifecycle event it keys under, the tool-name matcher it binds
 /// (`None` where the event carries no tool), and the shell command it runs.
 struct GateHook {
     /// The placement row [`run`] and [`gate_installed`] report this hook under.
@@ -525,7 +524,7 @@ struct GateHook {
 }
 
 /// temper's whole gate, in the order the placement rows report it. On the represented
-/// path these are program members: [`scaffold`] mints one module apiece, `emit` projects
+/// path these are program members the default patterns compose ([`harness_entry_source`]), `emit` projects
 /// them into `.claude/settings.json`'s `hooks` collection, and nothing else writes that
 /// file — the settings document is a projection the program owns whole
 /// ([`builtin_kind`]'s `settings` kind), so a second writer splicing the same bytes would
@@ -1721,8 +1720,8 @@ fn gate_outcome(before: bool, now: GateHookState) -> ApplyOutcome {
 ///
 /// The gate hooks are **read, never written**: on this path the manifest they key inside
 /// is a represented manifest like any other the lock's registrations name, a projection
-/// the program owns whole, and [`GATE_HOOKS`] reach it as the `hook` members
-/// [`scaffold`] minted, so `emit` is its one writer. `gate_before` is what the file wired
+/// the program owns whole, and [`GATE_HOOKS`] reach it as the `hook` members the
+/// default patterns compose, so `emit` is its one writer. `gate_before` is what the file wired
 /// before this run's emit, which is what splits [`ApplyOutcome::Applied`] from
 /// [`ApplyOutcome::Unchanged`]; `None` — [`gate_installed`]'s read-only shadow, which
 /// runs no emit at all — takes the current state as the before state, so a wired gate
@@ -4389,7 +4388,7 @@ fn splice_member_into_entry(entry: &str, ident: &str, import_path: &str) -> Opti
     Some(out)
 }
 
-/// The kind row label temper's own gate hooks scaffold under — the same `hook` kind any
+/// The kind row label temper's own gate hooks compose under — the same `hook` kind any
 /// authored `hooks.<Event>` member takes.
 pub(crate) const GATE_HOOK_KIND: &str = builtin_kind::HOOK;
 
