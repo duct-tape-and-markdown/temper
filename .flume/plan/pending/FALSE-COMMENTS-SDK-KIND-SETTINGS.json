@@ -1,0 +1,16 @@
+{
+  "tag": "FALSE-COMMENTS-SDK-KIND-SETTINGS",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/kind.ts", "description": "the KindRelocation `locus` delta bullet (~:1241-1243) calls the locus 'the one fact' overlay_builtin_kind (src/compose.rs) exists to apply, and KindRelocation.locus's doc (~:1266-1268) says the overlay 'writes Governs { root, glob } and nothing else'. The overlay also writes excluded, absence_gates, templates and content. Cut both false claims; the commitment-class conclusion stays, since the overlay never writes it" },
+      { "path": "sdk/src/builtins.ts", "description": "the Settings doc block (~:2349-2363, 'Claude Code's committed project settings…') sits directly above the StatusLine doc and interface, so it documents nothing and the Settings interface (~:2391) carries no doc. Move the block onto Settings" }
+    ]
+  },
+  "summary": "Correct two kind.ts docs that say the builtin overlay writes only the locus, and move the orphaned Settings doc in builtins.ts off StatusLine onto the Settings interface",
+  "per": { "path": ".claude/rules/engineering.md", "section": "Narration is the ladder's bottom rung" },
+  "home": "the KindRelocation docs in sdk/src/kind.ts and the Settings interface doc in sdk/src/builtins.ts",
+  "acceptance": "no KindRelocation doc says the overlay writes the locus alone or calls it the overlay's one fact; the Settings doc block immediately precedes `export interface Settings` and StatusLine keeps only its own doc; no behavior changes",
+  "tests": [],
+  "notes": "Comment-only. relocate()'s doc already says the exclude column is written back whole, so a short cut may be enough in kind.ts."
+}
