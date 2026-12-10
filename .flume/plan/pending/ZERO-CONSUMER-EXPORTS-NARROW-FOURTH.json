@@ -1,0 +1,16 @@
+{
+  "tag": "ZERO-CONSUMER-EXPORTS-NARROW-FOURTH",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "src/drift.rs", "description": "PathClaimRow (:5610) narrows to pub(crate), the visibility of the SourceDeps field that carries it" },
+      { "path": "src/kind.rs", "description": "Primitive::key (:1984) has no caller anywhere: delete it" },
+      { "path": "src/install.rs", "description": "guard (:2750), called only by run_guard (:1898), and GuardedLocus (:2498) / LayoutGuard (:2603) narrow to module-private" }
+    ]
+  },
+  "summary": "Narrow or delete the pub items with no consumer outside their module: drift's PathClaimRow, kind's Primitive::key, install's guard and its two locus types",
+  "per": { "path": ".claude/rules/engineering.md", "section": "An export earns its consumer" },
+  "home": "each item's own module (`drift`, `kind`, `install`): a `pub` item with no caller outside its module and no public re-export narrows",
+  "acceptance": "Each named item is deleted or no wider than its consumers need; no behavior changes; cargo fmt, clippy -D warnings and cargo test green",
+  "notes": "3rd noting since ZERO-CONSUMER-EXPORTS-NARROW-THIRD shipped (8c4db286, cab69958, this tick): shape fold, no tests/pins. Verified 2026-12-10 by whole-word grep over src/ tests/: no reader outside the defining module; every .key() call site outside kind.rs is a Predicate's."
+}
