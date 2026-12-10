@@ -1,0 +1,20 @@
+{
+  "tag": "PRODUCT-TEXT-MARK-IS-KERNEL-OWNED",
+  "gate": { "kind": "open" },
+  "files": {
+    "edit": [
+      { "path": "sdk/src/kind.ts", "description": "drop the public Member.productText field; host an unforgeable kernel-owned product-text mark the patterns reach but the package root never exports" },
+      { "path": "sdk/src/declarations.ts", "description": "admission exemption and synthesized guidance rules read and set the kernel mark, never a Member field" },
+      { "path": "sdk/src/reference.ts", "description": "mark the reference's product members through the kernel mark" },
+      { "path": "sdk/test/refusals.test.ts", "description": "author-forged product-text member under admission refuses at emit" }
+    ]
+  },
+  "summary": "The admission exemption for product text reads an unforgeable kernel-owned mark, not the author-settable public Member.productText field",
+  "per": { "path": "specs/model/representation.md", "section": "nesting" },
+  "home": "emit",
+  "acceptance": "No author-built member can step around admission by setting a field; the synthesized counsel and the reference still emit under admission; the kernel still imports no pattern to find product text",
+  "tests": [
+    "emit refuses an author member spreading productText into a host whose admission names its blocks"
+  ],
+  "notes": "From inbox 2026-12-10-product-text-mark-is-author-settable. Shape: module-private WeakSet (or brand) in a kernel module, exported to patterns, never from sdk/src/index.ts. Test must reach the forged member without an excess-property type error once the field is gone (build it untyped, then pass it), so the file compiles at both base and tip. Member.area stays: it guards only the author's own files."
+}

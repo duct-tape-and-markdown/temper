@@ -12,6 +12,7 @@ one provider kind or tool, so the two sections give different answers:
 - src/coverage_note.rs:43 SETTINGS_KINDS and the hook/statusLine command reading.
 - src/gate.rs:1743 supporting_doc_reach_labels folds supporting-doc degree findings.
 - src/telemetry.rs:318/:471 SESSION_START_LOAD_REASON; src/tap.rs:590 FORK_AGENT_TYPE.
+- src/coverage_note.rs:313/:354 and src/install.rs:1539 read the face constant CLAUDE_ROOT directly, not through a face table.
 - src/install.rs:3878, :2860-2897, :4332, :4350, :4408 (and see kernel-knows-the-reference-pattern).
 - SDK: declarations.ts:1526-1797 hook.key/settings.key runs extraction; needs.ts:110 settings.key, plus its `Bash(` (:31) and `permissions` literals (the whole permission derivation is Claude Code settings); counsel.ts's `CLAUDE.md`/`.claude/**` prose; assembly.ts:221-317 rootDefaultContract, whose `listing` clause names `skill`/`command`, `disable-model-invocation` and the skill-listing budget with their Claude Code cites, so the root's shipped default holds provider data in a kernel module; the named face imports in assembly.ts and vocabulary.ts.
 
