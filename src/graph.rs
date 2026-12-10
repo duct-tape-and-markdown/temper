@@ -959,16 +959,16 @@ pub(crate) fn uncontained(scope: &[String], gate: &[String]) -> Option<String> {
 /// the gate glob set; if all representatives match at least one gate glob, the scope is
 /// contained in the gate.
 fn is_scope_contained_in_gate(scope_glob: &str, gate_globs: &[String]) -> bool {
-    // Compile the gate globs; an uncompilable gate glob is treated as matching (the same
-    // leniency `dead_registration` takes).
-    let compiled_gates: Vec<_> = gate_globs
+    // A gate glob `globset` cannot compile is treated as matching every path, so any one
+    // makes the scope contained: the leniency `dead_registration` takes, never crying
+    // wolf on a gate pattern containment failed to understand.
+    let Some(compiled_gates) = gate_globs
         .iter()
-        .filter_map(|g| crate::glob::compile_glob(g))
-        .collect();
-    if compiled_gates.is_empty() {
-        // All gate globs failed to compile; treat as matching.
+        .map(|g| crate::glob::compile_glob(g))
+        .collect::<Option<Vec<_>>>()
+    else {
         return true;
-    }
+    };
 
     // Generate representative paths from the scope glob. If the scope glob cannot compile,
     // treat it as contained (the leniency gate takes).

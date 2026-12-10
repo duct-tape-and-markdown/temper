@@ -1359,6 +1359,50 @@ fn a_negated_char_class_scope_glob_is_contained_when_matching_gate() {
     assert!(run.ok, "and the run is clean ⇒ zero, got:\n{}", run.output);
 }
 
+/// One gate glob `globset` cannot compile (`[abc`) beside a compilable one makes every
+/// scope contained, even a scope (`src/**`) the compilable glob alone would leave out.
+#[test]
+fn a_mention_scope_beside_an_uncompilable_gate_glob_raises_no_containment_finding() {
+    let root = common::tmpdir("mr-uncompilable-gate-glob");
+    common::write_rule_skill_harness(
+        &root,
+        "style",
+        &common::scoped_rule(Some("src/**")),
+        "standards",
+        "---\n\
+         name: standards\n\
+         description: Use when standards is the task at hand; not for anything else.\n\
+         paths: [\"docs/**\", \"[abc\"]\n\
+         ---\n\
+         # standards\n\
+         \n\
+         Body.\n",
+    );
+    common::write_lock(
+        &root,
+        Declarations {
+            mentions: vec![common::mention("rule:style", "skill:standards")],
+            requirements: vec![mention_reachable_requirement()],
+            ..Declarations::default()
+        },
+        Vec::new(),
+    );
+    common::author_satisfies(&root, "rules", "style", &["gate"]);
+    let run = common::check_in(&root, &[], None);
+
+    assert!(
+        run.output.contains("glob-valid") && run.output.contains("[abc"),
+        "the gate was read, and its uncompilable glob is reported where it belongs, got:\n{}",
+        run.output
+    );
+    assert!(
+        !run.output.contains("mention-reachable"),
+        "an uncompilable gate glob is treated as matching, so no scope is uncontained, \
+         got:\n{}",
+        run.output
+    );
+}
+
 #[test]
 fn a_mention_to_a_declared_requirement_stays_clean() {
     let root = common::tmpdir("mention-requirement-resolves");
