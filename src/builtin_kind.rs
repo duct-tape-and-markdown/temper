@@ -154,6 +154,10 @@ pub const DERIVED_REGISTRATIONS: &[(&str, crate::kind::Registration)] =
 /// (code.claude.com/docs/en/memory, retrieved 2026-07-20).
 pub const MEMORY: &str = "memory";
 
+/// The project memory file's name, as narration spells the [`MEMORY`] surface
+/// (code.claude.com/docs/en/memory, retrieved 2026-07-20).
+pub const MEMORY_FILE: &str = "CLAUDE.md";
+
 /// The hook kind's name — one `hooks.<Event>` matcher group of a settings document
 /// (code.claude.com/docs/en/hooks, retrieved 2026-07-24).
 pub const HOOK: &str = "hook";

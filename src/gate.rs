@@ -566,9 +566,11 @@ fn empty_harness(root: &Path) -> check::Diagnostic {
         root.display().to_string(),
         format!(
             "no member to check under `{}`: a verdict over nothing would read as a clean \
-             pass. Point `check` at the root that holds the harness (its `.claude/`, \
-             `CLAUDE.md` or `.temper/`)",
-            root.display()
+             pass. Point `check` at the root that holds the harness (its `{}/`, \
+             `{}` or `.temper/`)",
+            root.display(),
+            builtin_kind::CLAUDE_ROOT,
+            builtin_kind::MEMORY_FILE,
         ),
     )
 }

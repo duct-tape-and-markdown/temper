@@ -571,7 +571,8 @@ pub fn gate_hook_events() -> [&'static str; GATE_HOOK_COUNT] {
 pub fn binding_limit() -> &'static str {
     static LIMIT: LazyLock<String> = LazyLock::new(|| {
         format!(
-            "This guard binds only Claude Code tool-mediated writes ({}); direct Bash/PowerShell writes are not bound by it.",
+            "This guard binds only {} tool-mediated writes ({}); direct Bash/PowerShell writes are not bound by it.",
+            builtin_kind::RUNTIME_NAME,
             GUARD_MATCHER.replace('|', "/")
         )
     });
@@ -583,7 +584,8 @@ pub fn binding_limit() -> &'static str {
 fn guard_message() -> &'static str {
     static MESSAGE: LazyLock<String> = LazyLock::new(|| {
         format!(
-            "temper-managed projection: .claude/ is projected from the .temper/ surface — a direct edit here is drift; edit the owning .temper/ module or document and re-run temper emit. {}",
+            "temper-managed projection: {}/ is projected from the .temper/ surface — a direct edit here is drift; edit the owning .temper/ module or document and re-run temper emit. {}",
+            builtin_kind::CLAUDE_ROOT,
             binding_limit()
         )
     });

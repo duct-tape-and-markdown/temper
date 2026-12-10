@@ -455,10 +455,13 @@ fn main() -> miette::Result<ExitCode> {
                 serde_json::from_str(&stdin_payload).map_err(|err| {
                     miette::miette!(
                         "`temper guard` read no hook payload on stdin ({err}) — this verb \
-                         runs from a Claude Code `PreToolUse`/`PostToolUse` hook row and \
+                         runs from a {} `{}`/`{}` hook row and \
                          judges the JSON envelope that fires it. Re-run `temper install` \
                          to re-wire the gate hooks, or invoke the verb the way the row \
-                         does."
+                         does.",
+                        builtin_kind::RUNTIME_NAME,
+                        builtin_kind::PRE_TOOL_USE_EVENT,
+                        builtin_kind::POST_TOOL_USE_EVENT,
                     )
                 })?;
 
