@@ -29,3 +29,13 @@ the SDK half of "Dependencies run one way" is decidable: a test over
 `playbook` or `reference`) holds it on the ladder's test rung instead of
 the sweep's read. emit.ts:46 is the one live edge it would red on today.
 The Rust tree has no pattern modules; provider literals stay the read's.
+
+Holder weighed (probed 2026-12-10, tsc 5.9.3, scratch copy): tsc project
+references (a core and a patterns composite project over the flat `src/`)
+refuse a kernel import of a pattern module (TS6307/TS6059), red today at
+emit.ts:46 and index.ts's root re-exports, and with those gone `dist/src/`
+is unchanged. Each form still keeps the patterns list by hand; neither
+separates face from kernel. References add only the compiler rung, at the
+cost of `tsc -b`, two tsconfigs and an unprobed test project. Lean: the
+specifier test (flume's `tests/harnessRunner.test.ts` precedent), unless a
+layer rule appears that a specifier scan cannot express.
