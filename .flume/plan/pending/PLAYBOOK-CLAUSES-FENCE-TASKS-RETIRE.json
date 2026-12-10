@@ -1,0 +1,39 @@
+{
+  "tag": "PLAYBOOK-CLAUSES-FENCE-TASKS-RETIRE",
+  "gate": {
+    "kind": "open"
+  },
+  "kind": "work",
+  "files": {
+    "new": [],
+    "edit": [
+      {
+        "path": "sdk/src/playbook.ts",
+        "description": "PlaybookAttachments drops clauses, fence and tasks, with the playbook:<name> requirement, fenceNeeds, taskNeeds and their axis lines"
+      },
+      {
+        "path": "sdk/test/playbook.test.ts",
+        "description": "retire the clause, fence and task cases"
+      }
+    ],
+    "retire": []
+  },
+  "summary": "Retire the playbook's clauses, fence and tasks attachments; require/satisfies and each member's needs already declare the same",
+  "per": {
+    "path": "specs/distribution.md",
+    "section": "What ships — three channels"
+  },
+  "home": "the playbook",
+  "acceptance": "PlaybookAttachments carries no clauses, fence or tasks and the playbook mints no area requirement; precondition behavior unchanged; net deletion; pnpm --dir sdk test and cargo gates green.",
+  "tests": [],
+  "pins": [
+    "a precondition emits a guard hook over the area's file tools and an area row naming the skill"
+  ],
+  "laneTests": [],
+  "interface": {
+    "changes": "A program passing attachments.clauses, .fence or .tasks no longer compiles; it declares require/satisfies and member needs instead",
+    "hides": "Two homes each for area clauses and area permissions",
+    "rejected": "Keeping them until field-tested: the spec ruled no evidence, no landing, and no adopter program sets them"
+  },
+  "notes": "Shares sdk/src/playbook.ts and its test with PLAYBOOK-AREA-GUARD-RETIRE, so the two serialize. No adopter program (cascade, dotclaude, flume, temper) sets any of the three, per the ruling."
+}

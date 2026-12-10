@@ -1,0 +1,85 @@
+{
+  "tag": "PLAYBOOK-AREA-GUARD-RETIRE",
+  "gate": {
+    "kind": "open"
+  },
+  "kind": "work",
+  "files": {
+    "new": [],
+    "edit": [
+      {
+        "path": "sdk/src/playbook.ts",
+        "description": "drop PlaybookGuard and the guard attachment; the guard hook rides the precondition alone"
+      },
+      {
+        "path": "sdk/src/patterns.ts",
+        "description": "drop the PlaybookGuard re-export"
+      },
+      {
+        "path": "sdk/src/declarations.ts",
+        "description": "areaRows writes the precondition area alone"
+      },
+      {
+        "path": "sdk/src/generated/AreaRow.ts",
+        "description": "regenerated without mode"
+      },
+      {
+        "path": "sdk/src/generated/index.ts",
+        "description": "drop the AreaMode export"
+      },
+      {
+        "path": "src/drift.rs",
+        "description": "AreaRow drops mode and AreaMode retires; a row carries its precondition"
+      },
+      {
+        "path": "src/install.rs",
+        "description": "retire area_decision and its point/refuse verdicts"
+      },
+      {
+        "path": "tests/it/common/mod.rs",
+        "description": "the area builder takes no mode"
+      },
+      {
+        "path": "tests/it/install.rs",
+        "description": "retire the three area guard cases and their harness"
+      },
+      {
+        "path": "tests/it/lock_declaration_rows.rs",
+        "description": "area row cases over the precondition alone"
+      },
+      {
+        "path": "tests/it/seam_bindings_current.rs",
+        "description": "drop AreaMode from the bound set"
+      },
+      {
+        "path": "sdk/test/playbook.test.ts",
+        "description": "retire the guard attachment cases"
+      }
+    ],
+    "retire": [
+      "sdk/src/generated/AreaMode.ts"
+    ]
+  },
+  "summary": "Retire the playbook's area guard attachment: PlaybookGuard, AreaRow.mode, AreaMode and guard's point/refuse verdicts; the area row carries the precondition",
+  "per": {
+    "path": "specs/distribution.md",
+    "section": "What ships — three channels"
+  },
+  "home": "the playbook",
+  "acceptance": "No area mode exists in the SDK, the lock or guard; an area row is read only with its precondition; precondition behavior unchanged; pnpm --dir sdk test and cargo gates green.",
+  "tests": [
+    "an area row naming no precondition is refused"
+  ],
+  "pins": [
+    "a precondition refuses a file tool call on its area before the skill is invoked",
+    "an area row reads its precondition skill from the lock",
+    "a precondition emits a guard hook over the area's file tools and an area row naming the skill"
+  ],
+  "laneTests": [],
+  "interface": {
+    "changes": "PlaybookGuard, AreaMode and AreaRow.mode leave the SDK and drift; temper guard no longer points or refuses an edit by area",
+    "hides": "A second job for guard beside judging what check judges",
+    "rejected": "Keeping guard alone as the cheap attachment: it is the one with its own lock column and kernel verdicts, so it costs most to keep"
+  },
+  "notes": "Seam change: SDK row builder, Rust reader and bindings move together (BLESS_SEAM_BINDINGS=1). The test line's lock fixture is a TOML table with mode and no precondition, which the base reads and the tip refuses. Serializes with PLAYBOOK-CLAUSES-FENCE-TASKS-RETIRE on sdk/src/playbook.ts."
+}
