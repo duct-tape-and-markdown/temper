@@ -75,9 +75,12 @@ and the test must fail there. Before filing a line, answer three questions:
    in order. A behavior with neither kind of test names no line. The test's
    file must also build at the base, because `tests/it/` is one binary and
    only that file is laid over it. It calls only helpers and API the base
-   already has, so a helper it needs lives in that file, and a new field or
-   function is reached through the CLI or another surface the base can build.
-   A file the base cannot build runs nothing there, and the line is refused.
+   already has. A new field or function is reached through the CLI or
+   another surface the base can build. A shared helper the base lacks is
+   never copied into the test file: `tests/it/common` is its one home, so
+   build parks the entry naming the helper, and the helper lands first as a
+   fold of its own. A file the base cannot build runs nothing there, and
+   the line is refused.
 3. **Does it live apart from the fix?** The test goes under `tests/it/`,
    never in the `src/` module it fixes: overlaying that module would carry
    the fix to the base, and the line would pass by construction. A unit
