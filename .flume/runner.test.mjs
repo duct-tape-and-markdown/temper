@@ -41,15 +41,9 @@ test("only ok events count as passing", () => {
     `{"type":"test","event":"ignored","name":"temper::it$a::skipped"}`,
     "not json",
   ].join("\n");
-  const { passed, ignored, ran } = readEvents(out);
+  const { passed, ignored } = readEvents(out);
   assert.deepEqual(passed, ["temper::it$a::passes"]);
   assert.deepEqual(ignored, ["temper::it$a::skipped"]);
-  assert.equal(ran, 3);
-});
-
-test("a run that never reached a test counts none, started events included", () => {
-  assert.equal(readEvents("error: no such command: `nextest`\n").ran, 0);
-  assert.equal(readEvents(`{"type":"test","event":"started","name":"temper::it$a::x"}`).ran, 0);
 });
 
 test("every requested line is answered once, pass with its file or fail with none", () => {

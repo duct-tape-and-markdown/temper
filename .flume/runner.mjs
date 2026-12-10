@@ -82,11 +82,10 @@ export const fileOf = (binary, path, exists = existsSync, root = ".") => {
   return rootFile;
 };
 
-/** One test event stream (libtest-json lines) → passing and ignored test names, and how many tests ran at all. */
+/** One test event stream (libtest-json lines) → passing and ignored test names. */
 export const readEvents = (stdout) => {
   const passed = [];
   const ignored = [];
-  let ran = 0;
   for (const line of stdout.split("\n")) {
     if (!line.startsWith("{")) continue;
     let event;
@@ -95,12 +94,11 @@ export const readEvents = (stdout) => {
     } catch {
       continue;
     }
-    if (event.type !== "test" || event.event === "started") continue;
-    ran++;
+    if (event.type !== "test") continue;
     if (event.event === "ok") passed.push(event.name);
     if (event.event === "ignored") ignored.push(event.name);
   }
-  return { passed, ignored, ran };
+  return { passed, ignored };
 };
 
 /** One `node --test` TAP stream → the titles of passing and skipped tests. */
@@ -169,6 +167,13 @@ export const verdicts = (lines, passed, exists = existsSync) =>
 
 const main = (lines) => {
   if (lines.length === 0) return 0;
+  // A tree that does not build answers every line `fail`, which is true: the judge's base
+  // run lays new tests over the base, where they need not compile. An absent nextest is no
+  // verdict at all, so it states nothing and scriptRunner refuses the run loudly.
+  if (spawnSync("cargo", ["nextest", "--version"], { stdio: "ignore" }).status !== 0) {
+    process.stderr.write("runner: `cargo nextest` is not installed on this host, so no line is answered\n");
+    return 1;
+  }
   const filter = lines.map((l) => `test(/${lineRegex(l)}/)`).join(" | ");
   const run = spawnSync(
     "cargo",
@@ -184,14 +189,7 @@ const main = (lines) => {
     process.stderr.write(`runner: cargo nextest did not start: ${run.error.message}\n`);
     return 1;
   }
-  const { passed, ran } = readEvents(run.stdout ?? "");
-  // A failed exit with no test run is no verdict: nextest absent, or the tree did not
-  // build. Answering every line `fail` would read as "no test carries it"; stating
-  // nothing makes scriptRunner refuse the run loudly instead.
-  if (run.status !== 0 && ran === 0) {
-    process.stderr.write(`runner: cargo nextest exited ${run.status} and ran no test, so no line is answered\n`);
-    return 1;
-  }
+  const { passed } = readEvents(run.stdout ?? "");
   const cargo = verdicts(lines, passed);
   const missed = lines.filter((_, i) => cargo[i].startsWith("flume\tfail"));
   const sdk = missed.length === 0 ? [] : sdkVerdicts(missed, runSdk(missed), (title) => sdkFileOf(title));
