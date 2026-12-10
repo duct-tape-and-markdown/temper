@@ -19,6 +19,11 @@
     ],
     "retire": []
   },
+  "observedFiles": [
+    ".flume/plan/notes/TOOL-LOCK-WORKSPACE-MANIFEST-REFUSES.md",
+    "src/tool.rs",
+    "tests/it/tool_kind.rs"
+  ],
   "summary": "The tool lockfile walk reads a malformed ancestor package.json or pnpm-workspace.yaml as no workspace, misreporting the tool as unlocked or reading a higher root's lockfile",
   "per": {
     "path": ".claude/rules/engineering.md",
@@ -32,10 +37,5 @@
   ],
   "pins": [],
   "laneTests": [],
-  "notes": "Verified at 6b327748: tool.rs workspace_globs drops a serde_json parse failure with .ok() and maps a non-sequence packages (or a Null parse) to an empty glob list, so read_lockfile returns Ok(None) or walks past the dir; unlocked_findings then reports 'carries no lockfile'. The lockfile itself already refuses Malformed.",
-  "observedFiles": [
-    ".flume/plan/notes/TOOL-LOCK-WORKSPACE-MANIFEST-REFUSES.md",
-    "src/tool.rs",
-    "tests/it/tool_kind.rs"
-  ]
+  "notes": "Verified at 6b327748: tool.rs workspace_globs drops a serde_json parse failure with .ok() and maps a non-sequence packages (or a Null parse) to an empty glob list, so read_lockfile returns Ok(None) or walks past the dir; unlocked_findings then reports 'carries no lockfile'. The lockfile itself already refuses Malformed."
 }
