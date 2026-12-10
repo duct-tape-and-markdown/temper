@@ -215,6 +215,17 @@ test("a precondition emits a guard hook over the area's file tools and an area r
   ]);
 });
 
+test("a member carrying its own area property, not the playbook's mark, lowers no area row", () => {
+  const book = playbook({ ...base, trigger: { paths: ["src/**/*.rs"] } });
+  const forged = { ...book.rule, area: { paths: ["src/**/*.rs"], precondition: book.rule } } as typeof book.rule;
+  const result = emit(harness({ members: [forged, ...book.members.slice(1)] }));
+  assert.ok(
+    result.members.some((member) => member.kind === "rule" && member.name === "rust-code"),
+    "the forged member emits",
+  );
+  assert.deepEqual(result.declarations.areas, []);
+});
+
 test("a precondition refuses a playbook with no trigger, since it names no paths", () => {
   assert.throws(() => playbook({ ...base, attachments: { precondition: {} } }), /precondition attachment .* names none/);
 });

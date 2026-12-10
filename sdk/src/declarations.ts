@@ -20,6 +20,7 @@ import {
   collectionAddressOf,
   composedValues,
   edgeTargetNames,
+  guardedAreaOf,
   isProductText,
   isRootHosted,
   isTool,
@@ -1827,11 +1828,11 @@ export function settingsRows(harness: Harness): SettingsRow[] {
     .sort((a, b) => compareStrings(a.key, b.key));
 }
 
-/** The playbook areas a precondition binds, one row per guarded
- * playbook, in member order — what `temper guard` reads an edit's path against. */
+/** The guarded areas a pattern marked its members with ({@link guardedAreaOf}), one row per
+ * marked member, in member order — what `temper guard` reads an edit's path against. */
 function areaRows(harness: Harness): AreaRow[] {
   return harness.members.flatMap((member) => {
-    const { area } = member;
+    const area = guardedAreaOf(member);
     return area === undefined
       ? []
       : [

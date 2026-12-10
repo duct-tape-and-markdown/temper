@@ -103,7 +103,6 @@ export type {
   Remedy,
   ComposedValues,
   GatedTemplate,
-  GuardedArea,
   Templates,
   Residue,
   ResolvedEmbeddedMemberCollectionEntry,

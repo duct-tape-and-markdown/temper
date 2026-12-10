@@ -17,7 +17,7 @@
 
 import { CLAUDE_ROOT, GUARD_MATCHER, gateHook, rule, skill, supportingDoc } from "./builtins.js";
 import type { KindFacts, Member } from "./kind.js";
-import { isRootHosted, templatesOf } from "./kind.js";
+import { isRootHosted, markGuardedArea, templatesOf } from "./kind.js";
 import { placementInUnit } from "./emit.js";
 import { memberAddress, nestedAddress } from "./member-address.js";
 import { recordPattern } from "./pattern-origin.js";
@@ -559,20 +559,18 @@ export function playbook(init: PlaybookInit): Playbook {
         "skill is withheld from the model — let the model invoke it, or drop `precondition`.",
     );
   }
-  const standing: Member = {
-    ...rule({
-      name: id,
-      ...claims(init.satisfies?.rule),
-      ...(pathClaims.length === 0 ? {} : { pathClaims }),
-      ...(paths === undefined ? {} : { paths }),
-      ...(placement.rule === undefined ? {} : { location: placement.rule }),
-      prose:
-        init.facts.kind === "blocks"
-          ? blocks(...init.facts.values, ...bound, ...(pointing === undefined ? [] : [direct("pointer", pointing)]))
-          : blocks(init.facts, ...bound, ...(pointing === undefined ? [] : [pointing])),
-    }),
-    ...(precondition === undefined ? {} : { area: { paths: guardedPaths(name, trigger), precondition: routing } }),
-  };
+  const standing: Member = rule({
+    name: id,
+    ...claims(init.satisfies?.rule),
+    ...(pathClaims.length === 0 ? {} : { pathClaims }),
+    ...(paths === undefined ? {} : { paths }),
+    ...(placement.rule === undefined ? {} : { location: placement.rule }),
+    prose:
+      init.facts.kind === "blocks"
+        ? blocks(...init.facts.values, ...bound, ...(pointing === undefined ? [] : [direct("pointer", pointing)]))
+        : blocks(init.facts, ...bound, ...(pointing === undefined ? [] : [pointing])),
+  });
+  if (precondition !== undefined) markGuardedArea(standing, { paths: guardedPaths(name, trigger), precondition: routing });
   const surfaces: [Member, string][] = [
     [standing, `the rule — the area's standing facts${standards.length === 0 ? "" : " and its standards"}`],
     ...(hasSkill ? [[routing, "the skill — the router to its procedures"] as [Member, string]] : []),

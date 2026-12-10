@@ -665,8 +665,6 @@ export interface Member {
    * no such frame exists. What `temper explain` names as the member's source.
    */
   readonly declaredIn?: string;
-  /** The area this member guards, when a pattern binds one to it — what the lock's area rows lower. */
-  readonly area?: GuardedArea;
 }
 
 /**
@@ -732,6 +730,30 @@ export function roleOf(member: Member): MemberRole | undefined {
   return ROLES.get(member);
 }
 
+/** An area a member guards: the globs naming its files, and the member its file tools require in context first. */
+export interface GuardedArea {
+  readonly paths: readonly string[];
+  readonly precondition: Member;
+}
+
+/**
+ * The members a pattern bound a {@link GuardedArea} to, which the lock's area rows lower.
+ * Held by identity in this module, like {@link PRODUCT_TEXT}: the package root never
+ * exports {@link markGuardedArea}, so no author-built member can mint an area the guard enforces.
+ */
+const GUARDED_AREAS = new WeakMap<Member, GuardedArea>();
+
+/** `member`, marked as guarding `area` ({@link GUARDED_AREAS}) — the patterns' call, never an author's. */
+export function markGuardedArea<M extends Member>(member: M, area: GuardedArea): M {
+  GUARDED_AREAS.set(member, area);
+  return member;
+}
+
+/** The area a pattern marked `member` as guarding ({@link markGuardedArea}), if any. */
+export function guardedAreaOf(member: Member): GuardedArea | undefined {
+  return GUARDED_AREAS.get(member);
+}
+
 /** A copy of `member` with `fields` in place of its own — its marks carried across. */
 export function withFields(member: Member, fields: Member["fields"]): Member {
   const copy: Member = { ...member, fields };
@@ -739,13 +761,9 @@ export function withFields(member: Member, fields: Member["fields"]): Member {
   if (pass !== undefined) markHarnessPass(copy, pass);
   const role = roleOf(member);
   if (role !== undefined) markRole(copy, role);
+  const area = guardedAreaOf(member);
+  if (area !== undefined) markGuardedArea(copy, area);
   return isProductText(member) ? markProductText(copy) : copy;
-}
-
-/** An area a member guards: the globs naming its files, and the member its file tools require in context first. */
-export interface GuardedArea {
-  readonly paths: readonly string[];
-  readonly precondition: Member;
 }
 
 /** This SDK's own module directory — a stack frame under it is the SDK's, never an author's. */
