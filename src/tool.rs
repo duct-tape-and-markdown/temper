@@ -109,12 +109,8 @@ impl PackageManager {
 /// be read or parsed.
 pub fn declared_manager(workspace: &Path) -> Result<PackageManager, ToolLockError> {
     let path = workspace.join("package.json");
-    let text = match crate::bytes::open_to_string(&path) {
-        Ok(text) => text,
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
-            return Err(ToolLockError::NoManager { path });
-        }
-        Err(source) => return Err(ToolLockError::Read { path, source }),
+    let Some(text) = read_present(&path)? else {
+        return Err(ToolLockError::NoManager { path });
     };
     let manifest: JsonValue =
         serde_json::from_str(&text).map_err(|error| ToolLockError::Malformed {
@@ -191,21 +187,23 @@ pub enum ToolLockError {
         /// The lockfile found.
         path: PathBuf,
     },
-    /// A lockfile exists but cannot be read.
-    #[error("failed to read the lockfile `{}`", path.display())]
+    /// A lockfile, or a manifest or workspace declaration the lock read consults, exists
+    /// but cannot be read.
+    #[error("failed to read `{}`", path.display())]
     #[diagnostic(code(temper::tool::lockfile_read))]
     Read {
-        /// The lockfile.
+        /// The file.
         path: PathBuf,
         /// The underlying I/O error.
         #[source]
         source: std::io::Error,
     },
-    /// A lockfile exists but does not parse as its format.
-    #[error("the lockfile `{}` does not parse: {reason}", path.display())]
+    /// A lockfile, or a manifest or workspace declaration the lock read consults, does not
+    /// parse as its format.
+    #[error("`{}` does not parse: {reason}", path.display())]
     #[diagnostic(code(temper::tool::lockfile_malformed))]
     Malformed {
-        /// The lockfile.
+        /// The file.
         path: PathBuf,
         /// What failed.
         reason: String,
@@ -314,7 +312,8 @@ impl Lockfile {
 /// # Errors
 /// [`declared_manager`]'s refusals; [`ToolLockError::Unsupported`] when an npm program's
 /// directory holds `npm-shrinkwrap.json`; [`ToolLockError::Read`] /
-/// [`ToolLockError::Malformed`] when the read lockfile cannot be read or parsed.
+/// [`ToolLockError::Malformed`] when the read lockfile, or an ancestor's workspace
+/// declaration the walk consults, cannot be read or parsed.
 fn read_lockfile(workspace: &Path) -> Result<Option<Lockfile>, ToolLockError> {
     // Absolute so a relative workspace still walks its real ancestors; not canonical, so
     // the importer path is the one the author's tree spells.
@@ -324,7 +323,7 @@ fn read_lockfile(workspace: &Path) -> Result<Option<Lockfile>, ToolLockError> {
         return Ok(Some(lockfile));
     }
     for dir in workspace.ancestors().skip(1) {
-        let Some(globs) = workspace_globs(dir) else {
+        let Some(globs) = workspace_globs(dir)? else {
             continue;
         };
         return if includes(&globs, &relative_path(dir, &workspace)) {
@@ -352,38 +351,75 @@ const PNPM_WORKSPACE: &str = "pnpm-workspace.yaml";
 /// from a directory inside a workspace "`prefix` is set to the root workspace" —
 /// <https://docs.npmjs.com/cli/v10/using-npm/workspaces> (retrieved 2026-11-26).
 ///
-/// A declaration that cannot be read or parsed declares nothing: an ancestor's broken
-/// manifest is no workspace of the program's, so it bounds nothing and refuses nothing.
-fn workspace_globs(dir: &Path) -> Option<Vec<String>> {
+/// # Errors
+/// [`ToolLockError::Read`] when a present declaration cannot be read;
+/// [`ToolLockError::Malformed`] when a `package.json` does not parse, or a
+/// `pnpm-workspace.yaml` does not parse or its `packages` is not a list of strings: which
+/// workspace a broken declaration bounds is unknowable, so it is never read as none.
+fn workspace_globs(dir: &Path) -> Result<Option<Vec<String>>, ToolLockError> {
     let mut globs = None::<Vec<String>>;
-    if let Ok(text) = crate::bytes::open_to_string(dir.join(PNPM_WORKSPACE)) {
+    let pnpm_path = dir.join(PNPM_WORKSPACE);
+    if let Some(text) = read_present(&pnpm_path)? {
+        let malformed = |reason: &str| ToolLockError::Malformed {
+            path: pnpm_path.clone(),
+            reason: reason.to_string(),
+        };
         let packages = match YAML::parse(&text) {
             Pod::Hash(top) => match top.get("packages") {
+                None | Some(Pod::Null) => Vec::new(),
                 Some(Pod::Array(items)) => items
                     .iter()
-                    .filter_map(|item| match item {
-                        Pod::String(glob) => Some(glob.clone()),
-                        _ => None,
+                    .map(|item| match item {
+                        Pod::String(glob) => Ok(glob.clone()),
+                        _ => Err(malformed("a `packages` entry is not a string")),
                     })
-                    .collect(),
-                _ => Vec::new(),
+                    .collect::<Result<_, _>>()?,
+                Some(_) => return Err(malformed("`packages` is not a list")),
             },
-            _ => Vec::new(),
+            // `gray_matter` collapses a YAML parse failure to `Null`, as it does a
+            // document holding nothing but comments.
+            Pod::Null if yaml_is_blank(&text) => Vec::new(),
+            _ => return Err(malformed("not a YAML mapping")),
         };
         globs = Some(packages);
     }
-    let manifest = crate::bytes::open_to_string(dir.join("package.json"))
-        .ok()
-        .and_then(|text| serde_json::from_str::<JsonValue>(&text).ok());
-    if let Some(JsonValue::Array(items)) = manifest.as_ref().and_then(|m| m.get("workspaces")) {
-        globs.get_or_insert_with(Vec::new).extend(
-            items
-                .iter()
-                .filter_map(JsonValue::as_str)
-                .map(str::to_string),
-        );
+    let manifest_path = dir.join("package.json");
+    if let Some(text) = read_present(&manifest_path)? {
+        let manifest =
+            serde_json::from_str::<JsonValue>(&text).map_err(|error| ToolLockError::Malformed {
+                path: manifest_path.clone(),
+                reason: error.to_string(),
+            })?;
+        if let Some(JsonValue::Array(items)) = manifest.get("workspaces") {
+            globs.get_or_insert_with(Vec::new).extend(
+                items
+                    .iter()
+                    .filter_map(JsonValue::as_str)
+                    .map(str::to_string),
+            );
+        }
     }
-    globs
+    Ok(globs)
+}
+
+/// Whether a YAML text holds nothing but blank and comment lines.
+fn yaml_is_blank(text: &str) -> bool {
+    text.lines().all(|line| {
+        let line = line.trim();
+        line.is_empty() || line.starts_with('#')
+    })
+}
+
+/// `path`'s text, `None` when no file is there; any other failure the refusal naming it.
+fn read_present(path: &Path) -> Result<Option<String>, ToolLockError> {
+    match crate::bytes::open_to_string(path) {
+        Ok(text) => Ok(Some(text)),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(source) => Err(ToolLockError::Read {
+            path: path.to_path_buf(),
+            source,
+        }),
+    }
 }
 
 /// Whether the workspace `globs` include the project at `path` (`/`-separated, relative to

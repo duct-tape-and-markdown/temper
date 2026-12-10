@@ -487,6 +487,39 @@ fn a_lockfile_in_an_ancestor_outside_the_workspace_is_not_read() {
     }
 }
 
+/// Assert `check` refuses the tool lock read naming the harness root's `name`.
+fn assert_refuses_naming(harness: &std::path::Path, name: &str) {
+    let path = harness.join(name).display().to_string();
+    let run = common::check_in(harness, &["."], Some("github"));
+    assert!(
+        !run.ok && run.output.contains(&path) && run.output.contains("does not parse"),
+        "check refuses naming `{path}`: {}",
+        run.output
+    );
+}
+
+#[test]
+fn a_package_json_above_the_program_that_does_not_parse_refuses_the_tool_lock_read_naming_it() {
+    common::ensure_sdk_built();
+    let (harness, into) =
+        common::wire_sdk_harness("tool-broken-root-manifest", PACKAGE_TOOL_PROGRAM);
+    drift::emit_program(&into, EmitOptions::default()).unwrap();
+    common::write_sibling(&harness, "package.json", r#"{ "workspaces": [".temper"] "#);
+    assert_refuses_naming(&harness, "package.json");
+}
+
+#[test]
+fn a_pnpm_workspace_yaml_above_the_program_whose_packages_is_not_a_list_refuses_the_tool_lock_read_naming_it()
+ {
+    common::ensure_sdk_built();
+    let (harness, into) =
+        common::wire_sdk_harness("tool-scalar-pnpm-packages", PACKAGE_TOOL_PROGRAM);
+    common::declare_package_manager(&into, "pnpm@9.15.0");
+    drift::emit_program(&into, EmitOptions::default()).unwrap();
+    common::write_sibling(&harness, "pnpm-workspace.yaml", "packages: .temper\n");
+    assert_refuses_naming(&harness, "pnpm-workspace.yaml");
+}
+
 #[test]
 fn a_pnpm_lockfile_with_a_leading_env_document_locks_a_package_bin_tool() {
     common::ensure_sdk_built();
