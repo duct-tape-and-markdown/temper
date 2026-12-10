@@ -1527,9 +1527,7 @@ pub(crate) fn registration_globs(
                 if home.is_some() && matches!(channel, Registration::PathsListing { .. }) {
                     continue;
                 }
-                globs.extend(declared_globs(member, field).into_iter().map(|glob| {
-                    home.map_or_else(|| glob.clone(), |home| format!("{home}/{glob}"))
-                }));
+                globs.extend(homed_globs(home, declared_globs(member, field)));
             }
         }
     }

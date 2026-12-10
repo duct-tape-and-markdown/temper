@@ -34,10 +34,9 @@ pub fn fill_count<'a>(
     requirement: &Requirement,
     artifacts: impl IntoIterator<Item = &'a Features>,
 ) -> usize {
-    let name = requirement.name.as_str();
     artifacts
         .into_iter()
-        .filter(|features| features.satisfies.iter().any(|target| target == name))
+        .filter(|features| crate::roster::is_satisfier(&requirement.name, features))
         .count()
 }
 

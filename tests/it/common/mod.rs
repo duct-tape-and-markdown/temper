@@ -415,6 +415,22 @@ pub fn write_skill(root: &Path, name: &str, skill_md: &str) {
     write_sibling(root, &format!(".claude/skills/{name}/SKILL.md"), skill_md);
 }
 
+/// An agent file in the real Claude Code shape: YAML frontmatter carrying `name`
+/// then `description` over a markdown system-prompt body.
+fn agent_source(name: &str) -> String {
+    format!(
+        "---\nname: {name}\ndescription: Use when reviewing a pull request for correctness.\n---\n# Reviewer\n\nReview the diff.\n"
+    )
+}
+
+/// Write an agent member named `name` at `<root>/.claude/agents/<relative>` — the real
+/// Claude Code locus (`.claude/agents/**/*.md`), never a layout invented for the test.
+pub fn write_agent(root: &Path, relative: &str, name: &str) -> PathBuf {
+    let relative = format!(".claude/agents/{relative}");
+    write_sibling(root, &relative, &agent_source(name));
+    root.join(relative)
+}
+
 /// Write a plugin manifest at its real Claude Code locus
 /// (`<root>/.claude-plugin/plugin.json`) — never a layout invented for the test's
 /// convenience.

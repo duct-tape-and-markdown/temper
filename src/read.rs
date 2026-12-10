@@ -3722,12 +3722,15 @@ pub fn explain_target(
         .values()
         .chain(custom_units_and_features.iter().map(|(_, uaf)| uaf))
         .flat_map(|uaf| &uaf.units)
-        .filter_map(|unit| {
+        .map(|unit| {
             let path = unit
                 .source_path
                 .strip_prefix(harness_root)
                 .unwrap_or(&unit.source_path);
-            Some((path.to_str()?.to_string(), unit.id.clone()))
+            (
+                crate::path::HarnessRelativePath::from_path(path).into(),
+                unit.id.clone(),
+            )
         })
         .collect();
     path_to_id.extend(

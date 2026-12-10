@@ -456,17 +456,19 @@ fn emit_refuses_a_base_member_whose_projection_path_lies_in_a_subkinds_locus() {
 }
 
 fn write_skill(root: &Path, dir: &str, docs: &[&str]) {
-    let unit = root.join(".claude/skills").join(dir);
-    fs::create_dir_all(&unit).unwrap();
-    fs::write(
-        unit.join("SKILL.md"),
-        format!(
+    common::write_skill(
+        root,
+        dir,
+        &format!(
             "---\nname: {dir}\ndescription: Use when {dir} is asked for.\n---\n# {dir}\n\nBody.\n"
         ),
-    )
-    .unwrap();
+    );
     for doc in docs {
-        fs::write(unit.join(format!("{doc}.md")), "# Doc\n\nBody.\n").unwrap();
+        common::write_sibling(
+            root,
+            &format!(".claude/skills/{dir}/{doc}.md"),
+            "# Doc\n\nBody.\n",
+        );
     }
 }
 

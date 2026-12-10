@@ -12,7 +12,6 @@
 
 use std::collections::BTreeSet;
 use std::fs;
-use std::path::PathBuf;
 
 use crate::common;
 
@@ -24,23 +23,6 @@ use temper::frontmatter::Member;
 use temper::import;
 use temper::kind::{Registration, UnitShape};
 
-/// An agent file in the real Claude Code shape: YAML frontmatter carrying `name`
-/// then `description` over a markdown system-prompt body.
-fn agent_source(name: &str) -> String {
-    format!(
-        "---\nname: {name}\ndescription: Use when reviewing a pull request for correctness.\n---\n# Reviewer\n\nReview the diff.\n"
-    )
-}
-
-/// Write an agent member at `<root>/.claude/agents/<relative>` — the real Claude
-/// Code locus (`.claude/agents/**/*.md`), never a layout invented for the test.
-fn write_agent(root: &std::path::Path, relative: &str, name: &str) -> PathBuf {
-    let path = root.join(".claude").join("agents").join(relative);
-    fs::create_dir_all(path.parent().unwrap()).unwrap();
-    fs::write(&path, agent_source(name)).unwrap();
-    path
-}
-
 fn agent_kind() -> temper::kind::CustomKind {
     builtin_kind::definition("agent").expect("agent is embedded")
 }
@@ -48,10 +30,10 @@ fn agent_kind() -> temper::kind::CustomKind {
 #[test]
 fn discovery_over_the_embedded_governs_finds_nested_agent_files() {
     let harness = common::tmpdir("discover");
-    write_agent(&harness, "coordinate.md", "coordinate");
+    common::write_agent(&harness, "coordinate.md", "coordinate");
     // A subdirectory is purely organizational — still discovered, per the docs'
     // own `agents/review/`, `agents/research/` example.
-    write_agent(&harness, "review/reviewer.md", "reviewer");
+    common::write_agent(&harness, "review/reviewer.md", "reviewer");
 
     let kind = agent_kind();
     let found = import::discover_kind_files(
@@ -75,7 +57,7 @@ fn an_agents_id_is_its_frontmatter_name_not_the_filename() {
     let harness = common::tmpdir("named-field-id");
     // The filename (`foo.md`) deliberately differs from the frontmatter `name`
     // (`my-agent`) — identity travels on the declared field, never the path.
-    let source = write_agent(&harness, "foo.md", "my-agent");
+    let source = common::write_agent(&harness, "foo.md", "my-agent");
 
     let member = Member::from_source(&agent_kind(), &source).unwrap();
 
@@ -85,7 +67,7 @@ fn an_agents_id_is_its_frontmatter_name_not_the_filename() {
 #[test]
 fn a_nested_agents_id_is_still_its_frontmatter_name() {
     let harness = common::tmpdir("nested-named-field-id");
-    let source = write_agent(&harness, "review/security.md", "security-reviewer");
+    let source = common::write_agent(&harness, "review/security.md", "security-reviewer");
 
     let member = Member::from_source(&agent_kind(), &source).unwrap();
 
@@ -117,7 +99,7 @@ fn an_agent_member_registers_on_the_description_trigger_channel_only() {
 #[test]
 fn an_agent_member_extracts_its_declared_field_schema() {
     let harness = common::tmpdir("field-schema");
-    let source = write_agent(&harness, "reviewer.md", "reviewer");
+    let source = common::write_agent(&harness, "reviewer.md", "reviewer");
 
     let kind = agent_kind();
     let member = Member::from_source(&kind, &source).unwrap();
@@ -208,7 +190,7 @@ fn the_agent_builtin_is_admissible() {
 /// Every diagnostic the agent floor raises over one member named `name`.
 fn name_diagnostics(name: &str) -> Vec<temper::check::Diagnostic> {
     let harness = common::tmpdir("name-clauses");
-    let source = write_agent(&harness, "agent.md", name);
+    let source = common::write_agent(&harness, "agent.md", name);
 
     let kind = agent_kind();
     let member = Member::from_source(&kind, &source).unwrap();
@@ -282,7 +264,7 @@ fn two_agents_sharing_a_name_in_one_scope_trip_the_uniqueness_clause() {
     // elsewhere), so exercising `engine::validate` directly over two `Unit`s
     // sharing an `id` is how the uniqueness clause's per-artifact scope is driven
     // here.
-    let first_source = write_agent(&harness, "one.md", "reviewer");
+    let first_source = common::write_agent(&harness, "one.md", "reviewer");
     let first_member = Member::from_source(&kind, &first_source).unwrap();
     let first_features = builtin_kind::features(
         &kind,
@@ -295,7 +277,7 @@ fn two_agents_sharing_a_name_in_one_scope_trip_the_uniqueness_clause() {
         &[],
     );
 
-    let second_source = write_agent(&harness, "review/two.md", "reviewer");
+    let second_source = common::write_agent(&harness, "review/two.md", "reviewer");
     let second_member = Member::from_source(&kind, &second_source).unwrap();
     let second_features = builtin_kind::features(
         &kind,
@@ -328,7 +310,7 @@ fn two_agents_with_distinct_names_trip_no_uniqueness_clause() {
     let harness = common::tmpdir("distinct-names");
     let kind = agent_kind();
 
-    let first_source = write_agent(&harness, "one.md", "reviewer");
+    let first_source = common::write_agent(&harness, "one.md", "reviewer");
     let first_member = Member::from_source(&kind, &first_source).unwrap();
     let first_features = builtin_kind::features(
         &kind,
@@ -341,7 +323,7 @@ fn two_agents_with_distinct_names_trip_no_uniqueness_clause() {
         &[],
     );
 
-    let second_source = write_agent(&harness, "two.md", "planner");
+    let second_source = common::write_agent(&harness, "two.md", "planner");
     let second_member = Member::from_source(&kind, &second_source).unwrap();
     let second_features = builtin_kind::features(
         &kind,

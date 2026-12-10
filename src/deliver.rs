@@ -314,7 +314,7 @@ fn path_rules(root: &Path) -> Vec<PathRule> {
             if globs.is_empty() {
                 continue;
             }
-            let path = relative.to_string_lossy().replace('\\', "/");
+            let path: String = crate::path::HarnessRelativePath::from_path(relative).into();
             let home = crate::kind::member_home(&path)
                 .map(Path::to_path_buf)
                 .unwrap_or_default();

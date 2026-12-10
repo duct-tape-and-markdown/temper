@@ -605,22 +605,6 @@ fn carrying_members(slug: &str, members: &[(&str, &str)]) -> PathBuf {
     root
 }
 
-/// Write a subagent at its real Claude Code locus, identified by its frontmatter `name`.
-fn write_agent(root: &Path, name: &str) {
-    let path = root
-        .join(".claude")
-        .join("agents")
-        .join(format!("{name}.md"));
-    fs::create_dir_all(path.parent().unwrap()).unwrap();
-    fs::write(
-        &path,
-        format!(
-            "---\nname: {name}\ndescription: Use when reviewing a pull request for correctness.\n---\n# {name}\n\nReview the diff.\n"
-        ),
-    )
-    .unwrap();
-}
-
 const SAME_NAME: &str = "layer.same-name-across-scopes";
 
 #[test]
@@ -658,7 +642,7 @@ fn a_same_name_skill_in_a_joined_layer_reports_the_personal_side_as_the_winner()
 #[test]
 fn a_same_name_subagent_in_a_joined_layer_reports_the_project_side_as_the_winner() {
     let harness = host("layer-same-agent");
-    write_agent(&harness, "reviewer");
+    common::write_agent(&harness, "reviewer.md", "reviewer");
     let user = carrying_members("layer-same-agent-user", &[("agent", "reviewer")]);
 
     let (findings, ok) = check_joining(&harness, &[&lock_of(&user)]);

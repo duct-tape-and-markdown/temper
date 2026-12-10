@@ -415,11 +415,8 @@ pub fn relativize_against(records: &mut [TapRecord], project_root: &Path) {
 /// checkout) — the caller keeps what it had.
 pub(crate) fn relativize(path: &str, roots: &[PathBuf]) -> Option<String> {
     roots.iter().find_map(|root| {
-        Path::new(path)
-            .strip_prefix(root)
-            .ok()?
-            .to_str()
-            .map(str::to_string)
+        let relative = Path::new(path).strip_prefix(root).ok()?;
+        Some(crate::path::HarnessRelativePath::from_path(relative).into())
     })
 }
 
