@@ -1,61 +1,25 @@
 # Intent
 
-`temper` makes a project's back pressure explicit, lean and contracted. Back
-pressure is the set of checks that refuse an agent's bad change and tell it
-what to do instead: a failing test, a lint, a refused commit, a blocked
-command. temper declares each such gate once (the rule it holds, the change it
-judges, where in the agent's loop it runs, and the remedy it gives) and
-compiles the declarations into the hooks and gates the agent actually hits. It
-proves each gate is wired where it is placed, and it records each refusal.
-Prose in the harness is a map to the gates: a rule names the gate that holds
-it, and a rule with no gate says so.
+`temper` is a type system for the documents that program agents. A harness —
+the customization layer of a coding agent: skills, rules, memory files, hooks,
+permissions, MCP servers, settings — is a codebase, and its primary author is
+increasingly the agent itself. temper treats it as one: a typed model the
+author composes and compiles, with a gate that checks the result against a
+declared contract. The model reaches inside the documents: a kind may declare
+its body's layout, so a spec's laws and invariants are typed, addressable,
+contracted members — content under the gate, not prose beside it.
 
 This file is the why and the cross-cutting invariants; the model is `model/`
 — eight nouns in three files; history lives in git, commit bodies and tags.
 
-## Who it serves
-
-In order:
-
-1. An agent changing a project, which meets the gates, including an
-   unattended loop that cannot regenerate the harness.
-2. The operator who turns a failure the agent made into a gate.
-3. The projects that use temper: temper itself, cascade and dotclaude.
-
-A ruling names which of these it serves and how that user works. A case from
-a consumer that no longer exists, or from a shape one project is trying out,
-is a probe, not a user.
-
-A ruling rests on how the host runs, and a ruling that contradicts it says
-why. The runtime's mechanics are cited facts in their own homes: a path rule
-loads on a read, never a search or a shell command, and a skill's body only
-when invoked (`builtins.md`); a hook after the tool refuses nothing
-(`distribution.md`). Practice is observed, and moves with the approach:
-agents rarely invoke a skill from a pointer, and a build loop does not
-regenerate the harness, so anything that goes stale on routine edits fires
-on every pass.
-
-## Good enough
-
-- A failure seen once becomes a declared, placed gate in one short change.
-- Every declared gate is proven wired at its placement.
-- Every refusal tells the agent what to do next.
-- temper's own surface is no larger than these four need.
-
-Work that moves none of these is not worth doing here.
-
 ## The problem
 
-A harness steers an agent mostly with prose, and prose is not reliably
-followed. A path rule never loads for a shell command, a skill's description
-does not make the agent invoke it, and a rule can state facts the code has
-since contradicted with nothing noticing (observed). What changes an agent's
-next move is a check that refuses the change and says why. Projects have such
-checks (tests, linters, hooks), but they are spread across tools, wired by
-hand, never proven to fire, and their refusals go unrecorded, so a failure
-seen once recurs because nothing made it a check. temper gives those checks
-one declaration, proves their wiring, and counts what they refuse; it checks
-the gates against what their author declared, never against the tool's taste.
+A malformed harness fails silently at runtime: a skill that never triggers, a
+rule that fails to load, a hook command that resolves to nothing, drift nobody
+noticed. The author learns of the failure from the agent's behavior, not from
+an error message. temper moves that failure to author-time, the way a type
+checker does, and earns soundness the same way: it checks the harness against
+a contract its author declared — never against the tool's taste.
 
 ## The spine rule
 
@@ -124,16 +88,17 @@ checks are well-formedness: the preconditions of checking at all
 
 ## Positioning
 
-The product is the gate declaration, made on the SDK's typed surface, and the
-proof that each declared gate is wired. A rule the harness states earns its
-tokens only when something holds it; temper makes the holder explicit, places
-it, and shows a rule that has none. Agents follow handed prose unreliably and
-answer a refusal that names its remedy (observed), so temper invests in the
-refusal. The human sets the gates; the agent works under them; temper holds
-the line between them.
+The product is the SDK — the typed surface the harness is composed from — and
+the gate that surface earns: because the model is declared, malformed config
+is caught at author-time, not discovered in the agent's output. Agents are
+demonstrably poor at self-authoring harness artifacts unprompted, so the gate
+catches the structural failures they most commonly commit, and each clause's
+guidance channel delivers best practice at the moment of failure — to the
+author who needs it most and retains it least. The human sets the contract;
+the agent authors under it; temper holds the line between them.
 
 `rulesync` makes a harness portable; marketplaces distribute artifacts;
-temper makes it push back — downstream of both.
+temper makes it correct — downstream of both, checking what you installed.
 
 ## Mechanism and default
 
@@ -151,6 +116,25 @@ measurement, never by argument. The aim beneath both is harness
 performance: the quality of the work, and token efficiency, time to
 delivery and ease of use beside it. temper is public work that represents
 its author, and its repository and docs are held to that.
+
+## Who it serves
+
+In order: an agent changing a harness, including an unattended build loop
+that works behind a write fence and cannot regenerate the harness; the
+author at an interactive session; the projects that use temper; and a
+stranger trying it on an existing harness, or reading the repository. A
+ruling names which of these it serves and how that user works. A case from
+a consumer that no longer exists, or from a shape one project is trying
+out, is a probe, not a user.
+
+A ruling rests on how the host runs, and a ruling that contradicts it says
+why. The runtime's mechanics are cited facts in their own homes: a path rule
+loads on a read, never a search or a shell command, and a skill's body only
+when invoked (`builtins.md`); a hook after the tool refuses nothing
+(`distribution.md`). Practice is observed, and moves with the approach:
+agents rarely invoke a skill from a pointer, and a build loop does not
+regenerate the harness, so anything that goes stale on routine edits fires
+on every pass.
 
 ## The bar for change
 

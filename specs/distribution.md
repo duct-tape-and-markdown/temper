@@ -457,8 +457,7 @@ placement facts held to the same bar as kind-format facts).
 ## The offering — terms and the road to a stranger
 
 The README is the landing page: ~800 words, a tagline naming category and
-differentiator (the gates an agent meets, declared once and proven wired,
-not another linter), one
+differentiator (the type checker for the harness, not another linter), one
 hero visual — a real `check` finding rendered by `miette`, guidance attached,
 regenerable from the shipped binary, never a screenshot that drifts — and a
 run-before-install quickstart: the stranger gate itself. Honest status is a
