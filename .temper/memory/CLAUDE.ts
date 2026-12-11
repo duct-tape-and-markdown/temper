@@ -7,16 +7,17 @@ export const memory_CLAUDE = memory({
   prose: doc(
     sectionOf("temper",
       sectionOf("Identity",
-        orient("3", `- **Project:** \`temper\` — makes a project's back pressure explicit, lean
-  and contracted: each gate that refuses an agent's bad change is declared
-  once, compiled into the hooks the agent hits, proven wired, and its
-  refusals recorded (\`specs/intent.md\`). What ships today is the harness
-  type system that direction is cut from: the harness authored as a typed
-  program (\`@dtmd/temper\`), compiled by a deterministic \`emit\`, and gated
-  by \`check\` against a declared contract. Nine verbs ship: \`check\`,
+        orient("3", `- **Project:** \`temper\` — a type system for the documents that program
+  agents, the Claude Code harness first (skills, rules, agents, hooks,
+  MCP/LSP, \`CLAUDE.md\` memory, settings, plugin & marketplace manifests).
+  The harness is authored as a typed program (\`@dtmd/temper\`), compiled by a
+  deterministic \`emit\` with drift routed to the authored source, and gated by
+  \`check\` against a declared contract; a kind may type its body's layout, so
+  document content sits under the same gate. Nine verbs ship: \`check\`,
   \`explain\`, \`emit\`, \`schema\`, \`guard\`, \`install\`, \`bundle\`, and \`tap\`
-  and \`deliver\`, which hooks run. Positioning: \`rulesync\` makes a harness
-  portable; marketplaces distribute; \`temper\` makes it push back.`),
+  and \`deliver\`, which hooks run. Positioning:
+  \`rulesync\` makes a harness portable; marketplaces distribute; \`temper\`
+  makes it *correct* — downstream of both.`),
       ),
       sectionOf("Source of truth",
         direct("5", `**Read \`specs/intent.md\` first**, then the model (\`specs/model/\`) — the source

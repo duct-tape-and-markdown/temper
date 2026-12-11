@@ -3,8 +3,8 @@ engine = "0.0.36"
 [[memory]]
 name = "CLAUDE"
 source_path = "CLAUDE.md"
-source_hash = "bb0a087a4e1a13d6c24e51a62b37a4f58d7b61a1ba9702366d4cb75873f278b3"
-emit_hash = "bb0a087a4e1a13d6c24e51a62b37a4f58d7b61a1ba9702366d4cb75873f278b3"
+source_hash = "b00f745b0b727b5397dab9b61026c9df16a490de5fe3d622a3b530a2c4f60a5e"
+emit_hash = "b00f745b0b727b5397dab9b61026c9df16a490de5fe3d622a3b530a2c4f60a5e"
 
 [[rule]]
 name = "collaboration"
@@ -776,18 +776,19 @@ host = "memory:CLAUDE"
 kind = "orientation"
 key = "3"
 leaves = { says = """
-- **Project:** `temper` — makes a project's back pressure explicit, lean
-  and contracted: each gate that refuses an agent's bad change is declared
-  once, compiled into the hooks the agent hits, proven wired, and its
-  refusals recorded (`specs/intent.md`). What ships today is the harness
-  type system that direction is cut from: the harness authored as a typed
-  program (`@dtmd/temper`), compiled by a deterministic `emit`, and gated
-  by `check` against a declared contract. Nine verbs ship: `check`,
+- **Project:** `temper` — a type system for the documents that program
+  agents, the Claude Code harness first (skills, rules, agents, hooks,
+  MCP/LSP, `CLAUDE.md` memory, settings, plugin & marketplace manifests).
+  The harness is authored as a typed program (`@dtmd/temper`), compiled by a
+  deterministic `emit` with drift routed to the authored source, and gated by
+  `check` against a declared contract; a kind may type its body's layout, so
+  document content sits under the same gate. Nine verbs ship: `check`,
   `explain`, `emit`, `schema`, `guard`, `install`, `bundle`, and `tap`
-  and `deliver`, which hooks run. Positioning: `rulesync` makes a harness
-  portable; marketplaces distribute; `temper` makes it push back.""" }
-rendered_lines = 10
-rendered_chars = 717
+  and `deliver`, which hooks run. Positioning:
+  `rulesync` makes a harness portable; marketplaces distribute; `temper`
+  makes it *correct* — downstream of both.""" }
+rendered_lines = 11
+rendered_chars = 752
 
 [[declaration.nested_member]]
 host = "memory:CLAUDE"
@@ -2917,7 +2918,7 @@ import_hash = "38c8241965d380a48c078cc5c5dbeed20f52fbfb1275fe14d10b22e3257b4063"
 [[declaration.module]]
 member = "root"
 source_path = ".temper/memory/CLAUDE.ts"
-import_hash = "dcf2fdc76d513591936e46a2156e747af8282d5bb998b0bf29efc41d166afaed"
+import_hash = "d2daf905cba8d4fbbfd017229e6e7bffaad1d698ee5fadadf41bad2339dcce61"
 
 [[declaration.module]]
 member = "root"
